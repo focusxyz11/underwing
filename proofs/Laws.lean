@@ -1,4 +1,4 @@
-/- Same trick, many lives: what is proved behind each step.
+/- Underwing: what is proved behind each step.
    Two kinds of proof. UNITS: every chain, from the smallest scale to the largest, passes the right kind of
    quantity on at every step. SHAPE: what each law must do for every value, not only the ones on the page.
    Lean does not check that a law is true of nature, nor the measured numbers. -/

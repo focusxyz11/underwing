@@ -10,6 +10,7 @@ const one = async (f, o = {}) =>
       write: false,
       logLevel: 'error',
       external: ['*.webp'],
+      loader: { '.svg': 'text' },
       define: { REPO: JSON.stringify('https://github.com/' + JSON.parse(readFileSync('package.json')).repository.replace('github:', '')) },
       ...o,
     })
@@ -22,6 +23,7 @@ cpSync('assets', 'dist', { recursive: true });
 writeFileSync(
   'dist/index.html',
   readFileSync('src/page.html', 'utf8')
+    .replace('/*ICON*/', () => 'data:image/svg+xml,' + encodeURIComponent(readFileSync('src/icon.svg', 'utf8').trim()))
     .replace('/*CSS*/', () => css.trim())
     .replace('/*JS*/', () => js),
 );

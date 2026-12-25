@@ -1,3 +1,4 @@
+import MOTH from './moth.svg';
 import { press } from './draw/press.js';
 import { dive } from './draw/frames.js';
 import { lone, begin, IDS, open, kindOf, nameOf, stopAt, byId, BR } from './chains/splice.js';
@@ -338,9 +339,10 @@ const numS = (x, u) => {
 };
 function book() {
   C = null;
-  document.title = 'Same trick, many lives: the book';
-  ink.innerHTML = `<div class="bk-l"><h1>Same trick, many lives</h1><p class="lead">On this side, drawings of what living things do. On the other side, the plan of how.</p><div class="plate">${LAWS.map(q => `<a href="#law/${q.id}" data-l="${q.id}" aria-label="${esc(q.n)}">${q.trees ? pk(PICK.findIndex(p => p.w === 'measured most')) : q.bones ? bk(0) : q.birds ? dk(5) : im(FACE[q.id])}</a>`).join('')}</div></div>`;
+  document.title = 'Underwing: same trick, many lives';
+  ink.innerHTML = `<div class="bk-l"><div class="hd"><div><h1>Underwing</h1><p class="lead">Same trick, many lives. On this side, drawings of what living things do. On the other side, the plan of how.</p></div><figure class="moth">${MOTH}<figcaption>The blue underwing: a moth with wings like bark, and blue beneath.</figcaption></figure></div><div class="plate">${LAWS.map(q => `<a href="#law/${q.id}" data-l="${q.id}" aria-label="${esc(q.n)}">${q.trees ? pk(PICK.findIndex(p => p.w === 'measured most')) : q.bones ? bk(0) : q.birds ? dk(5) : im(FACE[q.id])}</a>`).join('')}</div></div>`;
   blue.innerHTML = `<div class="bk-r"><h2>${LAWS.length} laws, ${LIVES} lives, ${SP.length} trees, ${AN.length} animals, ${BD.length.toLocaleString('en-US')} birds</h2><p class="sm bj">${EV.length} ways to join them, <a href="#side">trees beside animals</a>, and <a href="#proofs">what is proved</a></p><ol>${LAWS.map(q => `<li><a href="#law/${q.id}" data-l="${q.id}"><b>${esc(q.n)}</b><span>${q.trees ? SP.length + ' trees' : q.bones ? AN.length + ' animals' : q.birds ? BD.length.toLocaleString('en-US') + ' birds' : q.L.length === 1 ? '1 life' : q.L.length + ' lives'}</span></a></li>`).join('')}</ol></div>`;
+  setTimeout(() => document.querySelector('.moth')?.classList.add('open'), still ? 0 : 900);
 }
 function lawPage(q) {
   C = null;

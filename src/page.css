@@ -1611,3 +1611,62 @@ input::-moz-range-thumb {
   font-size: 16px;
   opacity: 0.85;
 }
+
+/* the moth the book is named after: bark above, blue beneath */
+.hd {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+.moth {
+  margin: 4px 0 0;
+  width: 206px;
+  flex: none;
+  text-align: center;
+}
+.moth svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.moth figcaption {
+  font-size: 16px;
+  line-height: 1.15;
+  margin-top: 4px;
+}
+.moth .fr,
+.moth .hr {
+  transform: rotate(0deg);
+  transition: transform 1.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.moth.open .fr {
+  transform: rotate(-58deg);
+}
+.moth .hr {
+  transform: rotate(9deg);
+}
+.moth.open .hr {
+  transform: rotate(-26deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .moth .fr,
+  .moth .hr {
+    transition: none;
+  }
+}
+.ph .moth {
+  width: 112px;
+  margin-top: 0;
+}
+.ph .moth figcaption {
+  display: none;
+}
+@media (max-height: 820px) and (min-width: 820px), (min-width: 820px) and (max-width: 1240px) {
+  .moth {
+    width: 150px;
+  }
+  .moth figcaption {
+    font-size: 14.5px;
+  }
+}

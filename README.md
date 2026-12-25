@@ -1,6 +1,8 @@
-# Same trick, many lives
+<img src="src/moth.svg" width="230" alt="An underwing moth, bark above and blue beneath">
 
-Living things that never met solve the same problem with the same law. This is a book of those laws: a drawing in ink on one side, the plan of how it works on the other, with every handle to pull and the reasoning checked by [Lean](https://lean-lang.org), a proof checker.
+# Underwing
+
+**Same trick, many lives.** Living things that never met solve the same problem with the same law. This is a book of those laws, named after a moth with wings like bark and colour beneath: a drawing in ink on one side, the plan of how it works on the other, with every handle to pull and the reasoning checked by [Lean](https://lean-lang.org), a proof checker.
 
 ![The book: drawings of 18 tricks on paper, and the list of laws on blueprint](.github/assets/book.webp)
 

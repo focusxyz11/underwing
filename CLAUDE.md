@@ -1,11 +1,12 @@
-# Same trick, many lives: notes for Claude and for people
+# Underwing: notes for Claude and for people
 
-A book of laws that many living things share. Main thread: the old drawing book (ink) and the workshop plan (blue). A city made this way, and a view in only colour, are side tracks for later.
+*Same trick, many lives.* A book of laws that many living things share, named after the moth that hides blue under wings like bark: paper above, blueprint beneath. Main thread: the old drawing book (ink) and the workshop plan (blue). A city made this way, and a view in only colour, are side tracks for later.
 
 ## One home for each thing
 
 | What | Where |
 | --- | --- |
+| The moth, on the cover and in the tab | `tools/moth.mjs` draws `src/moth.svg` and `src/icon.svg` |
 | The page: contents, a law, a life, a join, the proofs | `src/app.js`, `src/page.css` |
 | The first 66 lives and their papers | `src/lives.js` |
 | Their steps, laws and handles; how two are joined | `src/chains/` |
