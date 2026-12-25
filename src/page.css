@@ -1640,6 +1640,15 @@ input::-moz-range-thumb {
 .grow .tt {
   font-size: 16px;
 }
+.grow .gt {
+  font-size: 19px;
+}
+.grow .dn {
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-dasharray: 2 5;
+  fill: none;
+}
 .grow .mv {
   stroke: #2f6bff;
   stroke-width: 3.5;
@@ -1678,6 +1687,9 @@ input::-moz-range-thumb {
   font-size: 21px;
   display: block;
 }
+.life3 i {
+  white-space: pre-line;
+}
 .life3 span,
 .life3 i {
   font-size: 17px;
@@ -1695,6 +1707,9 @@ input::-moz-range-thumb {
   left: 32px;
   bottom: 24px;
   width: calc(var(--lx) - 74px);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 34px;
 }
 .tug .rg {
   margin: 0;
@@ -1720,21 +1735,40 @@ body[data-v='law'] .lw-l:has(+ .tug) {
 }
 .ten .ho {
   display: grid;
-  grid-template-columns: 100px 1fr 44px;
+  grid-template-columns: 74px 1fr 52px;
   align-items: center;
   gap: 8px;
-  font-size: 16.5px;
+  font-size: 17px;
   line-height: 1.2;
-  margin: 0;
+  margin: 0 0 5px;
 }
 .ten .ho u {
-  height: 9px;
-  background: #e6efff;
-  opacity: 0.8;
+  height: 24px;
+  border: 1px solid rgba(225, 236, 255, 0.45);
+  text-decoration: none;
+  display: flex;
 }
-.ten .ho:last-child u {
+.ten .ho s {
   background: #ffd666;
-  opacity: 1;
+  color: #12305f;
+  text-decoration: none;
+  font-size: 15px;
+  line-height: 22px;
+  padding: 0 0 0 7px;
+  box-sizing: border-box;
+  white-space: nowrap;
+  overflow: visible;
+}
+.ten .ho em {
+  font-style: normal;
+  font-size: 15px;
+  line-height: 22px;
+  padding-left: 7px;
+  white-space: nowrap;
+}
+.ten .ho s + s {
+  background: #e6efff;
+  padding: 0;
 }
 .ten .ho b {
   font-weight: 400;
@@ -1745,6 +1779,9 @@ body[data-v='law'] .lw-l:has(+ .tug) {
 }
 
 @media (min-width: 820px) and (max-width: 1280px) {
+  .lw-l:has(+ .tug) h1 {
+    font-size: 34px;
+  }
   .ten {
     grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
     gap: 0 18px;
@@ -1766,6 +1803,8 @@ body.ph[data-v='law'] .lw-l:has(+ .tug) {
   line-height: 1.2;
 }
 .ph .tug {
+  grid-template-columns: 1fr;
+  gap: 2px;
   left: 18px;
   right: 18px;
   width: auto;
@@ -1783,6 +1822,7 @@ body.ph[data-v='law'] .lw-l:has(+ .tug) {
 }
 .ph .life3 span,
 .ph .life3 i,
-.ph .grow .tt {
+.ph .grow .tt,
+.ph .grow .gt {
   font-size: 14px;
 }

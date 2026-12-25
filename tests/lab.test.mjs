@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { load } from '../tools/run.mjs';
-const { GROUPS, SAFE, middle, all, BR, BD, SP, AN, begin, stopAt, LEAN, FIT, EV, LAWS, ORDER } = await load('tests/all.mjs');
+const { GROUPS, WALKERS, middle, all, BR, BD, SP, AN, begin, stopAt, LEAN, FIT, EV, LAWS, ORDER } = await load('tests/all.mjs');
 const chains = [...all()];
 const src = ['src', 'src/laws', 'src/chains', 'src/draw'].flatMap(d =>
   readdirSync(d)
@@ -93,11 +93,23 @@ test('a copy z times bigger uses z times more of its limit, by the sums on its o
       assert.ok(Math.abs(r / z - 1) < 1e-9, `${c.id}: ${z} times bigger uses ${r} times more`);
     }
 });
-test('how much wider the big ones are, as in a second sum, written apart', () => {
-  const second = { tree: [1.081, 1.128], animal: [1.043, 1.054], bird: [1.1036, 1.1425] };
-  assert.ok(SAFE > 31 && SAFE < 32);
+test('how far each group takes back the climb, as in a second sum, written apart', () => {
+  const fit = { tree: [[1.1825, 1.4495]], animal: [null, [1.0222, 1.0363]], bird: [[1.1036, 1.1425]] },
+    back = { tree: 0.63, animal: 0.84, bird: 0.25 };
   for (const g of GROUPS) {
-    g.fit.forEach((x, i) => assert.ok(Math.abs(x - second[g.id][i]) < 0.001, `${g.id}: ${g.fit}`));
-    assert.ok(g.ten > 10 && g.ten < SAFE && g.U[middle(g)] < 1);
+    g.back.forEach((b, k) => b.fit && b.fit.forEach((x, i) => assert.ok(Math.abs(x - fit[g.id][k][i]) < 0.001, `${g.id}: ${b.fit}`)));
+    assert.ok(Math.abs(g.back.reduce((a, b) => a + b.v, 0) - back[g.id]) < 0.006, g.id);
   }
+  const run = n => GROUPS[1].U[[...GROUPS[1].U.keys()].find(i => GROUPS[1].s(i).c === n)];
+  for (const [n, u] of [
+    ['African elephant', 0.79],
+    ['European rabbit', 0.34],
+    ['Hippopotamus', 0.69],
+  ])
+    assert.ok(Math.abs(run(n) - u) < 0.006, `${n}: ${run(n)}`);
+});
+test('no mammal here runs, and no bird flies, past the line', () => {
+  for (const g of GROUPS.slice(1)) assert.ok(Math.max(...g.U) < 1, g.id);
+  assert.ok(WALKERS.length === 52 && WALKERS.some(w => w.u > 1));
+  for (const g of GROUPS) assert.ok(g.U[middle(g)] < 1 && g.real(g.max * 9) === g.real(g.max), g.id);
 });

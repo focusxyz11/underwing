@@ -12,9 +12,9 @@
 
 ![Eleven thousand birds under one line: how fast must each go to stay up?](.github/assets/birds.webp)
 
-- **One question through all of it: what happens when it gets bigger?** Pull a tree, a leg and a bird at once. Each keeps its shape, and each climbs to its limit. At ten times the size a copy must be 32 times as wide to stay as safe. Real animals are about 11 times as wide, birds and trees about 13 ≈. For birds that is from the 1,398 whose span was measured, with nothing filled in.
+- **One question through all of it: what happens when it gets bigger?** Pull a tree, a leg and a bird at once. A plain copy climbs to its limit: the tree falls, the running leg breaks, the bird drops. Then pull it down to change its shape, as real ones do. Mammals take back about 84% of the climb, nearly all of it by running on straighter legs. Trees over 5 m take back about 63% with thicker trunks (37% to 90%, by how the line is fitted). Birds take back about 25% with wider wings, and the heaviest gave up flying. The legs' share is worked out from this book's bones and a measured rule for posture ([Biewener 1989](https://doi.org/10.1126/science.2740914), [Dick & Clemente 2017](https://doi.org/10.1371/journal.pbio.2000473)), set so that the middle mammal uses a third of its strength when it runs hard ≈.
 
-![A tree, a leg bone and a bird, each pulled to nearly ten times its size: the tree falls, the bird drops, the bone still holds](.github/assets/bigger.webp)
+![Trees, running mammals and birds under one line. A cedar, a raccoon dog and a kestrel, each three times as big and changed as real ones are](.github/assets/bigger.webp)
 
 - **From molecule to world.** Each page follows one life step by step, with the law between every two steps. Pull a handle and everything after it follows.
 
