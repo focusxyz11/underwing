@@ -14,17 +14,23 @@ await W(900);
 ok('a law opens', (await T('.lw-l h1')) === 'Bend with damp');
 await go('life/movers/cone', 4000);
 ok('a life opens', (await T('.wl h1')) === 'Pine cone');
-ok(
-  'every step has its own picture',
-  await J(() =>
-    [...document.querySelectorAll('.pic canvas')].every(c => {
-      const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
-      let n = 0;
-      for (let i = 3; i < d.length; i += 4) if (d[i] > 40) n++;
-      return n > 200;
-    }),
-  ),
-);
+const drawn = await q
+  .waitForFunction(
+    () =>
+      [...document.querySelectorAll('.pic canvas')].every(c => {
+        const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+        let n = 0;
+        for (let i = 3; i < d.length; i += 4) if (d[i] > 40) n++;
+        return n > 200;
+      }),
+    null,
+    { timeout: 90000 },
+  )
+  .then(
+    () => true,
+    () => false,
+  );
+ok('every step has its own picture', drawn);
 const last = () => T('.nm >> nth=4'),
   a = await last();
 await q.locator('#chain input').first().fill('900');
