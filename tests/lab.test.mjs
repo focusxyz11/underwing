@@ -1,0 +1,69 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { load } from '../tools/run.mjs';
+const { all, BR, BD, SP, AN, begin, stopAt, LEAN, FIT, EV, LAWS, ORDER } = await load('tests/all.mjs');
+const chains = [...all()];
+const src = ['src', 'src/laws', 'src/chains', 'src/draw'].flatMap(d =>
+  readdirSync(d)
+    .filter(f => f.endsWith('.js'))
+    .map(f => d + '/' + f),
+);
+
+test('a law that says it is proved has a proof', () => {
+  for (const c of chains)
+    for (const l of c.l)
+      if (l.lean) assert.ok(LEAN[l.lean]?.includes('theorem'), `${c.id}: ${l.eq} names ${l.lean}, which is in no Lean file`);
+  for (const b of BR) if (b.lean) assert.ok(LEAN[b.lean], `${b.id} names ${b.lean}`);
+});
+test('every law says what is proved, what is taken on trust, and where it is from', () => {
+  for (const c of chains) for (const l of c.l) assert.ok(l.eq && l.w && l.proves && Array.isArray(l.src), `${c.id}: ${l.eq}`);
+});
+test('no number is missing, at the start or with a handle pulled to either end', () => {
+  for (const c of chains) {
+    const p = begin(c);
+    for (const q of [null, ...c.k])
+      for (const x of q ? [q.a, q.b] : [0]) {
+        const r = q ? { ...p, [q.id]: x } : p,
+          v = c.f(r),
+          s = stopAt(c, v, r);
+        c.d.forEach((d, i) => {
+          if (s && !c.soft && i > s[0]) return;
+          assert.doesNotMatch(String(d[2](v[i], r)), /NaN|undefined|Infinity/, `${c.id} ${d[1]}, ${q ? q.n + ' at ' + x : 'at the start'}`);
+        });
+      }
+  }
+});
+test('every handle changes something, alone or beside another', () => {
+  for (const c of chains.filter(c => !c.j)) {
+    const see = p => JSON.stringify([c.f(p), stopAt(c, c.f(p), p)]),
+      ends = (p, q) => [q.a, q.b].map(x => ({ ...p, [q.id]: x })),
+      moves = (p, q) => ends(p, q).some(r => see(r) !== see(p)),
+      p = begin(c);
+    for (const q of c.k) assert.ok(moves(p, q) || c.k.some(o => o !== q && ends(p, o).some(r => moves(r, q))), `${c.id}: ${q.n}`);
+  }
+});
+test('every life stands on one law, and every join has its two ranges', () => {
+  assert.equal(new Set(ORDER).size, ORDER.length);
+  assert.equal(
+    ORDER.length,
+    LAWS.reduce((n, q) => n + q.L.length, 0),
+  );
+  for (const [id] of EV) assert.ok(FIT.E[id], id);
+});
+test('addresses are not shared', () => {
+  for (const L of [SP, AN, BD]) assert.equal(new Set(L.map(s => s.id)).size, L.length);
+});
+test('a law is judged the same way on its page as in a second sum, written apart', () => {
+  const near = (a, b, m) => assert.ok(Math.abs(a / b - 1) < 1e-9, m);
+  const at = c => c.f(begin(c));
+  for (const c of chains) {
+    const v = c.soft && at(c);
+    if (c.tree) near(v[4], (0.792 ** 3 * (1.05e5 / 6.18e-4 / 100) * c.tree.D ** 2) / c.tree.H ** 3, c.id);
+    if (c.one) near(v[3], ((c.one.M * 9.81) / c.one.legs / (Math.PI * 0.16 * c.one.D ** 2) / 205e6) * 100, c.id);
+    if (c.bird) near(v[2] ** 2, (2 * c.bird.M * 9.81) / (1.96 * c.bird.S1 * ((Math.PI / 2 - 2) * c.bird.WL + c.bird.WS)), c.id);
+  }
+});
+test('nothing here points at one machine', () => {
+  for (const f of src) assert.doesNotMatch(readFileSync(f, 'utf8'), /\/home\/|\/tmp\//, f);
+});

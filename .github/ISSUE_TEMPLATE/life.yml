@@ -1,0 +1,14 @@
+name: A life that belongs here
+description: An animal, plant or design that uses one of these tricks
+body:
+  - type: input
+    attributes: { label: "Who is it?", placeholder: "Remora, Echeneis naucrates" }
+    validations: { required: true }
+  - type: input
+    attributes: { label: "Which trick?", placeholder: "Hold on with suckers" }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: "What was measured?", description: "Numbers with their units. Leave out what is not known." }
+  - type: input
+    attributes: { label: The paper, placeholder: "https://doi.org/..." }
+    validations: { required: true }

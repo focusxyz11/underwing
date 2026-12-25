@@ -1,0 +1,101 @@
+// The page, used by hand in a real browser: npm run build && npm run hands
+import { browser } from '../tools/browser.mjs';
+const { q, at, errors, close } = await browser(1100, 700);
+let bad = 0;
+const ok = (n, c, x = '') => (c || bad++, console.log(c ? 'ok   ' : 'FAIL ', n, x)),
+  T = s => q.innerText(s),
+  J = (f, a) => q.evaluate(f, a),
+  W = ms => q.waitForTimeout(ms);
+const go = async (h, ms = 1800) => (await J(h => void (location.hash = h), h), await W(ms));
+await q.goto(at);
+await W(1500);
+await q.click('.bk-r li:nth-child(8) a');
+await W(900);
+ok('a law opens', (await T('.lw-l h1')) === 'Bend with damp');
+await go('life/movers/cone', 4000);
+ok('a life opens', (await T('.wl h1')) === 'Pine cone');
+ok(
+  'every step has its own picture',
+  await J(() =>
+    [...document.querySelectorAll('.pic canvas')].every(c => {
+      const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      let n = 0;
+      for (let i = 3; i < d.length; i += 4) if (d[i] > 40) n++;
+      return n > 200;
+    }),
+  ),
+);
+const last = () => T('.nm >> nth=4'),
+  a = await last();
+await q.locator('#chain input').first().fill('900');
+await W(500);
+ok('a handle moves the numbers after it', (await last()) !== a, `${a} to ${await last()}`);
+await q.click('#rs');
+await W(300);
+ok('it can be put back', (await last()) === a);
+await q.click('.bx >> nth=1');
+await W(400);
+ok('a law opens with its proof', (await T('#low')).includes('Proved by Lean') && (await T('#low pre')).includes('theorem'));
+await q.keyboard.press('Escape');
+await W(300);
+ok('escape closes the law first', await q.isVisible('#pl'));
+const b = await q.locator('#pl').boundingBox();
+await q.mouse.move(b.x + b.width / 2, b.y + 60);
+await q.mouse.down();
+await q.mouse.move(b.x + b.width * 0.8, b.y + 60, { steps: 3 });
+await q.mouse.up();
+await W(300);
+ok('the curve can be pulled', await q.isVisible('#rs'));
+await q.click('.gv a >> nth=1');
+await W(4000);
+ok('it hands on to another life', (await J(() => __b.view().v)) === 'join', await T('.wl h1'));
+await go('proofs', 700);
+ok('what is proved is listed', (await J(() => document.querySelectorAll('.pv').length)) > 40);
+for (const [law, word, name] of [
+  ['stand', 'Scots pine', 'Scots pine'],
+  ['carry', 'rex', 'Tyrannosaurus rex'],
+  ['fly', 'peregrine', 'Peregrine Falcon'],
+]) {
+  await go('law/' + law, 2500);
+  await q.fill('#fd', word);
+  await W(400);
+  await q.keyboard.press('Enter');
+  await W(1800);
+  ok('it can be found: ' + word, (await T('.wl h1')) === name);
+}
+// every life, and some of the thousands: nothing missing, nothing off the page
+const sweep = await J(async () => {
+  window.__hold = 1;
+  const wait = ms => new Promise(r => setTimeout(r, ms)),
+    bad = [],
+    some = (L, n) => L.filter((_, i) => i % n === 0).map(s => s.id);
+  let n = 0;
+  for (const [pre, L] of [
+    ['life/', __b.ORDER],
+    ['join/', __b.EV.filter((_, i) => i % 9 === 0).map(e => e[0])],
+    ['tree/', some(__b.trees, 5)],
+    ['animal/', some(__b.animals, 5)],
+    ['bird/', some(__b.birds, 111)],
+  ])
+    for (const id of L) {
+      location.hash = pre + id;
+      await wait(4);
+      const C = __b.C,
+        look = t => {
+          n++;
+          const m = document.body.innerText.match(/.{0,30}(NaN|undefined|Infinity|\bnull\b).{0,20}/);
+          if (m) bad.push(`${id} ${t}: ${m[0]}`);
+        };
+      for (const k of C.k) for (const x of [0, 1]) (__b.setK(k.id, x), look(k.id + x));
+      C.l.forEach((_, i) => (__b.law(i), look('law ' + i)));
+      __b.law(null);
+      for (const e of document.querySelectorAll('.nm,.ps span'))
+        if (e.getBoundingClientRect().width > e.closest('.stp,.law').getBoundingClientRect().width + 8)
+          bad.push(`${id} too wide: ${e.textContent}`);
+    }
+  return { n, bad: bad.slice(0, 10) };
+});
+ok(`${sweep.n.toLocaleString('en-US')} views, nothing missing`, !sweep.bad.length, sweep.bad.join(' | '));
+ok('no errors', !errors.length, errors.join(' | '));
+await close();
+process.exitCode = bad ? 1 : 0;

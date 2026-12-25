@@ -1,0 +1,43 @@
+# Same trick, many lives
+
+Living things that never met solve the same problem with the same law. This is a book of those laws: a drawing in ink on one side, the plan of how it works on the other, with every handle to pull and the reasoning checked by [Lean](https://lean-lang.org), a proof checker.
+
+![The book: drawings of 18 tricks on paper, and the list of laws on blueprint](.github/assets/book.webp)
+
+**18 laws, 66 lives, 418 trees, 371 animals, 11,009 birds, 883 ways to join them.**
+
+- **One law, thousands of lives.** Every dot is a bird that someone measured. Touch one and it is drawn from its own numbers.
+
+![Eleven thousand birds under one line: how fast must each go to stay up?](.github/assets/birds.webp)
+
+- **From molecule to world.** Each page follows one life step by step, with the law between every two steps. Pull a handle and everything after it follows.
+
+![The gecko, from the gap between two molecules to its whole weight](.github/assets/gecko.webp)
+
+- **Touch a law** to see today's sum, the proof as Lean reads it, what is taken on trust ≈, and the papers.
+
+![A law, opened, with its proof](.github/assets/proof.webp)
+
+- **Join two lives.** What one gives, another can take, if the kind and the size of the number fit. If nobody knows the limit, it says "unknown".
+
+## What is proved, and what is not
+
+Lean checks the reasoning: what follows from a law, for any size, and the numbers of every tree, animal and bird, worked out again with nothing rounded. For about half of the laws it checks only that the units carry, and the page says which. Lean cannot say that a law is true of nature, or that a measurement is right. Those come from papers, and every page names them.
+
+## Work on it
+
+```sh
+npm install
+npm start        # build, and open http://localhost:8080
+npm test         # the rules of the book
+npm run hands    # the page, used in a real browser (first: npx playwright install chromium)
+npm run prove    # Lean reads every proof (needs Lean 4.37.1, no library)
+```
+
+After a change to a law, a life or a proof, `npm run make` works out everything that follows from it.
+
+**Add a life:** its numbers and paper in `src/lives.js`. **Add a law:** its chain in `src/chains/` or `src/laws/`, and a theorem in `proofs/`. The tests say what is missing. **Found something wrong?** [Open an issue](../../issues/new/choose): a number, a paper or a drawing.
+
+Where everything lives is in [CLAUDE.md](CLAUDE.md), for people as well as for Claude. Whose measurements these are is in [CREDITS.md](CREDITS.md).
+
+The code is under the MIT licence. The data keep their own.

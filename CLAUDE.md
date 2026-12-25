@@ -1,0 +1,34 @@
+# Same trick, many lives: notes for Claude and for people
+
+A book of laws that many living things share. Main thread: the old drawing book (ink) and the workshop plan (blue). A city made this way, and a view in only colour, are side tracks for later.
+
+## One home for each thing
+
+| What | Where |
+| --- | --- |
+| The page: contents, a law, a life, a join, the proofs | `src/app.js`, `src/page.css` |
+| The first 66 lives and their papers | `src/lives.js` |
+| Their steps, laws and handles; how two are joined | `src/chains/` |
+| Laws with thousands of lives | `src/laws/trees.js`, `bones.js`, `birds.js` |
+| Every drawing, made from numbers | `src/draw/`; the two pens in `press.js` |
+| What Lean checks | `proofs/`; tables of numbers in `proofs/numbers/` |
+| How raw data became `trees`, `bones` and `birds.json` | `data/make/` |
+
+Never edit by hand: `src/data/` and the tables in `proofs/`. `npm run make` writes them. `assets/` holds pictures drawn once by the same pens.
+
+## A chain
+
+`k` handles (each with the law `l` it feeds) · `d` steps (picture, label, how to print it, how wide it is) · `l` laws (`eq`, `w` in plain words, `now` today's sum, `lean` the theorem, `proves`, `assume`, `src`) · `lim` where it stops · `f` the sum itself.
+
+## Rules
+
+- **Each step follows from the one before it,** and every handle sits under the law it changes.
+- **A ✓ needs a theorem in `proofs/`.** Say what it proves and no more. A fitted rule is not a proof.
+- **Unknown is an answer.** Never guess a limit. A guess, a typical value or a choice is marked ≈.
+- **Every number has a paper or a calculation,** and every drawing is made from its numbers.
+- **It must hold for millions.** Nothing is picked by hand that a rule can pick; a new life is data, not a new page.
+- **Picture first.** Words are few and plain, in the middle, never in a small side window. No tour, no score, nothing cartoonish.
+- **Replace, never add beside.** No new document when an old one can be changed.
+- **A new rule is a new test.** Otherwise the owner judges it. The owner decides concepts and merges.
+
+Check with `npm test`, `npm run build && npm run hands`, `npm run prove`; then look: `npm run look`.

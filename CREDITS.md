@@ -1,0 +1,17 @@
+# Credits
+
+The people below did the measuring. Every page of the book also names the papers behind its own laws.
+
+| Used for | From | Terms |
+| --- | --- | --- |
+| Trees: height, trunk, crown (`src/data/trees.json`) | [BAAD](https://doi.org/10.1890/14-1889.1), Falster and others 2015, and the studies in it, named on each page | CC0 |
+| Birds: weight, wing, beak, leg, tail (`src/data/birds.json`) | [AVONET](https://doi.org/10.1111/ele.13898), Tobias and others 2022 | CC BY 4.0 |
+| Birds: wingspans | [Fox and others 2026](https://doi.org/10.6084/m9.figshare.32089083) | CC BY 4.0 |
+| Birds: English names | [AviList](https://www.avilist.org) v2025b | CC BY 4.0 |
+| Animals and dinosaurs: leg bones and weights (`src/data/bones.json`) | Campione & Evans [2012](https://doi.org/10.1186/1741-7007-10-60) and [2020](https://doi.org/10.1111/brv.12638), from the R package [MASSTIMATE](https://cran.r-project.org/package=MASSTIMATE) | the package is GPL (2 or later) |
+
+**What was changed:** units made the same, kinds without a full name left out, missing spans worked out from the wing and marked ≈, 41 birds marked as odd because their weight does not fit the rest of them, and which birds cannot fly marked by hand. The scripts are in `data/make/`.
+
+The idea of chaining mechanisms and checking the joins in Lean came from [FormalGen](https://arxiv.org/abs/2611.41809), Marom & Buehler 2026. None of its code or data is here.
+
+Letters: Instrument Serif and IBM Plex Mono, from Google Fonts.

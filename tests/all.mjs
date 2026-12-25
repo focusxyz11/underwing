@@ -1,0 +1,19 @@
+// Every chain in the book, for the tests.
+import { IDS, lone, open, begin, stopAt, BR } from '../src/chains/splice.js';
+import { SP, treeChain } from '../src/laws/trees.js';
+import { AN, boneChain } from '../src/laws/bones.js';
+import { BD, birdChain } from '../src/laws/birds.js';
+import LEAN from '../src/data/proofs.json';
+import FIT from '../src/data/contracts.json';
+import EV from '../src/data/joins.json';
+import D from '../src/data/laws.json';
+export function* all() {
+  for (const id of IDS) yield lone(id);
+  for (const [id] of EV) yield open(id);
+  for (const s of SP) yield treeChain(s);
+  for (const s of AN) yield boneChain(s);
+  for (const s of BD) yield birdChain(s);
+}
+export const LAWS = D.laws,
+  ORDER = LAWS.flatMap(q => q.L.map(a => a.i));
+export { IDS, SP, AN, BD, BR, LEAN, FIT, EV, begin, stopAt };
