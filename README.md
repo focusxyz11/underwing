@@ -6,7 +6,7 @@ Living things that never met solve the same problem with the same law. This is a
 
 **18 laws, 66 lives, 418 trees, 371 animals, 11,009 birds, 883 ways to join them.**
 
-- **One law, thousands of lives.** Every dot is a bird that someone measured. Touch one and it is drawn from its own numbers.
+- **One law, thousands of lives.** Every dot is one kind of bird. For 868 of the 11,009, some measurements were filled in from close relatives ≈. The wingspan was measured for 1,424; for the other 9,585 it is a guess from the wing ≈. Touch one and it is drawn from its numbers.
 
 ![Eleven thousand birds under one line: how fast must each go to stay up?](.github/assets/birds.webp)
 
@@ -34,7 +34,7 @@ npm run hands    # the page, used in a real browser (first: npx playwright insta
 npm run prove    # Lean reads every proof (needs Lean 4.37.1, no library)
 ```
 
-After a change to a law, a life or a proof, `npm run make` works out everything that follows from it.
+After a change to a law, a proof or one of the first 66 lives, `npm run make` works out the joins, the law pages, the limits and the tables for Lean. The trees, animals and birds are read from their raw databases by the scripts in `data/make/`, and the drawings in `assets/` are not redrawn.
 
 **Add a life:** its numbers and paper in `src/lives.js`. **Add a law:** its chain in `src/chains/` or `src/laws/`, and a theorem in `proofs/`. The tests say what is missing. **Found something wrong?** [Open an issue](../../issues/new/choose): a number, a paper or a drawing.
 

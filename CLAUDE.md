@@ -14,7 +14,7 @@ A book of laws that many living things share. Main thread: the old drawing book 
 | What Lean checks | `proofs/`; tables of numbers in `proofs/numbers/` |
 | How raw data became `trees`, `bones` and `birds.json` | `data/make/` |
 
-Never edit by hand: `src/data/` and the tables in `proofs/`. `npm run make` writes them. `assets/` holds pictures drawn once by the same pens.
+Never edit by hand: `src/data/` and the tables in `proofs/`. The scripts in `data/make/` write `trees.json`, `bones.json` and `birds.json`; `npm run make` writes the rest. `assets/` holds pictures drawn once by the same pens.
 
 ## A chain
 
