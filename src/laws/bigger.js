@@ -1,44 +1,64 @@
-// One question for every law with thousands of lives: what happens when it gets bigger?
-// size: how long it is, in metres. use: the share of its limit that it needs. A plain copy, z times bigger, needs z times more of it.
+// One question for every law with thousands of lives: what happens when it gets bigger, and how does it escape?
+// X: how long it is, in metres. U: the share of its limit that it uses. A plain copy, z times bigger, uses z times more.
+// A change of shape that makes it c times stronger divides that by c.
 import { SP, PT, LIM, len } from './trees.js';
 import { AN, kg } from './bones.js';
 import { BD, VFLY, wings } from './birds.js';
 const lg = Math.log10,
   heavy = M =>
     M >= 1e9 ? +(M / 1e9).toPrecision(2) + ' million t' : M >= 1e6 ? (+(M / 1e3).toPrecision(3)).toLocaleString('en-US') + ' t' : kg(M),
-  block = M => Math.cbrt(M / 1000); // the side of a cube of water that weighs as much
-export const SAFE = 10 ** 1.5; // times wider, to be as safe at ten times the size
+  block = M => Math.cbrt(M / 1000); // a length for a weight: the side of a cube of water that weighs as much
 const set = (n, f) => {
   const X = new Float64Array(n),
     U = new Float64Array(n);
   for (let i = 0; i < n; i++) [X[i], U[i]] = f(i);
   return { X, U };
 };
+const middleOf = v => Float64Array.from(v).sort()[v.length >> 1],
+  // the size of a drawing against its limit
+  part = u => Math.cbrt(Math.min(u, 1)),
+  more = c => (c < 9.95 ? c.toFixed(1) : Math.round(c)) + ' times';
+// How straight a mammal runs: the pull of the ground ÷ the pull of its muscles. It grows as weight^0.26 up to 300 kg,
+// where legs are nearly straight (Biewener 1989; Dick & Clemente 2017). A running horse is near 1 (Biewener 2000).
+export const LEG = 0.26,
+  FULL = 300,
+  straight = M => Math.min(1, (M / FULL) ** LEG);
 const T = [...Array(PT.length / 3).keys()].filter(i => !SP[PT[i * 3 + 2]].cl),
-  A = AN.filter(s => !s.dn),
-  B = BD.filter(s => !s.no);
-// the size of a drawing against its limit: the tree's height, the stone's side, the bird's length
-const part = u => Math.cbrt(Math.min(u, 1));
+  A = AN.filter(s => !s.dn && s.g !== 'r' && !s.swim && !s.hang && !/^Bradypus/.test(s.n)),
+  B = BD.filter(s => !s.no),
+  mid300 = A.filter(s => s.M >= 0.1 && s.M <= FULL),
+  // running hard uses a quarter to a half of a leg bone's strength (Biewener 1990): one number, set so that the middle one uses a third
+  HARD = 1 / 3 / middleOf(mid300.map(s => s.f / straight(s.M)));
+export const WALKERS = BD.filter(s => s.no).map(s => ({ s, x: block(s.M), u: (s.v / VFLY) ** 2 }));
 export const GROUPS = [
   {
     id: 'tree',
     n: 'trees',
-    count: `${T.length.toLocaleString('en-US')} trees and seedlings`,
+    count: `${T.length.toLocaleString('en-US')} trees, by height`,
+    ticks: [
+      [0.01, '1 cm'],
+      [0.1, '10 cm'],
+      [1, '1 m'],
+      [10, '10 m'],
+    ],
     ...set(T.length, i => [PT[T[i] * 3 + 1], (PT[T[i] * 3 + 1] / LIM(PT[T[i] * 3])) ** 3]),
     s: i => SP[PT[T[i] * 3 + 2]],
     is: (i, z) => len(PT[T[i] * 3 + 1] * z) + ' tall',
     ends: 'falls',
+    over: 'it falls',
+    pay: c => `trunk ${more(Math.sqrt(c))} thicker`,
+    most: () => 1e4,
     known: i => PT[T[i] * 3 + 1] > 5, // a grown one
-    // one plant for each kind, the tallest
-    wide: SP.filter(s => !s.cl).map(s => [s.H, s.D]),
-    draw(i, u, over) {
+    // what real ones do: how width grows with height, over 5 m
+    back: [['thicker trunk', () => T.map(i => [PT[i * 3 + 1], PT[i * 3]]).filter(a => a[0] > 5)]],
+    draw(i, u, over, c) {
       const s = SP[PT[T[i] * 3 + 2]],
         D = PT[T[i] * 3],
         H = PT[T[i] * 3 + 1];
       return {
         k: 'stand',
         s: {
-          P: [H < 1.5 && s.F < 2 ? 3 : s.F, D / H, (s.cw || 0.4 * s.H) / s.H, s.hc ? s.hc / s.H : 0.4],
+          P: [H < 1.5 && s.F < 2 ? 3 : s.F, (D / H) * Math.sqrt(c), (s.cw || 0.4 * s.H) / s.H, s.hc ? s.hc / s.H : 0.4],
           Q: [over ? 0.62 : 0, 5.6 * part(u), 0, 5.6],
           zoom: 1.14,
           seed: s.seed,
@@ -48,33 +68,66 @@ export const GROUPS = [
   },
   {
     id: 'animal',
-    n: 'animals',
-    count: `${A.length} living animals`,
-    ...set(A.length, i => [block(A[i].M), A[i].f]),
+    n: 'mammals',
+    count: `${A.length} mammals running hard ≈, by weight`,
+    ticks: [
+      [block(0.1), '100 g'],
+      [block(10), '10 kg'],
+      [block(1000), '1 t'],
+    ],
+    ...set(A.length, i => [block(A[i].M), (HARD * A[i].f) / straight(A[i].M)]),
     s: i => A[i],
     is: (i, z) => heavy(A[i].M * z ** 3),
-    ends: 'crushed',
-    wide: A.map(s => [block(s.M), s.D]),
-    draw: (i, u, over) => ({
-      k: 'bone2',
-      s: { P: [A[i].F, (A[i].D * 1000) / A[i].Lf, 0, 0], Q: [1, (1.6 * part(u) - 0.55) / 1.05, over ? 1 : 0, 0], zoom: 1.1 },
-    }),
+    ends: 'breaks a leg',
+    over: 'its leg breaks when it runs',
+    pay: (c, i) => (c > 0.98 * GROUPS[1].most(i) ? 'legs as straight as they go' : `straighter: muscles pull ${more(c)} less`),
+    most: i => 1 / straight(A[i].M),
+    back: [
+      ['straighter legs', 3 * LEG],
+      ['', () => mid300.map(s => [block(s.M), s.D])],
+    ],
+    draw(i, u, over, c) {
+      const s = A[i];
+      return {
+        k: 'limb',
+        s: {
+          P: [Math.min(1, -lg(Math.min(1, straight(s.M) * c)) / 0.9), (s.D * 1000) / s.Lf, s.F, 0],
+          Q: [0, 0, over ? 1 : 0, 0],
+          zoom: 0.62 + 0.42 * part(u),
+        },
+      };
+    },
   },
   {
     id: 'bird',
     n: 'birds',
-    count: `${B.length.toLocaleString('en-US')} birds that fly`,
+    count: `${B.length.toLocaleString('en-US')} birds that fly, by weight`,
+    ticks: [
+      [block(0.01), '10 g'],
+      [block(1), '1 kg'],
+      [block(100), '100 kg'],
+    ],
     ...set(B.length, i => [block(B[i].M), (B[i].v / VFLY) ** 2]),
     s: i => B[i],
     is: (i, z) => heavy(B[i].M * z ** 3),
     ends: 'drops',
-    // only those whose span was measured, with nothing filled in
-    wide: B.filter(s => s.src === 0 && !s.inf).map(s => [block(s.M), Math.sqrt(s.S)]),
-    draw: (i, u, over) => wings(B[i], { zoom: 1.1 * part(u), pitch: over ? 0.75 : 0, lift: over ? 0.55 : 0.14, cam: [-0.95, 0.5, 11] }),
+    over: 'it cannot stay up',
+    pay: c => `wings ${more(Math.sqrt(c))} wider`,
+    most: () => 1e4,
     known: i => B[i].src === 0, // its span was measured
+    // only those whose span was measured, with nothing filled in
+    back: [['wider wings', () => B.filter(s => s.src === 0 && !s.inf).map(s => [block(s.M), Math.sqrt(s.S)])]],
+    draw(i, u, over, c) {
+      const s = B[i],
+        k = Math.sqrt(c),
+        o = { pitch: over ? 0.75 : 0, lift: over ? 0.55 : 0.14, cam: [-0.95, 0.5, 11] },
+        w = wings({ ...s, WS: s.WS * k, WL: s.WL * k, S1: s.S1 * k }, o);
+      w.s.zoom = (1.1 * part(u) * wings(s, o).q) / w.q;
+      return { k: w.k, s: w.s };
+    },
   },
 ];
-// how many times wider it is, when it is ten times bigger: the middle of the two usual ways to fit a line
+// how width grows with size: the two usual ways to fit a line
 export const fits = L => {
   const n = L.length,
     x = L.map(a => lg(a[0])),
@@ -93,15 +146,37 @@ export const fits = L => {
   return [xy / xx, Math.sqrt(yy / xx)];
 };
 for (const g of GROUPS) {
-  g.fit = fits(g.wide);
-  g.ten = 10 ** ((g.fit[0] + g.fit[1]) / 2);
+  // the part of the climb that real ones take back: strength grows as width², and a copy's width grows as its size
+  g.back = g.back.map(([n, f]) => {
+    if (typeof f === 'number') return { n, v: f };
+    const fit = fits(f());
+    return { n, fit, v: fit[0] + fit[1] - 2 };
+  });
+  // the middle one among real lives of about this size; past the biggest, there is none
+  const I = [...g.X.keys()].sort((a, b) => g.X[a] - g.X[b]),
+    X = I.map(i => g.X[i]);
+  g.max = X.at(-1);
+  g.real = x => {
+    x = Math.min(x, g.max);
+    let a = 0,
+      b = X.length;
+    while (a < b) {
+      const m = (a + b) >> 1;
+      if (X[m] < x) a = m + 1;
+      else b = m;
+    }
+    let p = a,
+      q = a;
+    while (p > 0 && (X[p - 1] > x / 1.2 || a - p < 4)) p--;
+    while (q < X.length && (X[q] < x * 1.2 || q - a < 4)) q++;
+    return middleOf(I.slice(p, q).map(i => g.U[i]));
+  };
 }
 // the one to start with, by rule: nearest to the middle of those known best, with a common name
-const mid = v => Float64Array.from(v, lg).sort()[v.length >> 1];
 export const middle = g => {
   const I = [...g.X.keys()].filter(i => !g.known || g.known(i)),
-    a = mid(I.map(i => g.X[i])),
-    b = mid(I.map(i => g.U[i]));
+    a = lg(middleOf(I.map(i => g.X[i]))),
+    b = lg(middleOf(I.map(i => g.U[i])));
   let k = 0,
     m = 1e9;
   for (const i of I) {

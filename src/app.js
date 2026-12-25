@@ -28,7 +28,7 @@ import {
   near as alike,
   VFLY,
 } from './laws/birds.js';
-import { GROUPS, SAFE, middle } from './laws/bigger.js';
+import { GROUPS, WALKERS, middle } from './laws/bigger.js';
 /* global REPO: the address of the project, from package.json */
 const $ = s => document.querySelector(s),
   cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)),
@@ -913,6 +913,10 @@ function proofsPage() {
       ['num_Birds', '11,009 birds: the slowest speed, and the size that is too heavy, worked out again from weight and wing.'],
       ['copy_costs', 'A copy z times bigger uses z times more of its limit, whether it is a tree, a leg or a wing.'],
       ['stays_safe', 'It stays exactly as safe only if its width, squared, grows like its size, cubed.'],
+      [
+        'pays_back',
+        'If a change of shape makes it c times stronger, it uses z ÷ c times as much. It is as safe as before only when c is z.',
+      ],
       ['ten_times', 'So at ten times the size, 31 times as wide is not enough, and 32 is more than enough.'],
       ['join_any', 'Cut any two sound chains anywhere, put a law that fits between them, and the result is sound.'],
       ['every_value_fits', 'If the two ends of a range fit, every value in between fits.'],
@@ -1099,6 +1103,10 @@ const turn = t => {
 };
 document.addEventListener('input', e => {
   if (e.target.id === 'zb') grow(trio.top() ** (e.target.value / 1000), 1);
+  if (e.target.id === 'zc') {
+    trio.t = e.target.value / 1000;
+    grow(trio.z, 1);
+  }
   if (e.target.id === 'zr') {
     z = 10 ** ((e.target.value / 1000) * 3);
     if (z < 1.02) z = 1;
@@ -1131,7 +1139,7 @@ addEventListener('pointerdown', e => {
   if (e.button || e.target.closest('a,button:not(#seam),input,label,#low,pre')) return;
   const s = e.target === knob || (near(e) && !(L.ax && e.target.closest('.ws')));
   const mk = view.big && trio.at.findIndex(a => Math.hypot(a[0] - e.clientX, a[1] - e.clientY) < (e.pointerType === 'mouse' ? 16 : 26));
-  if (view.big && mk >= 0) g = { b: mk, o: trio.at[mk][0] - e.clientX };
+  if (view.big && mk >= 0) g = { b: mk, o: trio.at[mk][0] - e.clientX, v: trio.at[mk][1] - e.clientY };
   else if (s) g = { s: 1, o: seam * (L.ax ? H : W) - (L.ax ? e.clientY : e.clientX) };
   else if (inside(e)) {
     const q = knobOf(C, step);
@@ -1147,11 +1155,8 @@ addEventListener('pointermove', e => {
   }
   if (e.pointerId !== g.id) return;
   if (g.b != null) {
-    const q = GROUPS[g.b],
-      x = q.X[trio.on[g.b]],
-      d = trio.sx(10) - trio.sx(1);
     g.m = 1;
-    grow(10 ** ((e.clientX + g.o - trio.sx(x)) / d), 1);
+    pull(g.b, e.clientX + g.o, e.clientY + g.v);
   } else if (g.s) {
     const [a, b] = lim();
     seam = seamT = cl(((L.ax ? e.clientY : e.clientX) + g.o) / (L.ax ? H : W), a, b);
@@ -1708,98 +1713,123 @@ const mini2 = (e, f, pen, fast) => {
   e.height = m.c.height;
   e.getContext('2d').drawImage(m.c, 0, 0);
 };
-const zText = z => (z < 1.05 ? 'as it is' : (z < 9.95 ? z.toFixed(1) : (+z.toPrecision(2)).toLocaleString('en-US')) + ' times bigger');
+const zText = z => (z < 1.05 ? 'as they are' : (z < 9.95 ? z.toFixed(1) : Math.round(z).toLocaleString('en-US')) + ' times bigger');
 function biggerPage() {
   C = null;
   const h = 'What happens when it gets bigger?';
   document.title = h;
-  const pad = ph ? { l: 14, r: 12, t: H * 0.2, b: H * 0.47 } : { l: W * 0.045, r: W * 0.03, t: H * 0.115, b: Math.max(H * 0.225, 186) },
-    [sx, sy] = grid([0.009, ph ? 150 : 200], [1.5e-6, 1.6], pad),
-    at = ph ? 0.82 : 0.603,
+  const pad = ph ? { l: 12, r: 8, t: H * 0.182, b: H * 0.533 } : { l: W * 0.035, r: W * 0.025, t: H * 0.125, b: Math.max(H * 0.242, 204) },
+    // three places side by side, on one scale: a step to the right is the same growth everywhere
+    span = [
+      [0.009, 62],
+      [0.026, 2.3],
+      [0.011, 0.62],
+    ],
+    gap = ph ? 0.2 : 0.3,
+    dec = span.map(([a, b]) => Math.log10(b / a)),
+    one = (W - pad.l - pad.r) / (dec[0] + dec[1] + dec[2] + 2 * gap),
+    left = [0, 1, 2].map(j => pad.l + one * (dec.slice(0, j).reduce((a, b) => a + b, 0) + gap * j)),
+    sx = (j, x) => left[j] + one * Math.log10(x / span[j][0]),
+    [, sy] = grid([1, 10], [8e-6, 6], pad),
+    floor = H - pad.b,
+    at = ph ? 0.82 : (left[1] - (gap * one) / 2) / W,
     n = GROUPS.reduce((a, g) => a + g.X.length, 0),
-    px = new Float32Array(n * 2),
-    from = [];
+    px = new Float32Array((n + WALKERS.length) * 2),
+    from = [],
+    put = (k, j, x, u) => {
+      px[k * 2] = sx(j, x);
+      px[k * 2 + 1] = cl(sy(u), pad.t, floor);
+    };
   let k = 0;
-  for (const g of GROUPS) {
+  GROUPS.forEach((g, j) => {
     from.push(k);
-    for (let i = 0; i < g.X.length; i++, k++) {
-      px[k * 2] = sx(g.X[i]);
-      px[k * 2 + 1] = Math.min(sy(g.U[i]), H - pad.b);
-    }
-  }
+    for (let i = 0; i < g.X.length; i++) put(k++, j, g.X[i], g.U[i]);
+  });
+  for (const w of WALKERS) put(k++, 2, w.x, w.u);
   const which = i => (i < from[1] ? 0 : i < from[2] ? 1 : 2),
     f1 = x => x.toFixed(1),
-    c = ph ? Math.min(W * 0.25, H * 0.125) : Math.min(H * 0.17, W * 0.115),
-    cw = ph ? (W - 24) / 3 : (W * 0.555) / 3,
-    cx = j => (ph ? 12 + cw * (j + 0.5) : W * 0.415 + cw * (j + 0.5)),
-    cy = ph ? H * 0.563 : H - pad.b - c - (H < 780 ? 72 : 84),
-    end = W - pad.r;
-  const rows = [
-      [0.1, 'room for 10 times bigger', '×10'],
-      [0.01, '100 times', '×100'],
-      [0.001, '1,000 times', '×1,000'],
-      [0.0001, '10,000 times', '×10,000'],
+    wide = j => one * dec[j],
+    txt = ph ? 0 : H < 780 ? 78 : 92,
+    c = [0, 1, 2].map(j => (ph ? Math.min(W * 0.22, H * 0.115) : j ? Math.min(H * 0.235, wide(j) * 0.82) : H * 0.175)),
+    cw = [0, 1, 2].map(j => (ph ? (W - 20) / 3 : j ? wide(j) + gap * one * 0.8 : 250)),
+    cx = [0, 1, 2].map(j => (ph ? 10 + cw[j] * (j + 0.5) : j ? left[j] + wide(j) / 2 : Math.min(sx(0, 8), left[0] + wide(0) - 118))),
+    end = W - pad.r,
+    text = (x, y, t, k = '', a = '') => `<text class="${k}" x="${f1(x)}" y="${f1(y)}"${a ? ` text-anchor="${a}"` : ''}>${t}</text>`,
+    rows = [
+      [0.1, 'room for 10 times bigger', '10×'],
+      [0.01, '100 times', '100×'],
+      [0.001, '1,000 times', '1,000×'],
     ],
-    svg = `<svg class="plot grow" width="${W}" height="${H}" aria-hidden="true">${rows.map(([u, a, b]) => `<path class="tk" d="M${f1(pad.l)} ${f1(sy(u))}H${f1(u < 0.0003 && !ph ? cx(0) - cw / 2 : end)}"/>${u < 0.0003 && !ph ? '' : `<text class="tt" x="${f1(end)}" y="${f1(sy(u) - 5)}" text-anchor="end">${ph ? b : a}</text>`}`).join('')}<path class="cv" d="M${f1(pad.l)} ${f1(sy(1))}H${f1(end)}"/><text x="${f1(pad.l)}" y="${f1(sy(1) - 9)}">${ph ? 'At this line it breaks' : 'At this line a tree falls, a leg bone is crushed, a bird cannot stay up'}</text>${
-      ph ? '' : `<text class="tt" x="${f1(end)}" y="${f1(sy(1) + 20)}" text-anchor="end">no room left</text>`
-    }${[
-      [0.01, '1 cm'],
-      [0.1, '10 cm'],
-      [1, '1 m'],
-      [10, '10 m'],
-    ]
+    svg = `<svg class="plot grow" width="${W}" height="${H}" aria-hidden="true">${rows
       .map(
-        ([x, t]) =>
-          `<path class="tk" d="M${f1(sx(x))} ${f1(H - pad.b)}v7"/><text class="tt" x="${f1(sx(x))}" y="${f1(H - pad.b + (ph ? 19 : 23))}" text-anchor="middle">${t}</text>`,
+        ([u, a, b], q) =>
+          `<path class="tk" d="M${f1(left[0])} ${f1(sy(u))}H${f1(q ? left[0] + wide(0) * (q > 1 ? 0.55 : 1) : end)}"/>${text(left[0], sy(u) - 5, ph ? b : a, 'tt')}`,
       )
-      .join('')}${[
-      [2, 0.0105, ph ? 0.3 : 0.24],
-      [1, 0.0102, 0.0011],
-      [0, 0.075, 0.000009],
-    ]
-      .map(([j, x, u]) => `<text x="${f1(sx(x))}" y="${f1(sy(u))}">${ph ? cap(GROUPS[j].n) : GROUPS[j].count}</text>`)
       .join(
         '',
-      )}${ph ? '' : `<text class="tt" x="${f1(end)}" y="${f1(H - pad.b + 23)}" text-anchor="end">size: height, or a cube of water of its weight</text>`}<g class="go"></g></svg>`,
+      )}<path class="cv" d="M${f1(left[0])} ${f1(sy(1))}H${f1(end)}"/>${text(left[0], sy(1) - 9, ph ? 'At this line it breaks' : 'At this line a tree falls, a running leg breaks, a bird drops')}${GROUPS.map(
+      (g, j) =>
+        g.ticks
+          .filter((_, q) => !ph || (j ? q === 1 : q % 2 === 0))
+          .map(
+            ([x, t]) =>
+              `<path class="tk" d="M${f1(sx(j, x))} ${f1(floor)}v7"/>${text(sx(j, x), floor + (ph ? 19 : 23), t, 'tt', 'middle')}`,
+          )
+          .join('') + (ph ? '' : text(left[j] + (j ? 0 : 0), j ? sy(j > 1 ? 0.021 : 0.075) : sy(1) + 24, g.count, 'gt')),
+    ).join(
+      '',
+    )}${text(ph ? end : left[2] + wide(2), pad.t - 8, ph ? 'rings cannot fly' : `rings: ${WALKERS.length} birds that cannot fly`, 'gt', 'end')}<g class="go"></g></svg>`,
     card = pen =>
       GROUPS.map(
         (g, j) =>
-          `<a class="life3" data-j="${j}" style="left:${f1(cx(j) - cw / 2)}px;top:${f1(cy)}px;width:${f1(cw)}px"><canvas data-p="${pen}" style="width:${f1(c)}px;height:${f1(c)}px"></canvas><b></b><span></span><i></i></a>`,
+          `<a class="life3" data-j="${j}" style="left:${f1(cx[j] - cw[j] / 2)}px;top:${f1(ph ? H * 0.497 : floor - c[j] - txt)}px;width:${f1(cw[j])}px"><canvas data-p="${pen}" style="width:${f1(c[j])}px;height:${f1(c[j])}px"></canvas><b></b><span></span><i></i></a>`,
       ).join(''),
-    bars = [['a plain copy', 10, ''], ...[1, 2, 0].map(j => [GROUPS[j].n, GROUPS[j].ten, ' ≈']), ['to stay as safe', SAFE, '']];
+    ref = (t, d) => `<a class="ln" href="https://doi.org/${d}" target="_blank" rel="noopener">${t}</a>`;
   ink.innerHTML =
     (ph ? crumbs(['The book', '#']) : crumbs(['The book', '#'], [h])) +
     '<canvas class="dots"></canvas>' +
     svg +
     card(1) +
-    `<div class="hv" aria-live="polite"></div><div class="lw-l"><h1>${h}</h1><p>${ph ? 'Weight outgrows strength: a copy climbs to the line. Size: height, or the side of a cube of water of its weight.' : `Twice as big, a copy weighs 8 times more on only 4 times the trunk, bone or wing.${W < 1280 ? '' : ' Every copy climbs to the line.'}`}</p></div>` +
-    `<div class="tug">${range('zb', 0, 'Make them bigger', 'as they are')}</div>`;
+    `<div class="hv" aria-live="polite"></div><div class="lw-l"><h1>${h}</h1><p>${W < 1280 ? 'Twice as big is 8 times the weight on 4 times the strength. Pull a dot right to grow it, down to change its shape.' : 'Twice as big is 8 times the weight on 4 times the trunk, bone or wing: a copy climbs to the line. Pull a dot right to grow it. Pull it down to change its shape.'}</p></div>` +
+    `<div class="tug">${range('zb', 0, 'Make them bigger', '')}${range('zc', 0, 'Change their shape', '')}</div>`;
   blue.innerHTML =
     `<nav class="crumb r"><a href="#law/stand">Stand tall</a><i>/</i><a href="#law/carry">Carry weight</a><i>/</i><a href="#law/fly">Stay up</a></nav><canvas class="dots"></canvas>` +
     svg +
     card(2) +
-    `<div class="lw-r ten"><h3>Ten times bigger: how much wider?</h3><div>${bars.map(([t, v, e]) => `<p class="ho"><span>${t}</span><u style="width:${((v / SAFE) * 100).toFixed(1)}%"></u><b>${Math.round(v)}×${e}</b></p>`).join('')}</div><p class="sm">${ph ? '' : `${W < 1280 ? '' : 'Real animals follow a copy’s line: big ones are hardly thicker. Tall trees level off, with room for 5 to 9 times. '}Bones only stand here; <a class="ln" href="https://doi.org/10.1126/science.2251499" target="_blank" rel="noopener">running hard</a> takes a quarter to half of their strength ≈. <a class="ln" href="#proofs">✓ Proved</a>${W < 1280 ? '' : ': a copy z times bigger uses z times more'}.`}</p></div>`;
+    `<div class="lw-r ten"><h3>How much of the climb do real ones take back?</h3><div>${[1, 0, 2]
+      .map(j => {
+        const g = GROUPS[j];
+        return `<p class="ho"><span>${cap(g.n)}</span><u>${g.back.map(b => `<s style="width:${f1(b.v * 100)}%">${b.v > 0.4 ? b.n : ''}</s>${b.v < 0.4 && b.n ? `<em>${b.n}</em>` : ''}`).join('')}</u><b>${Math.round(100 * g.back.reduce((a, b) => a + b.v, 0))}% ≈</b></p>`;
+      })
+      .join(
+        '',
+      )}</div><p class="sm">${ph ? '' : `${W < 1280 ? '' : 'At 100% it is as safe as before; the white bit is thicker bones. '}Past about 300 kg legs are straight, so ${ref('giants slow down', '10.1371/journal.pbio.2000473')}. Cats stay crouched at any size. <a class="ln" href="#proofs">✓ Proved</a>${W < 1280 ? '' : ': ten times bigger, it must be ten times stronger than a copy'}.`}</p></div>`;
   document.documentElement.style.setProperty('--lx', at * 100 + '%');
-  trio = { on: GROUPS.map(middle), z: 1, key: [], sx, sy, k0: from, t: 0 };
+  trio = { on: GROUPS.map(middle), z: 1, c: [1, 1, 1], t: 0, key: [], sx, sy, one };
   trio.top = () => Math.max(...trio.on.map((i, j) => 1 / GROUPS[j].U[i])) * 1.25;
+  // the other way round: which share is at this height
+  trio.share = y => 6 * (8e-6 / 6) ** ((y - pad.t) / (floor - pad.t));
   cloud = {
     at,
     px,
-    n,
+    n: n + WALKERS.length,
     kind: () => -1,
-    ring: null,
+    ring: i => i >= n,
     z: 2,
     on(i) {
-      const g = GROUPS[which(i)],
+      const w = i >= n && WALKERS[i - n].s,
+        g = GROUPS[which(i)],
         q = i - from[which(i)],
         e = $('#ink .hv');
       hov = { i, f: [], at: [] };
-      e.innerHTML = `<a>${esc(g.s(q).c)}</a><span>${esc(g.is(q, 1))}</span>`;
-      e.style.left = cl(px[i * 2] + 14, 18, W * seam - 220) + 'px';
+      e.innerHTML = w ? `<a>${esc(w.c)}</a><span>cannot fly</span>` : `<a>${esc(g.s(q).c)}</a><span>${esc(g.is(q, 1))}</span>`;
+      e.style.left = cl(px[i * 2] + 14, 18, W - 220) + 'px';
       e.style.top = px[i * 2 + 1] - 26 + 'px';
     },
     pick(i) {
+      if (i >= n) return;
       trio.on[which(i)] = i - from[which(i)];
+      trio.c[which(i)] = 1;
       $('#ink .hv').innerHTML = '';
       grow(trio.z);
     },
@@ -1817,46 +1847,60 @@ function biggerPage() {
   }
   grow(1);
 }
-// one pull for all three: each copy keeps its shape, moves along its own line, and stops at the limit
+// Pull one right and all three grow. t: how far they change as real ones do, from 0, a plain copy, to 1. Pulled by hand, each has its own c.
 function grow(z, quick) {
   const B = trio;
   B.z = z = cl(z, 1, B.top());
+  if (B.t != null) B.c = GROUPS.map((q, j) => cl((q.U[B.on[j]] * z) / q.real(q.X[B.on[j]] * z), 1, q.most(B.on[j])) ** B.t);
   let g = '';
+  B.now = [];
   B.at = GROUPS.map((q, j) => {
     const i = B.on[j],
       x = q.X[i],
       u = q.U[i],
       s = q.s(i),
-      over = z >= 1 / u,
-      m = Math.min(z, 1 / u),
-      a = [B.sx(x), B.sy(u)],
-      b = [B.sx(x * m), B.sy(u * m)],
-      e = [B.sx(x / u), B.sy(1)],
-      P2 = p => p.map(v => v.toFixed(1)).join(' ');
-    g += `<path class="hf" d="M${P2(a)}L${P2(e)}"/><path class="mv" d="M${P2(a)}L${P2(b)}"/><circle class="st" cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="4"/><circle class="hd${over ? ' ov' : ''}" cx="${b[0].toFixed(1)}" cy="${b[1].toFixed(1)}" r="${ph ? 7 : 9}"/>`;
-    document.querySelectorAll(`.life3[data-j="${j}"]`).forEach(c => {
-      c.href = `#${q.id}/${s.id}`;
-      c.classList.toggle('ov', over);
-      c.querySelector('b').textContent = s.c;
-      c.querySelector('span').textContent = q.is(i, m);
-      c.querySelector('i').textContent = `${q.ends} at ${zText(1 / u).replace(' bigger', '')} ≈`;
+      c = B.c[j],
+      over = z >= c / u,
+      m = Math.min(z, c / u),
+      P2 = (x, u) => B.sx(j, x).toFixed(1) + ' ' + B.sy(u).toFixed(1);
+    g += `<path class="hf" d="M${P2(x, u)}L${P2(x / u, 1)}"/>${c > 1.03 ? `<path class="dn" d="M${P2(x * m, Math.min(1, u * m))}L${P2(x * m, (u * m) / c)}"/>` : ''}<path class="mv" d="M${P2(x, u)}L${P2(x * m, (u * m) / c)}"/><circle class="st" cx="${B.sx(j, x).toFixed(1)}" cy="${B.sy(u).toFixed(1)}" r="4"/><circle class="hd${over ? ' ov' : ''}" cx="${B.sx(j, x * m).toFixed(1)}" cy="${B.sy((u * m) / c).toFixed(1)}" r="${ph ? 7 : 9}"/>`;
+    const none = x * m > 1.05 * q.max;
+    document.querySelectorAll(`.life3[data-j="${j}"]`).forEach(e => {
+      e.href = `#${q.id}/${s.id}`;
+      e.classList.toggle('ov', over);
+      e.querySelector('b').textContent = s.c;
+      e.querySelector('span').textContent = q.is(i, m);
+      e.querySelector('i').textContent =
+        (over ? q.over : c > 1.04 ? q.pay(c, i) : `${q.ends} at ${zText(c / u).replace(' bigger', '')} ≈`) +
+        (none && !ph ? '\nbigger than any measured here' : '');
     });
-    B.now = B.now || [];
-    B.now[j] = q.draw(i, u * m, over);
-    return b;
+    B.now[j] = q.draw(i, (u * m) / c, over, c);
+    return [B.sx(j, x * m), B.sy((u * m) / c)];
   });
   document.querySelectorAll('.grow .go').forEach(e => (e.innerHTML = g));
-  const r = $('#zb');
-  if (r) {
-    const t = Math.log(z) / Math.log(B.top());
+  const say = (id, t, w) => {
+    const r = $(id);
     if (document.activeElement !== r || !quick) r.value = Math.round(t * 1000);
-    r.setAttribute('aria-valuetext', zText(z));
-    r.nextElementSibling.textContent = zText(z);
-  }
+    r.setAttribute('aria-valuetext', w);
+    r.nextElementSibling.textContent = w;
+  };
+  say('#zb', Math.log(z) / Math.log(B.top()), zText(z));
+  say('#zc', B.t ?? 0.5, B.t == null ? 'your way' : B.t < 0.02 ? 'plain copies' : B.t > 0.98 ? 'as real ones do' : 'part of the way');
   cancelAnimationFrame(B.raf);
   clearTimeout(B.fine);
   B.raf = requestAnimationFrame(() => pens(quick));
   if (quick) B.fine = setTimeout(() => pens(0), 200);
+}
+// a dot follows the hand; it cannot go above its copy's line, or below what its shape can do
+function pull(j, x, y) {
+  const B = trio,
+    q = GROUPS[j],
+    i = B.on[j],
+    z = cl(10 ** ((x - B.sx(j, q.X[i])) / B.one), 1, B.top());
+  B.t = null;
+  B.c[j] = cl((q.U[i] * z) / B.share(y), 1, q.most(i));
+  if (B.c[j] < 1.06) B.c[j] = 1;
+  grow(z, 1);
 }
 function pens(fast) {
   if (!P || !view.big) return;
@@ -1981,6 +2025,7 @@ window.__b = {
     return trio;
   },
   grow,
+  pull,
   pens,
   get cloud() {
     return cloud;
