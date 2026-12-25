@@ -10,6 +10,8 @@ The people below did the measuring. Every page of the book also names the papers
 | Birds: English names | [AviList](https://www.avilist.org) v2025b | CC BY 4.0 |
 | Animals and dinosaurs: leg bones and weights (`src/data/bones.json`) | Campione & Evans [2012](https://doi.org/10.1186/1741-7007-10-60) and [2020](https://doi.org/10.1111/brv.12638), from the R package [MASSTIMATE](https://cran.r-project.org/package=MASSTIMATE) | the package is GPL (2 or later) |
 
+**The page as a whole:** `src/data/bones.json` comes from tables under the GPL, and the built page carries it. So the code on its own is under the MIT licence, and the built page, with that file inside, is under the GPL, version 3. Its whole source is here.
+
 **What was changed:** units made the same, kinds without a full name left out, missing spans worked out from the wing and marked ≈, 41 birds marked as odd because their weight does not fit the rest of them, and which birds cannot fly marked by hand. The scripts are in `data/make/`.
 
 The idea of chaining mechanisms and checking the joins in Lean came from [FormalGen](https://arxiv.org/abs/2611.41809), Marom & Buehler 2026. None of its code or data is here.

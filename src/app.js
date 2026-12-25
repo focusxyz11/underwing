@@ -27,6 +27,7 @@ import {
   near as alike,
   VFLY,
 } from './laws/birds.js';
+/* global REPO: the address of the project, from package.json */
 const $ = s => document.querySelector(s),
   cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)),
   mix = (a, b, t) => a + (b - a) * t,
@@ -504,7 +505,7 @@ function workPage(o) {
   pumps = new Set(C.d.keys());
   ink.innerHTML =
     crumbs(...o.crumb) + `<section class="wl${C.j ? ' two' : ''}">${o.left}</section><div class="sc"><i></i><span></span></div>`;
-  blue.innerHTML = `<nav class="crumb r"><a href="${o.next[1]}">${esc(o.next[0])}</a></nav><section class="ws${C.j ? ' two' : ''}"><div id="chain">${chainHtml()}</div><div id="low"></div><div id="tools">${C.j ? '' : Object.keys(GROW[C.kd]).length ? range('zr', Math.log10(z) / 3, 'Make it bigger', '') + '<p class="sm" id="zt" aria-live="polite"></p>' : `<p class="sm">${esc(NOTE[C.kd] || '')}</p>`}<button id="rs" hidden>Put it back as it was</button></div>${o.foot || ''}</section>`;
+  blue.innerHTML = `<nav class="crumb r"><a href="${o.next[1]}">${esc(o.next[0])}</a></nav><section class="ws${C.j ? ' two' : ''}"><div id="chain">${chainHtml()}</div><div id="low"></div><div id="tools">${C.j ? '' : Object.keys(GROW[C.kd]).length ? range('zr', Math.log10(z) / 3, 'Make it bigger', '') + '<p class="sm" id="zt" aria-live="polite"></p>' : `<p class="sm">${esc(NOTE[C.kd] || '')}</p>`}<button id="rs" hidden>Put it back as it was</button></div>${o.foot || ''}<p class="rv"><a class="ln" href="${REPO}/issues/new?template=wrong.yml&title=${encodeURIComponent(document.title + ': ')}&where=${encodeURIComponent(location.hash)}" target="_blank" rel="noopener">Something wrong on this page?</a></p></section>`;
   lowHtml();
   rows();
 }

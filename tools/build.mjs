@@ -2,8 +2,18 @@
 import { build } from 'esbuild';
 import { cpSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 const one = async (f, o = {}) =>
-  (await build({ entryPoints: [f], bundle: true, minify: true, write: false, logLevel: 'error', external: ['*.webp'], ...o }))
-    .outputFiles[0].text;
+  (
+    await build({
+      entryPoints: [f],
+      bundle: true,
+      minify: true,
+      write: false,
+      logLevel: 'error',
+      external: ['*.webp'],
+      define: { REPO: JSON.stringify('https://github.com/' + JSON.parse(readFileSync('package.json')).repository.replace('github:', '')) },
+      ...o,
+    })
+  ).outputFiles[0].text;
 const js = (await one('src/app.js', { format: 'iife' })).replaceAll('</script', '<\\/script'),
   css = await one('src/page.css');
 rmSync('dist', { recursive: true, force: true });

@@ -40,4 +40,4 @@ After a change to a law, a proof or one of the first 66 lives, `npm run make` wo
 
 Where everything lives is in [CLAUDE.md](CLAUDE.md), for people as well as for Claude. Whose measurements these are is in [CREDITS.md](CREDITS.md).
 
-The code is under the MIT licence. The data keep their own.
+The code is under the MIT licence. The data keep their own terms, and so does the built page: see [CREDITS.md](CREDITS.md).

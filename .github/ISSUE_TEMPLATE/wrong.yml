@@ -2,6 +2,7 @@ name: Something is wrong
 description: A number, a law, a paper or a drawing
 body:
   - type: input
+    id: where
     attributes: { label: "Which page?", description: "Copy its address, such as #bird/gavia-immer" }
     validations: { required: true }
   - type: textarea

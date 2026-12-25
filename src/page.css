@@ -1604,3 +1604,10 @@ input::-moz-range-thumb {
   flex-direction: column;
   gap: 3px;
 }
+
+/* a word to the makers, on every page */
+.rv {
+  margin-top: 16px;
+  font-size: 16px;
+  opacity: 0.85;
+}

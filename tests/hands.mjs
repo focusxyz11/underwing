@@ -52,6 +52,7 @@ await q.mouse.move(b.x + b.width * 0.8, b.y + 60, { steps: 3 });
 await q.mouse.up();
 await W(300);
 ok('the curve can be pulled', await q.isVisible('#rs'));
+ok('it can be reported, with its address', (await q.getAttribute('.rv a', 'href')).includes('where=%23life%2Fmovers%2Fcone'));
 await q.click('.gv a >> nth=1');
 await W(4000);
 ok('it hands on to another life', (await J(() => __b.view().v)) === 'join', await T('.wl h1'));

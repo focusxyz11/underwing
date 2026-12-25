@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "description": "Living things that share one law, each drawn from its own measurements, with every handle to pull and the reasoning checked by Lean.",
+  "repository": "github:focusxyz11/same-trick-many-lives",
   "scripts": {
     "build": "node tools/build.mjs",
     "start": "node tools/build.mjs && node tools/serve.mjs",
