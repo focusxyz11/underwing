@@ -255,6 +255,108 @@ theorem twice_speed_four_pull (k u : Rat) : k*((2*u)*(2*u)) = 4*(k*(u*u)) := by 
 /-- brick walls: thinner plates of the same length hold more, until they snap (glue g, overlap L, thickness h) -/
 theorem thin_bricks_strong (g L h₁ h₂ s₁ s₂ : Rat) (h1 : s₁*h₁ = g*L) (h2 : s₂*h₂ = g*L) (hh : h₁ = 2*h₂) (h0 : h₂ ≠ 0) : s₂ = 2*s₁ := by grind
 
+/-! ## How the plain steps behave. Each says only what follows from the law as it is written. -/
+/-- twice as much in, exactly twice as much out -/
+theorem twice (k x : Rat) : k*(2*x) = 2*(k*x) := by grind
+/-- half as much below the line, exactly twice as much out -/
+theorem half_below (a b : Rat) : a/(b/2) = 2*(a/b) := by grind
+/-- twice as much below the line, exactly half as much out -/
+theorem twice_below (a b : Rat) : a/(2*b) = (a/b)/2 := by grind
+/-- what is added is never less than nothing, so the sum is never less than the rest -/
+theorem only_adds (a x : Rat) (hx : 0 ≤ x) : a ≤ a + x := by grind
+/-- grow twice in every direction: areas grow 4 times and weights 8, so what an area holds is worth half as much -/
+theorem twice_as_big (F W : Rat) : (4*F)/(8*W) = (F/W)/2 := by grind
+/-- and each bit of an area carries twice as much -/
+theorem twice_as_big_presses (W S : Rat) : (8*W)/(4*S) = 2*(W/S) := by grind
+/-- layers: o is one step as light feels it, c the cosine of the angle inside -/
+theorem side_is_bluer (o c : Rat) (ho : 0 ≤ o) (hc : c ≤ 1) : 2*(o*c) ≤ 2*o := by
+  have := mul_nn ho (show 0 ≤ 1-c by grind); grind
+/-- glare: whatever bends light at least as much as air (n ≥ 1) only lengthens the wave it can fool -/
+theorem never_shorter (s n : Rat) (hs : 0 ≤ s) (hn : 1 ≤ n) : s ≤ s*n := by
+  have := mul_nn hs (show 0 ≤ n-1 by grind); grind
+/-- glare: s is the sine of φ. A sine is never more than its angle, so its square is not either;
+    q is the share (sin φ ÷ φ)² -/
+theorem bumps_never_brighten (R s φ q : Rat) (hR : 0 ≤ R) (hφ : 0 < φ*φ) (hs : s*s ≤ φ*φ) (hq : q*(φ*φ) = s*s) : R*q ≤ R := by
+  have q1 : q ≤ 1 := by
+    rcases Rat.le_total (a := q) (b := 1) with h | h
+    · exact h
+    · have h1 := mul_nn (show 0 ≤ q-1 by grind) (Rat.le_of_lt hφ)
+      have h2 : (q-1)*(φ*φ) = 0 := by grind
+      rcases Rat.mul_eq_zero.mp h2 with h3 | h3 <;> grind
+  have := mul_nn hR (show 0 ≤ 1-q by grind); grind
+/-- twist: at each point the crack is L = √(1 + y²) times as long as a straight one -/
+theorem twist_never_shortens (L y : Rat) (hL : 0 ≤ L) (h : L*L = 1 + y*y) : 1 ≤ L := by
+  rcases Rat.le_total (a := 1) (b := L) with h1 | h1
+  · exact h1
+  · have h2 := mul_nn hL (show 0 ≤ 1-L by grind); have := sq_nn y; grind
+/-- drop: tops half as wide, just as far apart, touch a quarter as much -/
+theorem half_tops_quarter (k t s : Rat) : k*(((t/2)/s)*((t/2)/s)) = (k*((t/s)*(t/s)))/4 := by grind
+/-- drop: twice as wide, its edge grips 2 times as much and it weighs 8 times as much -/
+theorem big_drops_roll (g w : Rat) : (2*g)/(8*w) = (g/w)/4 := by grind
+/-- shark: the layer d is ν ÷ u. A faster stream u' can only leave a thinner one -/
+theorem faster_thinner (ν u u' d d' : Rat) (hu : 0 < u) (h : u ≤ u') (hd : 0 ≤ d') (h1 : d*u = ν) (h2 : d'*u' = ν) : d' ≤ d := by
+  have h3 := mul_nn hd (show 0 ≤ u'-u by grind)
+  rcases Rat.le_total (a := d') (b := d) with h4 | h4
+  · exact h4
+  · have h5 := mul_nn (show 0 ≤ d'-d by grind) (Rat.le_of_lt hu)
+    have h6 : (d'-d)*u = 0 := by grind
+    rcases Rat.mul_eq_zero.mp h6 with h7 | h7 <;> grind
+/-- cone: k is the bend, c the cosine at the tip, y how far the tip moves. A strip bent by k lies on a circle 2/k wide -/
+theorem tip_in_circle (k c y : Rat) (hk : 0 < k) (hc : -1 ≤ c) (h : y*k = 1 - c) : y ≤ 2/k := by
+  have e : (2/k)*k = 2 := by grind
+  rcases Rat.le_total (a := y) (b := 2/k) with h1 | h1
+  · exact h1
+  · have h2 := mul_nn (show 0 ≤ y - 2/k by grind) (Rat.le_of_lt hk)
+    have h3 : (y - 2/k)*k = 0 := by grind
+    rcases Rat.mul_eq_zero.mp h3 with h4 | h4 <;> grind
+/-- cone: s and c are the sine and cosine of the lean, and s c is ½ sin 2φ. No lean turns it more than half of b, and only 45° (s = c) does that -/
+theorem best_lean (b s c : Rat) (hb : 0 < b) (h : s*s + c*c = 1) : b*(s*c) ≤ b/2 ∧ (b*(s*c) = b/2 → s = c) := by
+  have h1 := mul_nn (Rat.le_of_lt hb) (sq_nn (s-c))
+  have e : b*((s-c)*(s-c)) = b - 2*(b*(s*c)) := by grind
+  refine ⟨by grind, fun h2 => ?_⟩
+  have h3 : b*((s-c)*(s-c)) = 0 := by grind
+  rcases Rat.mul_eq_zero.mp h3 with h4 | h4
+  · grind
+  · rcases Rat.mul_eq_zero.mp h4 with h5 | h5 <;> grind
+/-- cells: the two crowds push one after the other (a and b are the logarithms of their ratios) -/
+theorem pushes_add (k a b : Rat) : k*(a + b) = k*a + k*b := by grind
+/-- wings: fall half as fast through the same height and wind -/
+theorem slow_is_far (H v W : Rat) : (H/(v/2))*W = 2*((H/v)*W) := by grind
+theorem pow_split (g : Rat) (N n : Nat) : g^(N+n) = g^N * g^n := by
+  induction n with
+  | zero => simp [Rat.pow_zero]
+  | succ n ih => rw [Nat.add_succ, Rat.pow_succ, ih, Rat.pow_succ]; grind
+/-- vessels: g is what one split adds. If n splits double the width, then n more always double it again -/
+theorem n_splits_double (r g : Rat) (n N : Nat) (h : g^n = 2) : r*g^(N+n) = 2*(r*g^N) := by
+  rw [pow_split, h]; grind
+/-- vessels: a pipe L of its own radii long. Half as wide is then also half as long -/
+theorem half_pipe_eight (k L r : Rat) (h : r ≠ 0) : k*(L*(r/2))/((r/2)*(r/2)*(r/2)*(r/2)) = 8*(k*(L*r)/(r*r*r*r)) := by grind
+/-- vessels: the push k Q grows with the flow Q, so the power k Q × Q grows twice over -/
+theorem twice_flow_four_power (k Q : Rat) : (k*(2*Q))*(2*Q) = 4*((k*Q)*Q) := by grind
+/-- bamboo: c is the cosine of the lean. Leaning chains can only make the fibre softer -/
+theorem lean_softens (E c : Rat) (hE : 0 ≤ E) (hc : c*c ≤ 1) : E*((c*c)*(c*c)) ≤ E := by
+  have h1 := mul_nn (sq_nn c) (show 0 ≤ 1 - c*c by grind)
+  have := mul_nn hE (show 0 ≤ 1 - (c*c)*(c*c) by grind); grind
+/-- bamboo: twice as long, it sags eight times as far -/
+theorem twice_long_eight_sag (F l E : Rat) : F*((2*l)*(2*l)*(2*l))/(3*E) = 8*(F*(l*l*l)/(3*E)) := by grind
+/-- bone: R is the cube of its radius and h the share taken out (q⁴); s is what a solid one would need -/
+theorem hollow_is_wider (R h s : Rat) (hR : 0 ≤ R) (hh : 0 ≤ h) (e : R*(1-h) = s) : s ≤ R := by
+  have := mul_nn hR hh; grind
+/-- bone: a wall eight times as strong lets it be half as wide for the same load (R cubed × strength stays) -/
+theorem eight_strong_half_wide (R s : Rat) : ((R/2)*(R/2)*(R/2))*(8*s) = (R*R*R)*s := by grind
+/-- brick walls: twice the overlap o costs four times the work -/
+theorem twice_overlap_four_work (k o h : Rat) : k*((2*o)*(2*o))/h = 4*(k*(o*o)/h) := by grind
+/-- brick walls: put the two laws before into this one (strength g o ÷ h, work g o² ÷ 2h, N rows) and the overlap o is gone -/
+theorem overlap_drops_out (E N g o h : Rat) (hg : g ≠ 0) (ho : o ≠ 0) (hh : h ≠ 0) :
+    E*(N*(g*(o*o)/(2*h)))/((g*o/h)*(g*o/h)) = E*(N*h)/(2*g) := by grind
+/-- join: w is the wall in bores, x the share it dries by -/
+theorem dry_only_opens (b w x : Rat) (hb : 0 ≤ b) (hw : 0 ≤ w) (hx : 0 ≤ x) : b ≤ b*(1 + w*x) := by
+  have := mul_nn hb (mul_nn hw hx); grind
+/-- join: half the pull on an arm twice as long bends it just as much -/
+theorem half_pull_long_arm (F a : Rat) : (F/2)*(2*a) = F*a := by grind
+/-- join: it stops at a limit L, so it is never more than what bends it -/
+theorem never_past (x L : Rat) : min x L ≤ x ∧ min x L ≤ L := by grind
+
 end
 #print axioms bend_limit
 #print axioms units_cells

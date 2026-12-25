@@ -210,8 +210,8 @@ export function treeChain(s) {
       {
         eq: 'E ÷ (ρ g)',
         w: 'stiff and light is what counts',
-        lean: 'units_tree',
-        proves: 'A stiffness over a weight for each bit of room is a length. The units carry.',
+        lean: 'half_below',
+        proves: 'Wood just as stiff but half as heavy is worth exactly twice as much.',
         assume: 'That every tree here is made of the same typical green wood. Nobody measured the wood of these ones.',
         src: [McM],
         take: 'any solid wood',

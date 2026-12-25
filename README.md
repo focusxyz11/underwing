@@ -28,7 +28,7 @@
 
 ## What is proved, and what is not
 
-Lean checks the reasoning: what follows from a law, for any size, and the numbers of every tree, animal and bird, worked out again with nothing rounded. For about half of the laws it checks only that the units carry, and the page says which. Lean cannot say that a law is true of nature, or that a measurement is right. Those come from papers, and every page names them.
+Lean checks the reasoning: what follows from a law, for any size, and the numbers of every tree, animal and bird, worked out again with nothing rounded. For every law it proves something about how that law behaves, and that the units carry from step to step. For more than half of them, a test also pulls the handles and checks that the page's own sums do what was proved. Lean cannot say that a law is true of nature, or that a measurement is right. Those come from papers, and every page names them.
 
 ## Work on it
 
