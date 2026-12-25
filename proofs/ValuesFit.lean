@@ -98,6 +98,11 @@ def t0 : List Row := [
   ⟨0, 100, some 0, some 100, false, .always⟩,
   ⟨0, 100, some 0, some 100, false, .always⟩,
   ⟨0, 100, some 0, some 100, false, .always⟩,
+  ⟨0, 100, some 0, some 100, false, .always⟩,
+  ⟨0, 100, some 0, some 100, false, .always⟩,
+  ⟨0, 100, some 0, some 100, false, .always⟩,
+  ⟨0, 100, some 0, some 100, false, .always⟩,
+  ⟨0, 100, some 0, some 100, false, .always⟩,
   ⟨23797, 312500000, some 0, some 625000000, false, .always⟩,
   ⟨23797, 312500000, some 0, some 625000000, false, .always⟩,
   ⟨23797, 312500000, some 0, some 625000000, false, .always⟩,
@@ -118,13 +123,13 @@ def t0 : List Row := [
   ⟨108989, 81632700, some 0, some 1000000000, false, .always⟩,
   ⟨108989, 81632700, some 0, some 1000000000, false, .always⟩,
   ⟨108989, 81632700, some 0, some 1000000000, false, .always⟩,
-  ⟨108989, 81632700, some 0, some 1000000000, false, .always⟩,
-  ⟨108989, 81632700, some 0, some 1000000000, false, .always⟩,
-  ⟨108989, 81632700, some 0, some 1000000000, false, .always⟩,
-  ⟨108989, 81632700, some 0, some 1000000000, false, .always⟩,
-  ⟨108989, 81632700, some 0, some 1000000000, false, .always⟩,
-  ⟨109083, 392698000, none, none, true, .unknown⟩]
+  ⟨108989, 81632700, some 0, some 1000000000, false, .always⟩]
 def t1 : List Row := [
+  ⟨108989, 81632700, some 0, some 1000000000, false, .always⟩,
+  ⟨108989, 81632700, some 0, some 1000000000, false, .always⟩,
+  ⟨108989, 81632700, some 0, some 1000000000, false, .always⟩,
+  ⟨108989, 81632700, some 0, some 1000000000, false, .always⟩,
+  ⟨109083, 392698000, none, none, true, .unknown⟩,
   ⟨109083, 392698000, some 14329850, none, false, .limit⟩,
   ⟨109083, 392698000, some 14819800, none, false, .limit⟩,
   ⟨109083, 392698000, some 13514350, none, false, .limit⟩,
@@ -165,13 +170,13 @@ def t1 : List Row := [
   ⟨727999, 6240010, none, some 1000000, false, .limit⟩,
   ⟨727999, 6240010, none, some 1000000, false, .limit⟩,
   ⟨109083, 392698000, none, none, true, .unknown⟩,
-  ⟨109083, 392698000, some 14329850, none, false, .limit⟩,
+  ⟨109083, 392698000, some 14329850, none, false, .limit⟩]
+def t2 : List Row := [
   ⟨109083, 392698000, some 14819800, none, false, .limit⟩,
   ⟨109083, 392698000, some 13514350, none, false, .limit⟩,
   ⟨109083, 392698000, some 12913450, none, false, .limit⟩,
   ⟨839999, 7200000, none, some 2000000, false, .limit⟩,
-  ⟨839999, 7200000, none, some 1000000, false, .limit⟩]
-def t2 : List Row := [
+  ⟨839999, 7200000, none, some 1000000, false, .limit⟩,
   ⟨839999, 7200000, none, some 1000000, false, .limit⟩,
   ⟨101633, 30960400000, none, some 136917, false, .limit⟩,
   ⟨508165, 154802000000, none, some 82744, false, .never⟩,
@@ -191,6 +196,7 @@ def t2 : List Row := [
   ⟨32489, 12565937500000, none, some 10030937500, false, .limit⟩,
   ⟨32489, 12565937500000, none, some 8799500000, false, .limit⟩,
   ⟨32489, 12565937500000, none, some 9057937500, false, .limit⟩,
+  ⟨32489, 12565937500000, none, some 17621437500, false, .limit⟩,
   ⟨32489, 12565937500000, none, some 5556612500, false, .limit⟩,
   ⟨32489, 12565937500000, none, some 13526312500, false, .limit⟩,
   ⟨161421, 6243380000000000, none, none, false, .always⟩,
@@ -203,6 +209,7 @@ def t2 : List Row := [
   ⟨251319, 97204000000000, none, some 77594800000, false, .limit⟩,
   ⟨251319, 97204000000000, none, some 68069100000, false, .limit⟩,
   ⟨251319, 97204000000000, none, some 70067900000, false, .limit⟩,
+  ⟨251319, 97204000000000, none, some 136311000000, false, .limit⟩,
   ⟨251319, 97204000000000, none, some 42983300000, false, .limit⟩,
   ⟨251319, 97204000000000, none, some 104633000000, false, .limit⟩,
   ⟨97553, 3773115000000000, none, none, false, .always⟩,
@@ -210,15 +217,16 @@ def t2 : List Row := [
   ⟨97553, 3773115000000000, none, none, false, .always⟩,
   ⟨97553, 3773115000000000, none, none, false, .always⟩,
   ⟨97553, 3773115000000000, none, none, false, .always⟩,
-  ⟨97553, 3773115000000000, none, some 111013000000000000, true, .unknown⟩,
+  ⟨97553, 3773115000000000, none, some 111013000000000000, true, .unknown⟩]
+def t3 : List Row := [
   ⟨184493, 71357300000000, none, some 43748700000, false, .limit⟩,
   ⟨184493, 71357300000000, none, some 56962100000, false, .limit⟩,
   ⟨184493, 71357300000000, none, some 49969300000, false, .limit⟩,
   ⟨184493, 71357300000000, none, some 51436700000, false, .limit⟩,
+  ⟨184493, 71357300000000, none, some 100065000000, false, .limit⟩,
   ⟨184493, 71357300000000, none, some 31554000000, false, .limit⟩,
   ⟨184493, 71357300000000, none, some 76811200000, false, .limit⟩,
-  ⟨32093, 1241275000000000, none, none, false, .always⟩]
-def t3 : List Row := [
+  ⟨32093, 1241275000000000, none, none, false, .always⟩,
   ⟨32093, 1241275000000000, none, none, false, .always⟩,
   ⟨32093, 1241275000000000, none, none, false, .always⟩,
   ⟨32093, 1241275000000000, none, none, false, .always⟩,
@@ -228,6 +236,7 @@ def t3 : List Row := [
   ⟨61649, 23844375000000, none, some 19034000000, false, .limit⟩,
   ⟨61649, 23844375000000, none, some 16697375000, false, .limit⟩,
   ⟨61649, 23844375000000, none, some 17187750000, false, .limit⟩,
+  ⟨61649, 23844375000000, none, some 33437375000, false, .limit⟩,
   ⟨61649, 23844375000000, none, some 10543875000, false, .limit⟩,
   ⟨61649, 23844375000000, none, some 25666750000, false, .limit⟩,
   ⟨55977, 2165060000000000, none, none, false, .always⟩,
@@ -246,6 +255,8 @@ def t3 : List Row := [
   ⟨0, 193321, none, some 164349, false, .limit⟩,
   ⟨0, 7476600, none, some 100897, false, .limit⟩,
   ⟨5, 95, none, some 100, false, .always⟩,
+  ⟨0, 193321, none, some 319727, false, .always⟩,
+  ⟨0, 74766, none, some 1750, false, .limit⟩,
   ⟨0, 193321, none, some 100820, false, .limit⟩,
   ⟨0, 193321, none, some 245425, false, .always⟩,
   ⟨0, 193321, none, some 1000000, false, .always⟩,
@@ -253,7 +264,8 @@ def t3 : List Row := [
   ⟨0, 193321, none, some 1000000, false, .always⟩,
   ⟨0, 193321, none, some 1000000, false, .always⟩,
   ⟨0, 193321, none, some 1000000, false, .always⟩,
-  ⟨0, 193321, none, some 1000000, false, .always⟩,
+  ⟨0, 193321, none, some 1000000, false, .always⟩]
+def t4 : List Row := [
   ⟨0, 193321, none, some 296295, false, .always⟩,
   ⟨0, 29906400, some 203001, some 800000, false, .limit⟩,
   ⟨0, 193321, none, some 613091, false, .always⟩,
@@ -264,8 +276,7 @@ def t3 : List Row := [
   ⟨0, 149532, some 2215, some 4000, false, .limit⟩,
   ⟨0, 193321, none, some 262012, false, .always⟩,
   ⟨0, 74766, some 245, some 2000, false, .limit⟩,
-  ⟨0, 193321, none, some 243071, false, .always⟩]
-def t4 : List Row := [
+  ⟨0, 193321, none, some 243071, false, .always⟩,
   ⟨0, 29906400, some 263001, some 800000, false, .limit⟩,
   ⟨0, 193321, none, some 1000000, false, .always⟩,
   ⟨0, 115993, none, some 31364700, false, .always⟩,
@@ -300,10 +311,13 @@ def t4 : List Row := [
   ⟨0, 193321, none, some 182004, false, .limit⟩,
   ⟨0, 3987520, none, some 119273, false, .limit⟩,
   ⟨0, 193321, none, some 159660, false, .limit⟩,
-  ⟨0, 19937600, none, some 493657, false, .limit⟩,
+  ⟨0, 19937600, none, some 493657, false, .limit⟩]
+def t5 : List Row := [
   ⟨0, 193321, none, some 164349, false, .limit⟩,
   ⟨0, 4984400, none, some 100897, false, .limit⟩,
   ⟨5, 95, none, some 100, false, .always⟩,
+  ⟨0, 193321, none, some 319727, false, .always⟩,
+  ⟨0, 49844, none, some 1750, false, .limit⟩,
   ⟨0, 193321, none, some 100820, false, .limit⟩,
   ⟨0, 193321, none, some 245425, false, .always⟩,
   ⟨0, 193321, none, some 1000000, false, .always⟩,
@@ -311,8 +325,7 @@ def t4 : List Row := [
   ⟨0, 193321, none, some 1000000, false, .always⟩,
   ⟨0, 193321, none, some 1000000, false, .always⟩,
   ⟨0, 193321, none, some 1000000, false, .always⟩,
-  ⟨0, 193321, none, some 1000000, false, .always⟩]
-def t5 : List Row := [
+  ⟨0, 193321, none, some 1000000, false, .always⟩,
   ⟨0, 193321, none, some 296295, false, .always⟩,
   ⟨0, 19937600, some 203001, some 800000, false, .limit⟩,
   ⟨0, 193321, none, some 613091, false, .always⟩,
@@ -345,7 +358,8 @@ def t5 : List Row := [
   ⟨0, 193321, none, none, false, .always⟩,
   ⟨0, 193321, none, none, false, .always⟩,
   ⟨0, 46397, none, none, true, .unknown⟩,
-  ⟨0, 46397, none, none, true, .unknown⟩,
+  ⟨0, 46397, none, none, true, .unknown⟩]
+def t6 : List Row := [
   ⟨0, 46397, none, none, true, .unknown⟩,
   ⟨0, 46397, none, none, true, .unknown⟩,
   ⟨0, 46397, none, none, true, .unknown⟩,
@@ -358,11 +372,12 @@ def t5 : List Row := [
   ⟨0, 193321, none, some 182004, false, .limit⟩,
   ⟨0, 10633400, none, some 119273, false, .limit⟩,
   ⟨0, 193321, none, some 159660, false, .limit⟩,
-  ⟨0, 53167000, none, some 493657, false, .limit⟩]
-def t6 : List Row := [
+  ⟨0, 53167000, none, some 493657, false, .limit⟩,
   ⟨0, 193321, none, some 164349, false, .limit⟩,
   ⟨0, 13291750, none, some 100897, false, .limit⟩,
   ⟨5, 95, none, some 100, false, .always⟩,
+  ⟨0, 193321, none, some 319727, false, .always⟩,
+  ⟨0, 53167, none, some 700, false, .limit⟩,
   ⟨0, 193321, none, some 100820, false, .limit⟩,
   ⟨0, 193321, none, some 245425, false, .always⟩,
   ⟨0, 193321, none, some 1000000, false, .always⟩,
@@ -390,23 +405,23 @@ def t6 : List Row := [
   ⟨0, 154657, none, some 528349, false, .always⟩,
   ⟨0, 53167, none, some 880, false, .limit⟩,
   ⟨0, 53167, none, some 880, false, .limit⟩,
-  ⟨0, 53167, none, some 880, false, .limit⟩,
-  ⟨0, 53167, none, some 880, false, .limit⟩,
-  ⟨0, 53167, none, some 880, false, .limit⟩,
-  ⟨0, 53167, none, some 880, false, .limit⟩,
-  ⟨0, 53167, none, some 880, false, .limit⟩,
-  ⟨0, 53167, none, some 880, false, .limit⟩,
-  ⟨0, 193321, none, none, false, .always⟩,
-  ⟨0, 193321, none, none, false, .always⟩,
-  ⟨0, 193321, none, none, false, .always⟩,
-  ⟨0, 193321, none, none, false, .always⟩,
-  ⟨0, 193321, none, none, false, .always⟩,
-  ⟨0, 193321, none, none, false, .always⟩,
-  ⟨0, 154657, none, none, true, .unknown⟩,
-  ⟨0, 154657, none, none, true, .unknown⟩,
-  ⟨0, 154657, none, none, true, .unknown⟩,
-  ⟨0, 154657, none, none, true, .unknown⟩]
+  ⟨0, 53167, none, some 880, false, .limit⟩]
 def t7 : List Row := [
+  ⟨0, 53167, none, some 880, false, .limit⟩,
+  ⟨0, 53167, none, some 880, false, .limit⟩,
+  ⟨0, 53167, none, some 880, false, .limit⟩,
+  ⟨0, 53167, none, some 880, false, .limit⟩,
+  ⟨0, 53167, none, some 880, false, .limit⟩,
+  ⟨0, 193321, none, none, false, .always⟩,
+  ⟨0, 193321, none, none, false, .always⟩,
+  ⟨0, 193321, none, none, false, .always⟩,
+  ⟨0, 193321, none, none, false, .always⟩,
+  ⟨0, 193321, none, none, false, .always⟩,
+  ⟨0, 193321, none, none, false, .always⟩,
+  ⟨0, 154657, none, none, true, .unknown⟩,
+  ⟨0, 154657, none, none, true, .unknown⟩,
+  ⟨0, 154657, none, none, true, .unknown⟩,
+  ⟨0, 154657, none, none, true, .unknown⟩,
   ⟨0, 154657, none, none, true, .unknown⟩,
   ⟨5, 95, none, some 100, false, .always⟩,
   ⟨5, 95, none, some 100, false, .always⟩,
@@ -417,6 +432,7 @@ def t7 : List Row := [
   ⟨0, 193321, none, some 159660, false, .limit⟩,
   ⟨0, 193321, none, some 164349, false, .limit⟩,
   ⟨5, 95, none, some 100, false, .always⟩,
+  ⟨0, 193321, none, some 319727, false, .always⟩,
   ⟨0, 193321, none, some 100820, false, .limit⟩,
   ⟨0, 193321, none, some 245425, false, .always⟩,
   ⟨0, 193321, none, some 1000000, false, .always⟩,
@@ -436,7 +452,8 @@ def t7 : List Row := [
   ⟨0, 289981, none, some 58650000, false, .always⟩,
   ⟨0, 289981, none, some 1573800, false, .always⟩,
   ⟨0, 579962, none, some 528349, false, .limit⟩,
-  ⟨0, 193321, none, none, false, .always⟩,
+  ⟨0, 193321, none, none, false, .always⟩]
+def t8 : List Row := [
   ⟨0, 193321, none, none, false, .always⟩,
   ⟨0, 193321, none, none, false, .always⟩,
   ⟨0, 193321, none, none, false, .always⟩,
@@ -452,11 +469,11 @@ def t7 : List Row := [
   ⟨5, 95, none, some 100, false, .always⟩,
   ⟨0, 193321, none, some 139784, false, .limit⟩,
   ⟨5, 95, none, some 100, false, .always⟩,
-  ⟨0, 193321, none, some 182004, false, .limit⟩]
-def t8 : List Row := [
+  ⟨0, 193321, none, some 182004, false, .limit⟩,
   ⟨0, 193321, none, some 159660, false, .limit⟩,
   ⟨0, 193321, none, some 164349, false, .limit⟩,
   ⟨5, 95, none, some 100, false, .always⟩,
+  ⟨0, 193321, none, some 319727, false, .always⟩,
   ⟨0, 193321, none, some 100820, false, .limit⟩,
   ⟨0, 193321, none, some 245425, false, .always⟩,
   ⟨0, 193321, none, some 1000000, false, .always⟩,
@@ -482,7 +499,8 @@ def t8 : List Row := [
   ⟨0, 193321, none, none, false, .always⟩,
   ⟨0, 193321, none, none, false, .always⟩,
   ⟨0, 193321, none, none, false, .always⟩,
-  ⟨0, 115993, none, none, true, .unknown⟩,
+  ⟨0, 115993, none, none, true, .unknown⟩]
+def t9 : List Row := [
   ⟨0, 115993, none, none, true, .unknown⟩,
   ⟨0, 115993, none, none, true, .unknown⟩,
   ⟨0, 115993, none, none, true, .unknown⟩,
@@ -494,13 +512,13 @@ def t8 : List Row := [
   ⟨607751, 226451000, none, some 135290000, false, .limit⟩,
   ⟨607751, 226451000, none, some 130175000, false, .limit⟩,
   ⟨607751, 226451000, none, some 131335000, false, .limit⟩,
+  ⟨607751, 226451000, none, some 149123000, false, .limit⟩,
   ⟨607751, 226451000, none, some 110686000, false, .limit⟩,
   ⟨607751, 226451000, none, some 144922000, false, .limit⟩,
   ⟨607751, 226451000, none, some 109747000, false, .limit⟩,
   ⟨607751, 226451000, none, some 103249000, false, .limit⟩,
   ⟨607751, 226451000, none, some 76264900, false, .limit⟩,
-  ⟨607751, 226451000, none, some 48541300, false, .limit⟩]
-def t9 : List Row := [
+  ⟨607751, 226451000, none, some 48541300, false, .limit⟩,
   ⟨607751, 226451000, none, some 103249000, false, .limit⟩,
   ⟨607751, 226451000, none, some 76264900, false, .limit⟩,
   ⟨607751, 226451000, none, some 199804000, false, .limit⟩,
@@ -519,6 +537,7 @@ def t9 : List Row := [
   ⟨123669, 46079600, none, some 27529700, false, .limit⟩,
   ⟨123669, 46079600, none, some 26488900, false, .limit⟩,
   ⟨123669, 46079600, none, some 26725050, false, .limit⟩,
+  ⟨123669, 46079600, none, some 30344700, false, .limit⟩,
   ⟨123669, 46079600, none, some 22523200, false, .limit⟩,
   ⟨123669, 46079600, none, some 29489800, false, .limit⟩,
   ⟨123669, 46079600, none, some 22332100, false, .limit⟩,
@@ -527,7 +546,8 @@ def t9 : List Row := [
   ⟨123669, 46079600, none, some 9877500, false, .limit⟩,
   ⟨123669, 46079600, none, some 21009900, false, .limit⟩,
   ⟨123669, 46079600, none, some 15518900, false, .limit⟩,
-  ⟨123669, 46079600, none, some 40657450, false, .limit⟩,
+  ⟨123669, 46079600, none, some 40657450, false, .limit⟩]
+def t10 : List Row := [
   ⟨123669, 46079600, none, some 40657450, false, .limit⟩,
   ⟨123669, 46079600, none, some 40657450, false, .limit⟩,
   ⟨123669, 46079600, none, some 40657450, false, .limit⟩,
@@ -543,11 +563,11 @@ def t9 : List Row := [
   ⟨389081, 144974000, none, some 86612500, false, .limit⟩,
   ⟨389081, 144974000, none, some 83338000, false, .limit⟩,
   ⟨389081, 144974000, none, some 84081000, false, .limit⟩,
+  ⟨389081, 144974000, none, some 95468900, false, .limit⟩,
   ⟨389081, 144974000, none, some 70861400, false, .limit⟩,
   ⟨389081, 144974000, none, some 92779300, false, .limit⟩,
   ⟨389081, 144974000, none, some 70260200, false, .limit⟩,
-  ⟨389081, 144974000, none, some 66100200, false, .limit⟩]
-def t10 : List Row := [
+  ⟨389081, 144974000, none, some 66100200, false, .limit⟩,
   ⟨389081, 144974000, none, some 48824700, false, .limit⟩,
   ⟨389081, 144974000, none, some 31076100, false, .limit⟩,
   ⟨389081, 144974000, none, some 66100200, false, .limit⟩,
@@ -568,11 +588,13 @@ def t10 : List Row := [
   ⟨356139, 132699000, none, some 338556500, false, .always⟩,
   ⟨356139, 132699000, none, some 325756500, false, .always⟩,
   ⟨356139, 132699000, none, some 328661000, false, .always⟩,
+  ⟨356139, 132699000, none, some 373175000, false, .always⟩,
   ⟨356139, 132699000, none, some 276987500, false, .always⟩,
   ⟨356139, 132699000, none, some 362661500, false, .always⟩,
   ⟨356139, 132699000, none, some 688395000, false, .always⟩,
   ⟨356139, 132699000, none, some 647635000, false, .always⟩,
-  ⟨356139, 132699000, none, some 478376000, false, .always⟩,
+  ⟨356139, 132699000, none, some 478376000, false, .always⟩]
+def t11 : List Row := [
   ⟨356139, 132699000, none, some 304478000, false, .always⟩,
   ⟨356139, 132699000, none, some 647635000, false, .always⟩,
   ⟨356139, 132699000, none, some 478376000, false, .always⟩,
@@ -592,9 +614,9 @@ def t10 : List Row := [
   ⟨173001, 18113100000000000000000, none, some 300980000000000, false, .limit⟩,
   ⟨173001, 18113100000000000000000, none, some 264032500000000, false, .limit⟩,
   ⟨173001, 18113100000000000000000, none, some 271785000000000, false, .limit⟩,
+  ⟨173001, 18113100000000000000000, none, some 528737500000000, false, .limit⟩,
   ⟨173001, 18113100000000000000000, none, some 166727750000000, false, .limit⟩,
-  ⟨173001, 18113100000000000000000, none, some 405862500000000, false, .limit⟩]
-def t11 : List Row := [
+  ⟨173001, 18113100000000000000000, none, some 405862500000000, false, .limit⟩,
   ⟨173001, 18113100000000000000000, none, some 25331250000000000, false, .limit⟩,
   ⟨173001, 18113100000000000000000, none, some 25331250000000000, false, .limit⟩,
   ⟨173001, 18113100000000000000000, none, some 25331250000000000, false, .limit⟩,
@@ -607,6 +629,7 @@ def t11 : List Row := [
   ⟨155701, 16301780000000000000000, none, some 5996140000000, false, .limit⟩,
   ⟨155701, 16301780000000000000000, none, some 5260040000000, false, .limit⟩,
   ⟨155701, 16301780000000000000000, none, some 5414500000000, false, .limit⟩,
+  ⟨155701, 16301780000000000000000, none, some 10533480000000, false, .limit⟩,
   ⟨155701, 16301780000000000000000, none, some 3321540000000, false, .limit⟩,
   ⟨155701, 16301780000000000000000, none, some 8085580000000, false, .limit⟩,
   ⟨155701, 16301780000000000000000, none, some 2026500000000000, false, .limit⟩,
@@ -617,10 +640,12 @@ def t11 : List Row := [
   ⟨155701, 16301780000000000000000, none, some 4026500000000000, false, .limit⟩,
   ⟨155701, 16301780000000000000000, none, some 4026500000000000, false, .limit⟩,
   ⟨155701, 16301780000000000000000, none, some 4026500000000000, false, .limit⟩,
-  ⟨59789, 6259900000000000000000, none, some 60540500000000, false, .limit⟩,
+  ⟨59789, 6259900000000000000000, none, some 60540500000000, false, .limit⟩]
+def t12 : List Row := [
   ⟨59789, 6259900000000000000000, none, some 78825500000000, false, .limit⟩,
   ⟨59789, 6259900000000000000000, none, some 69148500000000, false, .limit⟩,
   ⟨59789, 6259900000000000000000, none, some 71179500000000, false, .limit⟩,
+  ⟨59789, 6259900000000000000000, none, some 138473500000000, false, .limit⟩,
   ⟨59789, 6259900000000000000000, none, some 43665250000000, false, .limit⟩,
   ⟨59789, 6259900000000000000000, none, some 106293000000000, false, .limit⟩,
   ⟨59789, 6259900000000000000000, none, some 5066250000000000000, false, .limit⟩,
@@ -635,13 +660,13 @@ def t11 : List Row := [
   ⟨290641, 30430000000000000000000, none, some 25980000000000, false, .limit⟩,
   ⟨290641, 30430000000000000000000, none, some 22790700000000, false, .limit⟩,
   ⟨290641, 30430000000000000000000, none, some 23459900000000, false, .limit⟩,
+  ⟨290641, 30430000000000000000000, none, some 45639400000000, false, .limit⟩,
   ⟨290641, 30430000000000000000000, none, some 14391500000000, false, .limit⟩,
   ⟨290641, 30430000000000000000000, none, some 35033100000000, false, .limit⟩,
   ⟨290641, 30430000000000000000000, none, some 101325000000000, false, .limit⟩,
   ⟨290641, 30430000000000000000000, none, some 101325000000000, false, .limit⟩,
   ⟨290641, 30430000000000000000000, none, some 101325000000000, false, .limit⟩,
-  ⟨290641, 30430000000000000000000, none, some 101325000000000, false, .limit⟩]
-def t12 : List Row := [
+  ⟨290641, 30430000000000000000000, none, some 101325000000000, false, .limit⟩,
   ⟨290641, 30430000000000000000000, none, some 201325000000000, false, .limit⟩,
   ⟨290641, 30430000000000000000000, none, some 201325000000000, false, .limit⟩,
   ⟨290641, 30430000000000000000000, none, some 201325000000000, false, .limit⟩,
@@ -650,6 +675,7 @@ def t12 : List Row := [
   ⟨242201, 25358400000000000000000, none, some 23365100000000, false, .limit⟩,
   ⟨242201, 25358400000000000000000, none, some 20496800000000, false, .limit⟩,
   ⟨242201, 25358400000000000000000, none, some 21098700000000, false, .limit⟩,
+  ⟨242201, 25358400000000000000000, none, some 41045700000000, false, .limit⟩,
   ⟨242201, 25358400000000000000000, none, some 12943000000000, false, .limit⟩,
   ⟨242201, 25358400000000000000000, none, some 31507000000000, false, .limit⟩,
   ⟨242201, 25358400000000000000000, none, some 101325000000000, false, .limit⟩,
@@ -661,9 +687,11 @@ def t12 : List Row := [
   ⟨242201, 25358400000000000000000, none, some 201325000000000, false, .limit⟩,
   ⟨242201, 25358400000000000000000, none, some 201325000000000, false, .limit⟩,
   ⟨719999, 720000000, none, some 201290000, false, .limit⟩,
-  ⟨719999, 720000000, none, some 262085000, false, .limit⟩,
+  ⟨719999, 720000000, none, some 262085000, false, .limit⟩]
+def t13 : List Row := [
   ⟨719999, 720000000, none, some 229911000, false, .limit⟩,
   ⟨719999, 720000000, none, some 236663000, false, .limit⟩,
+  ⟨719999, 720000000, none, some 460408000, false, .limit⟩,
   ⟨719999, 720000000, none, some 145181000, false, .limit⟩,
   ⟨719999, 720000000, none, some 353412000, false, .limit⟩,
   ⟨719999, 720000000, none, some 1013250, false, .limit⟩,
@@ -687,8 +715,7 @@ def t12 : List Row := [
   ⟨721839, 12222900000, none, none, true, .unknown⟩,
   ⟨721839, 12222900000, none, none, true, .unknown⟩,
   ⟨721839, 12222900000, none, some 59204800000, false, .always⟩,
-  ⟨721839, 12222900000, none, some 2854230000, false, .limit⟩]
-def t13 : List Row := [
+  ⟨721839, 12222900000, none, some 2854230000, false, .limit⟩,
   ⟨721839, 12222900000, none, some 1524150000, false, .limit⟩,
   ⟨721839, 12222900000, none, some 1213760, false, .limit⟩,
   ⟨721839, 12222900000, none, some 2791370, false, .limit⟩,
@@ -707,7 +734,8 @@ def t13 : List Row := [
   ⟨721839, 12222900000, none, some 2854230000, false, .limit⟩,
   ⟨721839, 12222900000, none, some 1524150000, false, .limit⟩,
   ⟨721839, 12222900000, none, some 1213760, false, .limit⟩,
-  ⟨33684, 862352500, none, some 6978425, false, .limit⟩,
+  ⟨33684, 862352500, none, some 6978425, false, .limit⟩]
+def t14 : List Row := [
   ⟨67368, 1724705000, none, some 1686935, false, .limit⟩,
   ⟨8421, 215588125, none, some 69370625, false, .limit⟩,
   ⟨8421, 215588125, none, some 1209975000, false, .always⟩,
@@ -734,8 +762,7 @@ def t13 : List Row := [
   ⟨448137, 11472800000, none, none, true, .unknown⟩,
   ⟨448137, 11472800000, none, none, true, .unknown⟩,
   ⟨448137, 11472800000, none, none, true, .unknown⟩,
-  ⟨448137, 11472800000, none, none, true, .unknown⟩]
-def t14 : List Row := [
+  ⟨448137, 11472800000, none, none, true, .unknown⟩,
   ⟨448137, 11472800000, none, some 296024000000000, false, .always⟩,
   ⟨448137, 11472800000, none, some 14271150000000, false, .always⟩,
   ⟨448137, 11472800000, none, some 7620750000000, false, .always⟩,
@@ -754,7 +781,8 @@ def t14 : List Row := [
   ⟨164577, 4213350000, none, none, true, .unknown⟩,
   ⟨164577, 4213350000, none, some 29602400000, false, .always⟩,
   ⟨164577, 4213350000, none, some 1427115000, false, .limit⟩,
-  ⟨164577, 4213350000, none, some 762075000, false, .limit⟩,
+  ⟨164577, 4213350000, none, some 762075000, false, .limit⟩]
+def t15 : List Row := [
   ⟨164577, 4213350000, none, some 606880, false, .limit⟩,
   ⟨341428, 400000000, some 54167, some 54616200, false, .limit⟩,
   ⟨341428, 400000000, some 54167, some 54616200, false, .limit⟩,
@@ -781,8 +809,7 @@ def t14 : List Row := [
   ⟨159033, 211054000000, some 27374900, none, false, .limit⟩,
   ⟨159033, 211054000000, some 6504140, none, false, .limit⟩,
   ⟨159033, 211054000000, some 6862770, none, false, .limit⟩,
-  ⟨159033, 211054000000, none, some 348922000, false, .limit⟩]
-def t15 : List Row := [
+  ⟨159033, 211054000000, none, some 348922000, false, .limit⟩,
   ⟨159033, 211054000000, none, some 337387000, false, .limit⟩,
   ⟨159033, 211054000000, none, some 369977000, false, .limit⟩,
   ⟨159033, 211054000000, none, some 387193000, false, .limit⟩,
@@ -801,7 +828,8 @@ def t15 : List Row := [
   ⟨60289, 80009875000, none, some 462471250, false, .limit⟩,
   ⟨60289, 80009875000, none, some 483991250, false, .limit⟩,
   ⟨60289, 80009875000, none, some 740060000, false, .limit⟩,
-  ⟨60289, 80009875000, none, some 1427112500, false, .limit⟩,
+  ⟨60289, 80009875000, none, some 1427112500, false, .limit⟩]
+def t16 : List Row := [
   ⟨60289, 80009875000, none, some 190518750, false, .limit⟩,
   ⟨60289, 80009875000, none, some 7586000000, false, .limit⟩,
   ⟨735523, 976117000000, some 60079500, none, false, .limit⟩,
@@ -828,8 +856,7 @@ def t15 : List Row := [
   ⟨751999, 1020950000, none, some 3373870, false, .limit⟩,
   ⟨751999, 1020950000, none, some 3699770, false, .limit⟩,
   ⟨751999, 1020950000, none, some 3871930, false, .limit⟩,
-  ⟨751999, 1020950000, none, some 5920480, false, .limit⟩]
-def t16 : List Row := [
+  ⟨751999, 1020950000, none, some 5920480, false, .limit⟩,
   ⟨751999, 1020950000, none, some 11416900, false, .limit⟩,
   ⟨751999, 1020950000, none, some 1524150, false, .limit⟩,
   ⟨751999, 1020950000, none, some 60688000, false, .limit⟩,
@@ -848,7 +875,8 @@ def t16 : List Row := [
   ⟨421794, 572650000, none, some 762075, false, .limit⟩,
   ⟨210897, 286325000, none, some 15172000, false, .limit⟩,
   ⟨219332, 297778000, some 120159, none, true, .unknown⟩,
-  ⟨274165, 372222500, some 51561, none, true, .unknown⟩,
+  ⟨274165, 372222500, some 51561, none, true, .unknown⟩]
+def t17 : List Row := [
   ⟨548330, 744445000, some 137447, none, true, .unknown⟩,
   ⟨54833, 74444500, none, none, true, .unknown⟩,
   ⟨548330, 744445000, some 325207, none, true, .unknown⟩,
@@ -875,8 +903,7 @@ def t16 : List Row := [
   ⟨657999, 893330000, none, some 114169000, false, .limit⟩,
   ⟨657999, 893330000, none, some 15241500, false, .limit⟩,
   ⟨657999, 893330000, none, some 606880000, false, .limit⟩,
-  ⟨438666, 595553000, some 600795, none, false, .limit⟩]
-def t17 : List Row := [
+  ⟨438666, 595553000, some 600795, none, false, .limit⟩,
   ⟨219333, 297776500, some 103122, none, true, .unknown⟩,
   ⟨219333, 297776500, some 137447, none, true, .unknown⟩,
   ⟨219333, 297776500, none, none, true, .unknown⟩,
@@ -894,7 +921,9 @@ def t17 : List Row := [
   ⟨6050, 300000, none, some 220224, false, .limit⟩,
   ⟨6050, 300000, none, some 193189, false, .limit⟩,
   ⟨6050, 300000, none, some 198862, false, .limit⟩,
-  ⟨6050, 300000, none, some 121992, false, .limit⟩,
+  ⟨6050, 300000, none, some 386870, false, .always⟩,
+  ⟨6050, 300000, none, some 121992, false, .limit⟩]
+def t18 : List Row := [
   ⟨6050, 300000, none, some 296964, false, .limit⟩,
   ⟨6050, 300000, none, some 101325, false, .limit⟩,
   ⟨6050, 300000, none, some 101325, false, .limit⟩,
@@ -910,6 +939,7 @@ def t17 : List Row := [
   ⟨8750, 1500000, none, some 318507, false, .limit⟩,
   ⟨17500, 3000000, none, some 558813, false, .limit⟩,
   ⟨8750, 1500000, none, some 287611, false, .limit⟩,
+  ⟨1750, 300000, none, some 111904, false, .limit⟩,
   ⟨17500, 3000000, none, some 352871, false, .limit⟩,
   ⟨8750, 1500000, none, some 429494, false, .limit⟩,
   ⟨1750, 300000, none, some 101325, false, .limit⟩,
@@ -922,11 +952,11 @@ def t17 : List Row := [
   ⟨699999, 960000000000, none, none, false, .always⟩,
   ⟨699999, 960000000000, none, none, false, .always⟩,
   ⟨699999, 960000000000, none, some 222026000000, false, .limit⟩,
-  ⟨10000, 3000000, none, some 279569, false, .limit⟩]
-def t18 : List Row := [
+  ⟨10000, 3000000, none, some 279569, false, .limit⟩,
   ⟨5000, 1500000, none, some 182004, false, .limit⟩,
   ⟨10000, 3000000, none, some 319321, false, .limit⟩,
   ⟨5000, 1500000, none, some 164349, false, .limit⟩,
+  ⟨2000, 600000, none, some 127891, false, .limit⟩,
   ⟨10000, 3000000, none, some 201641, false, .limit⟩,
   ⟨1000, 300000, none, some 49085, false, .limit⟩,
   ⟨1000, 300000, none, some 101325, false, .limit⟩,
@@ -939,10 +969,12 @@ def t18 : List Row := [
   ⟨267, 640800000, none, none, false, .always⟩,
   ⟨267, 640800000, none, none, false, .always⟩,
   ⟨267, 640800000, none, some 55506500, false, .limit⟩,
-  ⟨20250, 3000000, none, some 566129, false, .limit⟩,
+  ⟨20250, 3000000, none, some 566129, false, .limit⟩]
+def t19 : List Row := [
   ⟨10125, 1500000, none, some 368558, false, .limit⟩,
   ⟨10125, 1500000, none, some 323313, false, .limit⟩,
   ⟨10125, 1500000, none, some 332807, false, .limit⟩,
+  ⟨2025, 300000, none, some 129489, false, .limit⟩,
   ⟨20250, 3000000, none, some 408323, false, .limit⟩,
   ⟨10125, 1500000, none, some 496986, false, .limit⟩,
   ⟨2025, 300000, none, some 101325, false, .limit⟩,
@@ -969,8 +1001,7 @@ def t18 : List Row := [
   ⟨19, 114000, none, none, false, .always⟩,
   ⟨19, 114000, none, none, false, .always⟩,
   ⟨19, 114000, none, none, false, .always⟩,
-  ⟨19, 114000, none, none, false, .always⟩]
-def t19 : List Row := [
+  ⟨19, 114000, none, none, false, .always⟩,
   ⟨19, 114000, none, none, false, .always⟩,
   ⟨57, 13680000000, none, none, false, .always⟩,
   ⟨57, 13680000000, none, none, false, .always⟩,
@@ -982,9 +1013,9 @@ def t19 : List Row := [
   ⟨19, 114000, none, none, false, .always⟩]
 def table : List Row := t0 ++ t1 ++ t2 ++ t3 ++ t4 ++ t5 ++ t6 ++ t7 ++ t8 ++ t9 ++ t10 ++ t11 ++ t12 ++ t13 ++ t14 ++ t15 ++ t16 ++ t17 ++ t18 ++ t19
 
-/-- all 883 joins are sorted as their two ranges say -/
+/-- all 914 joins are sorted as their two ranges say -/
 theorem sorted_rightly : (table.all fun r => decide (r.sort = r.v)) = true := by decide +kernel
-theorem how_many : table.length = 883 ∧ (table.filter (·.v = .always)).length = 306 ∧ (table.filter (·.v = .limit)).length = 455
+theorem how_many : table.length = 914 ∧ (table.filter (·.v = .always)).length = 318 ∧ (table.filter (·.v = .limit)).length = 474
     ∧ (table.filter (·.v = .never)).length = 6 ∧ (table.filter (·.v = .unknown)).length = 116 := by decide +kernel
 end ValuesFit
 #print axioms ValuesFit.every_value_fits

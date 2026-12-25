@@ -31,12 +31,12 @@ theorem join_three {x u v s t w : K} {a b d : List (K × K)} (h1 : Runs x a u) (
 end Joining
 
 /-! ## Counting: which joins do the laws allow? -/
-/-- kinds of creature here, split where a law makes a difference -/
+/-- kinds of creature here, split where a law makes a difference (wetLayers: the gaps hold more than plain air) -/
 inductive C | airLayers | wetLayers | stair | plywood | dry | glare | shark | hairs | opener | turner | shaker | cells | wings | waterPipes | airPipes | tree | bamboo | bone | jumper | sucker | bricks
 deriving DecidableEq
 open C in
 def many : C → Nat
-  | airLayers => 2 | wetLayers => 2 | stair => 2 | plywood => 3 | dry => 6 | glare => 3 | shark => 1 | hairs => 4 | opener => 3 | turner => 2 | shaker => 4
+  | airLayers => 2 | wetLayers => 3 | stair => 2 | plywood => 3 | dry => 6 | glare => 3 | shark => 1 | hairs => 4 | opener => 3 | turner => 2 | shaker => 4
   | cells => 4 | wings => 8 | waterPipes => 3 | airPipes => 2 | tree => 1 | bamboo => 1 | bone => 5 | jumper => 5 | sucker => 4 | bricks => 3
 open C in
 /-- every joining law: who can give, who can take -/
@@ -73,11 +73,11 @@ def laws : List (List C × List C) :=
   , ([bricks], [bone])                                                                -- mould
   , ([bricks], [plywood]) ]                                                           -- weave
 def total (l : List C) : Nat := (l.map many).foldr (· + ·) 0
-theorem sixty_eight : total [.shaker, .airLayers, .wetLayers, .stair, .plywood, .dry, .glare, .shark, .hairs, .opener, .turner, .cells, .wings, .waterPipes, .airPipes, .tree, .bamboo, .bone, .jumper, .sucker, .bricks] = 68 := by decide
+theorem sixty_nine : total [.shaker, .airLayers, .wetLayers, .stair, .plywood, .dry, .glare, .shark, .hairs, .opener, .turner, .cells, .wings, .waterPipes, .airPipes, .tree, .bamboo, .bone, .jumper, .sucker, .bricks] = 69 := by decide
 /-- no law ever joins a creature to its own kind, so nothing is counted against itself -/
 theorem never_itself : laws.all (fun l => l.1.all fun g => !l.2.contains g) = true := by decide
-/-- the laws allow exactly 883 joins, no more and no fewer -/
-theorem every_join : (laws.map fun l => total l.1 * total l.2).foldr (· + ·) 0 = 883 := by decide
+/-- the laws allow exactly 914 joins, no more and no fewer -/
+theorem every_join : (laws.map fun l => total l.1 * total l.2).foldr (· + ·) 0 = 914 := by decide
 
 /-! ## Squeezing -/
 /-- Why a soft sheet snaps. Squeezed to a fraction b/(a+b) of its thickness, the push it can resist is

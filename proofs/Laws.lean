@@ -122,6 +122,9 @@ theorem open_sooner (s l : Rat) (hl : l ≠ 0) (hk : k ≠ 0) : (2*s/(l*l))/(2*k
 /-- layers: water in the gaps can only make the colour longer -/
 theorem wetter_is_redder (hn : 0 ≤ d) (h : c ≤ k) : 2*(a + c*d) ≤ 2*(a + k*d) := by
   have := mul_nn (show 0 ≤ k-c by grind) hn; grind
+/-- layers that swell too: x more of each solid layer, all of it water (w), while the gaps fill from c to k -/
+theorem soaked_is_redder (hd : 0 ≤ d) (h : c ≤ k) (hx : 0 ≤ x) (hw : 0 ≤ w) : 2*(a + c*d) ≤ 2*((a + w*x) + k*d) := by
+  have := mul_nn (show 0 ≤ k-c by grind) hd; have := mul_nn hw hx; grind
 /-- One layer, or many multiplied together: the four numbers of a clear stack [[a, i b], [i c, d]]. -/
 structure Stack where
   a : Rat

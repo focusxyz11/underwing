@@ -8,7 +8,7 @@
 | --- | --- |
 | The moth, on the cover and in the tab | `tools/moth.mjs` draws `src/moth.svg` and `src/icon.svg` |
 | The page: contents, a law, a life, a join, the proofs | `src/app.js`, `src/page.css` |
-| The first 66 lives and their papers | `src/lives.js` |
+| The first 67 lives and their papers | `src/lives.js` |
 | Their steps, laws and handles; how two are joined | `src/chains/` |
 | Laws with thousands of lives | `src/laws/trees.js`, `bones.js`, `birds.js` |
 | Every drawing, made from numbers | `src/draw/`; the two pens in `press.js` |

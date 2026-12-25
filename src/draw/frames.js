@@ -249,7 +249,7 @@ export const FLAT = new Set([
   'clock',
   'stream',
 ]);
-const WIN = { peacock: 3, tetra: 2, begonia: 1, morpho: 0, glasswing: 0, cicada: 0 };
+const WIN = { peacock: 3, tetra: 2, begonia: 1, morpho: 0, glasswing: 0, cicada: 0, longhorn: 2 };
 export function dive(c, i, v, p) {
   const n = c.d[i][0],
     k = c.k0,
@@ -266,9 +266,10 @@ export function dive(c, i, v, p) {
     case 'self': {
       let q;
       if (k === 'layers') {
-        q = surf('layers', 150, 1 + 0.8 * p.f, l);
+        const w = c.soaked ? c.soaked(p) : p;
+        q = surf('layers', 150, 1 + 0.8 * w.f, l);
         q.s.tint = c.stopAt != null ? Q4 : own;
-        q.s.P = [cl(p.f * (l === 'morpho' ? 1.4 : 1), 0.12, 0.9), q.s.P[1], 0, cl(p.d / c.k.find(a => a.id === 'd').s, 0.5, 1.8)];
+        q.s.P = [cl(w.f * (l === 'morpho' ? 1.4 : 1), 0.12, 0.9), q.s.P[1], 0, cl(w.d / c.k.find(a => a.id === 'd').s, 0.5, 1.8)];
       } else if (k === 'twist') q = surf('twist', v[1] / 1000, 1.55);
       else if (k === 'bumps') {
         q = surf('bumps', p.s, 0, l);
@@ -414,7 +415,7 @@ export function dive(c, i, v, p) {
     case 'lobe':
       return S('lobe', { P: [x, cl(0.25 + (0.75 * v[3]) / 100), 0, 0], tint: own });
     case 'wing':
-      return S('wing', {
+      return S(l === 'longhorn' ? 'berry' : 'wing', {
         P: [WIN[l] ?? 0, 0, 0, 0],
         tint: k === 'bumps' ? (g => [g, g, g * 0.98, 1])(cl(0.16 + ((100 - x) / 9) * 0.75, 0.16, 0.95)) : own,
         zoom: cl(Math.pow((p.sp || 5) / (c.k.find(a => a.id === 'sp') || { s: 5 }).s, 0.35), 0.4, 1.7) * (l === 'tetra' ? 1.05 : 1),

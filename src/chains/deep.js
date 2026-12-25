@@ -16,6 +16,8 @@ const S = {
   setae: A('Synthetic setae', 'https://www.wikipedia.org/wiki/Synthetic_setae'),
   leer: A('Leertouwer 2011', D + '10.1364/oe.19.024061'),
   vuk: A('Vukusic 1999', P + '1690093'),
+  liu: A('Liu 2009', D + '10.1364/oe.17.016183'),
+  seo: A('Seo & Lee 2017', P + '5359605'),
   cassie: A('Cassie & Baxter 1944', D + '10.1039/tf9444000546'),
   furm: A('Furmidge 1962', D + '10.1016/0095-8522(62)90011-9'),
   deng: A('Deng 2009', D + '10.1063/1.3110054'),
@@ -172,6 +174,14 @@ const rollN = (t, ul, gr, gg = 1) => {
   };
 /* ---------- the dives ---------- */
 const seen = (id, s, l, n) => K(id, n, v => N0(v, v < 10 ? 1 : 0) + ' cm ' + (n === 'size' ? 'across' : n), 0.3, 60, s, l, 1, G);
+/* a longhorn beetle's layers, wet through: the solid ones take in 15 nm of water, and the airy ones go from 1.2 to 1.44 (Liu 2009). Half wet is a straight line between ≈ */
+const soaked = p => {
+  const s = (p.wet || 0) / 100,
+    solid = p.f * p.d,
+    more = (solid * s * 15) / 105,
+    d = p.d + more;
+  return { ...p, d, f: (solid + more) / d, nH: (p.nH * solid + 1.333 * more) / (solid + more), nL: p.nL + 0.24 * s };
+};
 const DEEP = {
   hairs(l) {
     const m = forms.hairs.l[l].x,
@@ -294,18 +304,26 @@ const DEEP = {
         tetra: [1.83, 1.33, 0.34, 12, 800, 2, 490],
         begonia: [1.46, 1.35, 0.4545, 30, 800, 10, 470],
         morpho: [1.555, 1, 0.3225, 8, 300, 10, 480],
+        longhorn: [2, 1.2, 0.6, 5, 800, 1.5, 600],
       }[l],
       d0 = forms.layers.l[l].x,
-      mo = l === 'morpho';
+      mo = l === 'morpho',
+      drinks = l === 'longhorn',
+      now = drinks ? soaked : p => p;
     return {
+      ...(drinks ? { soaked } : {}),
       k: [
+        ...(drinks ? [K('wet', 'water', v => (v < 1 ? 'dry' : v > 99 ? 'soaked' : N0(v) + '% soaked'), 0, 100, 0, 0, 0, G)] : []),
         K('nH', 'the material', v => 'bends light ' + N0(v, 2), 1.3, 2.2, q[0], null, 0, mo ? 0 : G),
         K('d', 'spacing', v => N0(v) + ' nm apart', 80, 320, d0, 0),
-        K('f', 'share filled', v => N0(100 * v) + '% filled', 0.05, 0.95, q[2], 0, 0, G),
+        K('f', 'share filled', v => N0(100 * v) + '% ' + (drinks ? 'solid' : 'filled'), 0.05, 0.95, q[2], 0, 0, drinks ? 0 : G),
         K(
           'nL',
           'what fills the gap',
-          v => (v < 1.02 ? 'air' : v < 1.31 ? 'part water' : v < 1.35 ? 'water' : v < 1.4 ? 'alcohol' : 'oil') + ' in the gap',
+          v =>
+            drinks
+              ? 'airy layers bend light ' + N0(v, 2)
+              : (v < 1.02 ? 'air' : v < 1.31 ? 'part water' : v < 1.35 ? 'water' : v < 1.4 ? 'alcohol' : 'oil') + ' in the gap',
           1,
           1.5,
           q[1],
@@ -329,12 +347,18 @@ const DEEP = {
       l: [
         L(
           'd (f n + (1 − f) gap)',
-          'matter slows light',
-          (v, p) => `${N0(p.d)} nm × ${N0(p.f * p.nH + (1 - p.f) * p.nL, 3)} = ${N0(v[1])} nm`,
-          'wetter_is_redder',
-          'Whatever goes into the gaps, more bending can only make the colour longer.',
-          mo ? 'How much of each step is solid.' : 'The two materials and their shares are our picks, to match the paper’s colour.',
-          S.leer,
+          drinks ? 'water swells it and fills it' : 'matter slows light',
+          (v, p0, p = now(p0)) => `${N0(p.d)} nm × ${N0(p.f * p.nH + (1 - p.f) * p.nL, 3)} = ${N0(v[1])} nm`,
+          drinks ? 'soaked_is_redder' : 'wetter_is_redder',
+          drinks
+            ? 'Water that swells a layer, and water that fills its gaps, can only make the colour longer.'
+            : 'Whatever goes into the gaps, more bending can only make the colour longer.',
+          drinks
+            ? 'The layers were measured, dry and wet. The paper took 2.0 for the solid ones from other work, and worked out 1.2 for the airy ones. Half wet is a straight line between.'
+            : mo
+              ? 'How much of each step is solid.'
+              : 'The two materials and their shares are our picks, to match the paper’s colour.',
+          ...(drinks ? [S.liu, S.seo] : [S.leer]),
         ),
         L(
           'λ = 2 × step × cos',
@@ -348,7 +372,7 @@ const DEEP = {
         L(
           'every wave, added',
           'many weak mirrors',
-          (v, p) => `${N0(p.N)} layers of ${N0(p.nH, 2)} and ${N0(p.nL, 2)} send back ${N0(v[3])}%`,
+          (v, p0, p = now(p0)) => `${N0(p.N)} layers of ${N0(p.nH, 2)} and ${N0(p.nL, 2)} send back ${N0(v[3])}%`,
           'never_all',
           'However many clear layers are piled up, they never send back all the light.',
           'No light is soaked up on the way.',
@@ -372,8 +396,9 @@ const DEEP = {
           'A white page counts as 1. Our eyes see blue poorly: only the share shown. Haze is left out, and the size is our pick.',
         ),
       ],
-      f: p => {
-        const n = p.f * p.nH + (1 - p.f) * p.nL,
+      f: p0 => {
+        const p = now(p0),
+          n = p.f * p.nH + (1 - p.f) * p.nL,
           o = n * p.d,
           s = Math.sin(p.tl * rad),
           lam = 2 * p.d * Math.sqrt(Math.max(0.01, n * n - s * s)),
@@ -397,8 +422,9 @@ const DEEP = {
           [3, 'measured up to 75%', 75],
           [4, 'measured over 100°', [100, 360]],
         ],
+        longhorn: [[2, 'measured 600 nm dry, 662 wet', 600]],
       }[l],
-      sel: 'd',
+      sel: drinks ? 'wet' : 'd',
     };
   },
   twist(l) {

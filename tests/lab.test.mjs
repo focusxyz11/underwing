@@ -64,6 +64,18 @@ test('a law is judged the same way on its page as in a second sum, written apart
     if (c.bird) near(v[2] ** 2, (2 * c.bird.M * 9.81) / (1.96 * c.bird.S1 * ((Math.PI / 2 - 2) * c.bird.WL + c.bird.WS)), c.id);
   }
 });
+test('a beetle nobody fitted comes out right, dry and wet', () => {
+  const c = chains.find(c => c.id === 'layers/longhorn'),
+    at = wet => c.f({ ...begin(c), wet })[2],
+    dry = [600, 578.3],
+    soaked = [662, 632.6]; /* Liu 2009; Seo & Lee 2017 */
+  for (const [v, m] of [
+    [at(0), dry],
+    [at(100), soaked],
+  ])
+    for (const x of m) assert.ok(Math.abs(v / x - 1) < 0.05, `${v} nm against ${x} measured`);
+  assert.ok(Math.abs(at(100) - 2 * (105 * 2 + 15 * 1.333 + 70 * 1.44)) < 1e-9);
+});
 test('nothing here points at one machine', () => {
   for (const f of src) assert.doesNotMatch(readFileSync(f, 'utf8'), /\/home\/|\/tmp\//, f);
 });
