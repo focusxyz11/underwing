@@ -56,6 +56,28 @@ ok('it can be reported, with its address', (await q.getAttribute('.rv a', 'href'
 await q.click('.gv a >> nth=1');
 await W(4000);
 ok('it hands on to another life', (await J(() => __b.view().v)) === 'join', await T('.wl h1'));
+await go('bigger', 3000);
+ok('one question opens for all of them', (await T('.lw-l h1')) === 'What happens when it gets bigger?');
+const size = () => T('#ink .tug output'),
+  m = await J(() => __b.trio.at[2]);
+await q.mouse.move(m[0], m[1]);
+await q.mouse.down();
+await q.mouse.move(m[0] + 160, m[1] - 20, { steps: 4 });
+await q.mouse.up();
+await W(700);
+ok('one is pulled and all three grow', /times bigger/.test(await size()) && (await J(() => __b.trio.z)) > 2, await size());
+await q.locator('#zb').fill('1000');
+await W(900);
+ok('every copy ends at the line', (await J(() => document.querySelectorAll('#ink .life3.ov').length)) === 3);
+const dot = await J(() => {
+  const i = __b.animals.length > 0 && [...Array(245).keys()].map(k => k + 11400).find(k => __b.cloud.px[k * 2] < 330);
+  return [__b.cloud.px[i * 2], __b.cloud.px[i * 2 + 1]];
+});
+const was = await T('#ink .life3[data-j="1"] b');
+await J(() => __b.grow(1));
+await q.mouse.click(dot[0], dot[1]);
+await W(500);
+ok('another life can be chosen', (await T('#ink .life3[data-j="1"] b')) !== was, await T('#ink .life3[data-j="1"] b'));
 await go('proofs', 700);
 ok('what is proved is listed', (await J(() => document.querySelectorAll('.pv').length)) > 40);
 for (const [law, word, name] of [

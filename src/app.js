@@ -28,6 +28,7 @@ import {
   near as alike,
   VFLY,
 } from './laws/birds.js';
+import { GROUPS, SAFE, middle } from './laws/bigger.js';
 /* global REPO: the address of the project, from package.json */
 const $ = s => document.querySelector(s),
   cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)),
@@ -341,7 +342,7 @@ function book() {
   C = null;
   document.title = 'Underwing: same trick, many lives';
   ink.innerHTML = `<div class="bk-l"><div class="hd"><div><h1>Underwing</h1><p class="lead">Same trick, many lives. On this side, drawings of what living things do. On the other side, the plan of how.</p></div><figure class="moth">${MOTH}<figcaption>The blue underwing: a moth with wings like bark, and blue beneath.</figcaption></figure></div><div class="plate">${LAWS.map(q => `<a href="#law/${q.id}" data-l="${q.id}" aria-label="${esc(q.n)}">${q.trees ? pk(PICK.findIndex(p => p.w === 'measured most')) : q.bones ? bk(0) : q.birds ? dk(5) : im(FACE[q.id])}</a>`).join('')}</div></div>`;
-  blue.innerHTML = `<div class="bk-r"><h2>${LAWS.length} laws, ${LIVES} lives, ${SP.length} trees, ${AN.length} animals, ${BD.length.toLocaleString('en-US')} birds</h2><p class="sm bj">${EV.length} ways to join them, <a href="#side">trees beside animals</a>, and <a href="#proofs">what is proved</a></p><ol>${LAWS.map(q => `<li><a href="#law/${q.id}" data-l="${q.id}"><b>${esc(q.n)}</b><span>${q.trees ? SP.length + ' trees' : q.bones ? AN.length + ' animals' : q.birds ? BD.length.toLocaleString('en-US') + ' birds' : q.L.length === 1 ? '1 life' : q.L.length + ' lives'}</span></a></li>`).join('')}</ol></div>`;
+  blue.innerHTML = `<div class="bk-r"><h2>${LAWS.length} laws, ${LIVES} lives, ${SP.length} trees, ${AN.length} animals, ${BD.length.toLocaleString('en-US')} birds</h2><p class="sm bj">${EV.length} ways to join them, <a href="#proofs">what is proved</a>, and one question: <a href="#bigger">what happens when it gets bigger?</a></p><ol>${LAWS.map(q => `<li><a href="#law/${q.id}" data-l="${q.id}"><b>${esc(q.n)}</b><span>${q.trees ? SP.length + ' trees' : q.bones ? AN.length + ' animals' : q.birds ? BD.length.toLocaleString('en-US') + ' birds' : q.L.length === 1 ? '1 life' : q.L.length + ' lives'}</span></a></li>`).join('')}</ol></div>`;
   setTimeout(() => document.querySelector('.moth')?.classList.add('open'), still ? 0 : 900);
 }
 function lawPage(q) {
@@ -781,10 +782,9 @@ function drawPic(i, fast) {
   if (!e || !P) return;
   const q = full(),
     v = C.f(q),
-    st = stopAt(C, v, q),
-    g = e.getContext('2d');
+    st = stopAt(C, v, q);
   if (st && !C.soft && i > st[0]) {
-    g.clearRect(0, 0, e.width, e.height);
+    e.getContext('2d').clearRect(0, 0, e.width, e.height);
     lastPic[i] = '';
     return;
   }
@@ -803,20 +803,10 @@ function drawPic(i, fast) {
   }
   if (!P.has(f.k)) return;
   const w = e.clientWidth,
-    d = Math.min(2, Math.max(1.4, devicePixelRatio || 1)),
     key = JSON.stringify(f) + w + (fast ? 'f' : '');
   if (lastPic[i] === key || w < 8) return;
   lastPic[i] = key;
-  const m = getMini();
-  m.p.shoot(0, f.k, f.s, Math.round(w * d * (fast ? 0.8 : 1.25)));
-  m.p.S[0].A[0] = 1;
-  m.p.S[0].A[1] = 1;
-  m.p.S[0].R = [w / 2, w / 2, w / 2, 0];
-  m.p.S[1].A[0] = 0;
-  m.p.print({ w, h: w, dpr: d, only: 2, solo: 1 });
-  e.width = m.c.width;
-  e.height = m.c.height;
-  g.drawImage(m.c, 0, 0);
+  mini2(e, f, 2, fast);
 }
 function pump(all) {
   if (!C || !pumps.size) return;
@@ -921,6 +911,9 @@ function proofsPage() {
         '371 animals: the share of its strength, and the size at which standing crushes it, worked out again from weight and bone width.',
       ],
       ['num_Birds', '11,009 birds: the slowest speed, and the size that is too heavy, worked out again from weight and wing.'],
+      ['copy_costs', 'A copy z times bigger uses z times more of its limit, whether it is a tree, a leg or a wing.'],
+      ['stays_safe', 'It stays exactly as safe only if its width, squared, grows like its size, cubed.'],
+      ['ten_times', 'So at ten times the size, 31 times as wide is not enough, and 32 is more than enough.'],
       ['join_any', 'Cut any two sound chains anywhere, put a law that fits between them, and the result is sound.'],
       ['every_value_fits', 'If the two ends of a range fit, every value in between fits.'],
     ].filter(a => LEAN[a[0]]);
@@ -1020,7 +1013,7 @@ function go() {
   else if (v === 'animal' && byAn[id]) view = { v: 'life', id: 'animal/' + id, one: byAn[id] };
   else if (v === 'bird' && byBird[id]) view = { v: 'life', id: 'bird/' + id, bird: byBird[id] };
   else if (v === 'proofs') view = { v: 'proofs' };
-  else if (v === 'side') view = { v: 'law', id: 'side', side: 1, q: { cloud: 1 } };
+  else if (v === 'bigger') view = { v: 'law', id: v, big: 1, q: { cloud: 1 } };
   else if (v === 'law' && LAWS.some(q => q.id === id)) view = { v, q: LAWS.find(q => q.id === id) };
   else if (v === 'life' && lawOf[id]) view = { v, id };
   else if (v === 'join' && EV.some(e => e[0] === id)) view = { v, id };
@@ -1038,8 +1031,8 @@ function go() {
   go.n = 1;
   if (view.v === 'book') book();
   else if (view.v === 'proofs') proofsPage();
-  else if (view.side) {
-    sidePage();
+  else if (view.big) {
+    biggerPage();
     seamT = cloud.at;
     if (still) seam = seamT;
   } else if (view.v === 'law' && (view.q.trees || view.q.bones || view.q.birds)) {
@@ -1105,6 +1098,7 @@ const turn = t => {
   setK(q.id, t);
 };
 document.addEventListener('input', e => {
+  if (e.target.id === 'zb') grow(trio.top() ** (e.target.value / 1000), 1);
   if (e.target.id === 'zr') {
     z = 10 ** ((e.target.value / 1000) * 3);
     if (z < 1.02) z = 1;
@@ -1136,7 +1130,9 @@ const inside = e => C && !C.j && Math.hypot(e.clientX - L.cx, e.clientY - L.cy) 
 addEventListener('pointerdown', e => {
   if (e.button || e.target.closest('a,button:not(#seam),input,label,#low,pre')) return;
   const s = e.target === knob || (near(e) && !(L.ax && e.target.closest('.ws')));
-  if (s) g = { s: 1, o: seam * (L.ax ? H : W) - (L.ax ? e.clientY : e.clientX) };
+  const mk = view.big && trio.at.findIndex(a => Math.hypot(a[0] - e.clientX, a[1] - e.clientY) < (e.pointerType === 'mouse' ? 16 : 26));
+  if (view.big && mk >= 0) g = { b: mk, o: trio.at[mk][0] - e.clientX };
+  else if (s) g = { s: 1, o: seam * (L.ax ? H : W) - (L.ax ? e.clientY : e.clientX) };
   else if (inside(e)) {
     const q = knobOf(C, step);
     g = { x: e.clientX, y: e.clientY, t: tOf(q, p[q.id]), m: 0 };
@@ -1150,7 +1146,13 @@ addEventListener('pointermove', e => {
     return;
   }
   if (e.pointerId !== g.id) return;
-  if (g.s) {
+  if (g.b != null) {
+    const q = GROUPS[g.b],
+      x = q.X[trio.on[g.b]],
+      d = trio.sx(10) - trio.sx(1);
+    g.m = 1;
+    grow(10 ** ((e.clientX + g.o - trio.sx(x)) / d), 1);
+  } else if (g.s) {
     const [a, b] = lim();
     seam = seamT = cl(((L.ax ? e.clientY : e.clientX) + g.o) / (L.ax ? H : W), a, b);
     cut();
@@ -1165,7 +1167,7 @@ addEventListener('pointermove', e => {
 });
 addEventListener('pointerup', e => {
   if (!g) return;
-  if (!g.s && !g.m && Math.hypot(e.clientX - g.x, e.clientY - g.y) < 7) toStep((step + 1) % C.d.length);
+  if (g.b == null && !g.s && !g.m && Math.hypot(e.clientX - g.x, e.clientY - g.y) < 7) toStep((step + 1) % C.d.length);
   g = null;
 });
 addEventListener('pointercancel', () => (g = null));
@@ -1187,7 +1189,7 @@ addEventListener('keydown', e => {
     location.hash =
       view.v === 'join'
         ? 'life/' + view.id.split('>')[0]
-        : view.side
+        : view.big
           ? ''
           : view.bird
             ? 'law/fly'
@@ -1535,7 +1537,7 @@ function cloudPage(A) {
     (ph ? '' : cap) +
     `<div class="lw-l"><h1>${A.h}</h1><p>${A.sub()}</p></div>`;
   blue.innerHTML =
-    `<nav class="crumb r">${A === BIRDS ? '' : `<a href="#side">${ph ? '' : A === TREES ? 'Beside the animals' : 'Beside the trees'}</a><i>/</i>`}<a href="#law/${nx.id}">Next law: ${esc(nx.n)}</a></nav>` +
+    `<nav class="crumb r">${ph ? '' : '<a href="#bigger">When it gets bigger</a><i>/</i>'}<a href="#law/${nx.id}">Next law: ${esc(nx.n)}</a></nav>` +
     dots +
     svg(1) +
     pics(1) +
@@ -1639,7 +1641,7 @@ const nearDot = e => {
   };
 const free = e =>
   view.v === 'law' &&
-  (view.side || view.q.trees || view.q.bones || view.q.birds) &&
+  (view.big || view.q.trees || view.q.bones || view.q.birds) &&
   !g &&
   !(e.target.closest && e.target.closest('a,input,label,#seam'));
 addEventListener('pointermove', e => {
@@ -1652,6 +1654,7 @@ addEventListener('click', e => {
   if (!free(e) || near(e)) return;
   const i = nearDot(e);
   if (i < 0) return;
+  if (cloud.pick) return cloud.pick(i);
   if (hov && hov.i === i && hov.go && matchMedia('(hover:hover)').matches) location.hash = hov.go;
   else onDot(i);
 });
@@ -1689,69 +1692,96 @@ document.addEventListener('input', e => {
 document.addEventListener('keydown', e => {
   if (e.target.id === 'fd' && e.key === 'Enter' && hov && find(e.target.value).length) location.hash = hov.go;
 });
-/* trees beside animals: how close to breaking does each one stand? */
-function sidePage() {
+/* one question for all of them: what happens when it gets bigger? */
+let trio = null;
+const mini2 = (e, f, pen, fast) => {
+  const w = e.clientWidth,
+    d = Math.min(2, Math.max(1.4, devicePixelRatio || 1)),
+    m = getMini();
+  if (w < 8) return;
+  if (f) m.p.shoot(0, f.k, f.s, Math.round(w * d * (fast ? 0.8 : 1.25)));
+  m.p.S[0].A[0] = m.p.S[0].A[1] = 1;
+  m.p.S[0].R = [w / 2, w / 2, w / 2, 0];
+  m.p.S[1].A[0] = 0;
+  m.p.print({ w, h: w, dpr: d, only: pen, solo: 1 });
+  e.width = m.c.width;
+  e.height = m.c.height;
+  e.getContext('2d').drawImage(m.c, 0, 0);
+};
+const zText = z => (z < 1.05 ? 'as it is' : (z < 9.95 ? z.toFixed(1) : (+z.toPrecision(2)).toLocaleString('en-US')) + ' times bigger');
+function biggerPage() {
   C = null;
-  document.title = 'Trees beside animals';
-  const pad = ph ? { l: 18, r: 26, t: 0, b: 0 } : { l: W * 0.06, r: W * 0.05, t: 0, b: 0 },
-    X0 = -4,
-    X1 = 0.35,
-    sx = f => pad.l + ((W - pad.l - pad.r) * (Math.log10(f) - X0)) / (X1 - X0),
-    a = ph ? [H * 0.17, H * 0.4] : [H * 0.15, H * 0.45],
-    b = ph ? [H * 0.5, H * 0.72] : [H * 0.53, H * (H < 780 ? 0.75 : 0.8)],
-    nt = PT.length / 3,
-    live = AN.filter(s => !s.dn),
-    n = nt + live.length,
+  const h = 'What happens when it gets bigger?';
+  document.title = h;
+  const pad = ph ? { l: 14, r: 12, t: H * 0.2, b: H * 0.47 } : { l: W * 0.045, r: W * 0.03, t: H * 0.115, b: Math.max(H * 0.225, 186) },
+    [sx, sy] = grid([0.009, ph ? 150 : 200], [1.5e-6, 1.6], pad),
+    at = ph ? 0.82 : 0.603,
+    n = GROUPS.reduce((a, g) => a + g.X.length, 0),
     px = new Float32Array(n * 2),
-    up = (v, lo, hi, r) => r[1] - ((r[1] - r[0]) * (Math.log10(v) - Math.log10(lo))) / Math.log10(hi / lo);
-  for (let i = 0; i < nt; i++) {
-    px[i * 2] = sx(PT[i * 3 + 1] / LIM(PT[i * 3]));
-    px[i * 2 + 1] = up(PT[i * 3 + 1], 0.004, 54, a);
+    from = [];
+  let k = 0;
+  for (const g of GROUPS) {
+    from.push(k);
+    for (let i = 0; i < g.X.length; i++, k++) {
+      px[k * 2] = sx(g.X[i]);
+      px[k * 2 + 1] = Math.min(sy(g.U[i]), H - pad.b);
+    }
   }
-  live.forEach((s, k) => {
-    px[(nt + k) * 2] = sx(s.f);
-    px[(nt + k) * 2 + 1] = up(s.M, 0.05, 6500, b);
-  });
-  const xe = sx(1),
-    q1 = sx(0.25),
-    q2 = sx(0.5),
-    at = ph ? 0.8 : 0.7,
-    m = [a, b],
-    mid = (b[0] + b[1]) / 2,
-    rabbit = live.reduce((x, y) => (y.M < x.M ? y : x)),
-    ele = live.reduce((x, y) => (y.M > x.M ? y : x)),
-    spr = byTree['picea-abies'],
-    see = SP.reduce((x, y) => (y.H < x.H && !y.cl ? y : x)),
-    R = ph ? W * 0.16 : Math.min(H * 0.115, W * 0.075);
-  const ticks = [0.0001, 0.001, 0.01, 0.1, 1]
-    .map(
-      f =>
-        `<path class="tk" d="M${sx(f).toFixed(1)} ${a[0] - 14}V${b[1] + 16}"/><text class="tt" x="${sx(f).toFixed(1)}" y="${b[1] + (ph ? 32 : 38)}" text-anchor="middle">${f === 1 ? 'breaks' : +(f * 100).toPrecision(1) + '%'}</text>`,
-    )
-    .join('');
-  const svg = pl =>
-    `<svg class="plot side" width="${W}" height="${H}" aria-hidden="true">${ticks}<path class="cv" d="M${xe.toFixed(1)} ${a[0] - 14}V${b[1] + 16}"/><rect class="bd" x="${q1.toFixed(1)}" y="${b[0].toFixed(1)}" width="${(q2 - q1).toFixed(1)}" height="${(b[1] - b[0]).toFixed(1)}"/><path class="hf" d="M${sx(0.014).toFixed(1)} ${(b[0] + (ph ? 14 : 22)).toFixed(1)}H${(q1 - 10).toFixed(1)}m-11 -6l11 6l-11 6"/></svg>`;
-  const T = (x, y, t, c = '') => `<p class="tx ${c}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">${t}</p>`,
-    lx = pad.l + (ph ? 0 : R * 2.3),
-    words = ph
-      ? T(18, a[0] - 34, 'Trees, standing', 'b') + T(18, b[0] - 30, 'Animals, standing', 'b')
-      : T(lx, a[0] + 4, 'Trees, standing', 'b') +
-        T(lx, a[0] + 40, `${nt.toLocaleString('en-US')} plants. Tall ones at the top.`) +
-        T(lx, b[0] + 4, 'Animals, standing', 'b') +
-        T(lx, b[0] + 40, `${live.length} living animals.${W < 1280 ? '' : '<br>Heavy ones at the top.'}`);
-  const run = T(ph ? q1 - 44 : q1 - 4, ph ? b[0] - 28 : b[0] - 62, ph ? 'running hard ≈' : 'The same bones, when<br>a mammal runs hard ≈');
+  const which = i => (i < from[1] ? 0 : i < from[2] ? 1 : 2),
+    f1 = x => x.toFixed(1),
+    c = ph ? Math.min(W * 0.25, H * 0.125) : Math.min(H * 0.17, W * 0.115),
+    cw = ph ? (W - 24) / 3 : (W * 0.555) / 3,
+    cx = j => (ph ? 12 + cw * (j + 0.5) : W * 0.415 + cw * (j + 0.5)),
+    cy = ph ? H * 0.563 : H - pad.b - c - (H < 780 ? 72 : 84),
+    end = W - pad.r;
+  const rows = [
+      [0.1, 'room for 10 times bigger', '×10'],
+      [0.01, '100 times', '×100'],
+      [0.001, '1,000 times', '×1,000'],
+      [0.0001, '10,000 times', '×10,000'],
+    ],
+    svg = `<svg class="plot grow" width="${W}" height="${H}" aria-hidden="true">${rows.map(([u, a, b]) => `<path class="tk" d="M${f1(pad.l)} ${f1(sy(u))}H${f1(u < 0.0003 && !ph ? cx(0) - cw / 2 : end)}"/>${u < 0.0003 && !ph ? '' : `<text class="tt" x="${f1(end)}" y="${f1(sy(u) - 5)}" text-anchor="end">${ph ? b : a}</text>`}`).join('')}<path class="cv" d="M${f1(pad.l)} ${f1(sy(1))}H${f1(end)}"/><text x="${f1(pad.l)}" y="${f1(sy(1) - 9)}">${ph ? 'At this line it breaks' : 'At this line a tree falls, a leg bone is crushed, a bird cannot stay up'}</text>${
+      ph ? '' : `<text class="tt" x="${f1(end)}" y="${f1(sy(1) + 20)}" text-anchor="end">no room left</text>`
+    }${[
+      [0.01, '1 cm'],
+      [0.1, '10 cm'],
+      [1, '1 m'],
+      [10, '10 m'],
+    ]
+      .map(
+        ([x, t]) =>
+          `<path class="tk" d="M${f1(sx(x))} ${f1(H - pad.b)}v7"/><text class="tt" x="${f1(sx(x))}" y="${f1(H - pad.b + (ph ? 19 : 23))}" text-anchor="middle">${t}</text>`,
+      )
+      .join('')}${[
+      [2, 0.0105, ph ? 0.3 : 0.24],
+      [1, 0.0102, 0.0011],
+      [0, 0.075, 0.000009],
+    ]
+      .map(([j, x, u]) => `<text x="${f1(sx(x))}" y="${f1(sy(u))}">${ph ? cap(GROUPS[j].n) : GROUPS[j].count}</text>`)
+      .join(
+        '',
+      )}${ph ? '' : `<text class="tt" x="${f1(end)}" y="${f1(H - pad.b + 23)}" text-anchor="end">size: height, or a cube of water of its weight</text>`}<g class="go"></g></svg>`,
+    card = pen =>
+      GROUPS.map(
+        (g, j) =>
+          `<a class="life3" data-j="${j}" style="left:${f1(cx(j) - cw / 2)}px;top:${f1(cy)}px;width:${f1(cw)}px"><canvas data-p="${pen}" style="width:${f1(c)}px;height:${f1(c)}px"></canvas><b></b><span></span><i></i></a>`,
+      ).join(''),
+    bars = [['a plain copy', 10, ''], ...[1, 2, 0].map(j => [GROUPS[j].n, GROUPS[j].ten, ' ≈']), ['to stay as safe', SAFE, '']];
   ink.innerHTML =
-    crumbs(['The book', '#'], ['Trees beside animals']) +
+    (ph ? crumbs(['The book', '#']) : crumbs(['The book', '#'], [h])) +
     '<canvas class="dots"></canvas>' +
-    svg(0) +
-    words +
-    run +
-    `<div class="hv" aria-live="polite"></div><div class="lw-l wide"><h1>How close to breaking?</h1><p>${ph ? '' : 'A grown tree lives its whole life near half its limit. '}A leg bone goes there only when its owner runs.</p></div>`;
+    svg +
+    card(1) +
+    `<div class="hv" aria-live="polite"></div><div class="lw-l"><h1>${h}</h1><p>${ph ? 'Weight outgrows strength: a copy climbs to the line. Size: height, or the side of a cube of water of its weight.' : `Twice as big, a copy weighs 8 times more on only 4 times the trunk, bone or wing.${W < 1280 ? '' : ' Every copy climbs to the line.'}`}</p></div>` +
+    `<div class="tug">${range('zb', 0, 'Make them bigger', 'as they are')}</div>`;
   blue.innerHTML =
-    `<nav class="crumb r"><a href="#law/stand">Stand tall</a><i>/</i><a href="#law/carry">Carry weight</a></nav><canvas class="dots"></canvas>` +
-    svg(1) +
-    run +
-    `<div class="lw-r sd"><p class="sm">Trees: height ÷ the height where the trunk falls. Animals: weight on one leg ÷ what its bone can bear ≈. Running: <a class="ln" href="https://doi.org/10.1126/science.2251499" target="_blank" rel="noopener">measured</a>, 0.1 to 300 kg.</p></div>`;
+    `<nav class="crumb r"><a href="#law/stand">Stand tall</a><i>/</i><a href="#law/carry">Carry weight</a><i>/</i><a href="#law/fly">Stay up</a></nav><canvas class="dots"></canvas>` +
+    svg +
+    card(2) +
+    `<div class="lw-r ten"><h3>Ten times bigger: how much wider?</h3><div>${bars.map(([t, v, e]) => `<p class="ho"><span>${t}</span><u style="width:${((v / SAFE) * 100).toFixed(1)}%"></u><b>${Math.round(v)}×${e}</b></p>`).join('')}</div><p class="sm">${ph ? '' : `${W < 1280 ? '' : 'Real animals follow a copy’s line: big ones are hardly thicker. Tall trees level off, with room for 5 to 9 times. '}Bones only stand here; <a class="ln" href="https://doi.org/10.1126/science.2251499" target="_blank" rel="noopener">running hard</a> takes a quarter to half of their strength ≈. <a class="ln" href="#proofs">✓ Proved</a>${W < 1280 ? '' : ': a copy z times bigger uses z times more'}.`}</p></div>`;
+  document.documentElement.style.setProperty('--lx', at * 100 + '%');
+  trio = { on: GROUPS.map(middle), z: 1, key: [], sx, sy, k0: from, t: 0 };
+  trio.top = () => Math.max(...trio.on.map((i, j) => 1 / GROUPS[j].U[i])) * 1.25;
   cloud = {
     at,
     px,
@@ -1760,54 +1790,84 @@ function sidePage() {
     ring: null,
     z: 2,
     on(i) {
-      const t = i < nt,
-        s = t ? SP[PT[i * 3 + 2]] : live[i - nt],
-        f = t ? PT[i * 3 + 1] / LIM(PT[i * 3]) : s.f,
-        x = px[i * 2],
-        y = px[i * 2 + 1];
-      hov = { ...hov, i, go: (t ? 'tree/' : 'animal/') + s.id };
-      const e = $('#ink .hv');
-      e.innerHTML = `<a href="#${hov.go}">${esc(s.c)}</a><span>${t ? esc(len(PT[i * 3 + 1])) : esc(kg(s.M))}, ${+(f * 100).toPrecision(2)}% of its limit</span>`;
-      e.style.left = cl(x + 14, 18, W * at - 230) + 'px';
-      e.style.top = y - 26 + 'px';
-      mark(x, y);
+      const g = GROUPS[which(i)],
+        q = i - from[which(i)],
+        e = $('#ink .hv');
+      hov = { i, f: [], at: [] };
+      e.innerHTML = `<a>${esc(g.s(q).c)}</a><span>${esc(g.is(q, 1))}</span>`;
+      e.style.left = cl(px[i * 2] + 14, 18, W * seam - 220) + 'px';
+      e.style.top = px[i * 2 + 1] - 26 + 'px';
+    },
+    pick(i) {
+      trio.on[which(i)] = i - from[which(i)];
+      $('#ink .hv').innerHTML = '';
+      grow(trio.z);
     },
   };
+  hov = null;
   paint();
   for (const l of [ink, blue]) {
     const g = l.querySelector('.dots').getContext('2d');
-    g.fillStyle = l === ink ? 'rgba(46,31,21,.75)' : 'rgba(225,236,255,.85)';
-    for (let i = nt; i < n; i++) {
+    g.fillStyle = l === ink ? 'rgba(46,31,21,.8)' : 'rgba(225,236,255,.9)';
+    for (let i = from[1]; i < from[2]; i++) {
       g.beginPath();
-      g.arc(px[i * 2], px[i * 2 + 1], ph ? 1.8 : 2.7, 0, 7);
+      g.arc(px[i * 2], px[i * 2 + 1], ph ? 1.7 : 2.6, 0, 7);
       g.fill();
     }
   }
-  document.documentElement.style.setProperty('--lx', at * 100 + '%');
-  const LG = s => ({ k: 'limb', s: { P: [crouch(s.M), (s.D * 1000) / s.Lf, 0, 0], Q: [0, 0, 0, 0] } }),
-    fx = ph ? W * 0.17 : pad.l + R;
-  hov = {
-    i: -1,
-    go: '',
-    f: [LG(ele), LG(rabbit)],
-    at: ph
-      ? [
-          [W * 0.585, b[1] - R * 1.0, R * 0.78],
-          [18 + R * 0.8, b[0] + R * 0.92, R * 0.8],
-        ]
-      : [
-          [sx(0.02) + R, b[1] - R * 1.3, R],
-          [fx, b[0] + R * 1.0, R],
-        ],
-  };
-  if (!ph)
-    ink.insertAdjacentHTML(
-      'beforeend',
-      T(sx(0.02) + R - 62, b[1] - R * 0.24, 'African elephant:<br>straight legs ≈') +
-        T(fx - 66, b[0] - 26, 'Chipmunk: crouched ≈') +
-        `<a class="pt" href="#tree/${spr.id}" style="left:${(fx - R).toFixed(1)}px;top:${(a[0] - 10).toFixed(1)}px;width:${(R * 1.9).toFixed(1)}px">${ti(spr)}</a>`,
-    );
-  again();
+  grow(1);
+}
+// one pull for all three: each copy keeps its shape, moves along its own line, and stops at the limit
+function grow(z, quick) {
+  const B = trio;
+  B.z = z = cl(z, 1, B.top());
+  let g = '';
+  B.at = GROUPS.map((q, j) => {
+    const i = B.on[j],
+      x = q.X[i],
+      u = q.U[i],
+      s = q.s(i),
+      over = z >= 1 / u,
+      m = Math.min(z, 1 / u),
+      a = [B.sx(x), B.sy(u)],
+      b = [B.sx(x * m), B.sy(u * m)],
+      e = [B.sx(x / u), B.sy(1)],
+      P2 = p => p.map(v => v.toFixed(1)).join(' ');
+    g += `<path class="hf" d="M${P2(a)}L${P2(e)}"/><path class="mv" d="M${P2(a)}L${P2(b)}"/><circle class="st" cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="4"/><circle class="hd${over ? ' ov' : ''}" cx="${b[0].toFixed(1)}" cy="${b[1].toFixed(1)}" r="${ph ? 7 : 9}"/>`;
+    document.querySelectorAll(`.life3[data-j="${j}"]`).forEach(c => {
+      c.href = `#${q.id}/${s.id}`;
+      c.classList.toggle('ov', over);
+      c.querySelector('b').textContent = s.c;
+      c.querySelector('span').textContent = q.is(i, m);
+      c.querySelector('i').textContent = `${q.ends} at ${zText(1 / u).replace(' bigger', '')} ≈`;
+    });
+    B.now = B.now || [];
+    B.now[j] = q.draw(i, u * m, over);
+    return b;
+  });
+  document.querySelectorAll('.grow .go').forEach(e => (e.innerHTML = g));
+  const r = $('#zb');
+  if (r) {
+    const t = Math.log(z) / Math.log(B.top());
+    if (document.activeElement !== r || !quick) r.value = Math.round(t * 1000);
+    r.setAttribute('aria-valuetext', zText(z));
+    r.nextElementSibling.textContent = zText(z);
+  }
+  cancelAnimationFrame(B.raf);
+  clearTimeout(B.fine);
+  B.raf = requestAnimationFrame(() => pens(quick));
+  if (quick) B.fine = setTimeout(() => pens(0), 200);
+}
+function pens(fast) {
+  if (!P || !view.big) return;
+  trio.now.forEach((f, j) => {
+    const key = JSON.stringify(f) + (fast ? 'f' : '');
+    if (trio.key[j] === key) return;
+    trio.key[j] = key;
+    const L = document.querySelectorAll(`.life3[data-j="${j}"] canvas`);
+    mini2(L[0], f, 1, fast);
+    mini2(L[1], null, 2, fast);
+  });
 }
 const doi = (t, d) => `<a class="ln" href="https://doi.org/${esc(d)}" target="_blank" rel="noopener">${esc(t)}</a>`;
 function bonePage(s) {
@@ -1917,6 +1977,11 @@ window.__b = {
   animals: AN,
   birds: BD,
   thumbs,
+  get trio() {
+    return trio;
+  },
+  grow,
+  pens,
   get cloud() {
     return cloud;
   },
