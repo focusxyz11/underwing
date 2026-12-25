@@ -1179,48 +1179,12 @@ input::-moz-range-thumb {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.side .tk {
-  stroke: currentColor;
-  opacity: 0.28;
-}
-.side .tt {
-  font-size: 17px;
-}
-.side .bd {
-  fill: currentColor;
-  opacity: 0.16;
-}
-.tx {
-  position: absolute;
-  font-size: 18px;
-  line-height: 1.2;
-  pointer-events: none;
-  margin: 0;
-}
-.tx.b {
-  font-size: 27px;
-}
-.wide {
-  width: calc(66% - 60px) !important;
-}
 .strip .o {
   opacity: 0.45;
 }
 .strip .me {
   fill: #ffd666;
   opacity: 1;
-}
-#side .hv {
-  pointer-events: none;
-}
-.ph .tx.b {
-  font-size: 21px;
-}
-.ph .side .tt {
-  font-size: 13px;
-}
-.ph .wide {
-  width: auto !important;
 }
 @media (min-width: 820px) and (max-width: 1280px) {
   .pt.tp b {
@@ -1233,9 +1197,6 @@ input::-moz-range-thumb {
   }
   #blue .pt.tp i {
     font-size: 12px;
-  }
-  .side .tt {
-    font-size: 15px;
   }
   .sd .sm {
     font-size: 15px;
@@ -1669,4 +1630,159 @@ input::-moz-range-thumb {
   .moth figcaption {
     font-size: 14.5px;
   }
+}
+
+/* what happens when it gets bigger? */
+.grow .tk {
+  stroke: currentColor;
+  opacity: 0.26;
+}
+.grow .tt {
+  font-size: 16px;
+}
+.grow .mv {
+  stroke: #2f6bff;
+  stroke-width: 3.5;
+}
+.grow .hd {
+  fill: #2f6bff;
+  stroke: #e6dcc5;
+  stroke-width: 2;
+}
+.grow .hd.ov {
+  fill: #be3a14;
+}
+#blue .grow .mv {
+  stroke: #ffd666;
+}
+#blue .grow .hd {
+  fill: #ffd666;
+  stroke: #17469a;
+}
+#blue .grow .hd.ov {
+  fill: #ff9d6b;
+}
+.life3 {
+  position: absolute;
+  text-align: center;
+  text-decoration: none;
+  display: block;
+  line-height: 1.15;
+}
+.life3 canvas {
+  display: block;
+  margin: 0 auto;
+}
+.life3 b {
+  font-weight: 400;
+  font-size: 21px;
+  display: block;
+}
+.life3 span,
+.life3 i {
+  font-size: 17px;
+  font-style: normal;
+  display: block;
+}
+#ink .life3.ov i {
+  color: #a52f0d;
+}
+#blue .life3.ov i {
+  color: #ffc09c;
+}
+.tug {
+  position: absolute;
+  left: 32px;
+  bottom: 24px;
+  width: calc(var(--lx) - 74px);
+}
+.tug .rg {
+  margin: 0;
+}
+body[data-v='law'] .lw-l:has(+ .tug) {
+  bottom: 78px;
+  width: calc(var(--lx) - 60px);
+}
+.lw-l:has(+ .tug) h1 {
+  font-size: 40px;
+}
+.ten {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 0 26px;
+  align-items: end;
+}
+.ten h3 {
+  grid-column: 1 / -1;
+  font-weight: 400;
+  font-size: 21px;
+  margin: 0 0 4px;
+}
+.ten .ho {
+  display: grid;
+  grid-template-columns: 100px 1fr 44px;
+  align-items: center;
+  gap: 8px;
+  font-size: 16.5px;
+  line-height: 1.2;
+  margin: 0;
+}
+.ten .ho u {
+  height: 9px;
+  background: #e6efff;
+  opacity: 0.8;
+}
+.ten .ho:last-child u {
+  background: #ffd666;
+  opacity: 1;
+}
+.ten .ho b {
+  font-weight: 400;
+}
+.ten .sm {
+  font-size: 15.5px;
+  line-height: 1.25;
+}
+
+@media (min-width: 820px) and (max-width: 1280px) {
+  .ten {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: 0 18px;
+  }
+  .life3 span,
+  .life3 i {
+    font-size: 16px;
+  }
+}
+.ph .lw-l:has(+ .tug) h1 {
+  font-size: 28px;
+}
+body.ph[data-v='law'] .lw-l:has(+ .tug) {
+  bottom: auto;
+  width: auto;
+}
+.ph .lw-l:has(+ .tug) p {
+  font-size: 16px;
+  line-height: 1.2;
+}
+.ph .tug {
+  left: 18px;
+  right: 18px;
+  width: auto;
+  bottom: calc(18% + 12px);
+}
+.ph .ten {
+  display: block;
+}
+.ph .ten .ho {
+  font-size: 15.5px;
+  line-height: 1.15;
+}
+.ph .life3 b {
+  font-size: 16px;
+}
+.ph .life3 span,
+.ph .life3 i,
+.ph .grow .tt {
+  font-size: 14px;
 }

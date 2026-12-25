@@ -10,12 +10,12 @@ float fem(vec3 p,float L,float r,float F){float s=clamp(p.y/L,0.,1.);vec3 q=p;q.
 // upper arm bone
 float hum(vec3 p,float L,float r,float F){float s=clamp(p.y/L,0.,1.);vec3 q=p;q.x-=.020*L*sin(6.283*s);float rr=r*(1.+.55*exp(-s*L/(r*2.8))+.75*exp(-(1.-s)*L/(r*3.4)));float d=max(length(q.xz*vec2(1.,1.06))-rr,max(-q.y+.6*r,q.y-L+.9*r));d=smin(d,el(q-vec3(.55*r,L-1.05*r,-.25*r),vec3(1.45,1.15,1.45)*r),.25*r);d=smin(d,el(q-vec3(-1.05*r,L-1.05*r,.55*r),vec3(.80,1.25,.85)*r),.25*r);float t=smoothstep(.50,.66,s)*(1.-smoothstep(.86,.95,s));d=smin(d,length((q-vec3(-1.05*r,q.y,.75*r)).xz)-(.95*t-.40)*r,.30*r);
  float w=1.75*r;d=smin(d,max(length(vec2(q.y-.80*r,q.z-.15*r))-(.82-.18*cos(q.x/r*2.4))*r,abs(q.x)-w),.22*r);d=smin(d,el(vec3(abs(q.x)-1.65*r,q.y-1.55*r,q.z+.1*r),vec3(.62,1.0,.62)*r),.35*r);d=max(d,-(length(q-vec3(0.,2.0*r,.95*r))-.62*r));return d+.020*r*(n3(q*vec3(9.,2.5,9.)/r*.55)-.5)*2.;}`;
-// P = [form, thigh width ÷ length, arm bone length ÷ thigh length (0 = none), arm width ÷ thigh length], Q.x = 1: a stone on top, Q.y = how heavy it looks
+// P = [form, thigh width ÷ length, arm bone length ÷ thigh length (0 = none), arm width ÷ thigh length], Q.x = 1: a stone on top, Q.y = how heavy it looks, Q.z = 1: the bone breaks
 K.bone2 = {
   cam: [-0.3, 0.1, 11],
   src:
     cap +
-    `float map(vec3 p){float L=5.5,F=P.x;float r=.5*P.y*L;vec3 q=p;q.y+=2.75;if(Q.x>.5){L=3.6;r=.5*P.y*L;q.y+=.30;float d=fem(q,L,r,F);float s=.55+1.05*Q.y;vec3 b=q-vec3(-.75*r,L+.1*r+s*.80,0.);b.xz=R(.4)*b.xz;vec3 a=abs(b)-vec3(s*.95,s*.62,s*.85);float bx=length(max(a,0.))+min(max(a.x,max(a.y,a.z)),0.)-.10;bx-=.22;bx+=.16*(n3(b*1.7)-.5)+.03*(n3(b*6.)-.5);float g=q.y+.02*fb(p.xz*3.);return min(min(d,bx),g)*.7;}
+    `float map(vec3 p){float L=5.5,F=P.x;float r=.5*P.y*L;vec3 q=p;q.y+=2.75;if(Q.x>.5){L=3.6;r=.5*P.y*L;q.y+=.30;float d;if(Q.z>.5){float c=L*.52+.30*r*sin(q.x/r*5.)+.22*r*sin(q.x/r*13.+q.z/r*4.);vec3 t=q-vec3(-.25*r,L*.52,0.);t.xy=R(-.34)*t.xy;t+=vec3(-.75*r,L*.52+.75*r,0.);float c2=L*.52+.30*r*sin(t.x/r*5.)+.22*r*sin(t.x/r*13.+t.z/r*4.);d=min(max(fem(q,L,r,F),q.y-c),max(fem(t,L,r,F),c2-t.y));q=t;}else d=fem(q,L,r,F);float s=.55+1.05*Q.y;vec3 b=q-vec3(-.75*r,L+.1*r+s*.80,0.);b.xz=R(.4)*b.xz;vec3 a=abs(b)-vec3(s*.95,s*.62,s*.85);float bx=length(max(a,0.))+min(max(a.x,max(a.y,a.z)),0.)-.10;bx-=.22;bx+=.16*(n3(b*1.7)-.5)+.03*(n3(b*6.)-.5);float g=p.y+3.05+.02*fb(p.xz*3.);return min(min(d,bx),g)*(Q.z>.5?.5:.7);}
  float x=P.z>.01?1.18:0.;float d=fem(q-vec3(-x,0.,0.),L,r,F);if(P.z>.01)d=min(d,hum(q-vec3(x+.15,0.,0.),L*P.z,.5*P.w*L,F));return d*.72;}`,
 };
 // the bone cut across. P.x = cavity ÷ width, P.y = the share of it that standing needs, lifted out

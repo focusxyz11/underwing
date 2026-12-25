@@ -12,6 +12,10 @@
 
 ![Eleven thousand birds under one line: how fast must each go to stay up?](.github/assets/birds.webp)
 
+- **One question through all of it: what happens when it gets bigger?** Pull a tree, a leg and a bird at once. Each keeps its shape, and each climbs to its limit. At ten times the size a copy must be 32 times as wide to stay as safe. Real animals are about 11 times as wide, birds 12, trees 13 ≈.
+
+![A tree, a leg bone and a bird, each pulled up to its limit](.github/assets/bigger.webp)
+
 - **From molecule to world.** Each page follows one life step by step, with the law between every two steps. Pull a handle and everything after it follows.
 
 ![The gecko, from the gap between two molecules to its whole weight](.github/assets/gecko.webp)

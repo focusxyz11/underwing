@@ -84,6 +84,31 @@ theorem too_big_at (W ρ S C V z : Rat) (hz : 0 < z) (hW : 0 < W) (h : 0 < ρ*S*
   have hp : 0 < 2*W/(ρ*S*C) := by rw [Rat.div_def]; exact Rat.mul_pos (by grind) (Rat.inv_pos.mpr h)
   rw [bird_grows W ρ S C z (by grind) (by grind), most_div hp]
 
+/-! ## One question for all three: what happens when it gets bigger? -/
+
+/-- a copy z times bigger weighs z³ times more, on z² times the room to carry it: it uses z times more of its limit -/
+theorem copy_costs (W A z : Rat) (hz : z ≠ 0) (hA : A ≠ 0) :
+    (z*z*z*W) / (z*z*A) = z * (W/A) := by grind
+
+/-- it stays exactly as safe only if its width, squared, grows like its size, cubed -/
+theorem stays_safe (W A z w : Rat) (hw : w ≠ 0) (hW : W ≠ 0) (hA : A ≠ 0) :
+    (z*z*z*W) / (w*w*A) = W/A ↔ w*w = z*z*z := by
+  have e : (z*z*z*W) / (w*w*A) = (z*z*z)/(w*w) * (W/A) := by grind
+  have h : W/A ≠ 0 := by grind
+  constructor <;> intro g <;> grind
+
+/-- so at ten times the size it must be more than 31 times as wide, and less than 32 -/
+theorem ten_times (w : Rat) (h0 : 0 ≤ w) (h : w*w = 10*10*10) : 31 < w ∧ w < 32 := by
+  constructor
+  · refine Rat.not_le.mp fun g => ?_
+    have a := Rat.mul_le_mul_of_nonneg_left g h0
+    have b := Rat.mul_le_mul_of_nonneg_right g (show (0:Rat) ≤ 31 by decide)
+    grind
+  · refine Rat.not_le.mp fun g => ?_
+    have a := Rat.mul_le_mul_of_nonneg_left g h0
+    have b := Rat.mul_le_mul_of_nonneg_right g (show (0:Rat) ≤ 32 by decide)
+    grind
+
 /-! ## A drop on a jumping bug -/
 
 /-- in a jump of k times gravity the drop is pulled exactly k times harder than its own weight, whatever its size -/

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { load } from '../tools/run.mjs';
-const { all, BR, BD, SP, AN, begin, stopAt, LEAN, FIT, EV, LAWS, ORDER } = await load('tests/all.mjs');
+const { GROUPS, SAFE, middle, all, BR, BD, SP, AN, begin, stopAt, LEAN, FIT, EV, LAWS, ORDER } = await load('tests/all.mjs');
 const chains = [...all()];
 const src = ['src', 'src/laws', 'src/chains', 'src/draw'].flatMap(d =>
   readdirSync(d)
@@ -66,4 +66,26 @@ test('a law is judged the same way on its page as in a second sum, written apart
 });
 test('nothing here points at one machine', () => {
   for (const f of src) assert.doesNotMatch(readFileSync(f, 'utf8'), /\/home\/|\/tmp\//, f);
+});
+test('a copy z times bigger uses z times more of its limit, by the sums on its own page', () => {
+  const share = { stand: v => (v[3] / 100) ** 3, bones: v => v[3] / 100, bird: v => 1 / v[3] },
+    long = { stand: ['Dw', 'Ht'], bones: ['Dw'], bird: ['b', 'L', 'c'] },
+    heavy = { stand: [], bones: ['Ms'], bird: ['Ms'] };
+  for (const c of chains.filter(c => share[c.kd]))
+    for (const z of [2, 10]) {
+      const p = begin(c),
+        q = { ...p };
+      for (const k of long[c.kd]) q[k] *= z;
+      for (const k of heavy[c.kd]) q[k] *= z ** 3;
+      const r = share[c.kd](c.f(q)) / share[c.kd](c.f(p));
+      assert.ok(Math.abs(r / z - 1) < 1e-9, `${c.id}: ${z} times bigger uses ${r} times more`);
+    }
+});
+test('how much wider the big ones are, as in a second sum, written apart', () => {
+  const second = { tree: [1.081, 1.128], animal: [1.043, 1.054], bird: [1.063, 1.106] };
+  assert.ok(SAFE > 31 && SAFE < 32);
+  for (const g of GROUPS) {
+    g.fit.forEach((x, i) => assert.ok(Math.abs(x - second[g.id][i]) < 0.001, `${g.id}: ${g.fit}`));
+    assert.ok(g.ten > 10 && g.ten < SAFE && g.U[middle(g)] < 1);
+  }
 });
