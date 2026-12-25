@@ -913,7 +913,7 @@ function proofsPage() {
       ['num_Birds', '11,009 birds: the slowest speed, and the size that is too heavy, worked out again from weight and wing.'],
       ['copy_costs', 'A copy z times bigger uses z times more of its limit, whether it is a tree, a leg or a wing.'],
       ['stays_safe', 'It stays exactly as safe only if its width, squared, grows like its size, cubed.'],
-      ['ten_times', 'So at ten times the size it must be 31 to 32 times as wide.'],
+      ['ten_times', 'So at ten times the size, 31 times as wide is not enough, and 32 is more than enough.'],
       ['join_any', 'Cut any two sound chains anywhere, put a law that fits between them, and the result is sound.'],
       ['every_value_fits', 'If the two ends of a range fit, every value in between fits.'],
     ].filter(a => LEAN[a[0]]);

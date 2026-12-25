@@ -82,7 +82,7 @@ test('a copy z times bigger uses z times more of its limit, by the sums on its o
     }
 });
 test('how much wider the big ones are, as in a second sum, written apart', () => {
-  const second = { tree: [1.081, 1.128], animal: [1.043, 1.054], bird: [1.063, 1.106] };
+  const second = { tree: [1.081, 1.128], animal: [1.043, 1.054], bird: [1.1036, 1.1425] };
   assert.ok(SAFE > 31 && SAFE < 32);
   for (const g of GROUPS) {
     g.fit.forEach((x, i) => assert.ok(Math.abs(x - second[g.id][i]) < 0.001, `${g.id}: ${g.fit}`));

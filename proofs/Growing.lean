@@ -97,17 +97,12 @@ theorem stays_safe (W A z w : Rat) (hw : w ≠ 0) (hW : W ≠ 0) (hA : A ≠ 0) 
   have h : W/A ≠ 0 := by grind
   constructor <;> intro g <;> grind
 
-/-- so at ten times the size it must be more than 31 times as wide, and less than 32 -/
-theorem ten_times (w : Rat) (h0 : 0 ≤ w) (h : w*w = 10*10*10) : 31 < w ∧ w < 32 := by
-  constructor
-  · refine Rat.not_le.mp fun g => ?_
-    have a := Rat.mul_le_mul_of_nonneg_left g h0
-    have b := Rat.mul_le_mul_of_nonneg_right g (show (0:Rat) ≤ 31 by decide)
-    grind
-  · refine Rat.not_le.mp fun g => ?_
-    have a := Rat.mul_le_mul_of_nonneg_left g h0
-    have b := Rat.mul_le_mul_of_nonneg_right g (show (0:Rat) ≤ 32 by decide)
-    grind
+/-- so at ten times the size, 31 times as wide is not enough, and 32 is more than enough. W ÷ A is what it used before -/
+theorem ten_times (W A : Rat) (h : 0 < W/A) (hA : A ≠ 0) :
+    W/A < (10*10*10*W) / (31*31*A) ∧ (10*10*10*W) / (32*32*A) < W/A := by
+  have a : (10*10*10*W) / (31*31*A) = 1000/961 * (W/A) := by grind
+  have b : (10*10*10*W) / (32*32*A) = 1000/1024 * (W/A) := by grind
+  constructor <;> grind
 
 /-! ## A drop on a jumping bug -/
 

@@ -68,7 +68,8 @@ export const GROUPS = [
     s: i => B[i],
     is: (i, z) => heavy(B[i].M * z ** 3),
     ends: 'drops',
-    wide: B.map(s => [block(s.M), Math.sqrt(s.S)]),
+    // only those whose span was measured, with nothing filled in
+    wide: B.filter(s => s.src === 0 && !s.inf).map(s => [block(s.M), Math.sqrt(s.S)]),
     draw: (i, u, over) => wings(B[i], { zoom: 1.1 * part(u), pitch: over ? 0.75 : 0, lift: over ? 0.55 : 0.14, cam: [-0.95, 0.5, 11] }),
     known: i => B[i].src === 0, // its span was measured
   },
