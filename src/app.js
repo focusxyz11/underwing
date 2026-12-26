@@ -744,7 +744,9 @@ addEventListener('resize', () => {
   if (view.code) {
     clearTimeout(owned.t);
     save();
-    history.replaceState(null, '', at1(view.code));
+    try {
+      history.replaceState(null, '', at1(view.code));
+    } catch (x) {}
   }
   go();
   // turned on its side, the page keeps what was pulled
