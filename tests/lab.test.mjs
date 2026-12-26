@@ -37,6 +37,8 @@ const {
   PULL,
   near,
   planOf,
+  takerPlan,
+  joinable,
   planned,
   CL,
   HOMES,
@@ -253,25 +255,36 @@ test('a working drawing is made from the numbers: it has a size on it, and it ch
     });
   }
 });
+// about how much room each word takes
+const room = s => {
+  const B = [];
+  for (const m of s.matchAll(
+    /<g class="(?:pull)?"[^>]*?(?:rotate\(([-\d.]+) )?[^>]*><rect class="bk" x="([-\d.]+)" y="([-\d.]+)" width="([-\d.]+)" height="([-\d.]+)"[^>]*\/><text class="nu [^"]*"[^>]*>([^<]*)/g,
+  )) {
+    const [x, y, w, h] = m.slice(2, 6).map(Number),
+      r = (Math.abs(+(m[1] || 0)) * Math.PI) / 180,
+      W = w * Math.cos(r) + h * Math.sin(r),
+      H = w * Math.sin(r) + h * Math.cos(r);
+    B.push([x + w / 2 - W / 2, y + h / 2 - H / 2, W, H, m[6]]);
+  }
+  for (const m of s.matchAll(/<text class="la" x="([-\d.]+)" y="([-\d.]+)" text-anchor="(\w+)">([^<]*)/g)) {
+    const w = m[4].length * 6.4;
+    B.push([+m[1] - { middle: w / 2, end: w, start: 0 }[m[3]], +m[2] - 13, w, 16, m[4]]);
+  }
+  return B;
+};
+const tidy = (s, w, h, say) => {
+  const B = room(s);
+  B.forEach((b, j) => {
+    assert.ok(b[0] > -5 && b[1] > -4 && b[0] + b[2] < w + 5 && b[1] + b[3] < h + 5, `${say}: “${b[4]}” leaves the sheet`);
+    for (const q of B.slice(j + 1)) {
+      const x = Math.min(b[0] + b[2], q[0] + q[2]) - Math.max(b[0], q[0]),
+        y = Math.min(b[1] + b[3], q[1] + q[3]) - Math.max(b[1], q[1]);
+      assert.ok(x < 3 || y < 4, `${say}: “${b[4]}” lies on “${q[4]}”`);
+    }
+  });
+};
 test('on a working drawing no words lie on other words, and none leave the sheet, wide or narrow', () => {
-  // about how much room each word takes
-  const room = s => {
-    const B = [];
-    for (const m of s.matchAll(
-      /<g class="(?:pull)?"[^>]*?(?:rotate\(([-\d.]+) )?[^>]*><rect class="bk" x="([-\d.]+)" y="([-\d.]+)" width="([-\d.]+)" height="([-\d.]+)"[^>]*\/><text class="nu [^"]*"[^>]*>([^<]*)/g,
-    )) {
-      const [x, y, w, h] = m.slice(2, 6).map(Number),
-        r = (Math.abs(+(m[1] || 0)) * Math.PI) / 180,
-        W = w * Math.cos(r) + h * Math.sin(r),
-        H = w * Math.sin(r) + h * Math.cos(r);
-      B.push([x + w / 2 - W / 2, y + h / 2 - H / 2, W, H, m[6]]);
-    }
-    for (const m of s.matchAll(/<text class="la" x="([-\d.]+)" y="([-\d.]+)" text-anchor="(\w+)">([^<]*)/g)) {
-      const w = m[4].length * 6.4;
-      B.push([+m[1] - { middle: w / 2, end: w, start: 0 }[m[3]], +m[2] - 13, w, 16, m[4]]);
-    }
-    return B;
-  };
   for (const C of drawnOnes()) {
     const p = begin(C),
       v = C.f(p);
@@ -280,18 +293,35 @@ test('on a working drawing no words lie on other words, and none leave the sheet
         [644, 342],
         [514, 226],
       ]) {
-        const B = room(planOf(C, i)(C, i, v, p, w, h).svg());
-        B.forEach((b, j) => {
-          assert.ok(b[0] > -5 && b[1] > -4 && b[0] + b[2] < w + 5 && b[1] + b[3] < h + 5, `${C.id} ${d[1]}: “${b[4]}” leaves the sheet`);
-          for (const q of B.slice(j + 1)) {
-            const x = Math.min(b[0] + b[2], q[0] + q[2]) - Math.max(b[0], q[0]),
-              y = Math.min(b[1] + b[3], q[1] + q[3]) - Math.max(b[1], q[1]);
-            assert.ok(x < 3 || y < 4, `${C.id} ${d[1]}: “${b[4]}” lies on “${q[4]}”`);
-          }
-        });
+        tidy(planOf(C, i)(C, i, v, p, w, h).svg(), w, h, `${C.id} ${d[1]}`);
       }
     });
   }
+});
+test('of two lives joined, the taker is drawn with its new sizes, and a size that is given cannot be pulled there', () => {
+  let given = 0;
+  for (const C of chains.filter(c => c.j)) {
+    assert.ok(joinable(C), C.id);
+    const p = begin(C),
+      v = C.f(p),
+      st = stopAt(C, v, p);
+    for (let j = C.cut + 1; j < C.d.length && !(st && j > st[0]); j++)
+      for (const [w, h] of [
+        [644, 270],
+        [514, 200],
+      ]) {
+        const s = takerPlan(C, j, v, p, w, h);
+        assert.doesNotMatch(s, /NaN|undefined|Infinity/, `${C.id} ${C.d[j][1]}`);
+        tidy(s, w, h, `${C.id} ${C.d[j][1]}`);
+        for (const m of s.matchAll(/data-k="([^"]+)"/g))
+          assert.ok(
+            C.k.some(q => q.id === m[1] && !q.hid),
+            `${C.id}: ${m[1]}`,
+          );
+        given += (s.match(/<g class="">/g) || []).length;
+      }
+  }
+  assert.ok(given > 0);
 });
 test('every picture of a proof has a theorem behind it, and no limit is crossed', () => {
   assert.ok(CL.L.length > 100);

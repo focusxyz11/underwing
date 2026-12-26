@@ -101,7 +101,7 @@ export const PLAN = {
         'ce',
       );
     g.dim(c, m, 0, say(C, i, v, p).replace('radius', 'R'), 'out', { at: 0.42 });
-    g.dim(S.B[7], S.A[7], 0, hs(C, 't', p).replace(' thick', ''), 'hot', { k: 't', flat: 1, dx: -72 });
+    g.dim(S.B[7], S.A[7], 0, hs(C, 't', p).replace(' thick', ''), 'hot', { k: 't', flat: 1, dx: -88 });
     return g;
   },
   open(C, i, v, p, w, h) {

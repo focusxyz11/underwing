@@ -64,3 +64,4 @@ export {
   begin,
   stopAt,
 };
+export { takerPlan, aloneAt, joinable } from '../src/joined.js';

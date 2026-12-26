@@ -73,7 +73,7 @@ export const tubes = {
           [-S / 2, -m / 2],
           [S / 2 + m * 0.9 + D, m / 2],
         ],
-        [90, 34, 90, 52],
+        [90, 30, 90, 62],
       ),
       x = S / 2 + m * 0.9 + D / 2;
     ring(g, 0, 0, S / 2, 0, 'gh', 9);
@@ -81,7 +81,7 @@ export const tubes = {
     g.dim([x - D / 2, -D / 2], [x + D / 2, -D / 2], 20, say(C, i, v, p).replace(' wide', ''), 'out', { flat: 1 });
     g.dim([-S / 2, -S / 2], [S / 2, -S / 2], 20, S.toFixed(S < 10 ? 1 : 0) + ' mm', '', { flat: 1 });
     g.text(0, S / 2, 'solid, as strong', 'la', 'middle', 0, -10);
-    g.label(cl(g.X((S / 2 + x - D / 2) / 2), 80, w - 80), 16, 'bent by ' + hv(C, 'M', p), 'hot', 'M');
+    g.label(cl(g.X((S / 2 + x - D / 2) / 2), 90, w - 90), h - 13, 'bent by ' + hv(C, 'M', p), 'hot', 'M');
     return g;
   },
   weigh(C, i, v, p, w, h) {

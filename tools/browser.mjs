@@ -12,7 +12,7 @@ export async function browser(width = 1440, height = 900) {
   const q = await b.newPage({ viewport: { width, height } }),
     errors = [];
   q.setDefaultTimeout(120000);
-  q.on('pageerror', e => errors.push(String(e).slice(0, 300)));
+  q.on('pageerror', e => errors.push(String(e.stack || e).slice(0, 500)));
   q.on('console', m => /WebGL|shader/i.test(m.text()) && !/stall/.test(m.text()) && errors.push(m.text().slice(0, 200)));
   return { q, at, errors, close: async () => (await b.close(), s.close()) };
 }

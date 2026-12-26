@@ -330,8 +330,10 @@ export const vessels = {
     g.box(x, y, W, H, 'ob out', 45, 9);
     g.dim([x, y], [x + W, y], 20, hv(C, 'Q', p) + ' a minute', 'hot', { k: 'Q', flat: 1 });
     g.dim([x, y], [x, y + H], 20, C.d[3][2](P, p), '', { flat: 1, dx: -46 });
-    g.label(x + W / 2, h - y - H / 2, say(C, i, v, p), 'out');
-    g.text(x + W, y + H, 'its area is the work', 'la', 'start', 16, 14);
+    const small = W < 120 || H < 44;
+    g.label(small ? x + W + 66 : x + W / 2, h - y - (small ? 12 : H / 2), say(C, i, v, p), 'out');
+    if (small) g.note(x + W + 20, h - y - 34, 'its area is the work', 'start');
+    else g.text(x + W, y + H, 'its area is the work', 'la', 'start', 16, 14);
     return g;
   },
 };

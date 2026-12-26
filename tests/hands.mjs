@@ -198,6 +198,31 @@ ok(
   (await T('.sp .opn #ln')).includes('=') && (await T('.sp .opn pre')).includes('theorem'),
 );
 await q.click('.sp .opn #cl');
+await go('join/hairs/gecko>load.4>tubes/deer', 2500);
+const pill = () => q.locator('#blue .pass').innerText();
+ok(
+  'two lives joined: one on each sheet',
+  /Gecko gives a pull/.test(await T('.sp.l header p')) && (await T('.sp.r header p')).includes('On its own: 169 g'),
+);
+ok('what passes lies across the fold', (await pill()) === '19.0 N' && (await q.locator('#ink .pass').innerText()) === '19.0 N');
+const wide = await T('.sp.r h1');
+await q.locator('.sp.l > .hs input').first().fill('800');
+await W(300);
+ok(
+  'a handle of the one moves the other',
+  (await pill()) !== '19.0 N' && (await T('.sp.r h1')) !== wide,
+  `${wide} to ${await T('.sp.r h1')}`,
+);
+await q.click('.back');
+await q.locator('.wire .jh input').first().fill('700');
+await W(300);
+ok('so does the handle between them', (await pill()) === '19.0 N' && (await T('.sp.r h1')) !== wide);
+await q.locator('.wire .lw').click();
+await W(200);
+ok(
+  'the law between them opens, with whether the values fit',
+  /Do the values fit/.test(await T('.sp .opn')) && (await T('.sp .opn pre')).includes('theorem'),
+);
 await go('tree/pinus-sylvestris', 2000);
 await J(() => __b.spread.go(3));
 ok('a tree stands among all that were measured', (await q.locator('.sp .wd .ob').first().getAttribute('d')).split('M').length > 200);
@@ -245,7 +270,10 @@ const sweep = await J(async () => {
           if (m) bad.push(`${id} ${t}: ${m[0]}`);
         };
       for (const k of C.k) for (const x of [0, 1]) (two ? __b.spread.set(k.id, x) : __b.setK(k.id, x), look(k.id + x));
-      if (two) {
+      if (two && C.j) {
+        C.d.forEach((_, i) => (__b.spread.go(i), look('step ' + i)));
+        C.l.forEach((_, i) => (__b.spread.show(i), look('law ' + i)));
+      } else if (two) {
         C.d.forEach((_, i) => (__b.spread.go(i), look('step ' + i)));
         __b.spread.show(true);
         C.d.forEach((_, i) => (__b.spread.go(i), look('law ' + i)));
