@@ -106,10 +106,11 @@ export const life = {
   pig: ['Pig’s heart', 'M', 0, 0, 0.4],
   bluecrab: ['Blue crab’s leg', 'C', 0, 0, 0.4],
   locust: ['Locust’s leg', 'I', 0, 0, 0.4],
+  longhorn: ['Longhorn beetle', 'I', 0, 0, 0.3],
   vulture: ['Bird with air in its bones', 'R', 0, 0, 0.4],
 };
 /* Each structure: where it sits (its real size sets the depth), what can be moved, its law, and the lives that use it.
-   life rows: at x, own k, measured y, range, flags: g = worked backwards or guessed, r = passages of the paper read, never the whole paper; yg = a colour placed by its name */
+   life rows: at x, own k, measured y, range, flags: g = worked backwards or guessed, r = passages of the paper read, never the whole paper; yg = a colour placed by its name; test = nothing here was worked back from the answer */
 export const forms = {
   layers: {
     n: 'Thin layers',
@@ -180,6 +181,18 @@ export const forms = {
         t: 'Wide gaps, still blue.',
         s: 'Its gaps are air, not solid, so wider ones give the same blue. The filling matters as much as the spacing.',
         u: ['Vukusic 1999', P + '1690093'],
+      },
+      longhorn: {
+        x: 175,
+        k: 1.68,
+        y: 600,
+        test: 1,
+        r: 1,
+        t: 'Gold when dry, red when wet.',
+        s: 'Its layers were measured, so the law can be wrong here. It says 588 nm dry and 662 soaked. One team measured 600 and 662, another 578 and 633. How strongly each layer bends light is from the paper, not measured in the beetle ≈.',
+        u: ['Liu 2009', 'https://doi.org/10.1364/oe.17.016183'],
+        u2: ['Seo & Lee 2017', P + '5359605'],
+        dots: [[190, 662]],
       },
     },
     deep: 'butterfly',

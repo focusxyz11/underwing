@@ -8,7 +8,7 @@
 | --- | --- |
 | The moth, on the cover and in the tab | `tools/moth.mjs` draws `src/moth.svg` and `src/icon.svg` |
 | The page: contents, a law, a life, a join, the proofs | `src/app.js`, `src/page.css` |
-| The first 66 lives and their papers | `src/lives.js` |
+| The first 67 lives and their papers | `src/lives.js` |
 | Their steps, laws and handles; how two are joined | `src/chains/` |
 | The left sheet: how large it is drawn, the line of sizes, the map, what was noted | `src/field.js`; coasts in `src/data/land.json` |
 | The water lily and the fig, which reach wide | `src/laws/reach.js`, `src/draw/reach.js` |

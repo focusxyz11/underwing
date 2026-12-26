@@ -545,7 +545,7 @@ function lowHtml() {
       .map(href)
       .join(', ') || 'Plain geometry.'
   }</p></div>
- <div class="p2"><h3>${l.lean ? (/^units_/.test(l.lean) ? '✓ Proved by Lean: the units only' : '✓ Proved by Lean, for every value') : '≈ Not proved'}</h3><p class="cl">${esc(l.proves || '')}</p>${l.k === 2 ? `<p><b>Do the values fit?</b> ${esc(fitSay(C.id))}</p>` : ''}${nb ? `<p>${nb}</p>` : ''}${t ? `<pre tabindex="0">${esc(t)}${tw ? '\n\n' + esc(tw) : ''}${l.k === 2 ? '\n\n' + esc(LEAN.every_value_fits || '') : ''}</pre>` : ''}<p class="fo"><button id="cl">Back to the curve</button><a class="ln" href="#proofs">Everything Lean has checked</a></p></div>`;
+ <div class="p2"><h3>${l.lean ? '✓ Proved by Lean, for every value' : '≈ Not proved'}</h3><p class="cl">${esc(l.proves || '')}</p>${l.k === 2 ? `<p><b>Do the values fit?</b> ${esc(fitSay(C.id))}</p>` : ''}${nb ? `<p>${nb}</p>` : ''}${t ? `<pre tabindex="0">${esc(t)}${tw ? '\n\n' + esc(tw) : ''}${l.k === 2 ? '\n\n' + esc(LEAN.every_value_fits || '') : ''}</pre>` : ''}<p class="fo"><button id="cl">Back to the curve</button><a class="ln" href="#proofs">Everything Lean has checked</a></p></div>`;
   now();
 }
 // what the number is as printed, and what Lean found when it worked it out from the measurements
@@ -977,7 +977,7 @@ const provedList = () => {
     birdChain(BD[0]),
     ...Object.values(KINDS).map(k => madeChain(MADE.find(m => m.k === k))),
   ].forEach(c => c.l.forEach(l => add(l, c.kd)));
-  return (PV = [...m.values()].sort((a, b) => /^units_/.test(a.n) - /^units_/.test(b.n)));
+  return (PV = [...m.values()]);
 };
 function proofsPage() {
   C = null;
@@ -1005,7 +1005,7 @@ function proofsPage() {
     `<li><button class="pv">${esc(t)}<code>${esc(n)}</code></button><pre>${esc(LEAN[n])}${w ? '\n\n' + esc(LEAN[w]) : ''}</pre></li>`;
   ink.innerHTML =
     crumbs(['The book', '#'], ['What is proved']) +
-    `<section class="pf-l"><h1>What is proved</h1><p>Lean is a proof checker. It accepts a statement only if every step follows, for every value, not just the ones drawn here.</p><h3>✓ Proved</h3><p>Lean checked something about every law here, ${L.length} in all. For ${L.filter(l => !/^units_/.test(l.n)).length} it proved how the law behaves, at any size. For the other ${L.filter(l => /^units_/.test(l.n)).length} it proved only that the units carry: a force comes out where a force should.</p><p style="margin-top:8px">It also worked out ${(2 * (SP.length + AN.length + BD.length)).toLocaleString('en-US')} numbers again, two for each tree, animal and bird, with nothing rounded.</p><h3>Measured</h3><p>Sizes and weights, and the laws themselves, come from papers. Lean cannot say that a law is true of nature.</p><h3>Taken on trust ≈</h3><p>A guess, a typical value, or a simple shape in place of a real one. Every law says which. When you pull a handle, this page works out the new number, by the same law. Lean does not.</p></section>`;
+    `<section class="pf-l"><h1>What is proved</h1><p>Lean is a proof checker. It accepts a statement only if every step follows, for every value, not just the ones drawn here.</p><h3>✓ Proved</h3><p>${L.length} statements about how the laws here behave, at any size. It checked too that the units carry, from the first step to the last: a force comes out where a force should.</p><p style="margin-top:8px">It also worked out ${(2 * (SP.length + AN.length + BD.length)).toLocaleString('en-US')} numbers again, two for each tree, animal and bird, with nothing rounded.</p><h3>Measured</h3><p>Sizes and weights, and the laws themselves, come from papers. Lean cannot say that a law is true of nature.</p><h3>Taken on trust ≈</h3><p>A guess, a typical value, or a simple shape in place of a real one. Every law says which. When you pull a handle, this page works out the new number, by the same law. Lean does not.</p></section>`;
   blue.innerHTML = `<section class="pf-r"><h2>The statements</h2><ol>${ex.map(a => li(a[0], a[1])).join('')}${L.map(l => li(l.n, l.t, l.with)).join('')}</ol></section>`;
 }
 function lifePage(id) {

@@ -117,8 +117,8 @@ const mast = {
     {
       eq: 'E ÷ (ρ g)',
       w: 'stiff and light is what counts',
-      lean: 'units_made',
-      proves: 'A stiffness over a weight for each bit of room is a length. The units carry.',
+      lean: 'half_below',
+      proves: 'Stuff just as stiff but half as heavy is worth exactly twice as much.',
       assume: 'One typical number for each stuff ≈. Real wood has knots, and a print can be weaker across its layers.',
       src: srcs,
       take: 'any one stuff all the way up',
@@ -541,8 +541,8 @@ const drone = {
     {
       eq: 'g v ÷ e',
       w: 'faster air costs more',
-      lean: 'units_made',
-      proves: 'A pull of the ground times a speed is a power for each kilo. The units carry.',
+      lean: 'half_below',
+      proves: 'If half as much of the battery ends up in the air, it takes exactly twice the power.',
       assume: 'That 45% of the battery’s power ends up in the air: rotors 60%, motors 75%. The paper’s own typical numbers.',
       src: [BAU],
       take: 'any speed above zero',

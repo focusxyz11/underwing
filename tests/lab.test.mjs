@@ -34,6 +34,8 @@ const {
   EV,
   LAWS,
   ORDER,
+  PULL,
+  near,
 } = await load('tests/all.mjs');
 const chains = [...all()];
 const src = ['src', 'src/laws', 'src/chains', 'src/draw'].flatMap(d =>
@@ -214,6 +216,94 @@ test('a ladder keeps its pictures in order and on the sheet', () => {
     const g = ladder(ws, 440, 70);
     g.at.forEach((a, i) => assert.ok(a.x >= 35 - 1e-6 && a.x <= 405 + 1e-6 && (!i || a.x > g.at[i - 1].x)));
   }
+});
+test('a beetle nobody fitted comes out right, dry and wet', () => {
+  const c = chains.find(c => c.id === 'layers/longhorn'),
+    at = wet => c.f({ ...begin(c), wet })[2],
+    dry = [600, 578.3],
+    soaked = [662, 632.6]; /* Liu 2009; Seo & Lee 2017 */
+  for (const [v, m] of [
+    [at(0), dry],
+    [at(100), soaked],
+  ])
+    for (const x of m) assert.ok(Math.abs(v / x - 1) < 0.05, `${v} nm against ${x} measured`);
+  assert.ok(Math.abs(at(100) - 2 * (105 * 2 + 15 * 1.333 + 70 * 1.44)) < 1e-9);
+});
+/* these two print a measured number, not a sum of ours */
+const TYPED = ['weight ÷ wing area', 'radius ÷ wall'];
+test('the page does what Lean proved, at its start and at the ends of its handles', () => {
+  const PLAIN = /^(twice|twice_below|twice_as_big|twice_as_big_presses|half_below|only_adds)$/,
+    used = new Set();
+  for (const c of chains.filter(c => !c.j))
+    c.l.forEach((l, i) => {
+      const k = Object.keys(PULL)
+        .filter(k => l.eq.startsWith(k))
+        .sort((a, b) => b.length - a.length)[0];
+      if (!k) return assert.ok(!PLAIN.test(l.lean) || TYPED.includes(l.eq), `${c.id}: nothing tries ${l.eq}`);
+      used.add(k);
+      // a stuff picked by name has no such handle to pull
+      if (Object.keys(PULL[k][0](begin(c), c.f)).some(h => !(h in begin(c)))) return;
+      const [go, must] = PULL[k],
+        q0 = begin(c),
+        starts = [
+          q0,
+          ...c.k.filter(h => h.id !== 'wet' && !go(q0).hasOwnProperty(h.id)).flatMap(h => [h.a, h.b].map(x => ({ ...q0, [h.id]: x }))),
+        ];
+      for (const q of starts) {
+        const p = { ...q, ...go(q) },
+          w = c.f(q),
+          v = c.f(p);
+        if (!isFinite(w[i + 1]) || !isFinite(v[i + 1])) continue;
+        const ok = typeof must === 'number' ? near(v[i + 1], must * w[i + 1]) : must(v, w, p, q, c.f);
+        const odd = Object.keys(q).filter(h => q[h] !== q0[h]);
+        assert.ok(ok, `${c.id}: ${l.eq} says “${l.proves}” but gives ${w[i + 1]} then ${v[i + 1]} (${odd.map(h => h + ' at ' + q[h])})`);
+      }
+    });
+  assert.deepEqual(
+    Object.keys(PULL).filter(k => !used.has(k)),
+    [],
+    'no law is written like this any more',
+  );
+});
+test('a join does what Lean proved, and so does the law it feeds', () => {
+  const J = Object.fromEntries(BR.map(b => [b.id, b])),
+    lone = id => chains.find(c => c.id === id),
+    joins = (id, to, a, more = {}) => {
+      const b = J[id],
+        B = lone(to),
+        pb = begin(B),
+        h = b.t[B.k0] || Object.values(b.t).find(t => t[0] in pb);
+      const q = Object.fromEntries((b.k(B, B) || []).map(k => [k.id, k.s]));
+      return b.f(a, h ? pb[h[0]] : undefined, { ...q, ...more }, B, pb, B.f(pb), B);
+    },
+    pull = (to, h, x, i) => {
+      const B = lone(to),
+        p = begin(B);
+      return B.f({ ...p, [h]: x * p[h] })[i] / B.f(p)[i];
+    },
+    twice = (id, to, a) => assert.ok(near(joins(id, to, 2 * a), 2 * joins(id, to, a)), id);
+  twice('pump', 'branches/oak', 10);
+  twice('push', 'tubes/bamboo', 3);
+  twice('hold', 'suckers/octopus', 3);
+  twice('ride', 'suckers/octopus', 3);
+  twice('cling', 'hairs/gecko', 3);
+  twice('draw', 'suckers/octopus', 3000);
+  twice('weave', 'twist/mantis', 300);
+  assert.ok(near(joins('mould', 'tubes/deer', 800), 8 * joins('mould', 'tubes/deer', 100)));
+  assert.ok(near(joins('load', 'tubes/deer', 5, { arm: 80 }), joins('load', 'tubes/deer', 10, { arm: 40 })));
+  for (const a of [1, 50, 89]) assert.ok(joins('tilt', 'layers/morpho', a) <= a && joins('tilt', 'bumps/lotus', a) <= a);
+  for (const a of [0, 5, 20]) assert.ok(joins('thin', 'branches/oak', a) >= begin(lone('branches/oak')).rt);
+  for (const a of [0, 1e3, 1e9]) assert.ok(joins('suck', 'hairs/gecko', a) >= 0);
+  for (const a of [0, 40, 100]) assert.ok(joins('sun', 'movers/cone', a) <= begin(lone('movers/cone')).h);
+  const wide = lone('branches/pig'),
+    pw = begin(wide),
+    push = r => J.repel.f(150, 0, {}, wide, { ...pw, r }, wide.f(pw), wide);
+  assert.ok(near(push(pw.r / 2), 2 * push(pw.r)));
+  assert.ok(near(pull('tubes/bamboo', 'F', 2, 4), 2), 'the pole');
+  assert.ok(near(pull('suckers/octopus', 'M', 2, 4), 1 / 2), 'the load');
+  assert.ok(near(pull('suckers/octopus', 'P', 2, 3), 2), 'the cup');
+  assert.ok(near(pull('tubes/deer', 'sg', 8, 2), 1 / 2), 'the wall');
+  assert.ok(near(pull('twist/mantis', 'G0', 2, 3), 2), 'the sheets');
 });
 test('nothing here points at one machine', () => {
   for (const f of src) assert.doesNotMatch(readFileSync(f, 'utf8'), /\/home\/|\/tmp\//, f);
