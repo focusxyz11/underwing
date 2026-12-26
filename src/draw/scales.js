@@ -254,7 +254,6 @@ Object.assign(K, {
   },
   // a wall of fine pores holding water. P.x = pore, P.y = 1 when the water shows
   pores: {
-    cut: 0.65,
     cam: [0.4, 0.8, 8.2],
     src:
       cap +

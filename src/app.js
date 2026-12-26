@@ -200,22 +200,7 @@ function shot(slot, c, i, q, v, n) {
   if (!P.has(f.k)) return;
   take(slot, f, n);
 }
-// from outside at once; cut open only when the edge between the two sheets reaches the picture
-const took = [];
-const take = (i, f, n) => {
-  P.shoot(i, f.k, f.s, n);
-  took[i] = { f, n, plan: 0 };
-};
-function cutOpen() {
-  const at = seam * (L.ax ? H : W);
-  for (const i of [0, 1]) {
-    const S = P.S[i],
-      t = took[i];
-    if (!t || t.plan || S.A[0] < 0.01 || (L.ax ? S.R[1] : S.R[0]) + S.R[2] * S.A[1] <= at) continue;
-    P.shoot(i, t.f.k, t.f.s, t.n, 1);
-    t.plan = 1;
-  }
-}
+const take = (i, f, n) => P.shoot(i, f.k, f.s, n);
 const res = () => Math.round(Math.min(1150, L.S * dpr) * (sharp > performance.now() ? 0.55 : 1));
 function shoot() {
   if (!C) {
@@ -313,7 +298,6 @@ function tick() {
       shoot();
     }
     place();
-    cutOpen();
     P.print({ w: W, h: H, dpr, seam: seam * (L.ax ? H : W), ax: L.ax });
   }
   requestAnimationFrame(tick);
@@ -2568,7 +2552,6 @@ window.__b = {
     sharp = 0;
     shoot();
     place();
-    cutOpen();
     P.print({ w: W, h: H, dpr, seam: seam * (L.ax ? H : W), ax: L.ax });
   },
   split: x => {
