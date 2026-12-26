@@ -91,6 +91,8 @@ ok(
   'a phone on its side: the sheets lie next to each other',
   (await box('#ink'))[2] === (await box('#blue'))[0] && (await box('#blue'))[0] < 400,
 );
+await q.locator('.back').click();
+await W(300);
 await q.setViewportSize({ width: 1100, height: 700 });
 await go('life/suckers/octopus', 2500);
 ok(
