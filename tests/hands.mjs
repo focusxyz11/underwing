@@ -130,7 +130,8 @@ ok(
   (await J(() => document.querySelector('#mn').value)) === 'My pine shelf' && /1.5 m/.test(await T('.ps[data-h="Lg"] span')),
 );
 await q.locator('#mn').fill('Cat shelf');
-await W(500);
+// a slow machine writes the address a little later
+await q.waitForFunction(() => /Cat/.test(location.hash), null, { timeout: 20000 }).catch(() => {});
 ok('its address holds it', /shelf~Cat%20shelf~Lg%3D1.5/.test(await J(() => location.hash)), await J(() => location.hash));
 await q.locator('#ma').click();
 await W(2500);
