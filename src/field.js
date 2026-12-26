@@ -67,12 +67,12 @@ export function ladder(ws, W, c) {
 const mx = o => (o + 180) * 2,
   my = a => (90 - a) * 2;
 export function map(m) {
-  let s = '';
+  let s = m.p ? `<path class="ho" d="${m.p}"/>` : '';
   if (m.lat) {
     const [a, b] = m.lat;
     s += `<path class="ba" d="M0 ${my(b).toFixed(0)}H720M0 ${my(a).toFixed(0)}H720"/>`;
   }
-  for (const [a, o, r] of m.at)
+  for (const [a, o, r] of m.at || [])
     s += r
       ? `<ellipse class="ra" cx="${mx(o).toFixed(0)}" cy="${my(a).toFixed(0)}" rx="${(r * 2).toFixed(1)}" ry="${(r * 2).toFixed(1)}"/><circle cx="${mx(o).toFixed(0)}" cy="${my(a).toFixed(0)}" r="5"/>`
       : `<circle cx="${mx(o).toFixed(0)}" cy="${my(a).toFixed(0)}" r="7"/>`;
@@ -200,4 +200,82 @@ export function animalField(s, all, kg, wid) {
     ['Thigh bone', `${wid(s.D)} thick, ${wid(s.Lf / 1000)} long${s.FL ? '' : ' ≈'}`],
     ['This very one', s.sp ? `${s.sp}, a skeleton kept in a museum` : ''],
   ]);
+}
+
+/* the first lives: a row in data/homes.json, and what the open lists add to it */
+const GROWS = {
+    'rhizomatous hydrogeophyte': 'in water, from a root in the mud',
+    'rhizomatous geophyte': 'from a root below the ground',
+    'tuberous geophyte': 'from a tuber below the ground',
+    'annual or subshrub': 'for a year, or as a small bush',
+    'annual or biennial': 'for a year or two',
+    annual: 'for one year',
+    perennial: 'year after year',
+    subshrub: 'as a small bush',
+    'subshrub or shrub': 'as a bush',
+    'shrub or tree': 'as a bush or a tree',
+    tree: 'as a tree',
+    bamboo: 'as a bamboo',
+    hydroperennial: 'in water, year after year',
+  },
+  AIR = {
+    'wet tropical': 'hot and wet all year',
+    'seasonally dry tropical': 'hot, with a dry season',
+    subtropical: 'warm',
+    temperate: 'cool winters, warm summers',
+  };
+export function homeField(r, w, href, birds) {
+  if (!r) return '';
+  const b = r.bird && birds && birds.find(b => b.n === r.bird);
+  if (b) return birdField(b, birds).replace('<dl class="fct">', `<dl class="fct"><div><dt>Kind</dt><dd>${esc(r.kind)}</dd></div>`);
+  const plant = r.plant && w.n,
+    m =
+      w.p || r.at || w.lat
+        ? {
+            p: w.p,
+            at: r.at || (w.at ? [w.at] : []),
+            lat: w.lat,
+            say:
+              r.say ||
+              (plant
+                ? 'Hatched: where it grows wild'
+                : r.fish && r.salt
+                  ? 'Hatched: the coasts it is native to ≈'
+                  : r.fish
+                    ? 'Hatched: the countries it is native to'
+                    : r.sea
+                      ? 'Hatched: its coasts ≈'
+                      : w.lat
+                        ? 'It lives between the dashed lines ≈'
+                        : 'Hatched: its range ≈'),
+          }
+        : null;
+  const L = [
+    ['Kind', r.kind],
+    ...(r.facts || []),
+    ['Home', r.home],
+    [
+      'Eats',
+      r.eats ||
+        (w.food
+          ? w.food
+              .slice(0, 2)
+              .map(a => a[1])
+              .join(', then ')
+          : ''),
+    ],
+    ['Awake', w.when],
+    ['Grows', GROWS[w.grows]],
+    ['Weather', AIR[w.climate]],
+    [
+      'Wild in',
+      plant ? `${w.n} of the 369 plant regions of the world${w.kinds > 1 ? `, as ${w.kinds.toLocaleString('en-US')} kinds` : ''}` : '',
+    ],
+  ];
+  const src = [
+    ...(r.src || []),
+    ...(plant ? [['Kew', 'https://powo.science.kew.org']] : []),
+    ...(w.food ? [['EltonTraits', 'https://doi.org/10.1890/13-1917.1']] : []),
+  ];
+  return place(m, L).replace('</dl>', `${src.length ? `<div><dt>From</dt><dd>${src.map(href).join(', ')}</dd></div>` : ''}</dl>`);
 }

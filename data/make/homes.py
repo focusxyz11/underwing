@@ -34,7 +34,7 @@ def draw(shapes):
     for g in shapes:
         for P in g['coordinates'] if g['type'] == 'MultiPolygon' else [g['coordinates']]:
             q = [((x + 180) * 2 * S, (90 - y) * 2 * S) for x, y in P[0]]
-            if len(q) > 2:
+            if len(q) > 2 and max(a[0] for a in q) - min(a[0] for a in q) < 0.97 * W:  # not a coast that is drawn round the back
                 d.polygon(q, fill=1, outline=1)
             for R in P[1:]:
                 if len(R) > 3:
@@ -128,7 +128,7 @@ for k, r in ROWS.items():
         codes = sorted({re.sub('[A-Z]', '', a).zfill(3) for a in q})
         o['n'] = len(codes)
         a = draw([ISO[c] for c in codes if c in ISO])
-        m |= near(a, 2) & ~LAND & ~a if r.get('salt') else a
+        m |= near(a, 2) & ~LAND & ~a & box([*r['salt'], -180, 180]) if r.get('salt') else a
     if 'mammal' in r:
         o['food'], o['when'], lat = mammal(r['mammal'])
         if lat:

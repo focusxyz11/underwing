@@ -1,26 +1,30 @@
 # Underwing: notes for Claude and for people
 
-*Same trick, many lives.* A book of laws that many living things share, named after the moth that hides blue under wings like bark: paper above, blueprint beneath. Main thread: the naturalist's sheet (ink: outside, alive, in its place) and the engineer's sheet (blue: cut open, measured). A city made this way, and a view in only colour, are side tracks for later.
+_Same trick, many lives._ A book of laws that many living things share, named after the moth that hides blue under wings like bark: paper above, blueprint beneath. Main thread: the naturalist's sheet (ink: outside, alive, in its place) and the engineer's sheet (blue: how it works, drawn to size). A city made this way, and a view in only colour, are side tracks for later.
 
 ## One home for each thing
 
-| What | Where |
-| --- | --- |
-| The moth, on the cover and in the tab | `tools/moth.mjs` draws `src/moth.svg` and `src/icon.svg` |
-| The page: contents, a law, a life, a join, the proofs | `src/app.js`, `src/page.css` |
-| The first 67 lives and their papers | `src/lives.js` |
-| Their steps, laws and handles; how two are joined | `src/chains/` |
-| The left sheet: how large it is drawn, the line of sizes, the map, what was noted | `src/field.js`; coasts in `src/data/land.json` |
-| The water lily and the fig, which reach wide | `src/laws/reach.js`, `src/draw/reach.js` |
-| Laws with thousands of lives | `src/laws/trees.js`, `bones.js`, `birds.js` |
-| One question through all of them: what happens when it gets bigger, and how does it escape? | `src/laws/bigger.js`; a new law with many lives is one more entry in `GROUPS` |
-| Things people make, under the same laws. `KINDS` holds the laws and the `ways` out, `MADE` one row for each thing | `src/laws/made.js`; `#made`, `#made/<id>`, together at `#bigger/made` |
-| Somebody's own thing: a start, a name, the numbers that were changed | its address, `#made/<id>~<name>~<k=v,…>`; kept in that browser only |
-| Every drawing, made from numbers | `src/draw/`; the two pens in `press.js` |
-| What Lean checks | `proofs/`; tables of numbers in `proofs/numbers/` |
-| How raw data became `trees`, `bones` and `birds.json` | `data/make/` |
+| What                                                                                                              | Where                                                                                        |
+| ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| The moth, on the cover and in the tab                                                                             | `tools/moth.mjs` draws `src/moth.svg` and `src/icon.svg`                                     |
+| The page: contents, a law, a life, a join, the proofs                                                             | `src/app.js`, `src/page.css`                                                                 |
+| The first 67 lives and their papers                                                                               | `src/lives.js`                                                                               |
+| Their steps, laws and handles; how two are joined                                                                 | `src/chains/`                                                                                |
+| The left sheet: how large it is drawn, the line of sizes, the map, what was noted                                 | `src/field.js`; coasts in `src/data/land.json`                                               |
+| The water lily and the fig, which reach wide                                                                      | `src/laws/reach.js`, `src/draw/reach.js`                                                     |
+| Laws with thousands of lives                                                                                      | `src/laws/trees.js`, `bones.js`, `birds.js`                                                  |
+| One question through all of them: what happens when it gets bigger, and how does it escape?                       | `src/laws/bigger.js`; a new law with many lives is one more entry in `GROUPS`                |
+| Things people make, under the same laws. `KINDS` holds the laws and the `ways` out, `MADE` one row for each thing | `src/laws/made.js`; `#made`, `#made/<id>`, together at `#bigger/made`                        |
+| Somebody's own thing: a start, a name, the numbers that were changed                                              | its address, `#made/<id>~<name>~<k=v,…>`; kept in that browser only                          |
+| The two sheets as one system: the rows, the chosen step                                                           | `src/spread.js`                                                                              |
+| The working drawings, one for each kind of step; a life gets the spread when all its steps have one               | `src/plan/movers.js`; the pen and the sizes in `kit.js`                                      |
+| What is proved, as four pictures                                                                                  | `src/proved.js`; their shapes in `src/laws/claims.js`, worked out by `tools/make/claims.mjs` |
+| Where the first lives live and what they eat                                                                      | `data/homes.json`, by hand, one row each; `data/make/homes.py` adds the maps                 |
+| Every drawing, made from numbers                                                                                  | `src/draw/`; the two pens in `press.js`                                                      |
+| What Lean checks                                                                                                  | `proofs/`; tables of numbers in `proofs/numbers/`                                            |
+| How raw data became `trees`, `bones` and `birds.json`                                                             | `data/make/`                                                                                 |
 
-Never edit by hand: `src/data/` and the tables in `proofs/`. The scripts in `data/make/` write `trees.json`, `bones.json` and `birds.json`; `npm run make` writes the rest. `assets/` holds pictures drawn once by the same pens.
+Never edit by hand: `src/data/` and the tables in `proofs/`. The scripts in `data/make/` write `trees.json`, `bones.json`, `birds.json` and `homes.json`; `npm run make` writes the rest. `assets/` holds pictures drawn once by the same pens.
 
 ## A chain
 
@@ -33,7 +37,7 @@ Never edit by hand: `src/data/` and the tables in `proofs/`. The scripts in `dat
 - **Unknown is an answer.** Never guess a limit. A guess, a typical value or a choice is marked ≈.
 - **Every number has a paper or a calculation,** and every drawing is made from its numbers.
 - **It must hold for millions.** Nothing is picked by hand that a rule can pick; a new life is data, not a new page.
-- **Two sheets, two pictures.** Ink is the thing whole, from outside, shaded. Blue is the same thing cut open: the cut hatched, what was taken away dashed. Never the same picture in two colours.
+- **Two sheets, one system.** Row by row they speak of the same thing at the same height, and one step is chosen for both. Ink is what you would see. Blue is a working drawing, built from the numbers, with its sizes on it: blue for a size you can pull, yellow for what the law gives, dashed for where it was, hatched for a cut. Never a filter over a picture.
 - **Picture first.** Words are few and plain, in the middle, never in a small side window. No tour, no score, nothing cartoonish.
 - **Replace, never add beside.** No new document when an old one can be changed.
 - **A new rule is a new test.** Otherwise the owner judges it. The owner decides concepts and merges.

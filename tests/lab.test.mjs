@@ -36,9 +36,13 @@ const {
   ORDER,
   PULL,
   near,
+  PLAN,
+  planned,
+  CL,
+  HOMES,
 } = await load('tests/all.mjs');
 const chains = [...all()];
-const src = ['src', 'src/laws', 'src/chains', 'src/draw'].flatMap(d =>
+const src = ['src', 'src/laws', 'src/chains', 'src/draw', 'src/plan'].flatMap(d =>
   readdirSync(d)
     .filter(f => f.endsWith('.js'))
     .map(f => d + '/' + f),
@@ -216,6 +220,37 @@ test('a ladder keeps its pictures in order and on the sheet', () => {
     const g = ladder(ws, 440, 70);
     g.at.forEach((a, i) => assert.ok(a.x >= 35 - 1e-6 && a.x <= 405 + 1e-6 && (!i || a.x > g.at[i - 1].x)));
   }
+});
+test('a working drawing is made from the numbers: it has a size on it, and it changes when a handle is pulled', () => {
+  const L = chains.filter(planned);
+  assert.ok(L.length >= 5);
+  for (const C of L) {
+    const p0 = begin(C),
+      at = (i, p) => PLAN[C.d[i][0]](C, i, C.f(p), p, 600, 300).svg();
+    C.d.forEach((d, i) => {
+      const a = at(i, p0);
+      assert.match(a, /<text/, `${d[1]}: no size on it`);
+      let moves = 0;
+      for (const k of C.k)
+        for (const x of [k.a, k.b]) {
+          const b = at(i, { ...p0, [k.id]: x });
+          assert.doesNotMatch(b, /NaN|undefined|Infinity/, `${d[1]}, ${k.id} = ${x}`);
+          moves += b !== a;
+        }
+      assert.ok(moves, `${d[1]}: a picture that never changes`);
+    });
+  }
+});
+test('every picture of a proof has a theorem behind it, and no limit is crossed', () => {
+  assert.ok(CL.L.length > 100);
+  for (const o of CL.L) {
+    assert.ok(LEAN[o.lean], o.lean);
+    if (o.s === 'x') assert.ok(Number.isFinite(o.e), o.say);
+    if (o.s === 'lim') for (const r of o.c) if (r != null) assert.ok(o.o > 0 ? r >= 1 - 1e-9 : r <= 1 + 1e-9, `${o.say} ${r}`);
+  }
+});
+test('every one of the first lives says where it is at home', () => {
+  for (const id of ORDER) assert.ok(HOMES[id] || REACH.some(r => id.endsWith(r.id)) || !id.includes('/'), id);
 });
 test('a beetle nobody fitted comes out right, dry and wet', () => {
   const c = chains.find(c => c.id === 'layers/longhorn'),

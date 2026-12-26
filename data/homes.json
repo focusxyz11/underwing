@@ -1,5 +1,8 @@
 {
-  "layers/peacock": { "kind": "Pavo muticus, the green peafowl", "bird": "Pavo muticus" },
+  "layers/peacock": {
+    "kind": "Pavo muticus, the green peafowl",
+    "bird": "Pavo muticus"
+  },
   "layers/tetra": {
     "kind": "Paracheirodon innesi",
     "fish": "Paracheirodon innesi",
@@ -7,7 +10,11 @@
     "eats": "worms, small insects, crustaceans and plants",
     "src": [["FishBase", "https://www.fishbase.org/summary/Paracheirodon-innesi.html"]]
   },
-  "layers/begonia": { "kind": "begonias of the shade", "plant": "Begonia", "home": "the dim floor of tropical forests" },
+  "layers/begonia": {
+    "kind": "begonias of the shade",
+    "plant": "Begonia",
+    "home": "the dim floor of tropical forests"
+  },
   "layers/morpho": {
     "kind": "Morpho rhetenor ≈",
     "land": ["SUR", "FRG", "BZN", "BZC", "BZE", "BZL", "BZS", "PER", "ECU", "CLM", "VEN"],
@@ -15,7 +22,14 @@
     "eats": "as a caterpillar, palms and a forest tree",
     "src": [["EOL", "https://media.eol.org/pages/150685/articles"]]
   },
-  "twist/pollia": { "kind": "Pollia condensata", "plant": "Pollia condensata" },
+  "layers/longhorn": {
+    "kind": "Tmesisternus isabellae",
+    "home": "not found for this book yet"
+  },
+  "twist/pollia": {
+    "kind": "Pollia condensata",
+    "plant": "Pollia condensata"
+  },
   "twist/jewel": {
     "kind": "Chrysina gloriosa",
     "land": ["ARI", "NWM", "TEX", "MXE", "MXN"],
@@ -49,7 +63,10 @@
     "eats": "other fish. It comes up to breathe air",
     "src": [["FishBase", "https://www.fishbase.org/summary/Arapaima-gigas.html"]]
   },
-  "bumps/moth": { "kind": "Daphnis nerii", "home": "India and the rest of Asia" },
+  "bumps/moth": {
+    "kind": "Daphnis nerii",
+    "home": "India and the rest of Asia"
+  },
   "bumps/glasswing": {
     "kind": "Greta oto",
     "land": ["MXC", "MXE", "MXG", "MXN", "MXS", "MXT", "BLZ", "GUA", "HON", "ELS", "NIC", "COS", "PAN"],
@@ -61,23 +78,47 @@
       ["Tropical Lepidoptera", "https://journals.flvc.org/troplep/article/download/90083/86441/117103"]
     ]
   },
-  "bumps/cicada": { "kind": "32 kinds of cicada, measured together" },
-  "bumps/springtail": { "kind": "35 kinds of springtail, looked at together", "home": "soil, rotting leaves, and on plants" },
-  "bumps/lotus": { "kind": "Nelumbo nucifera", "plant": "Nelumbo nucifera" },
-  "bumps/pansy": { "kind": "Viola tricolor", "plant": "Viola tricolor" },
-  "bumps/rose": { "kind": "a garden rose; the wild ones are on the map", "plant": "Rosa" },
-  "bumps/taro": { "kind": "Colocasia esculenta", "plant": "Colocasia esculenta" },
-  "bumps/earleaf": { "kind": "Alocasia macrorrhizos", "plant": "Alocasia macrorrhizos" },
+  "bumps/cicada": {
+    "kind": "32 kinds of cicada, measured together"
+  },
+  "bumps/springtail": {
+    "kind": "35 kinds of springtail, looked at together",
+    "home": "soil, rotting leaves, and on plants"
+  },
+  "bumps/lotus": {
+    "kind": "Nelumbo nucifera",
+    "plant": "Nelumbo nucifera"
+  },
+  "bumps/pansy": {
+    "kind": "Viola tricolor",
+    "plant": "Viola tricolor"
+  },
+  "bumps/rose": {
+    "kind": "a garden rose; the wild ones are on the map",
+    "plant": "Rosa"
+  },
+  "bumps/taro": {
+    "kind": "Colocasia esculenta",
+    "plant": "Colocasia esculenta"
+  },
+  "bumps/earleaf": {
+    "kind": "Alocasia macrorrhizos",
+    "plant": "Alocasia macrorrhizos"
+  },
   "bumps/shark": {
     "kind": "Carcharodon carcharias",
     "fish": "Carcharodon carcharias",
-    "salt": 1,
+    "salt": [-58, 61],
     "home": "near coasts and far out at sea, down to 1,200 m",
     "eats": "sea mammals and fish",
     "src": [["FishBase", "https://www.fishbase.org/summary/Carcharodon-carcharias.html"]]
   },
-  "hairs/hoverfly": { "kind": "a hoverfly; we have not read which one" },
-  "hairs/leafbeetle": { "kind": "a leaf beetle; we have not read which one" },
+  "hairs/hoverfly": {
+    "kind": "a hoverfly; we have not read which one"
+  },
+  "hairs/leafbeetle": {
+    "kind": "a leaf beetle; we have not read which one"
+  },
   "hairs/spider": {
     "kind": "Cupiennius salei ≈",
     "land": ["MXE", "MXG", "MXT", "MXS", "GUA", "BLZ", "HON"],
@@ -116,11 +157,26 @@
       ["National Zoo", "https://nationalzoo.si.edu/node/6861"]
     ]
   },
-  "movers/cone": { "kind": "Pinus radiata", "plant": "Pinus radiata" },
-  "movers/dandelion": { "kind": "Taraxacum officinale", "plant": "Taraxacum officinale" },
-  "movers/wheat": { "kind": "Triticum turgidum dicoccoides", "plant": "Triticum turgidum subsp. dicoccoides" },
-  "movers/stork": { "kind": "Erodium gruinum", "plant": "Erodium gruinum" },
-  "movers/pod": { "kind": "Bauhinia variegata", "plant": "Bauhinia variegata" },
+  "movers/cone": {
+    "kind": "Pinus radiata",
+    "plant": "Pinus radiata"
+  },
+  "movers/dandelion": {
+    "kind": "Taraxacum officinale",
+    "plant": "Taraxacum officinale"
+  },
+  "movers/wheat": {
+    "kind": "Triticum turgidum dicoccoides",
+    "plant": "Triticum turgidum subsp. dicoccoides"
+  },
+  "movers/stork": {
+    "kind": "Erodium gruinum",
+    "plant": "Erodium gruinum"
+  },
+  "movers/pod": {
+    "kind": "Bauhinia variegata",
+    "plant": "Bauhinia variegata"
+  },
   "cells/eel": {
     "kind": "Electrophorus voltai, one of three electric eels",
     "fish": "Electrophorus electricus",
@@ -142,7 +198,7 @@
   "cells/ray": {
     "kind": "Tetronarce nobiliana ≈",
     "fish": "Tetronarce nobiliana",
-    "salt": 1,
+    "salt": [-48, 60],
     "home": "the seabed when young, open water when grown",
     "eats": "fish and small sharks",
     "src": [["FishBase", "https://www.fishbase.org/summary/Tetronarce-nobiliana.html"]]
@@ -154,10 +210,22 @@
     "eats": "worms and insects, felt out with its snout at night",
     "src": [["FishBase", "https://www.fishbase.org/summary/Gnathonemus-petersii.html"]]
   },
-  "wings/maple": { "kind": "a maple; we have not read which one", "plant": "Acer" },
-  "wings/humming": { "kind": "Calypte anna, Anna’s hummingbird", "bird": "Calypte anna" },
-  "wings/mahogany": { "kind": "Swietenia mahagoni", "plant": "Swietenia mahagoni" },
-  "wings/buddha": { "kind": "Pterygota alata", "plant": "Pterygota alata" },
+  "wings/maple": {
+    "kind": "a maple; we have not read which one",
+    "plant": "Acer"
+  },
+  "wings/humming": {
+    "kind": "Calypte anna, Anna’s hummingbird",
+    "bird": "Calypte anna"
+  },
+  "wings/mahogany": {
+    "kind": "Swietenia mahagoni",
+    "plant": "Swietenia mahagoni"
+  },
+  "wings/buddha": {
+    "kind": "Pterygota alata",
+    "plant": "Pterygota alata"
+  },
   "wings/monarch": {
     "kind": "Danaus plexippus",
     "at": [[37.87, -122.27]],
@@ -184,14 +252,32 @@
     "say": "Where these were caught",
     "home": "these lived in Berkeley, California"
   },
-  "branches/sponge": { "kind": "sponges; one number for all" },
-  "branches/hopper": { "kind": "insects; one number for all" },
-  "branches/lungs": { "kind": "lungs; one number for all" },
-  "branches/pig": { "kind": "Sus scrofa, the pig", "mammal": "Sus scrofa" },
-  "branches/person": { "kind": "Homo sapiens" },
-  "branches/oak": { "kind": "the oaks; any leaf would do", "plant": "Quercus" },
-  "tubes/deer": { "kind": "56 kinds of land mammal, measured together" },
-  "tubes/ptero": { "kind": "pterosaurs, known only from fossils" },
+  "branches/sponge": {
+    "kind": "sponges; one number for all"
+  },
+  "branches/hopper": {
+    "kind": "insects; one number for all"
+  },
+  "branches/lungs": {
+    "kind": "lungs; one number for all"
+  },
+  "branches/pig": {
+    "kind": "Sus scrofa, the pig",
+    "mammal": "Sus scrofa"
+  },
+  "branches/person": {
+    "kind": "Homo sapiens"
+  },
+  "branches/oak": {
+    "kind": "the oaks; any leaf would do",
+    "plant": "Quercus"
+  },
+  "tubes/deer": {
+    "kind": "56 kinds of land mammal, measured together"
+  },
+  "tubes/ptero": {
+    "kind": "pterosaurs, known only from fossils"
+  },
   "tubes/bluecrab": {
     "kind": "Callinectes sapidus",
     "sea": [
@@ -217,12 +303,29 @@
       ["FAO", "https://www.fao.org/locust-watch/resources/frequently-asked-questions-%28faqs%29-about-locusts/"]
     ]
   },
-  "tubes/vulture": { "kind": "birds with air in their bones, measured together" },
-  "tubes/bamboo": { "kind": "Phyllostachys edulis, moso bamboo", "plant": "Phyllostachys edulis" },
-  "shakers/mouse": { "kind": "Mus musculus", "mammal": "Mus musculus" },
-  "shakers/rat": { "kind": "Rattus norvegicus ≈", "mammal": "Rattus norvegicus" },
-  "shakers/dog": { "kind": "Canis familiaris, the dog", "home": "with people" },
-  "shakers/bear": { "kind": "Ursus arctos", "mammal": "Ursus arctos" },
+  "tubes/vulture": {
+    "kind": "birds with air in their bones, measured together"
+  },
+  "tubes/bamboo": {
+    "kind": "Phyllostachys edulis, moso bamboo",
+    "plant": "Phyllostachys edulis"
+  },
+  "shakers/mouse": {
+    "kind": "Mus musculus",
+    "mammal": "Mus musculus"
+  },
+  "shakers/rat": {
+    "kind": "Rattus norvegicus ≈",
+    "mammal": "Rattus norvegicus"
+  },
+  "shakers/dog": {
+    "kind": "Canis familiaris, the dog",
+    "home": "with people"
+  },
+  "shakers/bear": {
+    "kind": "Ursus arctos",
+    "mammal": "Ursus arctos"
+  },
   "jumpers/froghopper": {
     "kind": "Philaenus spumarius",
     "land": ["1*", "20*", "AFG", "JAP"],
@@ -255,8 +358,13 @@
     "say": "Hatched: the Cape, in South Africa ≈",
     "home": "shrubland, which it shares with grasshoppers"
   },
-  "jumpers/stickhopper": { "kind": "Prosarthria teretrirostris" },
-  "suckers/octopus": { "kind": "octopuses; we have not read which ones", "home": "the sea" },
+  "jumpers/stickhopper": {
+    "kind": "Prosarthria teretrirostris"
+  },
+  "suckers/octopus": {
+    "kind": "octopuses; we have not read which ones",
+    "home": "the sea"
+  },
   "suckers/clingfish": {
     "kind": "Gobiesox maeandricus",
     "sea": [[22, 59, -140, -109]],
@@ -267,7 +375,7 @@
   "suckers/remora": {
     "kind": "Echeneis naucrates ≈",
     "fish": "Echeneis naucrates",
-    "salt": 1,
+    "salt": [-45, 45],
     "home": "warm seas, on sharks, rays, turtles and ships",
     "src": [["FishBase", "https://www.fishbase.org/summary/Echeneis-naucrates.html"]]
   },
@@ -309,6 +417,10 @@
     "eats": "seaweed, scraped off the rock",
     "src": [["SeaLifeBase", "https://sealifebase.org/summary/Rochia-nilotica"]]
   },
-  "reach/lily": { "plant": "Victoria cruziana" },
-  "reach/fig": { "plant": "Ficus rubiginosa" }
+  "reach/lily": {
+    "plant": "Victoria cruziana"
+  },
+  "reach/fig": {
+    "plant": "Ficus rubiginosa"
+  }
 }

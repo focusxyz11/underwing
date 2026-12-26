@@ -201,7 +201,7 @@ export const forms = {
     n: 'Twisted stacks',
     at: [1424, 902],
     h: 'Small twist, colour. Big twist, armour.',
-    p: 'Sheets of fibre, each turned a little from the last. One berry, one beetle, two crustaceans and a fish.',
+    p: 'Sheets of fibre, each turned a little from the last. One berry, a beetle, a scorpion, a shrimp and a fish.',
     x: [0.1, 200, 0.17],
     log: 1,
     xn: 'height of half a turn',
