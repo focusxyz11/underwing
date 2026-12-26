@@ -19,8 +19,9 @@ const middleOf = v => Float64Array.from(v).sort()[v.length >> 1],
   // the size of a drawing against its limit
   part = u => Math.cbrt(Math.min(u, 1)),
   more = c => (c < 9.95 ? c.toFixed(1) : Math.round(c)) + ' times';
-// How straight a mammal runs: the pull of the ground ÷ the pull of its muscles. It grows as weight^0.26 up to 300 kg,
-// where legs are nearly straight (Biewener 1989; Dick & Clemente 2017). A running horse is near 1 (Biewener 2000).
+// How much a leg helps its muscles: the pull of the ground ÷ the pull of the muscles. It grows as weight^0.26 up to 300 kg,
+// where legs are nearly straight (Biewener 1989; Dick & Clemente 2017), by straighter legs and longer levers (Hutchinson 2021).
+// A running horse is near 1 (Biewener 2000).
 export const LEG = 0.26,
   FULL = 300,
   straight = M => Math.min(1, (M / FULL) ** LEG);
@@ -84,7 +85,8 @@ export const GROUPS = [
     over: 'its leg breaks when it runs',
     pay: (c, i) => (c > 0.98 * GROUPS[1].most(i) ? 'legs as straight as they go' : `straighter: muscles pull ${more(c)} less`),
     most: i => 1 / straight(A[i].M),
-    back: [['straighter legs', 3 * LEG], ['']],
+    back: [['straight legs, long levers', 3 * LEG, 'legs and levers'], ['']],
+    rule: 'legs',
     points: () => mid300.map(s => [block(s.M), s.D, s.n]),
     draw(i, u, over, c) {
       const s = A[i];
@@ -132,10 +134,10 @@ for (const g of GROUPS) {
   // the part of the climb that real ones take back: strength grows as width², and a copy's width grows as its size
   // KIN: how width grows with size, by the two usual ways to fit a line, with relatives counted as relatives (data/make/kin.py)
   const fit = KIN[g.id].fit;
-  g.back = g.back.map(([n, v]) => ({ n, v: v ?? fit[0] + fit[1] - 2 }));
-  // what each way says on its own
-  const rest = g.back.reduce((a, b) => a + b.v, 0) - (fit[0] + fit[1] - 2);
-  g.span = fit.map(b => rest + 2 * b - 2);
+  g.back = g.back.map(([n, v, short = n]) => ({ n, short, v: v ?? fit[0] + fit[1] - 2 }));
+  // how sure we are: where each way lands on its own or, for the legs, where the 12 animals behind their rule allow it to be
+  const own = fit[0] + fit[1] - 2;
+  g.span = g.rule ? KIN[g.rule]?.sure.map(b => 3 * b + own) : fit.map(b => 2 * b - 2);
   // the middle one among real lives of about this size; past the biggest, there is none
   const I = [...g.X.keys()].sort((a, b) => g.X[a] - g.X[b]),
     X = I.map(i => g.X[i]);
