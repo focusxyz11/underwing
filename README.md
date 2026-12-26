@@ -23,7 +23,7 @@
 
 ![Trees, running mammals and birds under one line. A cedar, a raccoon dog and a kestrel, each three times as big and changed as real ones are](.github/assets/bigger.webp)
 
-- **Two sheets, one system.** Both sheets speak of the same thing at the same height, and one step is chosen for both. On paper, what a naturalist would note: the thing as you would see it, how many times larger or smaller it is drawn, its parts on one line of sizes, where it lives and what it eats. On blueprint, what an engineer would draw: the same step as a working drawing, made from its numbers, with its sizes on it. Blue is a size you can pull. Yellow is what the law gives. The five lives that bend with damp are drawn this way so far. The others keep their earlier pictures until theirs are made.
+- **Two sheets, one system.** Both sheets speak of the same thing at the same height, and one step is chosen for both. On paper, what a naturalist would note: the thing as you would see it, how many times larger or smaller it is drawn, its parts on one line of sizes, where it lives and what it eats. On blueprint, what an engineer would draw: the same step as a working drawing, made from its numbers, with its sizes on it. Blue is a size you can pull. Yellow is what the law gives. Touch a law or its proof, and it opens: today’s sum, what is taken on trust, the papers, and what Lean read. Every life has these pages on a wide window: the first ones, and every tree, animal and bird. A phone, a joined page and the things we build still show the earlier layout.
 
 | The same row | On paper                      | On blueprint                                 |
 | ------------ | ----------------------------- | -------------------------------------------- |
@@ -35,6 +35,8 @@
 - **From molecule to world.** Each page follows one life step by step, with the law between every two steps. Pull a handle and everything after it follows.
 
 ![A pine cone. On paper, its scales as you would see them. On blueprint, one scale bending by 54 degrees, with its sizes](.github/assets/cone.webp)
+
+![A gecko, on the same two sheets. One tip of a hair, peeled like tape at 90 degrees, pulls 10.8 nN. Measured: 11.1 nN](.github/assets/gecko.webp)
 
 - **Touch a law** to see today's sum, the proof as Lean reads it, what is taken on trust ≈, and the papers.
 

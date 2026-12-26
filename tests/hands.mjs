@@ -12,10 +12,12 @@ await W(1500);
 await q.click('.bk-r li:nth-child(8) a');
 await W(900);
 ok('a law opens', (await T('.lw-l h1')) === 'Bend with damp');
+// a narrow window still shows one sheet above the other, with every step in a row
+await q.setViewportSize({ width: 800, height: 900 });
 await go('life/suckers/octopus', 4000);
 ok('a life opens', (await T('.wl h1')) === 'Octopus');
 ok('the left sheet says how large it is drawn', /life/.test(await T('#lk')), await T('#lk'));
-await q.locator('.lad button').first().click();
+await q.locator('.lad button').first().dispatchEvent('click');
 await W(900);
 ok('the smallest can be looked at closer', /times larger/.test(await T('#lk')) && (await J(() => __b.step)) === 0, await T('#lk'));
 await go('bird/jacana-jacana', 1500);
@@ -48,15 +50,16 @@ const last = () => T('.nm >> nth=4'),
 await q.locator('#chain input').first().fill('900');
 await W(500);
 ok('a handle moves the numbers after it', (await last()) !== a, `${a} to ${await last()}`);
-await q.click('#rs');
+await q.locator('#rs').dispatchEvent('click');
 await W(300);
 ok('it can be put back', (await last()) === a);
-await q.click('.bx >> nth=1');
+await q.locator('.bx').nth(1).dispatchEvent('click');
 await W(400);
 ok('a law opens with its proof', (await T('#low')).includes('Proved by Lean') && (await T('#low pre')).includes('theorem'));
 await q.keyboard.press('Escape');
 await W(300);
 ok('escape closes the law first', await q.isVisible('#pl'));
+await q.locator('#pl').scrollIntoViewIfNeeded();
 const b = await q.locator('#pl').boundingBox();
 await q.mouse.move(b.x + b.width / 2, b.y + 60);
 await q.mouse.down();
@@ -65,9 +68,11 @@ await q.mouse.up();
 await W(300);
 ok('the curve can be pulled', await q.isVisible('#rs'));
 ok('it can be reported, with its address', (await q.getAttribute('.rv a', 'href')).includes('where=%23life%2Fsuckers%2Foctopus'));
-await q.click('.gv a >> nth=1');
+await J(() => document.querySelectorAll('.gv a')[1].click());
 await W(4000);
 ok('it hands on to another life', (await J(() => __b.view().v)) === 'join', await T('.wl h1'));
+await q.setViewportSize({ width: 1100, height: 700 });
+await W(600);
 await go('bigger', 3000);
 ok('one question opens for all of them', (await T('.lw-l h1')) === 'What happens when it gets bigger?');
 const size = () => T('#zb + output'),
@@ -161,7 +166,7 @@ await q.click('#cd');
 ok('what Lean reads can be seen', (await T('.pvl code')).includes('theorem'));
 await go('life/movers/cone', 2500);
 ok('a pine cone fills both sheets', (await T('.sp.l h1')) === 'Pine cone' && (await T('.sp.r h1')).includes('6.6 mm'), await T('.sp.r h1'));
-await q.locator('.sp .st button').nth(3).click();
+await q.locator('.sp .st button[data-i]').nth(3).click();
 await W(300);
 ok(
   'one step is chosen on both sheets',
@@ -181,6 +186,27 @@ await W(200);
 ok('the drawing goes back', (await T('.sp.r h1')).includes('54°'));
 await J(() => (__b.spread.set('h', 0.95), __b.spread.go(5)));
 ok('a cone too damp never opens', (await T('.sp.r h1')).includes('never'), await T('.sp.r h1'));
+await go('life/hairs/gecko', 2000);
+ok(
+  'a measured number stands beside the calculated one',
+  (await (async () => (await J(() => __b.spread.go(4)), T('.sp.r header p')))()).includes('Measured 20.1 N'),
+);
+await q.locator('.sp .pf a').first().click();
+await W(300);
+ok(
+  'its law opens, with today’s sum and the proof',
+  (await T('.sp .opn #ln')).includes('=') && (await T('.sp .opn pre')).includes('theorem'),
+);
+await q.click('.sp .opn #cl');
+await go('tree/pinus-sylvestris', 2000);
+await J(() => __b.spread.go(3));
+ok('a tree stands among all that were measured', (await q.locator('.sp .wd .ob').first().getAttribute('d')).split('M').length > 200);
+await q.locator('.sp .big').fill('300');
+await W(300);
+ok('a tree made bigger falls, and the page says why', /buckles/.test(await T('.sp.r header p .no')), await T('.sp.r header p'));
+await q.click('.back');
+await W(200);
+ok('it is life size again', (await T('.sp .ft b')) === 'life size');
 for (const [law, word, name] of [
   ['stand', 'Scots pine', 'Scots pine'],
   ['carry', 'rex', 'Tyrannosaurus rex'],
@@ -191,7 +217,7 @@ for (const [law, word, name] of [
   await W(400);
   await q.keyboard.press('Enter');
   await W(1800);
-  ok('it can be found: ' + word, (await T('.wl h1')) === name);
+  ok('it can be found: ' + word, (await T('.sp.l h1')) === name);
 }
 // every life, and some of the thousands: nothing missing, nothing off the page
 const sweep = await J(async () => {
@@ -219,8 +245,13 @@ const sweep = await J(async () => {
           if (m) bad.push(`${id} ${t}: ${m[0]}`);
         };
       for (const k of C.k) for (const x of [0, 1]) (two ? __b.spread.set(k.id, x) : __b.setK(k.id, x), look(k.id + x));
-      if (two) C.d.forEach((_, i) => (__b.spread.go(i), look('step ' + i)));
-      else {
+      if (two) {
+        C.d.forEach((_, i) => (__b.spread.go(i), look('step ' + i)));
+        __b.spread.show(true);
+        C.d.forEach((_, i) => (__b.spread.go(i), look('law ' + i)));
+        __b.spread.bigger(1000);
+        look('a thousand times');
+      } else {
         C.l.forEach((_, i) => (__b.law(i), look('law ' + i)));
         __b.law(null);
       }

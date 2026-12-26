@@ -36,7 +36,7 @@ const {
   ORDER,
   PULL,
   near,
-  PLAN,
+  planOf,
   planned,
   CL,
   HOMES,
@@ -222,23 +222,75 @@ test('a ladder keeps its pictures in order and on the sheet', () => {
     g.at.forEach((a, i) => assert.ok(a.x >= 35 - 1e-6 && a.x <= 405 + 1e-6 && (!i || a.x > g.at[i - 1].x)));
   }
 });
+// every first life, and one in so many of the thousands
+const drawnOnes = () => {
+  const n = {};
+  return chains.filter(c => {
+    if (c.j || !planned(c)) return false;
+    const g = c.id.split('/')[0],
+      k = { tree: 20, animal: 20, bird: 400 }[g];
+    n[g] = (n[g] || 0) + 1;
+    return !k || n[g] % k === 1;
+  });
+};
+test('every life has a working drawing for every step', () => {
+  for (const c of chains) if (!c.j && !c.id.startsWith('made/')) assert.ok(planned(c), c.id);
+});
 test('a working drawing is made from the numbers: it has a size on it, and it changes when a handle is pulled', () => {
-  const L = chains.filter(planned);
-  assert.ok(L.length >= 5);
-  for (const C of L) {
+  for (const C of drawnOnes()) {
     const p0 = begin(C),
-      at = (i, p) => PLAN[C.d[i][0]](C, i, C.f(p), p, 600, 300).svg();
+      at = (i, p) => planOf(C, i)(C, i, C.f(p), p, 600, 300).svg();
     C.d.forEach((d, i) => {
       const a = at(i, p0);
-      assert.match(a, /<text/, `${d[1]}: no size on it`);
+      assert.match(a, /<text/, `${C.id} ${d[1]}: no size on it`);
       let moves = 0;
       for (const k of C.k)
         for (const x of [k.a, k.b]) {
           const b = at(i, { ...p0, [k.id]: x });
-          assert.doesNotMatch(b, /NaN|undefined|Infinity/, `${d[1]}, ${k.id} = ${x}`);
+          assert.doesNotMatch(b, /NaN|undefined|Infinity/, `${C.id} ${d[1]}, ${k.id} = ${x}`);
           moves += b !== a;
         }
-      assert.ok(moves, `${d[1]}: a picture that never changes`);
+      assert.ok(moves, `${C.id} ${d[1]}: a picture that never changes`);
+    });
+  }
+});
+test('on a working drawing no words lie on other words, and none leave the sheet, wide or narrow', () => {
+  // about how much room each word takes
+  const room = s => {
+    const B = [];
+    for (const m of s.matchAll(
+      /<g class="(?:pull)?"[^>]*?(?:rotate\(([-\d.]+) )?[^>]*><rect class="bk" x="([-\d.]+)" y="([-\d.]+)" width="([-\d.]+)" height="([-\d.]+)"[^>]*\/><text class="nu [^"]*"[^>]*>([^<]*)/g,
+    )) {
+      const [x, y, w, h] = m.slice(2, 6).map(Number),
+        r = (Math.abs(+(m[1] || 0)) * Math.PI) / 180,
+        W = w * Math.cos(r) + h * Math.sin(r),
+        H = w * Math.sin(r) + h * Math.cos(r);
+      B.push([x + w / 2 - W / 2, y + h / 2 - H / 2, W, H, m[6]]);
+    }
+    for (const m of s.matchAll(/<text class="la" x="([-\d.]+)" y="([-\d.]+)" text-anchor="(\w+)">([^<]*)/g)) {
+      const w = m[4].length * 6.4;
+      B.push([+m[1] - { middle: w / 2, end: w, start: 0 }[m[3]], +m[2] - 13, w, 16, m[4]]);
+    }
+    return B;
+  };
+  for (const C of drawnOnes()) {
+    const p = begin(C),
+      v = C.f(p);
+    C.d.forEach((d, i) => {
+      for (const [w, h] of [
+        [644, 342],
+        [514, 226],
+      ]) {
+        const B = room(planOf(C, i)(C, i, v, p, w, h).svg());
+        B.forEach((b, j) => {
+          assert.ok(b[0] > -5 && b[1] > -4 && b[0] + b[2] < w + 5 && b[1] + b[3] < h + 5, `${C.id} ${d[1]}: “${b[4]}” leaves the sheet`);
+          for (const q of B.slice(j + 1)) {
+            const x = Math.min(b[0] + b[2], q[0] + q[2]) - Math.max(b[0], q[0]),
+              y = Math.min(b[1] + b[3], q[1] + q[3]) - Math.max(b[1], q[1]);
+            assert.ok(x < 3 || y < 4, `${C.id} ${d[1]}: “${b[4]}” lies on “${q[4]}”`);
+          }
+        });
+      }
     });
   }
 });

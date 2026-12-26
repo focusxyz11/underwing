@@ -2435,6 +2435,7 @@ body.ph[data-v='law'] .lw-l:has(+ .tug) {
 /* one spread, two sheets, one grid: each row speaks of the same thing on both sides */
 .sp {
   position: absolute;
+  grid-template-columns: minmax(0, 1fr);
   top: 58px;
   bottom: 12px;
   display: grid;
@@ -2453,7 +2454,7 @@ body[data-v='spread'] #seam {
   display: none;
 }
 .sp h1 {
-  font-size: clamp(32px, 3vw, 46px);
+  font-size: calc(clamp(32px, 3vw, 46px) * var(--k, 1));
   line-height: 1.02;
 }
 .sp.r h1 b {
@@ -2521,7 +2522,12 @@ body[data-v='spread'] #seam {
 .sp .lad button[aria-pressed='true'] {
   outline: 2px solid #b57a12;
 }
+.sp .st span {
+  position: static;
+  transform: none;
+}
 .sp .st {
+  height: auto;
   list-style: none;
   padding: 0;
   margin: 0;
@@ -2534,6 +2540,13 @@ body[data-v='spread'] #seam {
 .sp .st li {
   position: relative;
   text-align: center;
+}
+.sp .st button.eqn {
+  border: 0;
+  text-align: center;
+}
+.sp .st .eqn:hover i {
+  text-decoration: underline;
 }
 .sp .st .eqn {
   display: block;
@@ -2565,6 +2578,10 @@ body[data-v='spread'] #seam {
     500 17px 'IBM Plex Mono',
     monospace;
   white-space: nowrap;
+}
+.sp .st b.lg {
+  font-size: 13.5px;
+  line-height: 23px;
 }
 .sp .st button span {
   font-size: 16px;
@@ -2725,7 +2742,8 @@ body[data-v='spread'] #seam {
   display: block;
   overflow: visible;
 }
-.wd path {
+.wd path,
+.wd circle {
   fill: none;
 }
 .wd .ob {
@@ -2740,6 +2758,12 @@ body[data-v='spread'] #seam {
 }
 .wd .fi {
   fill: #15449c;
+}
+/* a branching pipe, each part as wide as it is */
+.wd .pi {
+  fill: #cfe0fb;
+  stroke: #cfe0fb;
+  stroke-width: 0.6;
 }
 .wd .ha {
   stroke: #a9c6f5;
@@ -2782,6 +2806,28 @@ body[data-v='spread'] #seam {
 .wd .bk {
   fill: #15449c;
 }
+/* a stream, as wide as its share */
+.wd .fl {
+  fill: #ffffff2e;
+  stroke: #dbe8ff;
+  stroke-width: 1;
+}
+.wd .fl.out {
+  fill: #ffd35c40;
+  stroke: #ffd35c;
+}
+.wd .fl.gho {
+  fill: none;
+  stroke: #9dbcf0;
+  stroke-dasharray: 6 4;
+}
+.wd .ob.out,
+.wd .th.out {
+  stroke: #ffd35c;
+}
+.wd .ha.out {
+  stroke: #ffd35c;
+}
 .wd .se {
   fill: #ffd35c;
 }
@@ -2803,6 +2849,10 @@ body[data-v='spread'] #seam {
   fill: #ffd35c;
 }
 .wd .la {
+  paint-order: stroke;
+  stroke: #15449c;
+  stroke-width: 5px;
+  stroke-linejoin: round;
   font:
     17px 'Instrument Serif',
     serif;
@@ -2822,6 +2872,85 @@ body[data-v='spread'] #seam {
   fill: #ffffff1c;
 }
 
+.sp .info[hidden] {
+  display: none;
+}
+.sp.r .info.opn {
+  grid-row: 5;
+  grid-template-columns: 1fr 1.15fr;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff66 transparent;
+}
+.sp .opn .big {
+  font-size: 19px;
+  margin-bottom: 3px;
+}
+.sp .opn #ln {
+  color: #ffd35c;
+  font-size: 14px;
+  margin-bottom: 6px;
+  overflow-wrap: anywhere;
+}
+.sp .opn h3 {
+  margin-top: 8px;
+}
+.sp .opn h3:first-child {
+  margin-top: 0;
+}
+.sp .opn pre {
+  font:
+    12.5px/1.4 'IBM Plex Mono',
+    monospace;
+  white-space: pre-wrap;
+  background: #0c327a;
+  padding: 8px 10px;
+  margin: 6px 0;
+}
+.sp .opn .fo {
+  display: flex;
+  gap: 18px;
+}
+.sp .opn .fo button {
+  all: unset;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.sp .no {
+  color: #ffd35c;
+}
+.sp .ft > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sp .ft label {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sp .ft input {
+  width: 130px;
+}
+.sp .ft b {
+  font:
+    14px 'IBM Plex Mono',
+    monospace;
+  min-width: 92px;
+}
+.sp .pf p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.sp .pla.one {
+  grid-template-columns: 1fr;
+}
+.sp .pla.one .fct {
+  grid-template-columns: 1fr;
+  columns: 1;
+}
 .sp .ft {
   display: flex;
   justify-content: space-between;
@@ -2855,7 +2984,7 @@ body[data-v='spread'] #seam {
     row-gap: 0;
   }
   .sp h1 {
-    font-size: 32px;
+    font-size: calc(32px * var(--k, 1));
   }
   .sp .info svg {
     max-height: 96px;
