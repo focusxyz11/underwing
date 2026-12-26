@@ -1,7 +1,7 @@
 // Trees drawn from their own numbers. True proportions: height, trunk width, crown width, crown base.
 import { K } from './sem.js';
 const cap = `float cp(vec3 p,vec3 a,vec3 b,float r1,float r2){vec3 q=p-a,h=b-a;float t=clamp(dot(q,h)/dot(h,h),0.,1.);return length(q-h*t)-mix(r1,r2,t);}float el(vec3 p,vec3 r){float k=length(p/r);return(k-1.)*min(r.x,min(r.y,r.z))*max(.55,min(1.,k));}`;
-// P = [form 0 broad 1 cone 2 palm 3 seedling 4 climber, trunk width ÷ height, crown width ÷ height, crown base ÷ height], Q = [bend, height drawn in the frame, 1 = bare pole, pole beside it]
+// P = [form 0 broad 1 cone 2 palm 3 seedling 4 climber, trunk width ÷ height, crown width ÷ height, crown base ÷ height], Q = [bend, height drawn in the frame, 1 = bare pole, 1.2 = one that is even all the way up, pole beside it]
 K.stand = {
   cam: [-0.35, 0.1, 11],
   src:
@@ -15,7 +15,7 @@ float map(vec3 p){float F=P.x,H=Q.y,G=-3.05;float gr=p.y-G+.02*fb(p.xz*2.5);vec3
  // under too much load the stem gives way, and the top swings over
  if(B>.001){float th=B*1.9;float k=th/H;vec2 c=vec2(1./k,0.);vec2 w=vec2(q.x,q.y)-c;float ra=length(w);float an=atan(w.y,-w.x);if(an<-.6)an+=6.28318;q=vec3(1./k-ra,an/k,q.z);q.x=-q.x;if(p.y<G-.02){q=p;q.y-=G;}s=clamp(q.y/H,0.,1.35);}
  float r0=.5*P.y*H;float Rc=.5*P.z*H,b=P.w;float d;
- float rt=r0*mix(1.,.16,pow(s,.8))*(1.+.55*exp(-s*H/(r0*2.2+.02)));if(Q.z>.5&&Q.z<1.5)rt=r0*mix(1.,.55,s);
+ float rt=r0*mix(1.,.16,pow(s,.8))*(1.+.55*exp(-s*H/(r0*2.2+.02)));if(Q.z>.5&&Q.z<1.5)rt=r0*mix(1.,Q.z>1.1?1.:.55,s);
  vec3 w=q;if(F<.5||F>2.5){w.x+=.012*H*sin(s*5.+seed)*s;w.z+=.010*H*sin(s*4.+seed*2.)*s;}
  float a=atan(w.z,w.x);d=max(length(w.xz)-max(rt,.012)+.05*rt*sin(a*9.+w.y*2.)*step(.05,r0),max(-q.y-.2,q.y-H*.985));
  if(Q.z<.5||Q.z>1.5){if(F<.5){for(int i=0;i<7;i++){float f=float(i);float y0=mix(b*.82,.80,f/6.6)*H;float an=f*2.399+seed;float L=Rc*.80*sin(3.14159*clamp((y0/H-b*.8)/(1.02-b*.8),.18,.8));vec3 A=vec3(0.,y0,0.);d=min(d,cp(w,A,A+vec3(cos(an)*L,L*.55+.05*H,sin(an)*L),r0*.42*(1.-.5*f/7.),.012));}d=min(d,bro(q,H,Rc,b));}

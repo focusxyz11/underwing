@@ -12,6 +12,7 @@
 | Their steps, laws and handles; how two are joined | `src/chains/` |
 | Laws with thousands of lives | `src/laws/trees.js`, `bones.js`, `birds.js` |
 | One question through all of them: what happens when it gets bigger, and how does it escape? | `src/laws/bigger.js`; a new law with many lives is one more entry in `GROUPS` |
+| Things people make, under the same laws; `ways` is how each could escape | `src/laws/made.js`; address `#made/<id>`, together at `#bigger/made` |
 | Every drawing, made from numbers | `src/draw/`; the two pens in `press.js` |
 | What Lean checks | `proofs/`; tables of numbers in `proofs/numbers/` |
 | How raw data became `trees`, `bones` and `birds.json` | `data/make/` |

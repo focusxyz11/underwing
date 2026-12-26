@@ -66,6 +66,10 @@ theorem units_vessels :
 theorem units_tree :
     ok (tension ⧸ len) press ∧ ok (visc ⬝ speed ⧸ area) (press ⧸ len) ∧ ok (dens ⬝ grav) (press ⧸ len)
     ∧ ok (press ⧸ (press ⧸ len)) len := by decide
+theorem units_made :
+    ok (press ⧸ (dens ⬝ grav)) len ∧ ok (press ⬝ len.pow 4) (force ⬝ area)
+    ∧ ok ((force ⬝ area) ⧸ len.pow 2) force ∧ ok (speed ⬝ grav) (power ⧸ mass)
+    ∧ ok ((energy ⧸ mass) ⧸ (power ⧸ mass)) time := by decide
 theorem units_bamboo :
     ok (press ⬝ one) press ∧ ok (press ⬝ len.pow 4) (force ⬝ area) ∧ ok (force ⬝ len.pow 3 ⧸ (force ⬝ area)) len
     ∧ ok ((force ⬝ area) ⧸ (force ⧸ len)) (len.pow 3) := by decide

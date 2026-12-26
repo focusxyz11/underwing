@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { load } from '../tools/run.mjs';
-const { GROUPS, WALKERS, middle, all, BR, BD, SP, AN, begin, stopAt, LEAN, FIT, EV, LAWS, ORDER } = await load('tests/all.mjs');
+const { MADE, BUILT, madeChain, GROUPS, WALKERS, middle, all, BR, BD, SP, AN, begin, stopAt, LEAN, FIT, EV, LAWS, ORDER } =
+  await load('tests/all.mjs');
 const chains = [...all()];
 const src = ['src', 'src/laws', 'src/chains', 'src/draw'].flatMap(d =>
   readdirSync(d)
@@ -64,13 +65,46 @@ test('a law is judged the same way on its page as in a second sum, written apart
     if (c.bird) near(v[2] ** 2, (2 * c.bird.M * 9.81) / (1.96 * c.bird.S1 * ((Math.PI / 2 - 2) * c.bird.WL + c.bird.WS)), c.id);
   }
 });
+test('what people make is judged as in a second sum, written apart', () => {
+  const v = Object.fromEntries(MADE.map(m => [m.id, madeChain(m).f(m.from)])),
+    near = (a, b, m) => assert.ok(Math.abs(a / b - 1) < 0.006, `${m}: ${a}, not ${b}`);
+  // a mast: Greenhill's number 7.8373 (the page rounds as McMahon did), with the bending and the weight of a round rod
+  near(v.mast[2], Math.cbrt((7.8373 * 2.64e9 * Math.PI * 0.005 ** 4) / 4 / (1170 * 9.81 * Math.PI * 0.005 ** 2)), 'mast');
+  near(v.table[2], (Math.PI ** 3 * 8.5e9 * 0.02 ** 4) / 16 / 0.72 ** 2 / 9.81, 'table');
+  // a drone: weight to the power 1.5, the way the paper writes it
+  const P = (0.9 * 9.81) ** 1.5 / Math.sqrt(2 * 1.225 * 4 * Math.PI * 0.119 ** 2) / 0.45;
+  near(v.drone[3], (80 * 0.9 * 3600) / P, 'drone');
+});
+test('each way out makes a thing as much stronger as the page says, by the sums on its own page', () => {
+  const tube = c => ({ hl: Math.sqrt((c - 1) / (c + 1)), k: Math.sqrt((c + 1) / 2) }),
+    way = {
+      mast: [(p, c) => ({ Dw: p.Dw * c ** 0.5 }), (p, c) => ({ hl: tube(c).hl, Dw: p.Dw * tube(c).k })],
+      table: [(p, c) => ({ hl: tube(c).hl, Dw: p.Dw * tube(c).k }), (p, c) => ({ Dw: p.Dw * c ** 0.25 }), (p, c) => ({ nl: 4 * c })],
+      drone: [(p, c) => ({ Rd: p.Rd * c ** 0.5 }), (p, c) => ({ nr: 4 * c })],
+    };
+  for (const b of BUILT)
+    b.ways.forEach((w, i) => {
+      for (const c of [1.5, 2, 4]) {
+        const r = madeChain(b.m).f({ ...b.m.from, ...way[b.m.id][i](b.m.from, c) })[4] / madeChain(b.m).f(b.m.from)[4];
+        assert.ok(Math.abs(r / c - 1) < 1e-9, `${b.m.id}, ${w[0]}: ${r}, not ${c}`);
+        assert.match(w[3](c), /\d/);
+      }
+    });
+});
 test('nothing here points at one machine', () => {
   for (const f of src) assert.doesNotMatch(readFileSync(f, 'utf8'), /\/home\/|\/tmp\//, f);
 });
 test('a copy z times bigger uses z times more of its limit, by the sums on its own page', () => {
-  const share = { stand: v => (v[3] / 100) ** 3, bones: v => v[3] / 100, bird: v => 1 / v[3] },
-    long = { stand: ['Dw', 'Ht'], bones: ['Dw'], bird: ['b', 'L', 'c'] },
-    heavy = { stand: [], bones: ['Ms'], bird: ['Ms'] };
+  const share = {
+      stand: v => (v[3] / 100) ** 3,
+      bones: v => v[3] / 100,
+      bird: v => 1 / v[3],
+      mast: v => 1 / v[4],
+      table: v => 1 / v[4],
+      drone: v => 1 / v[4],
+    },
+    long = { stand: ['Dw', 'Ht'], bones: ['Dw'], bird: ['b', 'L', 'c'], mast: ['Dw', 'Ht'], table: ['Dw', 'Lg'], drone: ['Rd'] },
+    heavy = { stand: [], bones: ['Ms'], bird: ['Ms'], mast: [], table: ['Ms'], drone: ['Ms'] };
   for (const c of chains.filter(c => share[c.kd]))
     for (const z of [2, 10]) {
       const p = begin(c),

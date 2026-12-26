@@ -113,6 +113,54 @@ theorem ten_times (W A : Rat) (h : 0 < W/A) (hA : A ≠ 0) :
   have b : (10*10*10*W) / (32*32*A) = 1000/1024 * (W/A) := by grind
   constructor <;> grind
 
+/-! ## Things people make: a mast, a table leg, a drone -/
+
+/-- it holds up to 1 ÷ share times its size, and not one bit further. s is the share that it uses now -/
+theorem holds_until (s z : Rat) (hs : 0 < s) : z * s ≤ 1 ↔ z ≤ 1/s := (most_div hs).symm
+
+/-- a mast and a hollow one: the copy uses z times more of its limit, cubed. d is the width of the hole -/
+theorem mast_grows (H D d k z : Rat) (hz : z ≠ 0) (hk : k*(D*D + d*d) ≠ 0) :
+    ((z*H)*(z*H)*(z*H)) / (k*((z*D)*(z*D) + (z*d)*(z*d))) = z * ((H*H*H) / (k*(D*D + d*d))) := by grind
+
+/-- eight times the width, and eight times the hole, stands exactly four times as tall -/
+theorem mast_taller (H D d k : Rat) (law : H*H*H = k*(D*D + d*d)) :
+    (4*H)*(4*H)*(4*H) = k*((8*D)*(8*D) + (8*d)*(8*d)) := by grind
+
+/-- a leg twice as wide, hole and all, is 16 times as stiff -/
+theorem leg_stiffer (E D d : Rat) :
+    E*((2*D)*(2*D)*(2*D)*(2*D) - (2*d)*(2*d)*(2*d)*(2*d)) = 16 * (E*(D*D*D*D - d*d*d*d)) := by grind
+
+/-- a leg twice as long folds under a quarter of the load -/
+theorem leg_longer (k B L : Rat) (hL : L ≠ 0) : k*B / ((2*(2*L))*(2*(2*L))) = (k*B / ((2*L)*(2*L))) / 4 := by grind
+
+/-- a table z times bigger, with all that stands on it, uses z times more of what its n legs can carry -/
+theorem table_grows (W L D d k n z : Rat) (hz : z ≠ 0) (h : n*k*(D*D*D*D - d*d*d*d) ≠ 0) :
+    ((z*z*z*W)*((z*L)*(z*L))) / (n*k*((z*D)*(z*D)*(z*D)*(z*D) - (z*d)*(z*d)*(z*d)*(z*d)))
+      = z * ((W*(L*L)) / (n*k*(D*D*D*D - d*d*d*d))) := by grind
+
+/-- the same stuff in a tube: its stiffness, over that of a solid rod of the same stuff, is (D² + d²) ÷ (D² − d²).
+    The solid rod's width, squared, is S -/
+theorem hollow_pays (D d S : Rat) (same : S = D*D - d*d) (hS : S ≠ 0) :
+    (D*D*D*D - d*d*d*d) / (S*S) = (D*D + d*d) / (D*D - d*d) := by grind
+
+/-- the speed at which the air pushed down carries the weight exactly. A is all the room under the rotors -/
+theorem air_carries (W ρ A v : Rat) (h : 2*ρ*A ≠ 0) (law : v*v = W/(2*ρ*A)) : 2*ρ*A*(v*v) = W := by grind
+
+/-- a drone z times bigger must push the air down so much faster that the speed, squared, is z times greater -/
+theorem drone_grows (W ρ A z : Rat) (hz : z ≠ 0) (h : 2*ρ*A ≠ 0) :
+    (z*z*z*W) / (2*ρ*(z*z*A)) = z * (W / (2*ρ*A)) := by grind
+
+/-- four times bigger hovers exactly half as long: time × speed stays the same, for the same battery share -/
+theorem hovers_half (T v t k : Rat) (hv : v ≠ 0) (now : T*v = k) (big : t*(2*v) = k) : t = T/2 := by grind
+
+/-- it hovers for m or longer up to T² ÷ m² times its size, and no further. t is its time at z times the size -/
+theorem hovers_until (T t m z : Rat) (hz : 0 < z) (hm : 0 < m) (law : t*t = T*T/z) :
+    m*m ≤ t*t ↔ z ≤ (T*T) / (m*m) := by
+  have h : 0 < m*m := Rat.mul_pos hm hm
+  rw [law, most_div hz, most_div h]
+  have e : m*m*z = z*(m*m) := by grind
+  rw [e]
+
 /-! ## A drop on a jumping bug -/
 
 /-- in a jump of k times gravity the drop is pulled exactly k times harder than its own weight, whatever its size -/
