@@ -7,7 +7,7 @@ export const shape = {
   layers: (x, k, l) => ({
     P: [cl(0.62 - (1.6 - k) * 0.5, 0.24, 0.7), { begonia: 1.3, tetra: 0.3 }[l] || 0.5, 0, 0],
     Q: [{ peacock: 1, morpho: 2, tetra: 3 }[l] || 0, 0, 0, 0],
-    tint: ink(l ? { peacock: 530, tetra: 490, begonia: 470, morpho: 480 }[l] : 2 * k * x),
+    tint: ink(l ? { peacock: 530, tetra: 490, begonia: 470, morpho: 480, longhorn: 600 }[l] : 2 * k * x),
   }),
   twist: (x, k, l) => {
     const u = cl(Math.log(x / 0.1) / Math.log(2000));

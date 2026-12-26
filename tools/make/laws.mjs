@@ -70,14 +70,14 @@ law(
     xl: 1,
     yl: 1,
     c: sweep(
-      'twist/crab',
+      'twist/scorpion',
       'a',
       span(12, 0.12, 1),
       v => v[1] / 1000,
       v => v[2],
     ),
   },
-  ['twist/crab', 'twist/mantis', 'twist/arapaima'],
+  ['twist/scorpion', 'twist/mantis', 'twist/arapaima'],
   v => [v[1] / 1000, v[2], 0, v[2]],
 );
 law(
@@ -334,6 +334,7 @@ law(
   all('bricks'),
   v => [v[1], v[2], 0, v[2]],
 );
+const tests = new Set(Object.values(forms).flatMap(f => Object.keys(f.l).filter(l => f.l[l].test)));
 const back = 'measured. The other number was worked back from it, so it is no test ≈';
 L.forEach(q =>
   q.L.forEach(a => {
@@ -342,9 +343,11 @@ L.forEach(q =>
       q.id === 'colour'
         ? l === 'pollia'
           ? 'calculated'
-          : ['peacock', 'begonia'].includes(l)
-            ? 'placed by the colour the paper names ≈'
-            : back
+          : tests.has(l)
+            ? 'measured, and so were its layers: a real test of the law'
+            : ['peacock', 'begonia'].includes(l)
+              ? 'placed by the colour the paper names ≈'
+              : back
         : q.id === 'dry'
           ? l === 'springtail'
             ? 'calculated'
@@ -362,7 +365,7 @@ L.forEach(q =>
                 : q.id === 'jump'
                   ? 'calculated from the energy measured in the jump'
                   : 'calculated from the law';
-    a.m = /^measured$/.test(a.b) ? 1 : 0;
+    a.m = /^measured$/.test(a.b) || tests.has(l) ? 1 : 0;
   }),
 );
 const at = {};

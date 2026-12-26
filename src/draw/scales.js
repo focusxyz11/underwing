@@ -169,12 +169,12 @@ Object.assign(K, {
     cam: [0.45, 0.38, 9.4],
     src: `float map(vec3 p){p.y+=1.3;float r=length(p/vec3(1.05,1.,1.25));float a=atan(p.z,p.x);float d=(r-2.55)-.035*fb(p.xz*5.)-.02*sin(r*50.);float w=p.x*1.1+.35*sin(p.z*1.7+p.y)+.12*sin(p.z*6.);float ck=abs(w)-.10*P.x*smoothstep(2.6*P.x+.2,.2,length(p.zy-vec2(0.,2.5)));d=max(d,-max(ck,2.05-r));return min(d,p.y+.7+.06*fb(p.xz*2.))*.6;}`,
   },
-  // a cluster of berries, or a beetle's back. P.x kind
+  // a cluster of berries, or a beetle: 1 a round scarab, 2 a longhorn with its feelers. P.x kind
   berry: {
     cam: [0.4, 0.42, 9.4],
     src:
       cap +
-      `float map(vec3 p){if(P.x>.5){vec3 q=p;q.y+=.8;float d=(length(q/vec3(1.75,1.35,2.45))-1.)*1.3;float s=abs(q.x);d+=.07*smoothstep(.07,.0,s)*step(-1.1,q.z)+.03*smoothstep(.1,.0,abs(fract(s*3.4)-.5))*step(-1.,q.z)+.09*smoothstep(.09,.0,abs(q.z+1.15));vec3 l=vec3(s,p.yz);d=min(d,(length((q-vec3(0.,-.2,-2.75))/vec3(.8,.6,.55))-1.)*.55);for(int i=0;i<3;i++){float z=-1.4+float(i)*1.3;d=min(d,min(cp(l,vec3(1.3,-1.3,z),vec3(2.5,-.8,z-.5+float(i)*.5),.16,.11),cp(l,vec3(2.5,-.8,z-.5+float(i)*.5),vec3(3.2,-2.1,z-1.+float(i)*1.),.11,.06)));}return min(d,p.y+2.15+.03*fb(p.xz*4.))*.6;}
+      `float map(vec3 p){if(P.x>1.5){vec3 q=p;q.y+=1.;float s=abs(q.x);float z=clamp((q.z+.9)/3.7,0.,1.);float w=1.02-.30*z*z;vec3 b=vec3(max(s-w+.52,0.),q.y*1.02,max(abs(q.z-.95)-1.45,0.));float d=length(b)-.62;d+=.06*smoothstep(.06,.0,s)*step(-.9,q.z)+.015*sin(q.x*30.)*step(-.9,q.z);float bd=smoothstep(.16,.06,abs(q.z-.35))+smoothstep(.16,.06,abs(q.z-1.75));d+=.07*bd;d=min(d,length(vec3(max(s-.28,0.),q.y-.02,(q.z+1.35)*.95))-.50);d=min(d,length(vec3(max(s-.12,0.),q.y+.05,q.z+2.02))-.40);d=min(d,length(vec3(s-.36,q.y-.2,q.z+2.12))-.13);vec3 l=vec3(s,q.yz);vec3 A=vec3(.22,.28,-2.3),B=vec3(1.0,.62,-3.1),C=vec3(2.15,.62,-2.5),D=vec3(2.75,.35,-.9),E=vec3(2.75,.1,.9);float k=.02*sin(length(l-A)*13.);d=min(d,min(min(cp(l,A,B,.10,.085),cp(l,B,C,.085,.07)),min(cp(l,C,D,.07,.055),cp(l,D,E,.055,.03)))-k);for(int i=0;i<3;i++){float f=float(i);float zz=-1.25+f*1.05;vec3 m=vec3(1.55+.1*f,-.05,zz-.45+f*.5);d=min(d,min(cp(l,vec3(.6,-.35,zz),m,.13,.10),cp(l,m,vec3(2.05+.12*f,-1.08,zz-.75+f*.85),.09,.05)));}return min(d,q.y+1.1+.03*fb(p.xz*4.))*.55;}if(P.x>.5){vec3 q=p;q.y+=.8;float d=(length(q/vec3(1.75,1.35,2.45))-1.)*1.3;float s=abs(q.x);d+=.07*smoothstep(.07,.0,s)*step(-1.1,q.z)+.03*smoothstep(.1,.0,abs(fract(s*3.4)-.5))*step(-1.,q.z)+.09*smoothstep(.09,.0,abs(q.z+1.15));vec3 l=vec3(s,p.yz);d=min(d,(length((q-vec3(0.,-.2,-2.75))/vec3(.8,.6,.55))-1.)*.55);for(int i=0;i<3;i++){float z=-1.4+float(i)*1.3;d=min(d,min(cp(l,vec3(1.3,-1.3,z),vec3(2.5,-.8,z-.5+float(i)*.5),.16,.11),cp(l,vec3(2.5,-.8,z-.5+float(i)*.5),vec3(3.2,-2.1,z-1.+float(i)*1.),.11,.06)));}return min(d,p.y+2.15+.03*fb(p.xz*4.))*.6;}
  float d=cp(p,vec3(0.,-4.,0.),vec3(0.,1.6,0.),.16,.1);for(int i=0;i<13;i++){float k=float(i);float a=k*2.4;float y=1.7-k*.27;float r=.35+.95*sin(min(1.,k/9.)*2.2);vec3 c=vec3(cos(a)*r,y,sin(a)*r);d=min(d,length(p-c)-.52+.012*n3(p*22.));d=min(d,cp(p,vec3(0.,y-.5,0.),c,.05,.04));}return d*.8;}`,
   },
   // wax tubes standing on skin. P.x = pore, P.y = tube width
@@ -223,7 +223,7 @@ Object.assign(K, {
   // a whole cone. P.x = how far its scales open
   cone2: {
     cam: [0.4, 0.34, 12],
-    src: `float map(vec3 p){float d=9.;p.y+=.2;float sp=.47;float L=floor((p.y+2.6)/sp);for(int k=-4;k<=1;k++){float i=L+float(k);if(i<0.||i>12.)continue;float t=i/12.;float R0=.16+1.12*pow(sin(3.14159*min(1.,t*.78+.20)),.75)*(1.-t*.40);float y=-2.6+i*sp;float s=6.28318/8.;float a=atan(p.x,p.z)+i*.39270;a=mod(a+s*.5,s)-s*.5;float r=length(p.xz);vec3 q=vec3(r*sin(a),p.y-y,r*cos(a)-.22);float op=(1.36-P.x*.86)+.12*t-.25*(1.-t)*P.x;q.yz=vec2(cos(op)*q.y-sin(op)*q.z,sin(op)*q.y+cos(op)*q.z);float Ln=R0*1.15+.45;float u=clamp(q.z/Ln,0.,1.);float w=(.10+.40*R0)*(.30+.70*smoothstep(.1,.72,u))*sqrt(max(0.,1.-pow(max(0.,(u-.60)/.42),2.)));float th=.035+.13*smoothstep(.55,.82,u)*(1.-.75*smoothstep(.82,1.02,u));vec3 b=vec3(abs(q.x)-w,abs(q.y+.10*u*u)-th,abs(q.z-Ln*.5)-Ln*.5);float e=length(max(b,0.))+min(max(b.x,max(b.y,b.z)),0.)-.04;e-=.02*fb(q.xz*7.)+.07*smoothstep(.17,.0,length(vec2(q.x,q.z-Ln*.84)));d=min(d,e);}
+    src: `float map(vec3 p){float d=9.;p.y+=.2;float sp=.47;float L=floor((p.y+2.6)/sp);for(int k=-4;k<=1;k++){float i=L+float(k);if(i<0.||i>12.)continue;float t=i/12.;float R0=.16+1.12*pow(sin(3.14159*min(1.,t*.78+.20)),.75)*(1.-t*.40);float y=-2.6+i*sp;float s=6.28318/8.;float a=atan(p.x,p.z)+i*.39270;a=mod(a+s*.5,s)-s*.5;float r=length(p.xz);vec3 q=vec3(r*sin(a),p.y-y,r*cos(a)-.22);float op=mix(1.40,.42,P.x)+mix(.02,.55,P.x)*t*t;q.yz=vec2(cos(op)*q.y-sin(op)*q.z,sin(op)*q.y+cos(op)*q.z);float Ln=R0*1.15+.45;float u=clamp(q.z/Ln,0.,1.);float w=(.10+mix(.42,.33,P.x)*R0)*(.30+.70*smoothstep(.1,.72,u))*sqrt(max(0.,1.-pow(max(0.,(u-.60)/.42),2.)));float th=.035+.13*smoothstep(.55,.82,u)*(1.-.75*smoothstep(.82,1.02,u));vec3 b=vec3(abs(q.x)-w,abs(q.y+.10*u*u)-th,abs(q.z-Ln*.5)-Ln*.5);float e=length(max(b,0.))+min(max(b.x,max(b.y,b.z)),0.)-.04;e-=.02*fb(q.xz*7.)+.07*smoothstep(.17,.0,length(vec2(q.x,q.z-Ln*.84)));d=min(d,e);}
  float core=length(vec3(p.x,p.y-clamp(p.y,-2.4,2.9),p.z))-.30;return min(d,core)*.5;}`,
   },
   // a cell's wall with doors, and crowds of ions. P.x = share inside, P.y = share outside
@@ -254,7 +254,6 @@ Object.assign(K, {
   },
   // a wall of fine pores holding water. P.x = pore, P.y = 1 when the water shows
   pores: {
-    cut: 0.65,
     cam: [0.4, 0.8, 8.2],
     src:
       cap +

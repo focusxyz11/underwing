@@ -7,6 +7,11 @@ import { GROUPS, WALKERS, middle } from '../src/laws/bigger.js';
 import { MADE, KINDS, STUFF, built, madeChain, codeOf, readCode, typed, fitting, waysOf, mustBe } from '../src/laws/made.js';
 import { REACH, reachChain } from '../src/laws/reach.js';
 import { birdField, treeField, animalField, ladder } from '../src/field.js';
+import { PULL, near } from '../src/laws/claims.js';
+import { PLAN } from '../src/plan/movers.js';
+import { planned } from '../src/spread.js';
+import CL from '../src/data/claims.json';
+import HOMES from '../src/data/homes.json';
 import LEAN from '../src/data/proofs.json';
 import FIT from '../src/data/contracts.json';
 import EV from '../src/data/joins.json';
@@ -23,6 +28,12 @@ export function* all() {
 export const LAWS = D.laws,
   ORDER = LAWS.flatMap(q => q.L.map(a => a.i));
 export {
+  PLAN,
+  planned,
+  CL,
+  HOMES,
+  PULL,
+  near,
   REACH,
   reachChain,
   birdField,

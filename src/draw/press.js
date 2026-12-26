@@ -1,5 +1,4 @@
-// Two pens, two pictures. Ink draws a thing from outside, in its light. The plan takes the near half away and shows
-// what is inside: the cut is hatched, what lies behind it is line only, and what was taken away is a dashed outline.
+// One picture, two pens. A structure is measured once (light, tilt, depth), then drawn in ink, or as a plan.
 import { K, HEAD } from './sem.js';
 import './scales.js';
 import './animals.js';
@@ -11,20 +10,18 @@ vec3 nor(vec3 p,float t){vec2 e=vec2(1,-1)*max(.0012,t*.0007);return normalize(e
 void main(){vec2 u=(gl_FragCoord.xy*2.-res)/min(res.x,res.y);float cy=cos(cam.y),sy=sin(cam.y),cx=cos(cam.x),sx=sin(cam.x);
  vec3 f=normalize(vec3(-cy*sx,-sy,-cy*cx)),r=normalize(cross(f,vec3(0,1,0))),q=cross(r,f),ro=-f*cam.z,rd=normalize(f*2.6*zoom+u.x*r+u.y*q);
  float t=max(0.,cam.z-7.5),d=0.;bool hit=false;for(int i=0;i<150;i++){vec3 p=ro+rd*t;d=map(p);if(d<.0009*t){hit=true;break;}t+=d*.95;if(t>cam.z+16.)break;}
- if(!hit){gl_FragColor=vec4(1.,.5,.5,0.);return;}
- if(sec.x>.5){vec3 w=cam.y>1.?vec3(0.,-1.,0.):vec3(0.,0.,f.z<0.?-1.:1.);float tc=(sec.y-dot(ro,w))/dot(rd,w);if(t<tc){t=tc;if(map(ro+rd*t)<0.){gl_FragColor=vec4(1.,.5,.5,1.-.94*clamp((t-(cam.z-5.))/17.,0.,1.));return;}
-  hit=false;for(int i=0;i<150;i++){vec3 p=ro+rd*t;d=map(p);if(d<.0009*t){hit=true;break;}t+=d*.95;if(t>cam.z+16.)break;}if(!hit){gl_FragColor=vec4(1.,.5,.5,.012);return;}}}vec3 p=ro+rd*t,n=nor(p,t);float ao=0.,k=1.;for(int i=1;i<=5;i++){float h=.05+.13*float(i);ao+=(h-map(p+n*h))*k;k*=.72;}ao=clamp(1.-ao*1.15,0.,1.);
+ if(!hit){gl_FragColor=vec4(1.,.5,.5,0.);return;}vec3 p=ro+rd*t,n=nor(p,t);float ao=0.,k=1.;for(int i=1;i<=5;i++){float h=.05+.13*float(i);ao+=(h-map(p+n*h))*k;k*=.72;}ao=clamp(1.-ao*1.15,0.,1.);
  float dif=max(dot(n,normalize(r*-.62+q*.78-f*.42)),0.);float rim=pow(1.-clamp(dot(n,-rd),0.,1.),3.);float c=(.24+.86*dif)*mix(.34,1.,ao)+.06*ao+.10*rim;c*=SH;
- gl_FragColor=vec4(clamp(c,0.,sec.x>.5?.94:1.),dot(n,r)*.5+.5,dot(n,q)*.5+.5,1.-.94*clamp((t-(cam.z-5.))/17.,0.,1.));}`;
+ gl_FragColor=vec4(clamp(c,0.,1.),dot(n,r)*.5+.5,dot(n,q)*.5+.5,1.-.94*clamp((t-(cam.z-5.))/17.,0.,1.));}`;
 const FLAT = `
 void main(){vec2 u=(gl_FragCoord.xy*2.-res)/min(res.x,res.y)/zoom;vec2 k=pic(u);gl_FragColor=vec4(clamp(k.x,0.,1.),.5,.5,1.);}`;
-const POST = `precision highp float;uniform vec2 px;uniform float dpr,seam,ax,both;uniform vec4 R0,R1;uniform vec4 A0,A1;uniform vec4 T0,T1;uniform sampler2D s0,s1,s2,s3;uniform float only,solo;
+const POST = `precision highp float;uniform vec2 px;uniform float dpr,seam,ax,both;uniform vec4 R0,R1;uniform vec4 A0,A1;uniform vec4 T0,T1;uniform sampler2D s0,s1;uniform float only,solo;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-vec4 tx(int k,vec2 u){return k==0?texture2D(s0,u):k==1?texture2D(s1,u):k==2?texture2D(s2,u):texture2D(s3,u);}
+vec4 tx(int k,vec2 u){return k==0?texture2D(s0,u):texture2D(s1,u);}
 // A: opacity, scale, flat, circle
 vec2 slot(int k,vec2 p,bool plan,out vec3 wash,out float fill){wash=vec3(1.);fill=0.;vec4 R=k==0?R0:R1,A=k==0?A0:A1,T=k==0?T0:T1;if(A.x<.004)return vec2(0.);vec2 v=(p-R.xy)/(R.z*A.y);if(max(abs(v.x),abs(v.y))>.995)return vec2(0.);
- vec2 u=vec2(v.x,-v.y)*.5+.5,o=vec2(1.05/(R.z*A.y)*.5,0.);int j=plan?k+2:k;vec4 g=tx(j,u);float rr=length(v),ci=A.w,m=1.;float cr=.93,pw=1./(R.z*A.y);if(ci>.5)m=smoothstep(cr,cr-pw*1.5,rr);else m=smoothstep(.99,.93,max(abs(v.x),abs(v.y)));
- bool on=g.a>.02;float e=0.,gh=0.;if(A.z<.5){for(int i=0;i<4;i++){vec4 b=tx(j,u+(i==0?o.xy:i==1?-o.xy:i==2?o.yx:-o.yx));e=max(e,smoothstep(.10,.26,length(b.yz-g.yz)*max(.55,1.-.5*(1.-g.a))));e=max(e,smoothstep(.028,.075,abs(b.a-g.a)));if((b.a>.02)!=on)e=1.;if(plan){if((b.x>.97)!=(g.x>.97)&&b.a>.02&&on)e=1.;if((b.a>.006)!=(g.a>.006)&&!on&&b.a<.02)gh=1.;}}}
+ vec2 u=vec2(v.x,-v.y)*.5+.5,o=vec2(1.05/(R.z*A.y)*.5,0.);vec4 g=tx(k,u);float rr=length(v),ci=A.w,m=1.;float cr=.93,pw=1./(R.z*A.y);if(ci>.5)m=smoothstep(cr,cr-pw*1.5,rr);else m=smoothstep(.99,.93,max(abs(v.x),abs(v.y)));
+ bool on=g.a>.02;float e=0.;if(A.z<.5){for(int i=0;i<4;i++){vec4 b=tx(k,u+(i==0?o.xy:i==1?-o.xy:i==2?o.yx:-o.yx));e=max(e,smoothstep(.10,.26,length(b.yz-g.yz)*max(.55,1.-.5*(1.-g.a))));e=max(e,smoothstep(.028,.075,abs(b.a-g.a)));if((b.a>.02)!=on)e=1.;}}
  float far=A.z>.5?0.:clamp((.80-g.a)*2.2,0.,1.);if(!on)far=0.;e*=1.-.72*far;float ink=0.;
  if(!plan){vec2 n=(g.yz*2.-1.);float per=4.5;
   if(A.z>.5){float a=pow(clamp(g.x*1.15,0.,1.),.9);float f=abs(fract((p.y+p.x*.12)/per)-.5)*2.,f2=abs(fract((p.y*.6-p.x*.8)/per)-.5)*2.;ink=max(clamp((a*1.18-f)*3.2+.05,0.,1.)*step(.05,a),clamp(((a-.55)*2.1-f2)*3.,0.,1.));}
@@ -32,9 +29,7 @@ vec2 slot(int k,vec2 p,bool plan,out vec3 wash,out float fill){wash=vec3(1.);fil
   ink*=m;if(ci>.5){float q=abs(rr-cr)/pw;ink=max(ink,smoothstep(1.7,.7,q));float q2=abs(rr-cr-.022)/pw;ink=max(ink,smoothstep(1.,.3,q2)*.8);}
   if(T.w>0.&&on&&!(R.w>0.&&length(n-vec2(0.,R.w))<.05))wash=mix(vec3(1.),mix(vec3(1.),pow(T.rgb,vec3(.8)),.62*smoothstep(.02,.45,g.x)+.12),T.w*m);return vec2(ink,m*float(on))*A.x;}
  if(A.z>.5){float a=clamp(g.x*1.1,0.,1.);float f=abs(fract((p.x+p.y)/6.)-.5)*2.;ink=max(smoothstep(.42,.72,a),clamp((a*1.5-.12-f)*2.4,0.,1.)*.55);}
- else if(on&&g.x>.97){float f=abs(fract((p.x+p.y)/5.5)-.5)*2.;ink=max(clamp((.36-f)*3.2,0.,1.)*.95,e);fill=.10*m;}
- else if(on){float L=clamp(g.x*1.15,0.,1.);fill=.14*(1.-L)*m;ink=e*.78;}
- else ink=gh*step(fract((p.x*.8+p.y)/8.),.55)*.75;
+ else if(on){float L=clamp(g.x*1.15,0.,1.);fill=.30*(1.-L)*m;float ht=smoothstep(.34,.46,abs(fract((p.x+p.y)/7.)-.5))*smoothstep(.55,.22,L)*.34*(1.-far);ink=max(ht,e);}
  ink*=m;if(ci>.5){float q=abs(rr-cr)/pw;ink=max(ink,smoothstep(1.7,.6,q));float an=atan(v.y,v.x);float tk=smoothstep(.02,.0,abs(fract(an/6.28318*72.)-.5)-.47)*0.;float k2=step(cr,rr)*step(rr,cr+.028)*smoothstep(1.2/(6.28*R.z*A.y)*36.,0.,abs(fract(an/6.28318*36.+.5)-.5));ink=max(ink,k2*.8);}
  return vec2(ink,m*float(on))*A.x;}
 void main(){vec2 p=vec2(gl_FragCoord.x,px.y*dpr-gl_FragCoord.y)/dpr;float s=(ax<.5?p.x:p.y)-seam;bool plan=only>.5?only>1.5:s>0.;vec3 w0,w1;float f0,f1;vec2 a=slot(0,p,plan,w0,f0),b=slot(1,p,plan,w1,f1);float ink=max(a.x,b.x);
@@ -82,14 +77,7 @@ export function press(cv, o = {}) {
     post = link(POST, 'post');
   g.enableVertexAttribArray(0);
   g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
-  const S = [0, 1, 2, 3].map(() => ({
-    t: g.createTexture(),
-    f: g.createFramebuffer(),
-    n: 0,
-    A: [0, 1, 0, 0],
-    R: [0, 0, 1, 0],
-    T: [0, 0, 0, 0],
-  }));
+  const S = [0, 1].map(() => ({ t: g.createTexture(), f: g.createFramebuffer(), n: 0, A: [0, 1, 0, 0], R: [0, 0, 1, 0], T: [0, 0, 0, 0] }));
   const size = (s, n) => {
     if (s.n === n) return;
     s.n = n;
@@ -106,22 +94,18 @@ export function press(cv, o = {}) {
     g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, s.t, 0);
   };
   const run = (q, k, s, n, dx, dy) => {
-    const { p, u } = prog(k);
-    let c = s.cam || K[k].cam || [0, 0, 8];
+    const { p, u } = prog(k),
+      c = s.cam || K[k].cam || [0, 0, 8];
     g.viewport(0, 0, n, n);
     g.useProgram(p);
     const f = (a, ...v) => u[a] && g['uniform' + v.length + 'f'](u[a], ...v);
     f('res', n, n);
     f('P', ...s.P);
     f('Q', ...(s.Q || [0, 0, 0, 0]));
-    // small plans are seen straight on, as a section is; a large one is cut open where it stands
-    // a flat thing (a leaf, a feather, a wing) is seen from above
-    if (q.sec === 2 && c[1] <= 1) c = [Math.cos(c[0]) < 0 ? Math.PI : 0, c[1] > 0.75 && !q.c ? 1.5 : 0.1, c[2]];
     f('cam', c[0] + dx, Math.max(0.05, Math.min(1.5, c[1] + dy)), c[2]);
     f('tint', ...(s.X || [0, 0, 0, 0]));
     f('zoom', s.zoom || 1);
     f('seed', s.seed || 1);
-    f('sec', q.sec ? 1 : 0, s.cut || K[k].cut || 0);
     g.drawArrays(g.TRIANGLES, 0, 3);
   };
   const probe = { t: g.createTexture(), f: g.createFramebuffer(), n: 0 },
@@ -157,17 +141,14 @@ export function press(cv, o = {}) {
     K,
     has: k => !!K[k],
     warm: k => prog(k),
-    // measure the structure into slot i, from outside; and, for the plan, with its near half taken away
-    shoot(i, k, s, n, plan = 0, dx = 0, dy = 0) {
+    // measure the structure into slot i
+    shoot(i, k, s, n, dx = 0, dy = 0) {
       if (k === 'bumps' && s.Q && s.Q[1] > 0) s = { ...s, Q: [s.Q[0], s.Q[1] * 0.22, s.Q[2], s.Q[3]] };
-      const q = S[i],
-        o = S[i + (plan ? 2 : 0)],
-        c = fills(k, s);
-      o.sec = plan;
-      o.c = c;
-      size(o, n);
-      g.bindFramebuffer(g.FRAMEBUFFER, o.f);
-      run(o, k, s, n, dx, dy);
+      const q = S[i];
+      const c = fills(k, s);
+      size(q, n);
+      g.bindFramebuffer(g.FRAMEBUFFER, q.f);
+      run(q, k, s, n, dx, dy);
       q.A[2] = K[k].flat ? 1 : 0;
       q.A[3] = c;
       q.g = k === 'berry' && s.P[0] > 0.5 ? Math.cos((s.cam || K[k].cam)[1]) : 0;
@@ -201,7 +182,6 @@ export function press(cv, o = {}) {
         g.activeTexture(g.TEXTURE0 + i);
         g.bindTexture(g.TEXTURE_2D, s.t);
         g.uniform1i(u['s' + i], i);
-        if (i > 1) return;
         g.uniform4f(u['R' + i], s.R[0], s.R[1], s.R[2], s.g || 0);
         g.uniform4f(u['A' + i], ...s.A);
         g.uniform4f(u['T' + i], ...s.T);

@@ -79,7 +79,7 @@ export const life = {
   catfish: ['Electric catfish', 'F', 1352, 372, 0.4],
   shark: ['White shark', 'F', 1424, 306, 0.72],
   ray: ['Electric ray', 'F', 1508, 392, 0.4, 1],
-  crab: ['Crab', 'C', 1322, 418, 0.34],
+  scorpion: ['Scorpion', 'I', 1322, 418, 0.34],
   mantis: ['Mantis shrimp', 'C', 1450, 420, 0.4],
   sponge: ['Sponge', 'O', 1566, 352, 0.5],
   mouse: ['House mouse', 'M', 0, 0, 0.3],
@@ -106,10 +106,11 @@ export const life = {
   pig: ['Pig’s heart', 'M', 0, 0, 0.4],
   bluecrab: ['Blue crab’s leg', 'C', 0, 0, 0.4],
   locust: ['Locust’s leg', 'I', 0, 0, 0.4],
+  longhorn: ['Longhorn beetle', 'I', 0, 0, 0.3],
   vulture: ['Bird with air in its bones', 'R', 0, 0, 0.4],
 };
 /* Each structure: where it sits (its real size sets the depth), what can be moved, its law, and the lives that use it.
-   life rows: at x, own k, measured y, range, flags: g = worked backwards or guessed, r = passages of the paper read, never the whole paper; yg = a colour placed by its name */
+   life rows: at x, own k, measured y, range, flags: g = worked backwards or guessed, r = passages of the paper read, never the whole paper; yg = a colour placed by its name; test = nothing here was worked back from the answer */
 export const forms = {
   layers: {
     n: 'Thin layers',
@@ -181,6 +182,18 @@ export const forms = {
         s: 'Its gaps are air, not solid, so wider ones give the same blue. The filling matters as much as the spacing.',
         u: ['Vukusic 1999', P + '1690093'],
       },
+      longhorn: {
+        x: 175,
+        k: 1.68,
+        y: 600,
+        test: 1,
+        r: 1,
+        t: 'Gold when dry, red when wet.',
+        s: 'Its layers were measured, so the law can be wrong here. It says 588 nm dry and 662 soaked. One team measured 600 and 662, another 578 and 633. How strongly each layer bends light is from the paper, not measured in the beetle ≈.',
+        u: ['Liu 2009', 'https://doi.org/10.1364/oe.17.016183'],
+        u2: ['Seo & Lee 2017', P + '5359605'],
+        dots: [[190, 662]],
+      },
     },
     deep: 'butterfly',
   },
@@ -188,7 +201,7 @@ export const forms = {
     n: 'Twisted stacks',
     at: [1424, 902],
     h: 'Small twist, colour. Big twist, armour.',
-    p: 'Sheets of fibre, each turned a little from the last. One berry, one beetle, two crustaceans and a fish.',
+    p: 'Sheets of fibre, each turned a little from the last. One berry, a beetle, a scorpion, a shrimp and a fish.',
     x: [0.1, 200, 0.17],
     log: 1,
     xn: 'height of half a turn',
@@ -225,12 +238,12 @@ export const forms = {
         u: ['Sharma 2009', 'https://hg.gatech.edu/node/46258'],
         dots: [[0.187]],
       },
-      crab: {
+      scorpion: {
         x: 5,
         rg: [3, 8],
         t: 'The same twist, thirty times bigger.',
-        s: 'Its shell layers go from about 8 µm outside to 3 µm inside.',
-        u: ['Nature Communications', 'https://www.nature.com/articles/s41467-019-13978-6.pdf'],
+        s: 'The layers of its claw go from about 8 µm outside to 3 µm inside. Crabs and lobsters have the same twist.',
+        u: ['Greenfeld 2020', 'https://doi.org/10.1038/s41467-019-13978-6'],
       },
       mantis: {
         x: 75,
@@ -460,7 +473,7 @@ export const forms = {
         x: 45,
         t: 'It twists until it bursts.',
         s: 'Two layers of fibres nearly cross. As the pod dries, the halves wrench apart.',
-        u: ['pod study', P + '5604587'],
+        u: ['Armon 2011', 'https://doi.org/10.1126/science.1203874'],
       },
     },
     deep: 'cone',

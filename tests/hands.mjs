@@ -12,8 +12,8 @@ await W(1500);
 await q.click('.bk-r li:nth-child(8) a');
 await W(900);
 ok('a law opens', (await T('.lw-l h1')) === 'Bend with damp');
-await go('life/movers/cone', 4000);
-ok('a life opens', (await T('.wl h1')) === 'Pine cone');
+await go('life/suckers/octopus', 4000);
+ok('a life opens', (await T('.wl h1')) === 'Octopus');
 ok('the left sheet says how large it is drawn', /life/.test(await T('#lk')), await T('#lk'));
 await q.locator('.lad button').first().click();
 await W(900);
@@ -25,7 +25,7 @@ ok(
 );
 await go('reach/lily', 2000);
 ok('a water lily reaches wide', (await T('.wl h1')) === 'Giant water lily' && /measured/.test(await T('.stp[data-i="3"] .rl')));
-await go('life/movers/cone', 2000);
+await go('life/suckers/octopus', 2000);
 const drawn = await q
   .waitForFunction(
     () =>
@@ -64,7 +64,7 @@ await q.mouse.move(b.x + b.width * 0.8, b.y + 60, { steps: 3 });
 await q.mouse.up();
 await W(300);
 ok('the curve can be pulled', await q.isVisible('#rs'));
-ok('it can be reported, with its address', (await q.getAttribute('.rv a', 'href')).includes('where=%23life%2Fmovers%2Fcone'));
+ok('it can be reported, with its address', (await q.getAttribute('.rv a', 'href')).includes('where=%23life%2Fsuckers%2Foctopus'));
 await q.click('.gv a >> nth=1');
 await W(4000);
 ok('it hands on to another life', (await J(() => __b.view().v)) === 'join', await T('.wl h1'));
@@ -130,7 +130,8 @@ ok(
   (await J(() => document.querySelector('#mn').value)) === 'My pine shelf' && /1.5 m/.test(await T('.ps[data-h="Lg"] span')),
 );
 await q.locator('#mn').fill('Cat shelf');
-await W(500);
+// a slow machine writes the address a little later
+await q.waitForFunction(() => /Cat/.test(location.hash), null, { timeout: 20000 }).catch(() => {});
 ok('its address holds it', /shelf~Cat%20shelf~Lg%3D1.5/.test(await J(() => location.hash)), await J(() => location.hash));
 await q.locator('#ma').click();
 await W(2500);
@@ -152,7 +153,34 @@ await q.locator('#rs').click();
 await W(500);
 ok('put back, it is gone', (await T('.wl h1')) === 'Pine shelf' && (await J(() => localStorage.getItem('underwing.mine'))) === '[]');
 await go('proofs', 700);
-ok('what is proved is listed', (await J(() => document.querySelectorAll('.pv').length)) > 40);
+ok('what is proved is four pictures', (await q.locator('.pv4 figure').count()) === 4 && (await q.locator('.pv4 .hit').count()) > 150);
+await J(() => document.querySelector('.pv4 [data-e="2"]').dispatchEvent(new MouseEvent('click', { bubbles: true })));
+await W(300);
+ok('a slope says who shares it', (await T('.pvl h1')) === 'Twice as much in, 4 times out.' && (await q.locator('.pvl li').count()) > 5);
+await q.click('#cd');
+ok('what Lean reads can be seen', (await T('.pvl code')).includes('theorem'));
+await go('life/movers/cone', 2500);
+ok('a pine cone fills both sheets', (await T('.sp.l h1')) === 'Pine cone' && (await T('.sp.r h1')).includes('6.6 mm'), await T('.sp.r h1'));
+await q.locator('.sp .st button').nth(3).click();
+await W(300);
+ok(
+  'one step is chosen on both sheets',
+  (await q.getAttribute('.sp .lad [data-i="3"]', 'aria-pressed')) === 'true' && (await T('.sp.r h1')).includes('54°'),
+);
+{
+  const g = await q.locator('.sp .pull').first().boundingBox();
+  await q.mouse.move(g.x + g.width / 2, g.y + g.height / 2);
+  await q.mouse.down();
+  await q.mouse.move(g.x + 60, g.y + 10, { steps: 3 });
+  await q.mouse.up();
+  await W(400);
+  ok('a size on the drawing can be pulled', !(await T('.sp.r h1')).includes('54°'), await T('.sp.r h1'));
+}
+await q.click('.back');
+await W(200);
+ok('the drawing goes back', (await T('.sp.r h1')).includes('54°'));
+await J(() => (__b.spread.set('h', 0.95), __b.spread.go(5)));
+ok('a cone too damp never opens', (await T('.sp.r h1')).includes('never'), await T('.sp.r h1'));
 for (const [law, word, name] of [
   ['stand', 'Scots pine', 'Scots pine'],
   ['carry', 'rex', 'Tyrannosaurus rex'],
@@ -183,15 +211,19 @@ const sweep = await J(async () => {
     for (const id of L) {
       location.hash = pre + id;
       await wait(4);
-      const C = __b.C,
+      const C = __b.C || __b.spread.C,
+        two = !__b.C,
         look = t => {
           n++;
           const m = document.body.innerText.match(/.{0,30}(NaN|undefined|Infinity|\bnull\b).{0,20}/);
           if (m) bad.push(`${id} ${t}: ${m[0]}`);
         };
-      for (const k of C.k) for (const x of [0, 1]) (__b.setK(k.id, x), look(k.id + x));
-      C.l.forEach((_, i) => (__b.law(i), look('law ' + i)));
-      __b.law(null);
+      for (const k of C.k) for (const x of [0, 1]) (two ? __b.spread.set(k.id, x) : __b.setK(k.id, x), look(k.id + x));
+      if (two) C.d.forEach((_, i) => (__b.spread.go(i), look('step ' + i)));
+      else {
+        C.l.forEach((_, i) => (__b.law(i), look('law ' + i)));
+        __b.law(null);
+      }
       for (const e of document.querySelectorAll('.nm,.ps span'))
         if (e.getBoundingClientRect().width > e.closest('.stp,.law').getBoundingClientRect().width + 8)
           bad.push(`${id} too wide: ${e.textContent}`);
