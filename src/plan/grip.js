@@ -124,7 +124,7 @@ export const dry = {
     g.dim(at(0), at(L), 30, '10 cm', '');
     g.line(A, [A[0] + 0.07, A[1]], 'ce').ang(A, 150, 0, -a, hv(C, 'sl', p), 'hot', 'sl', 30);
     const e = at(L);
-    g.label(g.X(e[0]) + 40, g.Y(e[1]) - 34, say(C, i, v, p), 'out');
+    g.label(g.X(e[0]) + 54, g.Y(e[1]) - (a > 40 ? 6 : 34), say(C, i, v, p), 'out');
     return g;
   },
 };

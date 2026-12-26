@@ -1,7 +1,7 @@
 import MOTH from './moth.svg';
 import { press } from './draw/press.js';
 import { dive } from './draw/frames.js';
-import { lone, begin, IDS, open, kindOf, nameOf, stopAt, byId, BR } from './chains/splice.js';
+import { lone, begin, IDS, open, kindOf, nameOf, stopAt, weigh, byId, BR } from './chains/splice.js';
 import LEAN from './data/proofs.json';
 import FIT from './data/contracts.json';
 import EV from './data/joins.json';
@@ -31,6 +31,7 @@ import {
 import { REACH, byReach, reachChain } from './laws/reach.js';
 import { drawn, ladder, place as field, story, trickOf, birdField, treeField, animalField, homeField } from './field.js';
 import { spread, planned, now as spreadNow } from './spread.js';
+import { joined, joinable } from './joined.js';
 import HOMES from '../data/homes.json';
 import WILD from './data/homes.json';
 import { provedPage } from './proved.js';
@@ -1113,6 +1114,18 @@ function scale(w) {
   e.querySelector('i').style.width = ((n / w) * L.S).toFixed(1) + 'px';
   e.querySelector('span').textContent = +(n / u[0]).toPrecision(1) + ' ' + u[1];
 }
+// how much the giver moves the last number, from one end of its best handle to the other
+const matters = (e, C) => {
+  const h = C.k.find(q => q.id === weigh(C).h),
+    who = nameOf(C.X.id);
+  return !h || e.kind === 'never'
+    ? 'No. With these two, it never works.'
+    : e.kind === 'hardly'
+      ? `Hardly. Whatever ${who} does, the last number stays almost the same.`
+      : e.kind === 'switch'
+        ? `Yes, like a switch. ${who}’s ${h.n} decides whether it works at all.`
+        : `Yes. ${who}’s ${h.n}, pulled from end to end, makes the last number ${e.r > 1000 ? 'more than a thousand' : 'up to ' + +e.r.toPrecision(2)} times larger or smaller.`;
+};
 function joinPage(id) {
   const [A, b, B] = id.split('>'),
     br = byId[b.split('.')[0]],
@@ -1121,6 +1134,39 @@ function joinPage(id) {
   document.title = C.head || 'Joined';
   const at = l.findIndex(e => e.id === id),
     oth = [...l.slice(at + 1), ...l.slice(0, at)].slice(0, ph ? 4 : 8);
+  if (view.v === 'spread') {
+    const c = C,
+      many = [...l.slice(at + 1), ...l.slice(0, at)].slice(0, 6);
+    C = null;
+    return joined({
+      ink,
+      blue,
+      C: c,
+      A,
+      to: view.to,
+      a: fact[A].n,
+      b: fact[B].n,
+      what: w,
+      head: c.head,
+      say: c.say,
+      matters: matters(l[at], c),
+      crumbs: crumbs(['The book', '#'], [fact[A].n, '#life/' + A], [w]),
+      next: ['Page of ' + nameOf(B), '#life/' + B],
+      wrong: wrong(c.head || 'Joined'),
+      others: many.length
+        ? `<div class="oth"><h3>${esc(cap(w))} could also go to</h3><div>${many.map(e => `<a class="th" href="#join/${e.id}">${im(e.t)}<b>${esc(nameOf(e.t))}</b></a>`).join('')}</div></div>`
+        : '<div></div>',
+      size: sizeOf,
+      law: i => lawText(c, i),
+      draw: (e, i, q, v, fast) => {
+        if (!P) return;
+        const a = c.at(i, v, q);
+        a.c.stopAt = null;
+        const f = dive(a.c, a.i, a.v, a.p);
+        if (P.has(f.k)) mini2(e, f, 1, fast);
+      },
+    });
+  }
   workPage({
     crumb: [['The book', '#'], [fact[A].n, '#life/' + A], [w]],
     next: ['Page of ' + nameOf(B), '#life/' + B],
@@ -1164,6 +1210,7 @@ function go() {
             : lawOf[view.id] && lone(view.id);
     if (c && planned(c)) view.v = 'spread';
   }
+  if (view.v === 'join' && innerWidth >= 820 && joinable(open(view.id))) view.v = 'spread';
   document.body.dataset.v = view.v;
   C = null;
   lay();
@@ -1216,7 +1263,7 @@ function go() {
     lawPage(view.q);
     seamT = lawPage.at;
     if (still) seam = seamT;
-  } else if (view.v === 'life' || view.v === 'spread') {
+  } else if ((view.v === 'life' || view.v === 'spread') && !/>/.test(view.id)) {
     const c = lone(view.id);
     if (planned(c) && !ph) spreadPage(view.id, c);
     else {
@@ -1232,6 +1279,7 @@ function go() {
     const wn = wholeOf(lone(C.Bid), kd(C.Bid)),
       t = C.segs.findIndex(s => s.part === 1 && s.j === wn);
     step = [C.cut, t >= 0 ? t : C.d.length - 1];
+    view.to = t >= 0 ? t : C.d.length - 1;
     joinPage(view.id);
   }
   blue.scrollTop = ink.scrollTop = 0;

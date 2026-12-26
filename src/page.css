@@ -3021,3 +3021,212 @@ body[data-v='spread'] #seam {
     display: none;
   }
 }
+
+/* two lives joined: what passes lies across the fold, on both sheets at once */
+.sp.jn {
+  grid-template-rows: 80px minmax(0, 1fr) 40px 78px 116px 214px;
+}
+.sp.l.jn {
+  grid-template-rows: 80px minmax(0, 1fr) 26px 40px 78px 116px 214px;
+}
+.sp.l.jn .info,
+.sp.r.jn .info {
+  grid-row: auto;
+}
+.sp.jn .cap {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.sp.l.jn > .hs label {
+  flex: 0 1 230px;
+  grid-template-columns: minmax(0, auto) minmax(44px, 1fr);
+}
+.sp.l.jn > .hs span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.jn .cap button,
+.jn .wire .lw {
+  all: unset;
+  cursor: pointer;
+}
+.jn .cap button {
+  font:
+    14px 'IBM Plex Mono',
+    monospace;
+  color: #6b3d12;
+}
+.jn .cap button:hover,
+.jn .wire .lw:hover i {
+  text-decoration: underline;
+}
+.sp.l .hs label {
+  color: #3a271a;
+}
+.wire {
+  position: relative;
+  display: grid;
+  align-items: center;
+  font-size: 17px;
+  line-height: 1.15;
+}
+.wire::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  height: 2px;
+  background: #b57a12;
+}
+.sp.l .wire::before {
+  left: 0;
+  right: -40px;
+}
+.sp.r .wire::before {
+  left: -40px;
+  right: 0;
+  background: #ffd35c;
+}
+.sp.r .wire::after {
+  content: '';
+  position: absolute;
+  right: -2px;
+  top: calc(50% - 6px);
+  border: 7px solid transparent;
+  border-left: 12px solid #ffd35c;
+  border-right: 0;
+}
+.wire > div {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  height: 100%;
+}
+.sp.l .wire > div {
+  padding-right: 60px;
+  text-align: right;
+}
+.sp.r .wire > div {
+  padding-left: 74px;
+}
+.wire > div > :first-child {
+  align-self: end;
+  padding-bottom: 7px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wire > div > :last-child {
+  align-self: start;
+  padding-top: 7px;
+}
+.wire b {
+  font-weight: 400;
+  font-size: 19px;
+}
+.wire .lw i {
+  font:
+    13px 'IBM Plex Mono',
+    monospace;
+  color: #b9f0c0;
+}
+.wire #wn {
+  font-size: 17px;
+}
+.sp .wire .hs {
+  justify-content: start;
+  gap: 18px;
+}
+.sp .wire .hs label {
+  flex: 0 1 220px;
+  grid-template-columns: auto minmax(60px, 1fr);
+  font-size: 16px;
+  gap: 8px;
+}
+.pass {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #ffd35c;
+  color: #2b1d14;
+  font:
+    500 19px 'IBM Plex Mono',
+    monospace;
+  padding: 7px 15px;
+  border-radius: 99px;
+  white-space: nowrap;
+  z-index: 3;
+}
+.jn .st .eqn.br {
+  color: #ffd35c;
+}
+.jn .st em {
+  display: block;
+  font-size: 14.5px;
+  color: #9dbcf0;
+  line-height: 1.1;
+  margin-top: 1px;
+  white-space: nowrap;
+}
+.jn .ma s,
+.jn .key s {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  background: #e9dfc6;
+  margin-right: 6px;
+}
+.jn .key {
+  text-align: left;
+  margin: 3px 4px;
+}
+.jn .pf h3 {
+  white-space: nowrap;
+}
+.jn .none {
+  font-size: 24px;
+  color: #ffd35c;
+}
+.sp.jn .oth {
+  display: block;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.sp.jn .oth > div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px 10px;
+}
+.sp.jn .oth .th {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.05;
+}
+@media (max-height: 800px) {
+  .sp.jn {
+    grid-template-rows: 66px minmax(0, 1fr) 32px 70px 104px 190px;
+  }
+  .sp.l.jn {
+    grid-template-rows: 66px minmax(0, 1fr) 22px 32px 70px 104px 190px;
+  }
+  .sp.jn .oth .th:nth-child(n + 4) {
+    display: none;
+  }
+}
+@media (max-width: 1240px) {
+  .sp.l.jn > .hs {
+    gap: 12px;
+    font-size: 15px;
+  }
+  .sp .wire .hs label {
+    flex-basis: 170px;
+  }
+  .wire .lw i,
+  .jn .cap button {
+    display: none;
+  }
+}
