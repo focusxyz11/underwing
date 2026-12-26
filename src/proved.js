@@ -240,5 +240,5 @@ export function proofPic(l) {
       [0, 1, 2, 3].map(i => `<rect class="pa" x="${5 + i * 58}" y="54" width="56" height="34"/>`).join('') +
       '<path class="edge" d="M4 48V94M236 48V94"/>';
   else g = '<path class="edge" d="M4 34H236"/><path class="me w" d="M4 124L190 34"/><circle class="pt" cx="190" cy="34" r="4"/>';
-  return `<h3>✓ Proved, for every value</h3><a href="#proofs"><svg viewBox="0 0 240 150">${g}</svg></a><p>${esc(o.say)}</p>`;
+  return `<h3>✓ Proved, for every value</h3><a href="#proofs"><svg viewBox="0 0 240 150">${g}</svg></a><p>${esc(o.say)} <a href="#proofs">See the proof</a></p>`;
 }

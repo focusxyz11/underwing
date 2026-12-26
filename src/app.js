@@ -522,6 +522,26 @@ function workPage(o) {
   lowHtml();
   rows();
 }
+// one law, opened: today’s sum, what is taken on trust, how much it can take, the papers, and what Lean proved
+function lawText(C, i) {
+  const l = C.l[i],
+    t = l.lean && LEAN[l.lean],
+    tw = l.with && LEAN[l.with],
+    sg = C.j ? C.segs[i] : null,
+    q = l.br ? null : l.take ? null : (FIT.I[C.j ? sg.kd : C.kd] || [])[C.j ? sg.j : i],
+    c = l.br ? FIT.J[l.br] : null,
+    take = l.take || (q ? q[0] : c ? c[0] : ''),
+    lm = q ? [q[1], q[2]] : c && c[1].length ? c[1][0] : null,
+    op = (q && q[3]) || (c && c[3]) || '',
+    num = C.soft && !C.made && !C.reach && (C.tree ? ['num_Trees', i > 1] : C.one ? ['num_Bones', i > 1] : ['num_Birds', i > 0]);
+  const nb = num && num[1] ? band(C, i) : null;
+  return `<div class="p1"><p class="big eq">${esc(l.eq)}</p><p id="ln" class="eq"></p><h3>Taken on trust ≈</h3><p>${esc(l.assume || 'Nothing more.')}</p>${take ? `<h3>It can take</h3><p>${esc(cap(take.replace(/^unknown: /, 'an unknown range: ')))}.${lm ? ` Limit: ${esc(lm[0])} (${BAS[lm[1]]}).` : ''}${op ? ` Not known: ${esc(op.replace(/^only/, 'whether it holds elsewhere; only'))}.` : ''}</p>` : ''}<h3>From</h3><p>${
+    uniqBy((l.src || []).filter(Boolean), u => u[1])
+      .map(href)
+      .join(', ') || 'Plain geometry.'
+  }</p></div>
+ <div class="p2"><h3>${l.lean ? '✓ Proved by Lean, for every value' : '≈ Not proved'}</h3><p class="cl">${esc(l.proves || '')}</p>${l.k === 2 ? `<p><b>Do the values fit?</b> ${esc(fitSay(C.id))}</p>` : ''}${nb ? `<p>${nb}</p>` : ''}${t ? `<pre tabindex="0">${esc(t)}${tw ? '\n\n' + esc(tw) : ''}${l.k === 2 ? '\n\n' + esc(LEAN.every_value_fits || '') : ''}</pre>` : ''}<p class="fo"><button id="cl">Back to the curve</button><a class="ln" href="#proofs">Everything Lean has checked</a></p></div>`;
+}
 function lowHtml() {
   const e = $('#low');
   document.querySelectorAll('.bx').forEach(b => b.setAttribute('aria-expanded', +b.dataset.l === lawOn));
@@ -531,29 +551,12 @@ function lowHtml() {
     e.innerHTML = `<div><p id="pt"></p><svg id="pl" viewBox="0 0 420 158" tabindex="0" role="slider" aria-label="The curve: pull the dot"></svg></div><div><p id="wh"></p><div id="wt"></div></div>`;
     return;
   }
-  const i = lawOn,
-    l = C.l[i],
-    t = l.lean && LEAN[l.lean],
-    tw = l.with && LEAN[l.with],
-    sg = C.j ? C.segs[i] : null,
-    q = l.br ? null : l.take ? null : (FIT.I[C.j ? sg.kd : C.kd] || [])[C.j ? sg.j : i],
-    c = l.br ? FIT.J[l.br] : null,
-    take = l.take || (q ? q[0] : c ? c[0] : ''),
-    lm = q ? [q[1], q[2]] : c && c[1].length ? c[1][0] : null,
-    op = (q && q[3]) || (c && c[3]) || '',
-    num = isNew() && !C.made && !C.reach && (C.tree ? ['num_Trees', i > 1] : C.one ? ['num_Bones', i > 1] : ['num_Birds', i > 0]);
-  const nb = num && num[1] ? band(i) : null;
   e.className = 'prf';
-  e.innerHTML = `<div class="p1"><p class="big eq">${esc(l.eq)}</p><p id="ln" class="eq"></p><h3>Taken on trust ≈</h3><p>${esc(l.assume || 'Nothing more.')}</p>${take ? `<h3>It can take</h3><p>${esc(cap(take.replace(/^unknown: /, 'an unknown range: ')))}.${lm ? ` Limit: ${esc(lm[0])} (${BAS[lm[1]]}).` : ''}${op ? ` Not known: ${esc(op.replace(/^only/, 'whether it holds elsewhere; only'))}.` : ''}</p>` : ''}<h3>From</h3><p>${
-    uniqBy((l.src || []).filter(Boolean), u => u[1])
-      .map(href)
-      .join(', ') || 'Plain geometry.'
-  }</p></div>
- <div class="p2"><h3>${l.lean ? '✓ Proved by Lean, for every value' : '≈ Not proved'}</h3><p class="cl">${esc(l.proves || '')}</p>${l.k === 2 ? `<p><b>Do the values fit?</b> ${esc(fitSay(C.id))}</p>` : ''}${nb ? `<p>${nb}</p>` : ''}${t ? `<pre tabindex="0">${esc(t)}${tw ? '\n\n' + esc(tw) : ''}${l.k === 2 ? '\n\n' + esc(LEAN.every_value_fits || '') : ''}</pre>` : ''}<p class="fo"><button id="cl">Back to the curve</button><a class="ln" href="#proofs">Everything Lean has checked</a></p></div>`;
+  e.innerHTML = lawText(C, lawOn);
   now();
 }
 // what the number is as printed, and what Lean found when it worked it out from the measurements
-function band(i) {
+function band(C, i) {
   const v = C.f(begin(C)),
     n = C.d.length - 1,
     j = i + 1,
@@ -996,6 +999,7 @@ function proofsPage() {
 // a life whose steps all have a working drawing: one spread, two sheets
 function spreadPage(id, c) {
   C = null;
+  c.kd = kd(id);
   const a = fact[id],
     q = lawOf[id],
     nx = ORDER[(ORDER.indexOf(id) + 1) % ORDER.length];
@@ -1009,19 +1013,45 @@ function spreadPage(id, c) {
     crumbs: crumbs(['The book', '#'], [q.n, '#law/' + q.id], [a.n]),
     next: ['Next page: ' + fact[nx].n, '#life/' + nx],
     name: a.n,
-    latin: (HOMES[id]?.kind || '').split(',')[0].replace(/ ≈$/, '') + '.',
+    latin: cap((HOMES[id]?.kind || '').split(/[,;]/)[0].replace(/ ≈$/, '')) + '.',
     tag: a.t,
     trick: trickOf(id).p,
     seen: a.s,
     src: `${esc(cap(a.b))}. ${a.u.map(href).join(', ')}`,
     gives: Object.entries(GIVE[id] || {}).map(([w, l]) => [w, l.length, '#join/' + l[0].id]),
-    wrong: `${REPO}/issues/new?template=wrong.yml&title=${encodeURIComponent(a.n + ': ')}&where=${encodeURIComponent('#life/' + id)}`,
+    wrong: wrong(a.n),
     home: homeField(HOMES[id], WILD[id], href, BD),
-    size: n => {
-      const u = units.find(u => n >= u[0] * 0.999) || units[5];
-      return +(n / u[0]).toPrecision(1) + ' ' + u[1];
-    },
+    size: sizeOf,
+    law: i => lawText(c, i),
     draw: (e, i, q, v, fast) => P && mini2(e, dive(c, i, v, q), 1, fast),
+  });
+}
+const sizeOf = n => {
+    const u = units.find(u => n >= u[0] * 0.999) || units[5];
+    return +(n / u[0]).toPrecision(1) + ' ' + u[1];
+  },
+  wrong = t => `${REPO}/issues/new?template=wrong.yml&title=${encodeURIComponent(t + ': ')}&where=${encodeURIComponent(location.hash)}`,
+  kinTo = (t, L) => `<p class="src">${esc(t)}: ${L.map(([a, c]) => `<a href="#${a}">${esc(c)}</a>`).join(', ')}</p>`;
+// a page of a tree, an animal, a bird, or one that reaches wide, on the same two sheets
+function widePage(o) {
+  const c = C;
+  C = null;
+  document.title = o.name;
+  c.among = o.among;
+  spread({
+    ink,
+    blue,
+    C: c,
+    start: begin(c),
+    gives: [],
+    size: sizeOf,
+    law: i => lawText(c, i),
+    wrong: wrong(o.name),
+    draw: (e, i, q, v, fast) => {
+      const f = P && c.frame(i, q, v);
+      if (f && P.has(f.k)) mini2(e, f, 1, fast);
+    },
+    ...o,
   });
 }
 function lifePage(id) {
@@ -1122,7 +1152,18 @@ function go() {
   else if (v === 'life' && lawOf[id]) view = { v, id };
   else if (v === 'join' && EV.some(e => e[0] === id)) view = { v, id };
   else view = { v: 'book' };
-  if (view.v === 'life' && view.id && lawOf[view.id] && innerWidth >= 820 && planned(lone(view.id))) view.v = 'spread';
+  if (view.v === 'life' && innerWidth >= 820) {
+    const c = view.reach
+      ? reachChain(view.reach)
+      : view.bird
+        ? birdChain(view.bird)
+        : view.one
+          ? boneChain(view.one)
+          : view.tree
+            ? treeChain(view.tree)
+            : lawOf[view.id] && lone(view.id);
+    if (c && planned(c)) view.v = 'spread';
+  }
   document.body.dataset.v = view.v;
   C = null;
   lay();
@@ -2301,10 +2342,24 @@ function reachPage(s) {
       ...REACH.filter(b => b !== s).map(b => ['reach/' + b.id, b.c]),
       ...MADE.filter(m => m.k === KINDS.reach).map(m => ['made/' + m.id, m.c]),
     ];
+  const home = homeField({ ...HOMES['reach/' + s.id], facts: s.facts, at: s.map?.at, say: s.map?.say }, WILD['reach/' + s.id], href);
+  if (view.v === 'spread')
+    return widePage({
+      step: s.id === 'lily' ? 2 : 4,
+      crumbs: crumbs(['The book', '#'], ['Reach wide', '#law/span'], [s.c]),
+      next: ['Next life: ' + nx.c, '#reach/' + nx.id],
+      name: s.c,
+      latin: s.n + '.',
+      tag: s.t,
+      trick: s.trick,
+      seen: s.seen,
+      src: `${esc(s.how)} ${href(s.src)}</p>${kinTo('They reach across too', kin)}<p>`,
+      home,
+    });
   workPage({
     crumb: [['The book', '#'], ['Reach wide', '#law/span'], [s.c]],
     next: ['Next life: ' + nx.c, '#reach/' + nx.id],
-    left: `<p class="fg" id="lk"></p><h1>${esc(s.c)}</h1><p class="say"><em>${esc(s.n)}</em>. ${esc(s.t)}</p>${homeField({ ...HOMES['reach/' + s.id], facts: s.facts, at: s.map?.at, say: s.map?.say }, WILD['reach/' + s.id], href)}${LADDER}${story(s.trick, s.seen)}<p class="sure">${esc(s.how)} ${href(s.src)}</p><div class="kn"><h3>They reach across too</h3><div class="kin">${kin.map(([a, c]) => `<a class="th" href="#${a}"><span class="im"><canvas data-m="${a}"></canvas></span><b>${esc(c)}</b></a>`).join('')}</div><a class="ln" href="#made">Make your own, and give it ribs or posts</a></div>`,
+    left: `<p class="fg" id="lk"></p><h1>${esc(s.c)}</h1><p class="say"><em>${esc(s.n)}</em>. ${esc(s.t)}</p>${home}${LADDER}${story(s.trick, s.seen)}<p class="sure">${esc(s.how)} ${href(s.src)}</p><div class="kn"><h3>They reach across too</h3><div class="kin">${kin.map(([a, c]) => `<a class="th" href="#${a}"><span class="im"><canvas data-m="${a}"></canvas></span><b>${esc(c)}</b></a>`).join('')}</div><a class="ln" href="#made">Make your own, and give it ribs or posts</a></div>`,
   });
   setTimeout(startPics, still ? 0 : 600);
 }
@@ -2424,12 +2479,35 @@ function bonePage(s) {
           : s.r < 0.8
             ? 'Its leg bone is thinner than its weight asks for.'
             : 'Its leg bone is as thick as its weight asks for.';
+  const run = `To run hard takes ${runs(s) ? `25 to 50% of its strength, ${doi('as in other mammals', '10.1126/science.2251499')} ≈` : 'an unknown share of its strength'}.`,
+    sure = s.dn
+      ? `The bone’s width was measured (${doi('Campione & Evans 2020', '10.1111/brv.12638')}). Its weight is calculated from it, give or take a quarter ≈. Models of the whole body, for a bone this wide, say ${s.lo === s.hi ? kg(s.lo) : `${kg(s.lo)} to ${kg(s.hi)}`}. Its length is a guess ≈.`
+      : `Weight and bones were measured on one animal (${doi('Campione & Evans 2012', '10.1186/1741-7007-10-60')})${s.FL ? '' : ', but not the lengths ≈'}.`;
+  if (view.v === 'spread')
+    return widePage({
+      step: 2,
+      crumbs: crumbs(['The book', '#'], ['Carry weight', '#law/carry'], [s.c]),
+      next: ['Next animal: ' + nx.c, '#animal/' + nx.id],
+      name: s.c,
+      latin: s.c !== s.n ? s.n + '.' : '',
+      tag: say,
+      trick:
+        'A bone twice as wide is four times as strong, but the animal it carries is eight times as heavy. So heavy animals need thicker legs than a plain copy would have.',
+      seen: run,
+      rich: 1,
+      src: `${sure}</p>${kinTo(
+        'As heavy as this one',
+        kin.map(b => ['animal/' + b.id, b.c]),
+      )}<p>`,
+      home: animalField(s, AN, kg, wid),
+      among: AN.filter(b => !b.dn && b !== s).map(b => b.f * 100),
+    });
   const X = [-4, 0.05],
     lx = f => ((Math.log10(f) - X[0]) / (X[1] - X[0])) * 400;
   workPage({
     crumb: [['The book', '#'], ['Carry weight', '#law/carry'], [s.c]],
     next: ['Next animal: ' + nx.c, '#animal/' + nx.id],
-    left: `<p class="fg" id="lk"></p><h1>${esc(s.c)}</h1><p class="say">${s.c !== s.n ? `<em>${esc(s.n)}</em>. ` : ''}${esc(say)} To run hard takes ${runs(s) ? `25 to 50% of its strength, ${doi('as in other mammals', '10.1126/science.2251499')} ≈` : 'an unknown share of its strength'}.</p>${LADDER}${animalField(s, AN, kg, wid)}<p class="sure">${s.dn ? `The bone’s width was measured (${doi('Campione & Evans 2020', '10.1111/brv.12638')}). Its weight is calculated from it, give or take a quarter ≈. Models of the whole body, for a bone this wide, say ${s.lo === s.hi ? kg(s.lo) : `${kg(s.lo)} to ${kg(s.hi)}`}. Its length is a guess ≈.` : `Weight and bones were measured on one animal (${doi('Campione & Evans 2012', '10.1186/1741-7007-10-60')})${s.FL ? '' : ', but not the lengths ≈'}.`}</p><div class="kn"><h3>As heavy as this one</h3><div class="kin">${kin.map(b => `<a class="th" href="#animal/${b.id}">${bi(b)}<b>${esc(b.c)}</b></a>`).join('')}</div><a class="ln" href="#law/carry">See all ${AN.length} on one line</a></div>`,
+    left: `<p class="fg" id="lk"></p><h1>${esc(s.c)}</h1><p class="say">${s.c !== s.n ? `<em>${esc(s.n)}</em>. ` : ''}${esc(say)} ${run}</p>${LADDER}${animalField(s, AN, kg, wid)}<p class="sure">${sure}</p><div class="kn"><h3>As heavy as this one</h3><div class="kin">${kin.map(b => `<a class="th" href="#animal/${b.id}">${bi(b)}<b>${esc(b.c)}</b></a>`).join('')}</div><a class="ln" href="#law/carry">See all ${AN.length} on one line</a></div>`,
     foot: `<div class="dist"><h3>How close to breaking, among all ${NL} living</h3><svg class="strip" viewBox="0 0 400 54" preserveAspectRatio="none" aria-hidden="true">${AN.filter(
       b => !b.dn,
     )
@@ -2457,12 +2535,31 @@ function treePage(s) {
           : 'It keeps about half its limit in hand.';
   const all = [];
   for (let i = 0; i < PT.length; i += 3) if (PT[i + 2] === s.i) all.push(PT[i + 1] / LIM(PT[i]));
+  const sure = `Height and trunk width were measured (${src}, in the open database ${doi('BAAD', '10.1890/14-1889.1')}). ${s.cw && s.hc ? 'So was the crown.' : s.cw ? 'So was the crown’s width.' : s.hc ? 'So was where the crown begins. Its width is a guess ≈.' : 'The crown is a guess ≈.'}`;
+  if (view.v === 'spread')
+    return widePage({
+      step: 2,
+      crumbs: crumbs(['The book', '#'], ['Stand tall', '#law/stand'], [s.c]),
+      next: ['Next tree: ' + nx.c, '#tree/' + nx.id],
+      name: s.c,
+      latin: s.c !== s.n ? s.n + '.' : '',
+      tag: say,
+      trick:
+        'A trunk too tall for its width bends over under its own weight. To stand twice as tall, it must be nearly three times as wide.',
+      seen: `${s.k === 1 ? 'One was measured' : `${s.k.toLocaleString('en-US')} were measured`}, up to ${len(s.H)} tall. The tallest is drawn here.`,
+      src: `${sure}</p>${kinTo(
+        'Just as daring',
+        kin.map(b => ['tree/' + b.id, b.c]),
+      )}<p>`,
+      home: treeField(s, len),
+      among: all.map(f => f * 100),
+    });
   const mx = Math.max(1.15, ...all) * 1.04,
     X = f => ((f / mx) * 100).toFixed(2);
   workPage({
     crumb: [['The book', '#'], ['Stand tall', '#law/stand'], [s.c]],
     next: ['Next tree: ' + nx.c, '#tree/' + nx.id],
-    left: `<p class="fg" id="lk"></p><h1>${esc(s.c)}</h1><p class="say">${s.c !== s.n ? `<em>${esc(s.n)}</em>. ` : ''}${say}</p>${treeField(s, len)}${LADDER}<p class="sure">Height and trunk width were measured (${src}, in the open database ${doi('BAAD', '10.1890/14-1889.1')}). ${s.cw && s.hc ? 'So was the crown.' : s.cw ? 'So was the crown’s width.' : s.hc ? 'So was where the crown begins. Its width is a guess ≈.' : 'The crown is a guess ≈.'}</p><div class="kn"><h3>Just as daring</h3><div class="kin">${kin.map(b => `<a class="th" href="#tree/${b.id}">${ti(b)}<b>${esc(b.c)}</b></a>`).join('')}</div><a class="ln" href="#law/stand">See all ${SP.length} under one line</a></div>`,
+    left: `<p class="fg" id="lk"></p><h1>${esc(s.c)}</h1><p class="say">${s.c !== s.n ? `<em>${esc(s.n)}</em>. ` : ''}${say}</p>${treeField(s, len)}${LADDER}<p class="sure">${sure}</p><div class="kn"><h3>Just as daring</h3><div class="kin">${kin.map(b => `<a class="th" href="#tree/${b.id}">${ti(b)}<b>${esc(b.c)}</b></a>`).join('')}</div><a class="ln" href="#law/stand">See all ${SP.length} under one line</a></div>`,
     foot: `<div class="dist"><h3>${all.length === 1 ? 'The one that was measured' : `All ${all.length} that were measured`}</h3><svg class="strip" viewBox="0 0 400 54" preserveAspectRatio="none" aria-hidden="true">${all.map((f, i) => `<circle cx="${((f / mx) * 400).toFixed(1)}" cy="${(8 + ((i * 0.618) % 1) * 28).toFixed(1)}" r="2.6"/>`).join('')}<path d="M0 44H400"/><path class="e" d="M${(400 / mx).toFixed(1)} 0V54"/></svg><p class="st"><span>0%</span><span style="left:${X(1)}%">its limit</span></p></div>`,
   });
 }
@@ -2486,6 +2583,28 @@ function birdPage(s) {
           : s.v < 3.3
             ? 'It floats: few birds can fly this slowly.'
             : 'It flies like most birds of its size.';
+  const cruise =
+      cr === cr ? `On a long flight it does about ${ms(cr)} ≈, by ${doi('a rule from 138 kinds', '10.1371/journal.pbio.0050197')}.` : '',
+    sure = `Weight, beak, legs, wing and tail ${s.inf ? 'were partly filled in from close relatives ≈' : 'were measured'} (${doi('AVONET', '10.1111/ele.13898')}). Its span ${s.src === 0 ? 'was measured' : 'is a guess from its wing ≈'} (${doi('Fox 2026', '10.6084/m9.figshare.32089083')}). Neck, stance and feathers are a guess ≈.`;
+  if (view.v === 'spread')
+    return widePage({
+      step: 1,
+      crumbs: crumbs(['The book', '#'], ['Stay up', '#law/fly'], [s.c]),
+      next: ['Next bird: ' + nx.c, '#bird/' + nx.id],
+      name: s.c,
+      latin: s.c !== s.n ? s.n + '.' : '',
+      tag: say,
+      trick:
+        'A wing holds more weight the faster it goes. A bird twice as large weighs eight times as much on four times the wing, so it must fly faster just to stay up.',
+      seen: cruise || 'How fast it goes on a long flight is not known here.',
+      rich: 1,
+      src: `${sure}</p>${kinTo(
+        'Same build, another family',
+        kin.map(b => ['bird/' + b.id, b.c]),
+      )}<p>`,
+      home: birdField(s, BD),
+      among: BD.filter(b => !b.no && b !== s).map(b => b.v),
+    });
   const bins = new Array(64).fill(0);
   BD.forEach(b => {
     if (!b.no) bins[Math.min(63, Math.floor((b.v / 17) * 64))]++;
@@ -2495,7 +2614,7 @@ function birdPage(s) {
   workPage({
     crumb: [['The book', '#'], ['Stay up', '#law/fly'], [s.c]],
     next: ['Next bird: ' + nx.c, '#bird/' + nx.id],
-    left: `<p class="fg" id="lk"></p><h1>${esc(s.c)}</h1><p class="say">${s.c !== s.n ? `<em>${esc(s.n)}</em>. ` : ''}${esc(say)}${cr === cr ? ` On a long flight it does about ${ms(cr)} ≈, by ${doi('a rule from 138 kinds', '10.1371/journal.pbio.0050197')}.` : ''}</p>${birdField(s, BD)}${LADDER}<p class="sure">Weight, beak, legs, wing and tail ${s.inf ? 'were partly filled in from close relatives ≈' : 'were measured'} (${doi('AVONET', '10.1111/ele.13898')}). Its span ${s.src === 0 ? 'was measured' : 'is a guess from its wing ≈'} (${doi('Fox 2026', '10.6084/m9.figshare.32089083')}). Neck, stance and feathers are a guess ≈.</p><div class="kn"><h3>Same build, another family</h3><div class="kin">${kin.map(b => `<a class="th" href="#bird/${b.id}"><span class="im lt" data-b="${b.id}"></span><b>${esc(b.c)}</b></a>`).join('')}</div><a class="ln" href="#law/fly">See all ${BD.length.toLocaleString('en-US')} at once</a></div>`,
+    left: `<p class="fg" id="lk"></p><h1>${esc(s.c)}</h1><p class="say">${s.c !== s.n ? `<em>${esc(s.n)}</em>. ` : ''}${esc(say)}${cruise && ' ' + cruise}</p>${birdField(s, BD)}${LADDER}<p class="sure">${sure}</p><div class="kn"><h3>Same build, another family</h3><div class="kin">${kin.map(b => `<a class="th" href="#bird/${b.id}"><span class="im lt" data-b="${b.id}"></span><b>${esc(b.c)}</b></a>`).join('')}</div><a class="ln" href="#law/fly">See all ${BD.length.toLocaleString('en-US')} at once</a></div>`,
     foot: `<div class="dist"><h3>How fast the others must go</h3><svg class="strip" viewBox="0 0 400 54" preserveAspectRatio="none" aria-hidden="true">${bins.map((n, i) => (n ? `<rect x="${(i * 6.25).toFixed(1)}" y="${(44 - (Math.sqrt(n) / mx) * 42).toFixed(1)}" width="5.2" height="${((Math.sqrt(n) / mx) * 42).toFixed(1)}"/>` : '')).join('')}<path d="M0 44H400"/><path class="mk" d="M${X(s.v).toFixed(1)} 0V48"/><path class="e" d="M${X(15).toFixed(1)} 0V54"/></svg><p class="st"><span>0</span><span style="left:${(X(15) / 4).toFixed(1)}%">15 m/s</span></p></div>`,
   });
   setTimeout(thumbs, still ? 0 : 900);

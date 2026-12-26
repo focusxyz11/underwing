@@ -4,9 +4,11 @@
 //   every part, by size | every step, by number
 //   the trick, its home | what is proved, the curve, what matters most
 // One step is chosen for both.
-import { PLAN } from './plan/movers.js';
+import { planOf, planned } from './plan/index.js';
+import { size } from './plan/kit.js';
 import { proofPic } from './proved.js';
 import { drawn, ladder } from './field.js';
+import { GROW, NOTE, grown } from './facts.js';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]),
   cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)),
   tOf = (q, x) => (q.log ? Math.log(x / q.a) / Math.log(q.b / q.a) : (x - q.a) / (q.b - q.a)),
@@ -14,16 +16,16 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
   cap = s => s[0].toUpperCase() + s.slice(1),
   // a step's name, on its own: “so it bends” is “It bends”
   alone = s => cap(s.replace(/^(and|so) /, ''));
-export const planned = C => !C.j && C.d.every(d => PLAN[d[0]]);
+export { planned };
 let S = null;
 export const now = () => S;
 export function spread(o) {
   const { ink, blue, C, start, step } = o;
-  S = { C, p: { ...start }, step, sel: C.sel || C.k[0].id };
+  S = { C, p: { ...start }, z: 1, open: false, step, sel: C.sel || C.k[0].id };
   ink.innerHTML =
     o.crumbs +
-    `<section class="sp l"><header><h1>${esc(o.name)}</h1><p>${o.latin ? `<em>${esc(o.latin)}</em> ` : ''}${esc(o.tag)}</p></header><div class="stage"><canvas></canvas><div class="bar"><i></i><span></span></div></div><p class="cap"></p><div class="lad"><div class="ru"></div><svg aria-hidden="true"></svg></div><div class="info"><div><h3>The trick</h3><p>${esc(o.trick)}</p><h3>In this one</h3><p>${esc(o.seen)}</p><p class="src">${o.src}</p></div>${o.home}</div></section>`;
-  blue.innerHTML = `<nav class="crumb r"><button class="back" hidden>Put it back</button><a href="${o.next[1]}">${esc(o.next[0])}</a></nav><section class="sp r"><header><h1></h1><p></p></header><div class="stage"></div><div class="hs"></div><ol class="st">${C.d.map((d, i) => `<li>${i ? `<span class="eqn" title="${esc(C.l[i - 1].w)}"><i>${esc(C.l[i - 1].eq)} </i>✓</span>` : '<span class="eqn"></span>'}<button data-i="${i}"><b></b><span>${esc(d[1])}</span></button></li>`).join('')}</ol><div class="info"><div class="pf"></div><div class="cu"></div><div class="ma"></div></div><p class="ft"><span>${o.gives.length ? 'It can hand on ' + o.gives.map(g => `<a href="${g[2]}">${esc(g[0])} <i>${g[1]}</i></a>`).join(' ') : ''}</span><a href="${o.wrong}" target="_blank" rel="noopener">Something wrong here?</a></p></section>`;
+    `<section class="sp l"><header><h1>${esc(o.name)}</h1><p>${o.latin ? `<em>${esc(o.latin)}</em> ` : ''}${esc(o.tag)}</p></header><div class="stage"><canvas></canvas><div class="bar"><i></i><span></span></div></div><p class="cap"></p><div class="lad"><div class="ru"></div><svg aria-hidden="true"></svg></div><div class="info"><div><h3>The trick</h3><p>${esc(o.trick)}</p><h3>In this one</h3><p>${o.rich ? o.seen : esc(o.seen)}</p><p class="src">${o.src} <a href="${o.wrong}" target="_blank" rel="noopener">Something wrong here?</a></p></div>${o.home}</div></section>`;
+  blue.innerHTML = `<nav class="crumb r"><button class="back" hidden>Put it back</button><a href="${o.next[1]}">${esc(o.next[0])}</a></nav><section class="sp r"><header><h1></h1><p></p></header><div class="stage"></div><div class="hs"></div><ol class="st">${C.d.map((d, i) => `<li>${i ? `<button class="eqn" data-l="${i}" title="${esc(C.l[i - 1].w)}"><i>${esc(C.l[i - 1].eq)} </i>✓</button>` : '<span class="eqn"></span>'}<button data-i="${i}"><b></b><span>${esc(d[1])}</span></button></li>`).join('')}</ol><div class="info"><div class="pf"></div><div class="cu"></div><div class="ma"></div></div><div class="info opn" hidden></div><p class="ft">${Object.keys(GROW[C.kd] || {}).length ? `<label title="${esc(NOTE[C.kd] || '')}">Make it bigger <input type="range" class="big" min="0" max="1000" value="0" aria-label="Make it bigger"> <b>life size</b></label>` : ''}<span>${o.gives.length ? 'It can hand on ' + o.gives.map(g => `<a href="${g[2]}">${esc(g[0])} <i>${g[1]}</i></a>`).join(' ') : ''}</span></p></section>`;
   const L = ink.querySelector('.sp'),
     R = blue.querySelector('.sp'),
     big = L.querySelector('canvas'),
@@ -45,6 +47,20 @@ export function spread(o) {
     S.sel = near(i)[0].id;
     paint();
   };
+  // the whole of it, z times as long: every size in it grows by its own power
+  const bigger = z => {
+    const one = grown(S.p, C.kd, 1 / S.z);
+    S.z = z < 1.02 ? 1 : z;
+    S.p = grown(one, C.kd, S.z);
+    paint(true);
+  };
+  S.bigger = bigger;
+  // the law behind the chosen step, opened in place of the curve
+  const open = on => {
+    S.open = on;
+    paint();
+  };
+  S.show = open;
   S.set = set;
   S.go = go;
   // the shape of the last number as one handle is pulled, and what a tenth more of each does to it
@@ -52,7 +68,7 @@ export function spread(o) {
     const q = k(S.sel),
       n = C.d.length - 1,
       N = 60,
-      stops = (w, p) => (C.lim || []).some(l => l[1](w, p)),
+      stops = (w, p) => !C.soft && (C.lim || []).some(l => l[1](w, p)),
       ys = Array.from({ length: N + 1 }, (_, i) => {
         const p = { ...S.p, [q.id]: xOf(q, i / N) },
           w = C.f(p);
@@ -78,7 +94,7 @@ export function spread(o) {
     );
     const t = cl(tOf(q, S.p[q.id])),
       say = x => C.d[n][2](x, S.p);
-    return `<h3>As you change the ${esc(q.n)}</h3><svg viewBox="0 0 240 150">${cut}<path class="ax" d="M4 122H236"/><path class="cv" d="${d}"/>${isFinite(v[n]) && v[n] > 0 && !stops(v, S.p) ? `<circle class="pt" cx="${(4 + t * 232).toFixed(1)}" cy="${Y(v[n]).toFixed(1)}" r="5"/>` : ''}<text x="4" y="12">${esc(say(hi))}</text><text x="4" y="143">${esc(q.f(q.a).replace(/^[^\d]*/, ''))}</text><text x="236" y="143" text-anchor="end">${esc(q.f(q.b).replace(/^[^\d]*/, ''))}</text></svg><p>${stops(v, S.p) ? 'Now it never does.' : `${esc(alone(C.d[n][1]))} ${esc(isFinite(v[n]) ? say(v[n]) : '')}.${cut ? ' Shaded: it never does.' : ''}`}</p>`;
+    return `<h3>As you change the ${esc(q.n.replace(/^the /, ''))}</h3><svg viewBox="0 0 240 150">${cut}<path class="ax" d="M4 122H236"/><path class="cv" d="${d}"/>${isFinite(v[n]) && v[n] > 0 && !stops(v, S.p) ? `<circle class="pt" cx="${(4 + t * 232).toFixed(1)}" cy="${Y(v[n]).toFixed(1)}" r="5"/>` : ''}<text x="4" y="12">${esc(say(hi))}</text><text x="4" y="143">${esc(size(q.f(q.a)))}</text><text x="236" y="143" text-anchor="end">${esc(size(q.f(q.b)))}</text></svg><p>${stops(v, S.p) ? 'Now it never does.' : `${esc(alone(C.d[n][1]))} ${esc(isFinite(v[n]) ? say(v[n]) : '')}.${cut ? ' Shaded: it never does.' : ''}`}</p>`;
   };
   const most = v => {
     const n = C.d.length - 1,
@@ -122,10 +138,16 @@ export function spread(o) {
     if (!quick) was = JSON.stringify(p);
   };
   // past a limit, what comes after it never happens
-  const ends = (v, p) => Math.min(...(C.lim || []).filter(l => l[1](v, p)).map(l => l[0]), Infinity),
+  const past = (v, p) => (C.lim || []).find(l => l[1](v, p)),
+    ends = (v, p) => (C.soft ? Infinity : Math.min(...(C.lim || []).filter(l => l[1](v, p)).map(l => l[0]), Infinity)),
     told = (j, v, p) => (j > ends(v, p) ? 'never' : C.d[j][2](v[j], p));
+  // what somebody measured, where there is such a number
+  const real = i => {
+    const r = (C.real || []).find(r => r[0] === i);
+    return r ? `. ${esc(cap(r[1]))}` : '';
+  };
   const back = blue.querySelector('.back');
-  back.onclick = () => ((S.p = { ...o.start }), paint());
+  back.onclick = () => ((S.p = { ...o.start }), (S.z = 1), paint());
   const paint = quick => {
     back.hidden = C.k.every(q => S.p[q.id] === o.start[q.id]);
     const { p, step: i } = S,
@@ -133,12 +155,18 @@ export function spread(o) {
       d = C.d[i],
       l = C.l[Math.max(0, i - 1)];
     R.querySelector('h1').innerHTML = `${esc(alone(d[1]))} <b>${esc(told(i, v, p))}</b>`;
-    R.querySelector('header p').innerHTML = i
-      ? `${esc(cap(l.w))}: <span class="eq">${esc(l.eq)}</span>`
-      : 'The first number. Everything after it follows.';
+    const no = past(v, p),
+      h1 = R.querySelector('h1');
+    // a long title is set smaller, so that it stays on its line
+    h1.style.setProperty('--k', Math.min(1, 34 / h1.textContent.length).toFixed(2));
+    R.querySelector('header p').innerHTML = no
+      ? `<span class="no">${esc(cap(no[2]))}.</span>`
+      : i
+        ? `${esc(cap(l.w))}: <span class="eq">${esc(l.eq)}</span>${real(i)}`
+        : 'The first number. Everything after it follows.' + real(i);
     const pl = R.querySelector('.stage'),
       r = pl.getBoundingClientRect();
-    pl.innerHTML = PLAN[d[0]](C, i, v, p, Math.round(r.width), Math.round(r.height)).svg();
+    pl.innerHTML = planOf(C, i)(C, i, v, p, Math.round(r.width), Math.round(r.height)).svg();
     // the handles that this step hangs on
     const hs = R.querySelector('.hs'),
       K = near(i);
@@ -153,13 +181,33 @@ export function spread(o) {
       if (document.activeElement !== e || !quick) e.value = Math.round(cl(tOf(q, p[q.id])) * 1000);
       e.previousSibling.textContent = q.f(p[q.id]);
     });
-    R.querySelectorAll('.st button').forEach((b, j) => {
+    R.querySelectorAll('.st [data-i]').forEach((b, j) => {
       b.firstChild.textContent = told(j, v, p);
+      b.firstChild.className = b.firstChild.textContent.length > 12 ? 'lg' : '';
       b.setAttribute('aria-pressed', j === i);
     });
-    R.querySelector('.pf').innerHTML = proofPic(l);
-    R.querySelector('.cu').innerHTML = curve(v);
-    R.querySelector('.ma').innerHTML = most(v);
+    const zr = R.querySelector('.big');
+    if (zr) {
+      zr.value = Math.round((Math.log10(S.z) / 3) * 1000);
+      zr.nextElementSibling.textContent = S.z === 1 ? 'life size' : `${+S.z.toPrecision(2)} times ≈`;
+    }
+    const low = R.querySelector('.opn'),
+      at = Math.max(0, i - 1);
+    low.hidden = !S.open;
+    low.previousElementSibling.hidden = S.open;
+    if (S.open) {
+      if (low.dataset.l !== String(at)) low.innerHTML = o.law(at);
+      low.dataset.l = at;
+      let t = '';
+      try {
+        t = no && no[0] <= at && !C.soft ? '' : l.now(v, p);
+      } catch {}
+      low.querySelector('#ln').textContent = /NaN|undefined/.test(t) ? '' : t;
+    } else {
+      R.querySelector('.pf').innerHTML = proofPic(l);
+      R.querySelector('.cu').innerHTML = curve(v);
+      R.querySelector('.ma').innerHTML = most(v);
+    }
     const w = d[3] ? d[3](v, p) : 0,
       z = Math.min(L.querySelector('.stage').clientHeight, L.querySelector('.stage').clientWidth - 40),
       // the picture shows w metres across its middle 93%
@@ -179,20 +227,28 @@ export function spread(o) {
       bar.lastChild.textContent = o.size(nice);
     }
     cancelAnimationFrame(raf);
-    if (window.__hold) inks();
-    else {
-      raf = requestAnimationFrame(() => inks(quick));
-      clearTimeout(S.t);
-      if (quick) S.t = setTimeout(() => S.C === C && inks(), 200);
-    }
+    if (window.__hold) return;
+    raf = requestAnimationFrame(() => inks(quick));
+    clearTimeout(S.t);
+    if (quick) S.t = setTimeout(() => S.C === C && inks(), 200);
   };
   L.querySelector('.lad').onclick = e => {
     const b = e.target.closest('button');
     if (b) go(+b.dataset.i);
   };
-  R.oninput = e => e.target.dataset.k && set(e.target.dataset.k, e.target.value / 1000);
+  R.oninput = e =>
+    e.target.className === 'big'
+      ? bigger(10 ** ((e.target.value / 1000) * 3))
+      : e.target.dataset.k && set(e.target.dataset.k, e.target.value / 1000);
   R.onclick = e => {
-    const a = e.target.closest('.st button'),
+    if (e.target.closest('.pf a')) return (e.preventDefault(), open(true));
+    if (e.target.id === 'cl') return open(false);
+    const f = e.target.closest('.eqn');
+    if (f) {
+      S.open = true;
+      return go(+f.dataset.l);
+    }
+    const a = e.target.closest('.st [data-i]'),
       b = e.target.closest('.ma button');
     if (a) go(+a.dataset.i);
     if (b) {

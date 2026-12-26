@@ -1315,7 +1315,7 @@ const DEEP = {
     return {
       k: [
         K('g', 'pores in the leaf’s walls', v => N0(v) + ' nm', 2, 2000, 10, null, 1, G),
-        K('Pc', 'before air breaks in', v => 'air breaks in at ' + N0(v, 1) + ' MPa', 0.3, 6, 1.9, 3, 1),
+        K('Pc', 'pull that lets air in', v => 'air breaks in at ' + N0(v, 1) + ' MPa', 0.3, 6, 1.9, 3, 1),
         K('rt', 'pipe', v => 'pipe ' + N0(v) + ' µm in radius', 5, 200, 50, 1, 1, G),
         K('N', 'splits in the leaf', v => N0(v) + ' splits', 0, 12, 6, 1, 0, G),
         K('n', 'branching number', v => 'branching number ' + N0(v, 2), 1.9, 3.1, 2.25, 1),
