@@ -125,14 +125,34 @@ await W(500);
 ok('a square can be touched', (await T('#ink .life3[data-j="1"] b')) === 'Pine shelf');
 await q.locator('#blue .ways a').nth(1).click();
 await W(2500);
-ok('a thing we build has its own page', (await T('.wl h1')) === 'Pine shelf');
-await q.locator('.ps[data-h="Lg"] .ty').click();
+ok(
+  'a thing we build fills both sheets',
+  (await T('.sp.l h1')) === 'Pine shelf' && (await T('.sp.r h1')).includes('1.9 mm'),
+  await T('.sp.r h1'),
+);
+await q.locator('.tk button').first().click();
+await W(400);
+ok(
+  'it takes a living trick, and is drawn over how it was',
+  /Deep ribs/.test(await T('.tk [aria-pressed="true"]')) &&
+    (await T('.sp.r h1')).includes('0.19 mm') &&
+    (await q.locator('.sp.r .wd .gh').count()) > 0,
+  await T('.sp.r h1'),
+);
+await q.locator('.tk button').first().click();
+await W(400);
+ok('and gives it back', (await T('.sp.r h1')).includes('1.9 mm') && (await T('.sp.l h1')) === 'Pine shelf');
+await q.locator('.sp .hs .ty').first().click();
 await q.keyboard.type('1.5 m');
 await q.keyboard.press('Enter');
 await W(700);
 ok(
   'a size is typed, and it is yours',
-  (await J(() => document.querySelector('#mn').value)) === 'My pine shelf' && /1.5 m/.test(await T('.ps[data-h="Lg"] span')),
+  (await J(() => document.querySelector('#mn').value)) === 'My pine shelf' && /1.5 m/.test(await T('.sp .hs .ty')),
+);
+ok(
+  'too weak, it says so, and says what would hold it',
+  /too weak/.test(await T('.low h3')) && /sags too far/.test(await T('.sp.r header p .no')),
 );
 await q.locator('#mn').fill('Cat shelf');
 // a slow machine writes the address a little later
@@ -154,9 +174,9 @@ await go('made', 1500);
 ok('it is kept', (await T('.mts .my b')) === 'Cat shelf');
 await q.locator('.mts .my').click();
 await W(2000);
-await q.locator('#rs').click();
+await q.locator('.back').click();
 await W(500);
-ok('put back, it is gone', (await T('.wl h1')) === 'Pine shelf' && (await J(() => localStorage.getItem('underwing.mine'))) === '[]');
+ok('put back, it is gone', (await T('.sp.l h1')) === 'Pine shelf' && (await J(() => localStorage.getItem('underwing.mine'))) === '[]');
 await go('proofs', 700);
 ok('what is proved is four pictures', (await q.locator('.pv4 figure').count()) === 4 && (await q.locator('.pv4 .hit').count()) > 150);
 await J(() => document.querySelector('.pv4 [data-e="2"]').dispatchEvent(new MouseEvent('click', { bubbles: true })));
@@ -254,6 +274,7 @@ const sweep = await J(async () => {
   for (const [pre, L] of [
     ['life/', __b.ORDER],
     ['reach/', ['lily', 'fig']],
+    ['made/', ['mast', 'lamppost', 'table', 'shelf', 'lamp', 'bridge', 'drone', 'm600', 'anafi', 'mavic2', 'skydio', 'm200']],
     ['join/', __b.EV.filter((_, i) => i % 9 === 0).map(e => e[0])],
     ['tree/', some(__b.trees, 5)],
     ['animal/', some(__b.animals, 5)],

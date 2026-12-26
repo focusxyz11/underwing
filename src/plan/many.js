@@ -2,10 +2,11 @@
 import { Sheet, page, say, hv, cl, rect } from './kit.js';
 import { ring } from './frame.js';
 import { rod } from './wide.js';
-const G0 = 9.81,
-  long = m => (m >= 1 ? +m.toPrecision(3) + ' m' : m >= 0.01 ? +(m * 100).toPrecision(2) + ' cm' : +(m * 1000).toPrecision(2) + ' mm');
+const G0 = 9.81;
+export const long = m =>
+  m >= 1 ? +m.toPrecision(3) + ' m' : m >= 0.01 ? +(m * 100).toPrecision(2) + ' cm' : +(m * 1000).toPrecision(2) + ' mm';
 // this one among all the others, on one line from nothing to the limit
-const among = (C, i, v, p, w, h, o) => {
+export const among = (C, i, v, p, w, h, o) => {
   const g = page(w, h),
     a = 46,
     b = w - 60,
@@ -29,7 +30,7 @@ const among = (C, i, v, p, w, h, o) => {
   return g;
 };
 // one and its copy, each part as many times larger, at one scale
-const copies = (C, i, v, p, w, h, o) => {
+export const copies = (C, i, v, p, w, h, o) => {
   const n = cl(isFinite(v[i]) ? v[i] : 1, 0.02, 1e4),
     H = o.h,
     W = o.w,
@@ -78,33 +79,34 @@ const treeAt = (D, H) => (g, x, n, c) => {
       );
   }
 };
+// a post of this stuff, one kilometre tall: how much its own weight shortens it. k: the handle on it
+export const squeeze = (C, i, v, p, w, h, k0) => {
+  const H = 1000,
+    s = H ** 2 / (2 * v[i]),
+    k = 10 ** Math.max(0, Math.floor(Math.log10(260 / s))),
+    d = Math.min(420, s * k),
+    g = new Sheet(
+      w,
+      h,
+      [
+        [-260, 0],
+        [260, H],
+      ],
+      [90, 22, 90, 26],
+    );
+  g.ground(-260, 260)
+    .box(-34, 0, 68, H, 'gh')
+    .box(-36, 0, 72, H - d, 'ob', 45, 7);
+  g.dim([-34, 0], [-34, H], -34, '1 km', '', { flat: 1, dx: -28 });
+  g.dim([36, H], [36, H - d], -26, long(s), 'out', { flat: 1, dx: 52 });
+  g.label(g.X(150) + 60, h * 0.62, hv(C, k0, p), 'hot', k0);
+  g.note(g.X(150) + 60, h * 0.62 + 28, 'its own weight squeezes it');
+  if (k > 1) g.note(w - 10, h - 8, 'squeeze drawn ' + k + ' times larger', 'end');
+  return g;
+};
 export const tree = {
   wood: (C, i, v, p, w, h) => rod(C, i, v, p, w, h, 'E'),
-  // a post of this wood, one kilometre tall: how much its own weight shortens it
-  foot(C, i, v, p, w, h) {
-    const H = 1000,
-      s = H ** 2 / (2 * v[i]),
-      k = 10 ** Math.max(0, Math.floor(Math.log10(260 / s))),
-      d = Math.min(420, s * k),
-      g = new Sheet(
-        w,
-        h,
-        [
-          [-260, 0],
-          [260, H],
-        ],
-        [90, 22, 90, 26],
-      );
-    g.ground(-260, 260)
-      .box(-34, 0, 68, H, 'gh')
-      .box(-36, 0, 72, H - d, 'ob', 45, 7);
-    g.dim([-34, 0], [-34, H], -34, '1 km', '', { flat: 1, dx: -28 });
-    g.dim([36, H], [36, H - d], -26, long(s), 'out', { flat: 1, dx: 52 });
-    g.label(g.X(150) + 40, h * 0.62, hv(C, 'ro', p), 'hot', 'ro');
-    g.note(g.X(150) + 40, h * 0.62 + 28, 'its own weight squeezes it');
-    if (k > 1) g.note(w - 10, h - 8, 'squeeze drawn ' + k + ' times larger', 'end');
-    return g;
-  },
+  foot: (C, i, v, p, w, h) => squeeze(C, i, v, p, w, h, 'ro'),
   could(C, i, v, p, w, h) {
     const H = v[i],
       m = Math.max(H, p.Ht),

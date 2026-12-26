@@ -36,7 +36,7 @@ import HOMES from '../data/homes.json';
 import WILD from './data/homes.json';
 import { provedPage } from './proved.js';
 import { GROUPS, WALKERS, middle } from './laws/bigger.js';
-import { MADE, KINDS, built as builtOf, madeChain, codeOf, readCode, typed, fitting, mustBe, HALF } from './laws/made.js';
+import { MADE, KINDS, built as builtOf, madeChain, codeOf, readCode, typed, fitting, mustBe, HALF, HARD } from './laws/made.js';
 /* global REPO: the address of the project, from package.json */
 const $ = s => document.querySelector(s),
   cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)),
@@ -920,7 +920,15 @@ blue.addEventListener('click', e => {
   let b;
   if (C && C.made && (b = t('.ty'))) {
     e.preventDefault();
-    if (!b.firstElementChild) typeIn(b);
+    if (b.firstElementChild) return;
+    const id = b.parentNode.dataset.h;
+    sel = id;
+    typeIn(b, kn(id), p[id], x => {
+      if (!C || !C.made) return;
+      if (x != null) p = { ...p, [id]: x };
+      rows();
+      again();
+    });
   } else if ((b = t('.pic'))) toStep(+b.dataset.i);
   else if ((b = t('.bx'))) {
     lawOn = lawOn === +b.dataset.l ? null : +b.dataset.l;
@@ -1207,7 +1215,9 @@ function go() {
           ? boneChain(view.one)
           : view.tree
             ? treeChain(view.tree)
-            : lawOf[view.id] && lone(view.id);
+            : view.made
+              ? madeChain(view.made)
+              : lawOf[view.id] && lone(view.id);
     if (c && planned(c)) view.v = 'spread';
   }
   if (view.v === 'join' && innerWidth >= 820 && joinable(open(view.id))) view.v = 'spread';
@@ -2261,8 +2271,9 @@ const save = () => {
   at1 = t => '#made/' + encodeURIComponent(t),
   widen = (k, x) => {
     if (!k.log) return;
-    k.a = Math.min(k.a, x / 4);
-    k.b = Math.max(k.b, x * 4);
+    const [lo, hi] = HARD[k.u] || [0, Infinity];
+    k.a = Math.min(k.a, Math.max(lo, x / 4));
+    k.b = Math.max(k.b, k.u === 'rib' ? x : Math.min(hi, x * 4));
   };
 function forget() {
   kept = kept.filter(t => t !== view.code);
@@ -2273,12 +2284,10 @@ function forget() {
     history.replaceState(null, '', '#made/' + view.made.id);
   } catch (x) {}
 }
-// every change goes into the address, and is kept
-function madeLive() {
+// every change goes into the address, and is kept. Says whether it is somebody's own by now
+function owned(p) {
   const m = view.made,
-    h1 = $('#mh'),
     my = Object.keys(m.from).some(k => Math.abs(p[k] - m.from[k]) > 1e-9 * Math.abs(m.from[k] || 1));
-  if (!h1) return;
   if (my) {
     if (!view.own.n) {
       const base = 'My ' + lowly(m.c);
@@ -2301,21 +2310,32 @@ function madeLive() {
       }, 250);
     }
   }
-  if (h1.dataset.my !== String(my)) {
-    h1.dataset.my = my;
-    h1.innerHTML = my ? `<input id="mn" maxlength="40" spellcheck="false" aria-label="Its name" value="${esc(view.own.n)}">` : esc(m.c);
-    $('#ms').textContent = my
-      ? `Yours, from the ${lowly(m.c)}. An idea, not a test ≈. It is kept in this browser, and its address holds all of it.`
-      : m.sure;
-    nameUp();
-  }
+  return my;
+}
+// its name, which can be written over once it is yours
+function named(h1, my) {
+  if (h1.dataset.my === String(my)) return false;
+  h1.dataset.my = my;
+  h1.innerHTML = my
+    ? `<input id="mn" maxlength="40" spellcheck="false" aria-label="Its name" value="${esc(view.own.n)}">`
+    : esc(view.made.c);
+  nameUp();
+  return true;
+}
+const likeA = w =>
+  w.src
+    ? `<a class="ln" href="${w.src[1]}" target="_blank" rel="noopener">${esc(w.as)}</a>`
+    : w.to
+      ? `<a class="ln" href="#${w.to}">${esc(w.as)}</a>`
+      : esc(w.as);
+const yours = m => `Yours, from the ${lowly(m.c)}. An idea, not a test ≈.`;
+function madeLive() {
+  const m = view.made,
+    h1 = $('#mh');
+  if (!h1) return;
+  const my = owned(p);
+  if (named(h1, my)) $('#ms').textContent = my ? yours(m) : m.sure;
   $('#ma').href = '#bigger/made/' + (my ? encodeURIComponent(view.code) : m.id);
-  const say = w =>
-    w.src
-      ? `<a class="ln" href="${w.src[1]}" target="_blank" rel="noopener">${esc(w.as)}</a>`
-      : w.to
-        ? `<a class="ln" href="#${w.to}">${esc(w.as)}</a>`
-        : esc(w.as);
   // what it needs: to stay as safe when it grows, or, if it is too weak already, to come down to half of its limit
   const u = m.k.u(C.f(p)),
     weak = u > 1,
@@ -2326,7 +2346,7 @@ function madeLive() {
     `<h3>${weak ? `Too weak ${zz > 1 ? 'at that size' : 'as it is'}. What brings it down to half of its limit ≈?` : `What fits it? ${cap(zText(zz))} and as safe, against a plain copy`}</h3><div class="outs">` +
     F.map(
       ({ w, can }, i) =>
-        `<div class="${can ? (i ? '' : 'it') : 'no'}"><canvas></canvas><p><b>${cap(w.n)}</b>, ${say(w)}<br>${esc(can ? w.say(c, p) : w.no)}</p></div>`,
+        `<div class="${can ? (i ? '' : 'it') : 'no'}"><canvas></canvas><p><b>${cap(w.n)}</b>, ${likeA(w)}<br>${esc(can ? w.say(c, p) : w.no)}</p></div>`,
     ).join('') +
     `</div><p class="wy lo">The one that needs least new stuff comes first ≈. ${esc(m.k.miss)}</p>`;
   // each way out, drawn from its own numbers
@@ -2335,7 +2355,7 @@ function madeLive() {
     if (!P || !C || !C.made) return;
     document.querySelectorAll('.outs canvas').forEach((e, i) => {
       const { w, can } = F[i];
-      if (can) mini2(e, m.k.pic({ ...p, ...(w.show || w.set)(p, c) }, weak ? HALF : u, false, p), 2, 0);
+      if (can) mini2(e, m.k.pic({ ...p, ...w.set(p, c) }, weak ? HALF : u, false, p), 2, 0);
     });
   }, 260);
   clearTimeout(madeLive.k);
@@ -2347,40 +2367,44 @@ function nameUp() {
   document.title = n;
   if (c) c.textContent = n;
 }
-function kinOf() {
-  const e = $('#mk');
-  if (!e || !C || !C.made) return;
-  const v = C.f(p),
+// the living things most like it
+function likest(m, p) {
+  const v = m.k.f(p),
     far = (x, y) => Math.abs(Math.log(x / y)),
     by = (L, f) =>
       L.map(s => [f(s), s])
         .sort((a, c) => a[0] - c[0])
         .slice(0, 4)
-        .map(a => a[1]),
-    [t, L] = {
-      tree: () => [
-        'Trees that use as much of their limit',
-        by(
-          SP.filter(s => !s.cl && s.c !== s.n),
-          s => far(s.f, v[3] / 100),
-        ).map(s => [`tree/${s.id}`, ti(s), s.c]),
-      ],
-      animal: () => [
-        'Animals that carry as much',
-        by(
-          AN.filter(s => !s.dn && s.c !== s.n),
-          s => far(s.M, p.Ms),
-        ).map(s => [`animal/${s.id}`, bi(s), s.c]),
-      ],
-      bird: () => [
-        'Birds nearest in weight',
-        by(
-          BD.filter(s => !s.no && s.src === 0 && s.c !== s.n),
-          s => far(s.M, p.Ms),
-        ).map(s => [`bird/${s.id}`, `<span class="im lt" data-b="${s.id}"></span>`, s.c]),
-      ],
-    }[C.made.k.life](),
-    h = `<h3>${t}</h3><div class="kin">${L.map(([a, i, c]) => `<a class="th" href="#${a}">${i}<b>${esc(c)}</b></a>`).join('')}</div>`;
+        .map(a => a[1]);
+  return {
+    tree: () => [
+      'Trees that use as much of their limit',
+      by(
+        SP.filter(s => !s.cl && s.c !== s.n),
+        s => far(s.f, v[3] / 100),
+      ).map(s => [`tree/${s.id}`, s.c, () => ti(s)]),
+    ],
+    animal: () => [
+      'Animals that carry as much',
+      by(
+        AN.filter(s => !s.dn && s.c !== s.n),
+        s => far(s.M, p.Ms),
+      ).map(s => [`animal/${s.id}`, s.c, () => bi(s)]),
+    ],
+    bird: () => [
+      'Birds nearest in weight',
+      by(
+        BD.filter(s => !s.no && s.src === 0 && s.c !== s.n),
+        s => far(s.M, p.Ms),
+      ).map(s => [`bird/${s.id}`, s.c, () => `<span class="im lt" data-b="${s.id}"></span>`]),
+    ],
+  }[m.k.life]();
+}
+function kinOf() {
+  const e = $('#mk');
+  if (!e || !C || !C.made) return;
+  const [t, L] = likest(C.made, p),
+    h = `<h3>${t}</h3><div class="kin">${L.map(([a, c, i]) => `<a class="th" href="#${a}">${i()}<b>${esc(c)}</b></a>`).join('')}</div>`;
   if (kinOf.h === h && e.innerHTML) return;
   e.innerHTML = kinOf.h = h;
   if (C.made.k.life === 'bird') setTimeout(thumbs, still ? 0 : 500);
@@ -2416,6 +2440,7 @@ function reachPage(s) {
 function madePage(m) {
   const nx = MADE[(MADE.indexOf(m) + 1) % MADE.length];
   view.code = view.own.n ? view.id.slice(5) : null;
+  if (view.v === 'spread') return madeSpread(m, nx);
   workPage({
     crumb: [['The book', '#'], ['Things we build', '#made'], [view.own.n || m.c]],
     next: ['Next: ' + lowly(nx.c), '#made/' + nx.id],
@@ -2424,13 +2449,126 @@ function madePage(m) {
   });
   nameUp();
 }
-// a size, typed
-function typeIn(s) {
-  const id = s.parentNode.dataset.h,
-    k = kn(id),
-    was = k.f(p[id]),
+// how much stronger it must be, and which living tricks can do that. Too weak already: down to half of its limit.
+// Strong enough: strong enough for a copy ten times bigger
+const asks = (m, q, z = 10) => {
+  const u = m.k.u(m.k.f(q)),
+    c = mustBe(u, u > 1 ? 1 : z);
+  return { u, c, F: fitting(m.k, q, c) };
+};
+// a thing we build, on the two sheets. Touch a living trick, and the thing takes it
+function madeSpread(m, nx) {
+  const c = C,
+    pics = {};
+  C = null;
+  c.among =
+    m.k === KINDS.mast
+      ? SP.filter(s => !s.cl).map(s => s.f * 100)
+      : m.k === KINDS.drone
+        ? MADE.filter(a => a.k === m.k && a !== m).map(a => a.k.f(a.from)[3] / 60)
+        : [];
+  const S = () => spreadNow(),
+    // drawn once each time something changes, a moment later
+    picture = (s, F, from, k, half) => {
+      clearTimeout(pics.t);
+      pics.t = setTimeout(() => {
+        if (S() !== s || !P) return;
+        document.querySelectorAll('.tk canvas').forEach((e, i) => {
+          const { w } = F[i];
+          mini2(e, m.k.pic({ ...from, ...w.set(from, k) }, half, false, from), 1, 0);
+        });
+      }, 160);
+    };
+  const live = s => {
+    const my = owned(s.p),
+      h1 = ink.querySelector('h1');
+    named(h1, my);
+    ink.querySelector('.tag').textContent = my ? yours(m) : m.k.say;
+    // what the maker says holds for the drone as it is sold
+    c.real = !my && m.spec ? [[3, `its maker says ${m.spec} min`]] : null;
+    blue.querySelector('#ma').href = '#bigger/made/' + (my ? encodeURIComponent(view.code) : m.id);
+    // the cards stay as they are while one of them is taken
+    const from = s.took ? s.took.from : s.p,
+      { u, c: k, F } = asks(m, from),
+      weak = u > 1,
+      box = ink.querySelector('.tk'),
+      key = JSON.stringify([from, s.took?.n]);
+    if (box.dataset.k === key) return;
+    box.dataset.k = key;
+    ink.querySelector('.low h3').textContent = weak
+      ? 'It is too weak. Give it a living trick, and it holds'
+      : 'Give it a living trick, and it could be 10 times bigger';
+    const L = F.filter(a => a.can).slice(0, 3),
+      not = F.filter(a => !a.can),
+      ids = L.map(a => a.w.n).join();
+    if (box.dataset.w !== ids) {
+      box.dataset.w = ids;
+      box.innerHTML = L.map(
+        ({ w }) =>
+          `<div><button data-w="${esc(w.n)}"><canvas></canvas><b>${esc(cap(w.n))}</b></button><p>${likeA(w)}<br><span></span></p></div>`,
+      ).join('');
+    }
+    [...box.children].forEach((e, i) => {
+      const { w } = L[i],
+        on = s.took?.n === w.n;
+      e.firstChild.setAttribute('aria-pressed', on);
+      e.querySelector('span').textContent = on ? 'given: touch to take it off' : w.say(k, from);
+    });
+    const [t, K] = likest(m, s.p);
+    ink.querySelector('.low .src').innerHTML =
+      `${my ? 'Kept in this browser, and in its address. ' : esc(m.sure) + ' '}${not.map(a => `${esc(cap(a.w.n))} cannot do it: ${esc(a.w.no)}. `).join('')}${weak ? 'Each trick brings it down to half of its limit ≈. ' : ''}${esc(m.k.miss)}<br>${t}: ${K.map(([a, n]) => `<a class="ln" href="#${a}">${esc(n)}</a>`).join(', ')}.`;
+    picture(s, L, from, k, weak ? HALF : u);
+  };
+  document.title = view.own.n || m.c;
+  spread({
+    ink,
+    blue,
+    C: c,
+    start: { ...m.from },
+    begin: view.own.p,
+    step: m.k === KINDS.reach ? 2 : 3,
+    crumbs: crumbs(['The book', '#'], ['Things we build', '#made'], [view.own.n || m.c]),
+    next: ['Next: ' + lowly(nx.c), '#made/' + nx.id],
+    name: m.c,
+    tag: m.k.say,
+    low: '<div class="info low"><div><h3></h3><div class="tk"></div><p class="src"></p></div></div>',
+    foot: '<a id="ma">See it among all of them</a>',
+    gives: [],
+    size: sizeOf,
+    law: i => lawText(c, i),
+    draw: (e, i, q, v, fast) => {
+      const f = P && c.frame(i, q, v);
+      if (f && P.has(f.k)) mini2(e, f, 1, fast);
+    },
+    back: forget,
+    live,
+    type: typeIn,
+  });
+  // a trick is given, and taken off again
+  ink.querySelector('.tk').onclick = e => {
+    const b = e.target.closest('button'),
+      s = S();
+    if (!b) return;
+    const n = b.dataset.w,
+      from = s.took ? s.took.from : s.p,
+      { c: k, F } = asks(m, from);
+    if (s.took?.n === n) {
+      s.p = from;
+      s.took = c.was = null;
+    } else {
+      const { w } = F.find(a => a.w.n === n);
+      s.took = { n, from };
+      c.was = from;
+      s.p = { ...from, ...w.set(from, k) };
+      for (const q of c.k) widen(q, s.p[q.id]);
+    }
+    s.paint();
+  };
+}
+// a size, typed where it stands. done: gets the number, or nothing
+function typeIn(s, k, now, done) {
+  const was = k.f(now),
     e = document.createElement('input');
-  sel = id;
   e.type = 'text';
   e.value = (was.match(k.u === 'sag' ? /\d[\d.,]*(?= ≈)/ : /\d[\d.,]*(\s?([µmck]?m|k?g|t|%)(?![a-z]))?/) || [''])[0];
   e.setAttribute('aria-label', k.n);
@@ -2438,19 +2576,14 @@ function typeIn(s) {
   s.append(e);
   e.focus();
   e.select();
-  let done = 0;
+  let over = 0;
   const end = ok => {
-    if (done) return;
-    done = 1;
+    if (over) return;
+    over = 1;
     const x = ok && e.value.trim() ? typed(k, e.value, was) : null;
     e.remove();
-    if (!C || !C.made) return;
-    if (x != null && isFinite(x)) {
-      widen(k, x);
-      p = { ...p, [id]: x };
-    }
-    rows();
-    again();
+    if (x != null && isFinite(x)) widen(k, x);
+    done(x != null && isFinite(x) ? x : null);
   };
   e.addEventListener('blur', () => end(1));
   e.addEventListener('keydown', a => {
@@ -2462,7 +2595,8 @@ function typeIn(s) {
 document.addEventListener('input', e => {
   if (e.target.id !== 'mn') return;
   view.own.n = e.target.value.replace(/[~/#%]/g, ' ').trim() || 'My own';
-  madeLive();
+  if (view.v === 'spread') spreadNow().paint(true);
+  else madeLive();
   nameUp();
 });
 document.addEventListener('keydown', e => {

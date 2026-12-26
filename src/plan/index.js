@@ -6,6 +6,7 @@ import { cells, vessels, sap, shakers } from './flow.js';
 import { tubes, bamboo, bricks, wings, jumpers } from './frame.js';
 import { lily, fig } from './wide.js';
 import { tree, animal, bird } from './many.js';
+import * as built from './built.js';
 const of = { movers, layers, twist, hairs, suckers, cells, shakers, bricks, wings, jumpers, tree, animal, bird },
   own = {
     'bumps/shark': swim,
@@ -21,6 +22,7 @@ const of = { movers, layers, twist, hairs, suckers, cells, shakers, bricks, wing
 export function planOf(C, i) {
   if (C.j) return null;
   const g = C.id.split('/')[0];
+  if (C.made) return built[C.kd][C.d[i][0]];
   return (own[C.id] || of[g] || rest[g])?.[C.d[i][0]] || null;
 }
 export const planned = C => !C.j && C.d.every((_, i) => planOf(C, i));

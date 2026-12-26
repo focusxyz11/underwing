@@ -14,24 +14,24 @@
 
 - **One question through all of it: what happens when it gets bigger?** Pull a tree, a leg and a bird at once. A plain copy climbs to its limit: the tree falls, the running leg breaks, the bird drops. Then pull it down to change its shape, as real ones do. Mammals take back about 82% of the climb, nearly all of it by running on straighter legs. Trees over 5 m take back about 64% with thicker trunks (42% to 86%, by how the line is fitted). Birds take back about 14% with wider wings (3% to 24%), and the heaviest gave up flying. The legs' share is worked out from this book's bones and a measured rule for posture ([Biewener 1989](https://doi.org/10.1126/science.2740914), [Dick & Clemente 2017](https://doi.org/10.1371/journal.pbio.2000473)), set so that the middle mammal uses a third of its strength when it runs hard ≈. Relatives are alike partly because they share a past, so the widths of trunks, bones and wings are fitted with the family trees named in [CREDITS](CREDITS.md).
 
-- **Make your own.** Start from the thing most like it: a mast, a lamp post, a table, a shelf, a lamp arm, a bridge, or one of six real drones. Pull a handle, or touch a size and type "80 cm". It becomes yours, with a name and an address that holds all of it. Then the book draws every way out and puts first the one that needs least new stuff ≈: hollow like bamboo for the mast, thicker like a tree for the steel post, deep ribs like a water lily for the shelf, wider wings like a bird for the drone.
+- **Make your own.** Start from the thing most like it: a mast, a lamp post, a table, a shelf, a lamp arm, a bridge, or one of six real drones. Pull a handle, or touch a size and type "80 cm". It becomes yours, with a name and an address that holds all of it. Then give it a living trick. Touch one, and the thing takes it: on paper you see it change, and on blueprint it is drawn over how it was, dashed. The book puts first the trick that needs least new stuff ≈: hollow like bamboo for the mast, thicker like a tree for the steel post, deep ribs like a water lily for the shelf, wider wings like a bird for the drone.
 - **The same question for things we build.** They stand among the trees, the mammals and the birds, under the same line, and yours stands with them. Pull one bigger until it falls, folds, sags or lands too soon. For the six drones, the simple sum for hovering comes within a tenth of [a careful one](https://arxiv.org/abs/2109.04741). Wind, thin walls that crumple, wood that creeps and heavier motors are left out, and the pages say so.
 
-![A bridge of planks, its law, and three ways to make it ten times bigger](.github/assets/yours.webp)
+![A footbridge that sagged too far takes the ribs of a water lily’s leaf. With the same wood it sags 1.75 cm in place of 12.1 cm, dashed](.github/assets/yours.webp)
 
 ![A mast, a shelf and a drone among the trees, mammals and birds, each five times bigger and changed to stay as safe](.github/assets/built.webp)
 
 ![Trees, running mammals and birds under one line. A cedar, a raccoon dog and a kestrel, each three times as big and changed as real ones are](.github/assets/bigger.webp)
 
-- **Two sheets, one system.** Both sheets speak of the same thing at the same height, and one step is chosen for both. On paper, what a naturalist would note: the thing as you would see it, how many times larger or smaller it is drawn, its parts on one line of sizes, where it lives and what it eats. On blueprint, what an engineer would draw: the same step as a working drawing, made from its numbers, with its sizes on it. Blue is a size you can pull. Yellow is what the law gives. Touch a law or its proof, and it opens: today’s sum, what is taken on trust, the papers, and what Lean read. Every life has these pages on a wide window: the first ones, and every tree, animal and bird. A phone and the things we build still show the earlier layout.
+- **Two sheets, one system.** Both sheets speak of the same thing at the same height, and one step is chosen for both. On paper, what a naturalist would note: the thing as you would see it, how many times larger or smaller it is drawn, its parts on one line of sizes, where it lives and what it eats. On blueprint, what an engineer would draw: the same step as a working drawing, made from its numbers, with its sizes on it. Blue is a size you can pull. Yellow is what the law gives. Touch a law or its proof, and it opens: today’s sum, what is taken on trust, the papers, and what Lean read. Every life and every thing we build has these pages on a wide window. A phone still shows the earlier layout.
 - **Two lives joined.** The one that gives is on paper, as you would see it. The one that takes is on blueprint, drawn with its new sizes, and beside every number is what it does alone. What passes between them lies across the fold: its number, the law, today’s sum, and the handles of the join. A size that comes from the other life is yellow, and cannot be pulled there. All 914 are calculated, none is built, and 135 of them stop at nature’s own numbers and say why.
 
-| The same row | On paper                      | On blueprint                                 |
-| ------------ | ----------------------------- | -------------------------------------------- |
-| 1            | its name                      | what this step comes to, and its law         |
-| 2            | what you would see            | the working drawing                          |
-| 3            | every part, by size           | every step, by number                        |
-| 4            | the trick, and where it lives | what is proved, the curve, what matters most |
+| The same row | On paper                                                                           | On blueprint                                 |
+| ------------ | ---------------------------------------------------------------------------------- | -------------------------------------------- |
+| 1            | its name                                                                           | what this step comes to, and its law         |
+| 2            | what you would see                                                                 | the working drawing                          |
+| 3            | every part, by size                                                                | every step, by number                        |
+| 4            | the trick, and where it lives; for a thing we build, the living tricks it can take | what is proved, the curve, what matters most |
 
 - **From molecule to world.** Each page follows one life step by step, with the law between every two steps. Pull a handle and everything after it follows.
 

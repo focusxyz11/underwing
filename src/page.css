@@ -2977,6 +2977,81 @@ body[data-v='spread'] #seam {
 .crumb .back[hidden] {
   display: none;
 }
+/* a thing we build: its name, its typed sizes, and the living tricks it can take */
+.sp h1 #mn {
+  width: 100%;
+}
+.sp .hs .ty {
+  cursor: text;
+  text-decoration: underline dotted #ffffff80;
+  text-underline-offset: 4px;
+}
+.sp .hs .ty input {
+  all: unset;
+  width: 86px;
+  font:
+    15px 'IBM Plex Mono',
+    monospace;
+  color: #ffd35c;
+  border-bottom: 1px solid #ffd35c;
+}
+.sp.l .info.low {
+  grid-template-columns: minmax(0, 1fr);
+}
+.tk {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 18px;
+  margin: 4px 0 6px;
+}
+.tk > div {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  column-gap: 12px;
+}
+.tk button {
+  all: unset;
+  display: contents;
+  cursor: pointer;
+}
+.tk canvas {
+  width: 96px;
+  height: 96px;
+  grid-row: 1 / 3;
+  border-radius: 50%;
+  outline: 1.4px solid #2b1d1466;
+  outline-offset: -1px;
+}
+.tk button b {
+  font-weight: 400;
+  font-size: 19px;
+  line-height: 1.1;
+  align-self: end;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tk button:hover canvas,
+.tk button:focus-visible canvas {
+  outline: 2px solid #2f6bff;
+}
+.tk button[aria-pressed='true'] canvas {
+  outline: 3px solid #b57a12;
+}
+.tk button[aria-pressed='true'] b {
+  text-decoration: none;
+  color: #8a4a1c;
+}
+@media (max-width: 1240px) {
+  .tk > div {
+    grid-template-columns: 74px minmax(0, 1fr);
+    column-gap: 10px;
+  }
+  .tk canvas {
+    width: 74px;
+    height: 74px;
+  }
+}
 @media (max-height: 800px) {
   .sp {
     top: 46px;
