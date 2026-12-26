@@ -20,11 +20,12 @@ _Same trick, many lives._ A book of laws that many living things share, named af
 | The working drawings, one for each kind of step; a life gets the spread when all its steps have one               | `src/plan/`: `index.js` says which belongs to what, `kit.js` holds the pen and the sizes, `same.js` what many share |
 | What is proved, as four pictures                                                                                  | `src/proved.js`; their shapes in `src/laws/claims.js`, worked out by `tools/make/claims.mjs`                        |
 | Where the first lives live and what they eat                                                                      | `data/homes.json`, by hand, one row each; `data/make/homes.py` adds the maps                                        |
+| How width really grows with size, with relatives counted as relatives                                             | `src/data/kin.json`, by `data/make/kin.py`; again when the points in `bigger.js` change                             |
 | Every drawing, made from numbers                                                                                  | `src/draw/`; the two pens in `press.js`                                                                             |
 | What Lean checks                                                                                                  | `proofs/`; tables of numbers in `proofs/numbers/`                                                                   |
 | How raw data became `trees`, `bones` and `birds.json`                                                             | `data/make/`                                                                                                        |
 
-Never edit by hand: `src/data/` and the tables in `proofs/`. The scripts in `data/make/` write `trees.json`, `bones.json`, `birds.json` and `homes.json`; `npm run make` writes the rest. `assets/` holds pictures drawn once by the same pens.
+Never edit by hand: `src/data/` and the tables in `proofs/`. The scripts in `data/make/` write `trees.json`, `bones.json`, `birds.json`, `homes.json` and `kin.json`; `npm run make` writes the rest. `assets/` holds pictures drawn once by the same pens.
 
 ## A chain
 

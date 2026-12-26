@@ -4,6 +4,7 @@
 import { SP, PT, LIM, len } from './trees.js';
 import { AN, kg } from './bones.js';
 import { BD, VFLY, wings } from './birds.js';
+import KIN from '../data/kin.json';
 const lg = Math.log10,
   heavy = M =>
     M >= 1e9 ? +(M / 1e9).toPrecision(2) + ' million t' : M >= 1e6 ? (+(M / 1e3).toPrecision(3)).toLocaleString('en-US') + ' t' : kg(M),
@@ -50,7 +51,8 @@ export const GROUPS = [
     most: () => 1e4,
     known: i => PT[T[i] * 3 + 1] > 5, // a grown one
     // what real ones do: how width grows with height, over 5 m
-    back: [['thicker trunk', () => T.map(i => [PT[i * 3 + 1], PT[i * 3]]).filter(a => a[0] > 5)]],
+    back: [['thicker trunk']],
+    points: () => T.map(i => [PT[i * 3 + 1], PT[i * 3], SP[PT[i * 3 + 2]].n]).filter(a => a[0] > 5),
     draw(i, u, over, c) {
       const s = SP[PT[T[i] * 3 + 2]],
         D = PT[T[i] * 3],
@@ -82,10 +84,8 @@ export const GROUPS = [
     over: 'its leg breaks when it runs',
     pay: (c, i) => (c > 0.98 * GROUPS[1].most(i) ? 'legs as straight as they go' : `straighter: muscles pull ${more(c)} less`),
     most: i => 1 / straight(A[i].M),
-    back: [
-      ['straighter legs', 3 * LEG],
-      ['', () => mid300.map(s => [block(s.M), s.D])],
-    ],
+    back: [['straighter legs', 3 * LEG], ['']],
+    points: () => mid300.map(s => [block(s.M), s.D, s.n]),
     draw(i, u, over, c) {
       const s = A[i];
       return {
@@ -116,7 +116,8 @@ export const GROUPS = [
     most: () => 1e4,
     known: i => B[i].src === 0, // its span was measured
     // only those whose span was measured, with nothing filled in
-    back: [['wider wings', () => B.filter(s => s.src === 0 && !s.inf).map(s => [block(s.M), Math.sqrt(s.S)])]],
+    back: [['wider wings']],
+    points: () => B.filter(s => s.src === 0 && !s.inf).map(s => [block(s.M), Math.sqrt(s.S), s.n]),
     draw(i, u, over, c) {
       const s = B[i],
         k = Math.sqrt(c),
@@ -127,31 +128,14 @@ export const GROUPS = [
     },
   },
 ];
-// how width grows with size: the two usual ways to fit a line
-export const fits = L => {
-  const n = L.length,
-    x = L.map(a => lg(a[0])),
-    y = L.map(a => lg(a[1])),
-    m = v => v.reduce((a, b) => a + b, 0) / n,
-    mx = m(x),
-    my = m(y);
-  let xx = 0,
-    xy = 0,
-    yy = 0;
-  for (let i = 0; i < n; i++) {
-    xx += (x[i] - mx) ** 2;
-    yy += (y[i] - my) ** 2;
-    xy += (x[i] - mx) * (y[i] - my);
-  }
-  return [xy / xx, Math.sqrt(yy / xx)];
-};
 for (const g of GROUPS) {
   // the part of the climb that real ones take back: strength grows as width², and a copy's width grows as its size
-  g.back = g.back.map(([n, f]) => {
-    if (typeof f === 'number') return { n, v: f };
-    const fit = fits(f());
-    return { n, fit, v: fit[0] + fit[1] - 2 };
-  });
+  // KIN: how width grows with size, by the two usual ways to fit a line, with relatives counted as relatives (data/make/kin.py)
+  const fit = KIN[g.id].fit;
+  g.back = g.back.map(([n, v]) => ({ n, v: v ?? fit[0] + fit[1] - 2 }));
+  // what each way says on its own
+  const rest = g.back.reduce((a, b) => a + b.v, 0) - (fit[0] + fit[1] - 2);
+  g.span = fit.map(b => rest + 2 * b - 2);
   // the middle one among real lives of about this size; past the biggest, there is none
   const I = [...g.X.keys()].sort((a, b) => g.X[a] - g.X[b]),
     X = I.map(i => g.X[i]);
