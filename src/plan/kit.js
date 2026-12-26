@@ -28,10 +28,68 @@ export const rect = (x, y, a, b) => [
   // round things: a whole circle, an egg shape
   oval = (x, y, a, b, n = 48) =>
     Array.from({ length: n }, (_, i) => [x + a * Math.cos((i / n) * 2 * Math.PI), y + b * Math.sin((i / n) * 2 * Math.PI)]);
+// on a narrow sheet the words are moved apart by a rule, so that none lies on another and none leaves the paper
+export const NARROW = 500;
+export function settle(o, w, h) {
+  const B = [],
+    word =
+      /<g class="(?:pull)?"[^>]*?><rect class="bk" x="([-\d.]+)" y="([-\d.]+)" width="([-\d.]+)" height="([-\d.]+)"|<text class="la" x="([-\d.]+)" y="([-\d.]+)" text-anchor="(\w+)">([^<]*)/g;
+  for (const m of o.matchAll(word)) {
+    if (m[3]) {
+      const r = (Math.abs(+(m[0].match(/rotate\(([-\d.]+)/) || [0, 0])[1]) * Math.PI) / 180,
+        [x, y, a, b] = m.slice(1, 5).map(Number);
+      B.push({ x: x + a / 2, y: y + b / 2, a: (a * Math.cos(r) + b * Math.sin(r)) / 2, b: (a * Math.sin(r) + b * Math.cos(r)) / 2 });
+    } else {
+      const a = (m[8].length * 6.6) / 2;
+      B.push({ x: +m[5] + { start: a, middle: 0, end: -a }[m[7]], y: +m[6] - 5, a, b: 9 });
+    }
+  }
+  const keep = p => {
+    p.x = p.a * 2 > w - 4 ? w / 2 : cl(p.x, p.a + 2, w - p.a - 2);
+    p.y = cl(p.y, p.b + 1, h - p.b - 1);
+  };
+  for (const b of B) {
+    [b.x0, b.y0] = [b.x, b.y];
+    keep(b);
+  }
+  for (let n = 0; n < 200; n++) {
+    let still = true;
+    B.forEach((p, i) => {
+      for (const q of B.slice(i + 1)) {
+        const x = p.a + q.a + 3 - Math.abs(p.x - q.x),
+          y = p.b + q.b + 2 - Math.abs(p.y - q.y);
+        if (x <= 0 || y <= 0) continue;
+        still = false;
+        // the shorter way apart; after a while only up and down, for at the edge there is no room aside
+        if (y < x || n > 60) {
+          const s = ((p.y <= q.y ? -1 : 1) * (y + 0.5)) / 2;
+          p.y += s;
+          q.y -= s;
+        } else {
+          const s = ((p.x <= q.x ? -1 : 1) * (x + 0.5)) / 2;
+          p.x += s;
+          q.x -= s;
+        }
+      }
+      keep(p);
+    });
+    if (still) break;
+  }
+  let i = 0;
+  return o.replace(word, t => {
+    const b = B[i++],
+      x = b.x - b.x0,
+      y = b.y - b.y0;
+    if (Math.abs(x) + Math.abs(y) < 0.3) return t;
+    const go = `translate(${f1(x)} ${f1(y)})`;
+    return / transform="/.test(t) ? t.replace('transform="', 'transform="' + go + ' ') : t.replace('>', ` transform="${go}">`);
+  });
+}
 let uid = 0;
 export class Sheet {
   // w, h in dots; pts: what must fit, in the drawing's own units, y up; m: room around it [left, top, right, bottom]
   constructor(w, h, pts, m = [40, 40, 40, 40], max = Infinity) {
+    if (w < NARROW) m = [m[0] * 0.62, m[1], m[2] * 0.62, m[3]];
     const xs = pts.map(p => p[0]),
       ys = pts.map(p => p[1]),
       a = Math.min(...xs),
@@ -96,7 +154,7 @@ export class Sheet {
   }
   label(x, y, t, c, k, r = 0) {
     const W = t.length * 8.5 + 10;
-    this.o += `<g class="${k ? 'pull' : ''}"${k ? ` data-k="${k}" tabindex="0" role="slider" aria-label="${t}"` : ''}${r ? ` transform="rotate(${f1(r)} ${f1(x)} ${f1(y)})"` : ''}><rect class="bk" x="${f1(x - W / 2)}" y="${f1(y - 11)}" width="${f1(W)}" height="22" rx="2"/><text class="nu ${c}" x="${f1(x)}" y="${f1(y + 5)}" text-anchor="middle">${t}</text></g>`;
+    this.o += `<g class="${k ? 'pull' : ''}"${k ? ` data-k="${k}" tabindex="0" role="slider" aria-label="${t}"` : ''}${r ? ` transform="rotate(${f1(r)} ${f1(x)} ${f1(y)})"` : ''}><rect class="bk" x="${f1(x - W / 2)}" y="${f1(y - 11)}" width="${f1(W)}" height="22" rx="2"/><text class="nu ${c}" x="${f1(x)}" y="${f1(y + 5)}" text-anchor="middle">${t}</text>${k ? `<rect class="hit" x="${f1(x - W / 2 - 5)}" y="${f1(y - 21)}" width="${f1(W + 10)}" height="42"/>` : ''}</g>`;
     return this;
   }
   // a size, from a to b, moved out by off dots. o: k the handle it is, at, dx, dy, flat
@@ -241,7 +299,7 @@ export class Sheet {
     return this;
   }
   svg() {
-    return `<svg class="wd" viewBox="0 0 ${this.w} ${this.h}" width="${this.w}" height="${this.h}">${this.o}</svg>`;
+    return `<svg class="wd" viewBox="0 0 ${this.w} ${this.h}" width="${this.w}" height="${this.h}">${this.w < NARROW ? settle(this.o, this.w, this.h) : this.o}</svg>`;
   }
 }
 // a strip bent evenly: where it starts, where it points (degrees), how much it bends, its length and thickness

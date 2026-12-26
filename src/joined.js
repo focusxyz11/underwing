@@ -3,7 +3,7 @@
 import { planOf, planned } from './plan/index.js';
 import { proofPic } from './proved.js';
 import { lone, begin } from './chains/splice.js';
-import { esc, cl, cap, alone, curveOf, mostOf, sliders, howLarge, pictures, pulls, hold, now } from './spread.js';
+import { esc, cl, cap, alone, curveOf, mostOf, sliders, howLarge, pictures, pulls, hold, now, reveal, center } from './spread.js';
 const xOf = (q, t) => (q.log ? q.a * (q.b / q.a) ** t : q.a + (q.b - q.a) * t);
 export const joinable = C => C.parts === 2 && planned(lone(C.X.id)) && planned(lone(C.Bid));
 // the taker’s own working drawing, with the numbers it has now. A size that comes from the giver is yellow, and is not pulled here
@@ -67,6 +67,7 @@ export function joined(o) {
     show = l => {
       S.law = l;
       paint();
+      if (l != null) reveal(R.querySelector('.opn'));
     };
   const inks = quick => now() === S && (was = pictures(L, S, o.draw, was, quick, c + 1));
   const past = (v, p) => C.lim.find(l => l[1](v, p)),
@@ -106,7 +107,7 @@ export function joined(o) {
     for (const e of [ink, blue]) {
       const q = e.querySelector('.pass');
       q.textContent = told(c, v, p);
-      q.style.top = L.offsetTop + wr.offsetTop + wr.offsetHeight / 2 + 'px';
+      q.style.setProperty('--at', L.offsetTop + wr.offsetTop + wr.offsetHeight / 2 + 'px');
     }
     let sum = '';
     try {
@@ -124,6 +125,7 @@ export function joined(o) {
       m.textContent = a === t ? '' : 'alone ' + a;
       b.setAttribute('aria-pressed', q === j);
     });
+    if (!quick) center(R.querySelector('.st'));
     const low = R.querySelector('.opn'),
       at = S.law;
     low.hidden = at == null;
@@ -165,8 +167,8 @@ export function joined(o) {
       if (a.target.id === 'cl') return show(null);
       if (f) {
         const l = +f.dataset.law;
-        S.law = l;
-        return go(l < c ? l + 1 : l === c ? S.to : l + 1);
+        go(l < c ? l + 1 : l === c ? S.to : l + 1);
+        return show(l);
       }
       if (i) return go(+i.dataset.i);
       if (m) {
@@ -178,6 +180,13 @@ export function joined(o) {
     };
   }
   pulls(R, S, k, set);
-  Object.assign(S, { set, go, show, paint });
+  Object.assign(S, {
+    set,
+    go,
+    show,
+    paint,
+    shut: () => S.law != null && (show(null), true),
+    by: d => S.to + d > c && S.to + d <= n && go(S.to + d),
+  });
   paint();
 }

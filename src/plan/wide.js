@@ -1,5 +1,5 @@
 // Working drawings of the two that reach wide: a leaf on ribs, and a branch on posts.
-import { Sheet, page, rad, say, hv, at0, cl, rect, oval } from './kit.js';
+import { Sheet, say, hv, cl, rect, oval } from './kit.js';
 import { ring } from './frame.js';
 const G0 = 9.81;
 // how stiff a stuff is: a rod 1 cm across and 10 cm long, with a litre of water hung on it

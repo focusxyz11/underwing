@@ -1,6 +1,6 @@
 // Working drawings of the things people build: a mast, a table, what reaches across, a drone.
 // Dashed is how it was: before a trick was given to it, or before anything was changed.
-import { Sheet, page, say, hv, cl, rect, oval } from './kit.js';
+import { NARROW, Sheet, page, say, hv, cl, rect, oval } from './kit.js';
 import { ring } from './frame.js';
 import { long, copies, among, squeeze } from './many.js';
 import { STUFF, LEAF } from '../laws/made.js';
@@ -26,7 +26,7 @@ const G0 = 9.81,
     g.o += `<path class="di" d="M12 ${y}H${g.w - 12}"/>`;
     STUFF.forEach((s, i) => {
       g.o += `<path class="di" d="M${X(i).toFixed(1)} ${y}v5"/>`;
-      if (i !== n) g.note(X(i), y + 22, s.w);
+      if (i !== n && (g.w >= NARROW || !(i % 7))) g.note(X(i), y + 22, s.w);
     });
     g.o += `<circle class="pt" cx="${X(n).toFixed(1)}" cy="${y}" r="5"/>`;
     g.label(cl(X(n), 50, g.w - 50), y + 19, STUFF[n].w, 'hot', 'st');
@@ -509,17 +509,20 @@ export const drone = {
       Z = h * 0.34,
       e = p.ef,
       y = h * 0.62,
+      u = Math.min(1, w / 560),
       x = w * 0.24,
-      m = w * 0.52;
-    g.box(x - 92, y - Z / 2, 80, Z, 'ob', 45, 8).box(x - 62, y + Z / 2, 20, 7, 'ob');
-    g.band([x - 6, y], [m - 14, y], Z);
+      m = w * 0.52,
+      end = w - 150 * u;
+    g.box(x - 92 * u, y - Z / 2, 80 * u, Z, 'ob', 45, 8).box(x - 62 * u, y + Z / 2, 20 * u, 7, 'ob');
+    g.band([x - 6 * u, y], [m - 14, y], Z);
     g.box(m - 10, y - Z / 2 - 6, 20, Z + 12, 'ob', 45, 5);
-    g.band([m + 14, y + (Z * (1 - e)) / 2], [w - 150, y + (Z * (1 - e)) / 2], Z * e, 'out');
-    g.band([m + 14, y - (Z * e) / 2], [m + 90, y - (Z * e) / 2 - h * 0.24], Z * (1 - e) * 0.8, 'gho');
+    g.band([m + 14, y + (Z * (1 - e)) / 2], [end, y + (Z * (1 - e)) / 2], Z * e, 'out');
+    g.band([m + 14, y - (Z * e) / 2], [m + 90 * u, y - (Z * e) / 2 - h * 0.24], Z * (1 - e) * 0.8 * u, 'gho');
     g.label(x + (m - x) / 2 - 8, h - y, say(C, i, v, p), 'out').note(x + (m - x) / 2 - 8, h - y + 28, 'for each kilo');
-    g.note(x - 52, h - y + Z / 2 + 24, 'battery').note(m, h - y - Z / 2 - 16, 'motors and rotors');
-    g.label(w - 86, h - y - (Z * (1 - e)) / 2, hv(C, 'ef', p), 'hot', 'ef').note(w - 86, h - y - (Z * (1 - e)) / 2 + 28, 'into the air');
-    g.note(m + 106, h - y + (Z * e) / 2 + h * 0.24, 'the rest is lost', 'start');
+    g.note(x - 52 * u, h - y + Z / 2 + 24, 'battery').note(m, h - y - Z / 2 - 16, 'motors and rotors');
+    const X = end + 64 * u + 8;
+    g.label(X, h - y - (Z * (1 - e)) / 2, hv(C, 'ef', p), 'hot', 'ef').note(X, h - y - (Z * (1 - e)) / 2 + 28, 'into the air');
+    g.note(m + 106 * u, h - y + (Z * e) / 2 + h * 0.24, 'the rest is lost', 'start');
     return g;
   },
   // how long it holds, against how long it should

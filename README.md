@@ -23,7 +23,7 @@
 
 ![Trees, running mammals and birds under one line. A cedar, a raccoon dog and a kestrel, each three times as big and changed as real ones are](.github/assets/bigger.webp)
 
-- **Two sheets, one system.** Both sheets speak of the same thing at the same height, and one step is chosen for both. On paper, what a naturalist would note: the thing as you would see it, how many times larger or smaller it is drawn, its parts on one line of sizes, where it lives and what it eats. On blueprint, what an engineer would draw: the same step as a working drawing, made from its numbers, with its sizes on it. Blue is a size you can pull. Yellow is what the law gives. Touch a law or its proof, and it opens: today’s sum, what is taken on trust, the papers, and what Lean read. Every life and every thing we build has these pages on a wide window. A phone still shows the earlier layout.
+- **Two sheets, one system.** Both sheets speak of the same thing at the same height, and one step is chosen for both. On paper, what a naturalist would note: the thing as you would see it, how many times larger or smaller it is drawn, its parts on one line of sizes, where it lives and what it eats. On blueprint, what an engineer would draw: the same step as a working drawing, made from its numbers, with its sizes on it. Blue is a size you can pull. Yellow is what the law gives. Touch a law or its proof, and it opens: today’s sum, what is taken on trust, the papers, and what Lean read. Every life, every join and every thing we build has these pages. On a phone, paper lies above and blueprint beneath, and the fold between them can be pulled: down for all paper, up for all blueprint.
 - **Two lives joined.** The one that gives is on paper, as you would see it. The one that takes is on blueprint, drawn with its new sizes, and beside every number is what it does alone. What passes between them lies across the fold: its number, the law, today’s sum, and the handles of the join. A size that comes from the other life is yellow, and cannot be pulled there. All 914 are calculated, none is built, and 135 of them stop at nature’s own numbers and say why.
 
 | The same row | On paper                                                                           | On blueprint                                 |
@@ -38,6 +38,8 @@
 ![A pine cone. On paper, its scales as you would see them. On blueprint, one scale bending by 54 degrees, with its sizes](.github/assets/cone.webp)
 
 ![A gecko, on the same two sheets. One tip of a hair, peeled like tape at 90 degrees, pulls 10.8 nN. Measured: 11.1 nN](.github/assets/gecko.webp)
+
+![The same pages on a phone: a pine cone, a gecko and a bone with 19.0 N on the fold, a footbridge with ribs, and a falcon with the fold pulled down](.github/assets/phone.webp)
 
 ![Two lives joined: a gecko’s pull of 19.0 N passes across the fold to a leg bone, which needs to be only 4.1 mm wide to bear it](.github/assets/joined.webp)
 

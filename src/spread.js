@@ -163,6 +163,17 @@ export function pulls(R, S, k, set) {
   };
 }
 export { planned, esc, cl, cap, alone };
+// on a phone: bring what was opened into view, and the chosen step to the middle of its row
+const small = () => document.body.classList.contains('ph');
+export const reveal = e => small() && e.closest('.layer').scrollTo({ top: e.offsetTop - 10, behavior: 'smooth' }),
+  center = row => {
+    const b = small() && row.querySelector('[aria-pressed="true"]');
+    if (!b) return;
+    const li = b.parentNode,
+      left = li.offsetLeft - row.firstChild.offsetLeft - (row.clientWidth - li.offsetWidth) / 2 + 16;
+    row.scrollTo({ left, behavior: row.dataset.in ? 'smooth' : 'auto' });
+    row.dataset.in = 1;
+  };
 // the page that is open now
 let open1 = null;
 export const now = () => open1,
@@ -215,8 +226,11 @@ export function spread(o) {
   const open = on => {
     S.open = on;
     paint();
+    if (on) reveal(R.querySelector('.opn'));
   };
   S.show = open;
+  S.shut = () => S.open && (open(false), true);
+  S.by = d => S.step + d in C.d && go(S.step + d);
   S.set = set;
   S.put = put;
   S.go = go;
@@ -260,6 +274,7 @@ export function spread(o) {
       b.firstChild.className = b.firstChild.textContent.length > 12 ? 'lg' : '';
       b.setAttribute('aria-pressed', j === i);
     });
+    if (!quick) center(R.querySelector('.st'));
     const zr = R.querySelector('.big');
     if (zr) {
       zr.value = Math.round((Math.log10(S.z) / 3) * 1000);
@@ -300,6 +315,7 @@ export function spread(o) {
       : e.target.dataset.k && set(e.target.dataset.k, e.target.value / 1000);
   R.onclick = e => {
     if (e.target.closest('.pf a')) return (e.preventDefault(), open(true));
+    if (e.target.closest('header .eq')) return open(true);
     if (e.target.id === 'cl') return open(false);
     const y = o.type && e.target.closest('.ty');
     if (y) {
@@ -310,8 +326,8 @@ export function spread(o) {
     }
     const f = e.target.closest('.eqn');
     if (f) {
-      S.open = true;
-      return go(+f.dataset.l);
+      go(+f.dataset.l);
+      return open(true);
     }
     const a = e.target.closest('.st [data-i]'),
       b = e.target.closest('.ma button');
