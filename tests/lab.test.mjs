@@ -43,6 +43,7 @@ const {
   CL,
   HOMES,
   KIN,
+  LEG,
 } = await load('tests/all.mjs');
 const chains = [...all()];
 const src = ['src', 'src/laws', 'src/chains', 'src/draw', 'src/plan'].flatMap(d =>
@@ -496,7 +497,7 @@ test('a copy z times bigger uses z times more of its limit, by the sums on its o
     }
 });
 test('how far each group takes back the climb, with relatives counted as relatives', () => {
-  const back = { tree: [0.64, 0.42, 0.86], animal: [0.82, 0.8, 0.83], bird: [0.14, 0.03, 0.24] };
+  const back = { tree: [0.64, 0.42, 0.86], animal: [0.82, 0.59, 0.99], bird: [0.14, 0.03, 0.24] };
   for (const g of GROUPS) {
     const P = g.points(),
       k = KIN[g.id],
@@ -509,6 +510,8 @@ test('how far each group takes back the climb, with relatives counted as relativ
     plain.forEach((b, i) => assert.ok(Math.abs(b - k.strangers[i]) < 1e-4, `${g.id}: run data/make/kin.py again`));
     [g.back.reduce((a, b) => a + b.v, 0), ...g.span].forEach((v, i) => assert.ok(Math.abs(v - back[g.id][i]) < 0.006, `${g.id}: ${v}`));
   }
+  // the rule on the page is the one its own 12 animals give, and the bar stands inside what they allow
+  assert.ok(Math.abs(KIN.legs.strangers[0] - LEG) < 0.005 && KIN.legs.sure[0] < LEG && LEG < KIN.legs.sure[1]);
   const run = n => GROUPS[1].U[[...GROUPS[1].U.keys()].find(i => GROUPS[1].s(i).c === n)];
   for (const [n, u] of [
     ['African elephant', 0.79],

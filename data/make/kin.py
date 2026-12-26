@@ -8,7 +8,8 @@ Run: python data/make/kin.py <folder with the four files below> <where to write 
 
 Two kinds are alike partly because they share a past. The family tree says how much of it; the data say how much that
 matters (Pagel's lambda, by maximum likelihood). The page averages two ways to fit a line, so both are done here.
-Trees: every single tree is kept, with its kind placed on the family tree, and what is odd about a kind set apart."""
+Trees: every single tree is kept, with its kind placed on the family tree, and what is odd about a kind set apart.
+Legs: the rule for how much a leg helps its muscles rests on 12 animals, so how sure it is comes from them too."""
 import sys, os, re, csv, json, subprocess, collections
 import numpy as np
 from scipy.linalg import cholesky, solve_triangular, cho_factor, cho_solve
@@ -139,4 +140,21 @@ for g, P in PTS.items():
     new = singles(plants(names), np.array([names.index(p[2]) for p in P]), x, y) if g == 'tree' else kinds({'bird': birds, 'animal': mammals}[g](names), x, y)
     res[g] = dict(n=len(P), kinds=len(names), strangers=[round(v, 4) for v in old], fit=[round(v, 4) for v in new])
     print(g, res[g])
+
+# weight in kg, and the pull of the ground / the pull of the muscles: read from the drawn dots of Hutchinson 2021, fig. 3A
+# (doi 10.1242/jeb.217463, CC BY 4.0; his own line: slope 0.26, 0.19 to 0.33). It names no animal: these are the likeliest, by weight
+LEGS = [(0.0231, 0.162), (0.0363, 0.153), (0.0598, 0.13), (0.0926, 0.0846), (0.128, 0.144), (1.17, 0.164), (2.93, 0.511), (27.1, 0.879), (33.4, 0.81), (39.8, 0.496), (64.6, 0.779), (273, 1.21)]
+WHO = ['Peromyscus maniculatus', 'Mus musculus', 'Elephantulus rufescens', 'Tamias striatus', 'Ictidomys tridecemlineatus', 'Cynomys ludovicianus', 'Dasyprocta punctata', 'Capra hircus', 'Canis lupus', 'Hydrochoerus hydrochaeris', 'Odocoileus virginianus', 'Equus caballus']
+def legs():
+    x, y = np.log10(np.array(LEGS)).T; n = len(x); C = mammals(WHO)
+    def go(l, last=False):
+        V = l * C; V[np.arange(n), np.arange(n)] = np.diag(C); L = cholesky(V, lower=True)
+        X, Y = [solve_triangular(L, a, lower=True) for a in (np.c_[np.ones(n), x], y)]; b = np.linalg.lstsq(X, Y, rcond=None)[0]; r = Y - X @ b
+        return (b, L * np.sqrt(r @ r / (n - 2))) if last else n * np.log(r @ r / n) + 2 * np.log(np.diag(L)).sum()
+    b, L = go(minimize_scalar(go, bounds=(0, 1), method='bounded', options=dict(xatol=1e-4)).x, True)
+    # 3,000 made-up sets of 12 animals, drawn from the fit: where 95 of 100 of them land
+    rnd = np.random.default_rng(3)
+    made = [np.mean(kinds(C, x, b[0] + b[1] * x + L @ rnd.standard_normal(n))) for _ in range(3000)]
+    return dict(n=n, strangers=[round(float(v), 4) for v in two(x, y, np.ones(n))[:2]], fit=[round(v, 4) for v in kinds(C, x, y)], sure=[round(float(v), 3) for v in np.percentile(made, [2.5, 97.5])])
+res['legs'] = legs(); print('legs', res['legs'])
 json.dump(res, open(OUT, 'w')); open(OUT, 'a').write('\n')

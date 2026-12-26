@@ -3,7 +3,7 @@ import { IDS, lone, open, begin, stopAt, BR } from '../src/chains/splice.js';
 import { SP, treeChain } from '../src/laws/trees.js';
 import { AN, boneChain } from '../src/laws/bones.js';
 import { BD, birdChain } from '../src/laws/birds.js';
-import { GROUPS, WALKERS, middle } from '../src/laws/bigger.js';
+import { GROUPS, LEG, WALKERS, middle } from '../src/laws/bigger.js';
 import { MADE, KINDS, STUFF, built, madeChain, codeOf, readCode, typed, fitting, waysOf, mustBe } from '../src/laws/made.js';
 import { REACH, reachChain } from '../src/laws/reach.js';
 import { birdField, treeField, animalField, ladder } from '../src/field.js';
@@ -53,6 +53,7 @@ export {
   waysOf,
   GROUPS,
   KIN,
+  LEG,
   WALKERS,
   middle,
   IDS,
