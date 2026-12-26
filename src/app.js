@@ -740,6 +740,12 @@ addEventListener('resize', () => {
   // the keyboard of a phone makes the window lower: somebody is typing, so nothing may move
   if (innerWidth === W && (innerHeight === H || document.activeElement?.matches('input:not([type="range"])'))) return;
   const a = view.v === 'spread' && spreadNow();
+  // its address may still be a moment behind
+  if (view.code) {
+    clearTimeout(owned.t);
+    save();
+    history.replaceState(null, '', at1(view.code));
+  }
   go();
   // turned on its side, the page keeps what was pulled
   const b = a && spreadNow();
