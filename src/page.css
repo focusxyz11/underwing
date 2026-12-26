@@ -1941,3 +1941,186 @@ body.ph[data-v='law'] .lw-l:has(+ .tug) {
 .ph .ways button b {
   font-size: 15px;
 }
+
+/* things people make, and anybody's own */
+.grow .sq {
+  fill: #2f6bff;
+  stroke: #efe6d3;
+  stroke-width: 1.5;
+}
+#blue .grow .sq {
+  fill: #ffd666;
+  stroke: #12305f;
+}
+.grow .sq.my {
+  fill: #c2410c;
+}
+#blue .grow .sq.my {
+  fill: #ff9d73;
+}
+#ink .lw-l p a {
+  white-space: nowrap;
+  color: inherit;
+}
+.ps .ty {
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+  cursor: text;
+}
+.ps .ty input {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  color: #12305f;
+  background: #e6efff;
+  border: 0;
+  text-align: center;
+  padding: 1px 4px;
+}
+#mn {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  background: none;
+  border: 0;
+  border-bottom: 1px dashed rgba(46, 31, 21, 0.5);
+  padding: 0;
+}
+.wl .how {
+  margin-top: 4px;
+}
+.outs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0 18px;
+  margin: 2px 0 4px;
+}
+.outs > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.outs canvas {
+  width: 104px;
+  height: 104px;
+  flex: none;
+}
+.outs .no canvas {
+  display: none;
+}
+.outs p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.25;
+}
+.outs b {
+  font-weight: 400;
+}
+.outs .it b {
+  color: #ffd666;
+}
+.outs .no {
+  color: #ffc09c;
+}
+.ph .outs {
+  grid-template-columns: 1fr;
+}
+#mf {
+  margin: 6px 0 14px;
+}
+#mf h3 {
+  font-size: 21px;
+}
+.wy.lo {
+  opacity: 0.85;
+}
+.bk-l.begin {
+  padding-top: 84px;
+}
+.mts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px 14px;
+  margin-top: 18px;
+}
+.mts a {
+  text-decoration: none;
+  color: inherit;
+  text-align: center;
+  line-height: 1.15;
+}
+.mts canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+}
+.mts b {
+  font-weight: 400;
+  font-size: 17px;
+}
+.mts .my b {
+  color: #a5380b;
+}
+.bk-r.begin {
+  padding-top: 84px;
+}
+.bk-r.begin li {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.bk-r.begin li p {
+  margin: 0;
+  font-size: 24px;
+}
+.bk-r.begin li .sm {
+  font-size: 18px;
+  margin-top: 6px;
+  line-height: 1.5;
+}
+.bk-r.begin li a {
+  display: inline;
+  padding: 0;
+  text-decoration: underline;
+}
+.bk-r.begin li .sm a {
+  margin-right: 14px;
+}
+.bk-r.begin li .my {
+  color: #ffb796;
+}
+.ph .bk-l.begin {
+  padding-top: 52px;
+}
+.ph .bk-r.begin {
+  padding-top: 14px;
+}
+.ph .bk-r.begin li p {
+  font-size: 20px;
+}
+.ph .bk-r.begin li .sm {
+  font-size: 16px;
+}
+.ph .mts {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px 10px;
+  margin-top: 8px;
+}
+.ph .mts b {
+  font-size: 15px;
+}
+.bk-r.begin li .sm a {
+  white-space: nowrap;
+}
+@media (min-width: 820px) and (max-width: 1280px) {
+  .outs canvas {
+    width: 72px;
+    height: 72px;
+  }
+  .outs p {
+    font-size: 16px;
+  }
+}

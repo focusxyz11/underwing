@@ -4,7 +4,7 @@ import { SP, treeChain } from '../src/laws/trees.js';
 import { AN, boneChain } from '../src/laws/bones.js';
 import { BD, birdChain } from '../src/laws/birds.js';
 import { GROUPS, WALKERS, middle } from '../src/laws/bigger.js';
-import { MADE, BUILT, madeChain } from '../src/laws/made.js';
+import { MADE, KINDS, STUFF, built, madeChain, codeOf, readCode, typed, fitting, waysOf, mustBe } from '../src/laws/made.js';
 import LEAN from '../src/data/proofs.json';
 import FIT from '../src/data/contracts.json';
 import EV from '../src/data/joins.json';
@@ -19,4 +19,29 @@ export function* all() {
 }
 export const LAWS = D.laws,
   ORDER = LAWS.flatMap(q => q.L.map(a => a.i));
-export { MADE, BUILT, madeChain, GROUPS, WALKERS, middle, IDS, SP, AN, BD, BR, LEAN, FIT, EV, begin, stopAt };
+export {
+  mustBe,
+  MADE,
+  KINDS,
+  STUFF,
+  built,
+  madeChain,
+  codeOf,
+  readCode,
+  typed,
+  fitting,
+  waysOf,
+  GROUPS,
+  WALKERS,
+  middle,
+  IDS,
+  SP,
+  AN,
+  BD,
+  BR,
+  LEAN,
+  FIT,
+  EV,
+  begin,
+  stopAt,
+};

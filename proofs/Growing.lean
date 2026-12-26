@@ -161,6 +161,25 @@ theorem hovers_until (T t m z : Rat) (hz : 0 < z) (hm : 0 < m) (law : t*t = T*T/
   have e : m*m*z = z*(m*m) := by grind
   rw [e]
 
+/-! ## A shelf, a lamp arm, a bridge: things that reach across -/
+
+/-- twice as thick is 8 times as stiff, hole and all. w is how wide it is, t how thick, h the hole's share of the width -/
+theorem slab_stiffer (E w t h : Rat) : E*w*((2*t)*(2*t)*(2*t))*(1 - h*h*h*h)/12 = 8*(E*w*(t*t*t)*(1 - h*h*h*h)/12) := by grind
+
+/-- the same stuff turned on its edge, k times as deep and k times as narrow, is k² times as stiff -/
+theorem on_edge (E w t k : Rat) (hk : k ≠ 0) : E*(w/k)*((k*t)*(k*t)*(k*t))/12 = k*k*(E*w*(t*t*t)/12) := by grind
+
+/-- a shelf z times bigger, with all that stands on it, sags z times more for its length -/
+theorem sag_grows (c W L B z : Rat) (hz : z ≠ 0) (hB : B ≠ 0) (hL : L ≠ 0) :
+    (c*(z*z*z*W)*((z*L)*(z*L)*(z*L))/(z*z*z*z*B))/(z*L) = z*((c*W*(L*L*L)/B)/L) := by grind
+
+/-- the same weight on a shelf twice as long sags 8 times as far -/
+theorem sag_longer (c W L B : Rat) (hB : B ≠ 0) : c*W*((2*L)*(2*L)*(2*L))/B = 8*(c*W*(L*L*L)/B) := by grind
+
+/-- cut into n equal spans by posts, it sags n³ times less for the length of a span -/
+theorem posts_pay (c W L B n : Rat) (hn : n ≠ 0) (hB : B ≠ 0) (hL : L ≠ 0) :
+    (c*(W/n)*((L/n)*(L/n)*(L/n))/B)/(L/n) = ((c*W*(L*L*L)/B)/L)/(n*n*n) := by grind
+
 /-! ## A drop on a jumping bug -/
 
 /-- in a jump of k times gravity the drop is pulled exactly k times harder than its own weight, whatever its size -/

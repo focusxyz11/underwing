@@ -29,7 +29,7 @@ import {
   VFLY,
 } from './laws/birds.js';
 import { GROUPS, WALKERS, middle } from './laws/bigger.js';
-import { MADE, BUILT, byMade, madeChain } from './laws/made.js';
+import { MADE, KINDS, built as builtOf, madeChain, codeOf, readCode, typed, fitting, mustBe, HALF } from './laws/made.js';
 /* global REPO: the address of the project, from package.json */
 const $ = s => document.querySelector(s),
   cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)),
@@ -509,7 +509,7 @@ function workPage(o) {
   pumps = new Set(C.d.keys());
   ink.innerHTML =
     crumbs(...o.crumb) + `<section class="wl${C.j ? ' two' : ''}">${o.left}</section><div class="sc"><i></i><span></span></div>`;
-  blue.innerHTML = `<nav class="crumb r"><a href="${o.next[1]}">${esc(o.next[0])}</a></nav><section class="ws${C.j ? ' two' : ''}"><div id="chain">${chainHtml()}</div><div id="low"></div><div id="tools">${C.j ? '' : Object.keys(GROW[C.kd]).length ? range('zr', Math.log10(z) / 3, 'Make it bigger', '') + '<p class="sm" id="zt" aria-live="polite"></p>' : `<p class="sm">${esc(NOTE[C.kd] || '')}</p>`}<button id="rs" hidden>Put it back as it was</button></div>${o.foot || ''}<p class="rv"><a class="ln" href="${REPO}/issues/new?template=wrong.yml&title=${encodeURIComponent(document.title + ': ')}&where=${encodeURIComponent(location.hash)}" target="_blank" rel="noopener">Something wrong on this page?</a></p></section>`;
+  blue.innerHTML = `<nav class="crumb r"><a href="${o.next[1]}">${esc(o.next[0])}</a></nav><section class="ws${C.j ? ' two' : ''}"><div id="chain">${chainHtml()}</div>${C.made ? o.foot : ''}<div id="low"></div><div id="tools">${C.j ? '' : Object.keys(GROW[C.kd]).length ? range('zr', Math.log10(z) / 3, 'Make it bigger', '') + '<p class="sm" id="zt" aria-live="polite"></p>' : `<p class="sm">${esc(NOTE[C.kd] || '')}</p>`}<button id="rs" hidden>Put it back as it was</button></div>${C.made ? '' : o.foot || ''}<p class="rv"><a class="ln" href="${REPO}/issues/new?template=wrong.yml&title=${encodeURIComponent(document.title + ': ')}&where=${encodeURIComponent(location.hash)}" target="_blank" rel="noopener">Something wrong on this page?</a></p></section>`;
   lowHtml();
   rows();
 }
@@ -625,7 +625,8 @@ function rows() {
     if (!/[a-zµ°]/i.test(t)) t = cap(k.n) + ' ' + t;
     e.setAttribute('aria-valuetext', t);
     const s = e.parentNode.classList.contains('ps') && e.parentNode.firstChild;
-    if (s) s.textContent = t;
+    if (s && !s.firstElementChild) s.textContent = t;
+    if (s && C.made && k.u) s.className = 'ty';
     e.parentNode.classList.toggle('sel', k.id === sel && e.parentNode.classList.contains('ps'));
   });
   $('#rs').hidden = !moved();
@@ -660,6 +661,7 @@ function rows() {
     scale(C.d[step][3] && C.d[step][3](v, q));
   }
   for (let i = 0; i <= n; i++) pumps.add(i);
+  if (C.made) madeLive();
 }
 // how the last number follows the handle you touched, and which handle matters most
 function plot() {
@@ -738,7 +740,8 @@ function plot() {
         return { q, n, d: !me[2] && !a[2] && Math.abs(me[0]) > 1e-15 ? 100 * (a[0] / me[0] - 1) : null };
       })
       .sort((a, b) => Math.abs(b.d || 0) - Math.abs(a.d || 0)),
-    mx = Math.max(12, ...w.map(a => Math.abs(a.d || 0)));
+    // one more leg, or steel for pine, can be a leap: its bar goes to the edge, and does not flatten the others
+    mx = Math.max(12, ...w.filter(a => !a.q.try).map(a => Math.abs(a.d || 0)));
   $('#wh').innerHTML = me[2]
     ? `<b>It has stopped: ${esc(me[1] ? me[1][1] : 'no number comes out')}.</b> Move a handle to free it`
     : '<b>Which one matters most?</b> 10% more of each moves it by';
@@ -746,7 +749,7 @@ function plot() {
     .filter((a, i) => i < 7 || a.q.id === sel)
     .map(
       ({ q, n, d }) =>
-        `<button data-s="${esc(q.id)}" class="${q.id === sel ? 'on' : ''}"><span>${esc(cap(n))}</span><i><u style="${d < 0 ? 'right' : 'left'}:50%;width:${((Math.abs(d || 0) / mx) * 50).toFixed(1)}%"></u></i><em>${d == null ? '–' : (d > 0.05 ? '+' : d < -0.05 ? '−' : '') + (Math.abs(d) < 9.95 ? Math.abs(d).toFixed(1).replace('.0', '') : Math.round(Math.abs(d))) + '%'}</em></button>`,
+        `<button data-s="${esc(q.id)}" class="${q.id === sel ? 'on' : ''}"><span>${esc(cap(n))}</span><i><u style="${d < 0 ? 'right' : 'left'}:50%;width:${(Math.min(1, Math.abs(d || 0) / mx) * 50).toFixed(1)}%"></u></i><em>${d == null ? '–' : d > 200 ? '× ' + +(1 + d / 100).toPrecision(2) : (d > 0.05 ? '+' : d < -0.05 ? '−' : '') + (Math.abs(d) < 9.95 ? Math.abs(d).toFixed(1).replace('.0', '') : Math.round(Math.abs(d))) + '%'}</em></button>`,
     )
     .join('');
 }
@@ -840,7 +843,10 @@ blue.addEventListener('focusin', e => {
 blue.addEventListener('click', e => {
   const t = s => e.target.closest(s);
   let b;
-  if ((b = t('.pic'))) toStep(+b.dataset.i);
+  if (C && C.made && (b = t('.ty'))) {
+    e.preventDefault();
+    if (!b.firstElementChild) typeIn(b);
+  } else if ((b = t('.pic'))) toStep(+b.dataset.i);
   else if ((b = t('.bx'))) {
     lawOn = lawOn === +b.dataset.l ? null : +b.dataset.l;
     lowHtml();
@@ -856,6 +862,7 @@ blue.addEventListener('click', e => {
   } else if (t('#rs')) {
     p = begin(C);
     z = 1;
+    if (C.made) forget();
     rows();
     again();
   } else if ((b = t('.pv'))) b.parentNode.classList.toggle('open');
@@ -899,7 +906,9 @@ const provedList = () => {
     };
   ORDER.forEach(i => lone(i).l.forEach(l => add(l, i)));
   BR.forEach(l => add(l, l.id));
-  [treeChain(SP[0]), boneChain(AN[0]), birdChain(BD[0]), ...MADE.map(m => madeChain(m))].forEach(c => c.l.forEach(l => add(l, c.kd)));
+  [treeChain(SP[0]), boneChain(AN[0]), birdChain(BD[0]), ...Object.values(KINDS).map(k => madeChain(MADE.find(m => m.k === k)))].forEach(
+    c => c.l.forEach(l => add(l, c.kd)),
+  );
   return (PV = [...m.values()].sort((a, b) => /^units_/.test(a.n) - /^units_/.test(b.n)));
 };
 function proofsPage() {
@@ -1013,15 +1022,17 @@ function go() {
     [v, ...r] = h.split('/'),
     id = r.join('/'),
     was = view.v;
+  let own;
   z = 1;
   fade = null;
   hov = null;
   if (v === 'tree' && byTree[id]) view = { v: 'life', id: 'tree/' + id, tree: byTree[id] };
   else if (v === 'animal' && byAn[id]) view = { v: 'life', id: 'animal/' + id, one: byAn[id] };
   else if (v === 'bird' && byBird[id]) view = { v: 'life', id: 'bird/' + id, bird: byBird[id] };
-  else if (v === 'made' && byMade[id]) view = { v: 'life', id: h, made: byMade[id] };
+  else if (v === 'made' && (own = readCode(id))) view = { v: 'life', id: h, made: own.m, own };
+  else if (v === 'made') view = { v: 'book', start: 1 };
   else if (v === 'proofs') view = { v: 'proofs' };
-  else if (v === 'bigger') view = { v: 'law', id: v, big: 1, built: id === 'made', q: { cloud: 1 } };
+  else if (v === 'bigger') view = { v: 'law', id: v, big: 1, built: /^made/.test(id), pick: id.slice(5), q: { cloud: 1 } };
   else if (v === 'law' && LAWS.some(q => q.id === id)) view = { v, q: LAWS.find(q => q.id === id) };
   else if (v === 'life' && lawOf[id]) view = { v, id };
   else if (v === 'join' && EV.some(e => e[0] === id)) view = { v, id };
@@ -1037,7 +1048,8 @@ function go() {
   }
   seamT = home;
   go.n = 1;
-  if (view.v === 'book') book();
+  if (view.start) startPage();
+  else if (view.v === 'book') book();
   else if (view.v === 'proofs') proofsPage();
   else if (view.big) {
     biggerPage();
@@ -1049,7 +1061,8 @@ function go() {
     if (still) seam = seamT;
   } else if (view.made) {
     C = madeChain(view.made);
-    p = begin(C);
+    for (const k of C.k) widen(k, view.own.p[k.id]);
+    p = { ...view.own.p };
     step = 3;
     madePage(view.made);
   } else if (view.bird) {
@@ -1182,7 +1195,7 @@ addEventListener('pointermove', e => {
 addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('.ways button');
   if (!b) return;
-  trio.way[+b.dataset.j] = +b.dataset.w;
+  trio.way[+b.dataset.j] = b.dataset.w;
   trio.t = 1;
   grow(trio.z < 1.05 ? 3 : trio.z);
 });
@@ -1671,12 +1684,14 @@ const free = e =>
   !(e.target.closest && e.target.closest('a,input,label,#seam'));
 addEventListener('pointermove', e => {
   if (!free(e) || near(e) || (e.pointerType !== 'mouse' && !e.buttons)) return;
+  if (square(e)) return;
   const i = nearDot(e);
   document.body.style.cursor = i >= 0 ? 'pointer' : '';
   if (i >= 0 && (!hov || hov.i !== i)) onDot(i);
 });
 addEventListener('click', e => {
-  if (!free(e) || near(e)) return;
+  if (!free(e) || near(e) || e.target.closest('.ways')) return;
+  if (square(e, 1)) return;
   const i = nearDot(e);
   if (i < 0) return;
   if (cloud.pick) return cloud.pick(i);
@@ -1737,7 +1752,7 @@ const zText = z => (z < 1.05 ? 'as they are' : (z < 9.95 ? +z.toFixed(1) : Math.
 function biggerPage() {
   C = null;
   const built = view.built,
-    list = built ? BUILT : GROUPS,
+    list = built ? builtOf(mine()) : GROUPS,
     h = built ? 'Can we build it bigger?' : 'What happens when it gets bigger?';
   document.title = h;
   const pad = ph
@@ -1793,7 +1808,7 @@ function biggerPage() {
       )
       .join(
         '',
-      )}<path class="cv" d="M${f1(left[0])} ${f1(sy(1))}H${f1(end)}"/>${text(left[0], sy(1) - 9, ph ? 'At this line it breaks' : built ? 'At this line a mast falls, a table folds, a drone cannot hover for 20 min' : 'At this line a tree falls, a running leg breaks, a bird drops')}${GROUPS.map(
+      )}<path class="cv" d="M${f1(left[0])} ${f1(sy(1))}H${f1(end)}"/>${text(left[0], sy(1) - 9, ph ? 'At this line it breaks' : built ? 'At this line a mast falls, a table folds, a shelf sags, a drone lands too soon' : 'At this line a tree falls, a running leg breaks, a bird drops')}${GROUPS.map(
       (g, j) =>
         g.ticks
           .filter((_, q) => !ph || (j ? q === 1 : q % 2 === 0))
@@ -1819,14 +1834,14 @@ function biggerPage() {
     svg +
     `<nav class="sw"><a href="#bigger"${built ? '' : ' aria-current="page"'}>${ph ? 'Lives' : 'Things that live'}</a><a href="#bigger/made"${built ? ' aria-current="page"' : ''}>Things we build</a></nav>` +
     card(1) +
-    `<div class="hv" aria-live="polite"></div><div class="lw-l"><h1>${h}</h1><p>${built ? 'A mast, a table and a drone obey the laws of the lives around them. Pull a dot right to grow it, down to change its shape.' : W < 1280 ? 'Twice as big is 8 times the weight on 4 times the strength. Pull a dot right to grow it, down to change its shape.' : 'Twice as big is 8 times the weight on 4 times the trunk, bone or wing: a copy climbs to the line. Pull a dot right to grow it. Pull it down to change its shape.'}</p></div>` +
+    `<div class="hv" aria-live="polite"></div><div class="lw-l"><h1>${h}</h1><p>${built ? 'Each square is a thing people make. Touch one, pull it right to grow it, down to change its shape. <a href="#made">Make your own</a>.' : W < 1280 ? 'Twice as big is 8 times the weight on 4 times the strength. Pull a dot right to grow it, down to change its shape.' : 'Twice as big is 8 times the weight on 4 times the trunk, bone or wing: a copy climbs to the line. Pull a dot right to grow it. Pull it down to change its shape.'}</p></div>` +
     `<div class="tug">${range('zb', 0, 'Make them bigger', '')}${range('zc', 0, 'Change their shape', '')}</div>`;
   blue.innerHTML =
     `<nav class="crumb r"><a href="#law/stand">Stand tall</a><i>/</i><a href="#law/carry">Carry weight</a><i>/</i><a href="#law/fly">Stay up</a></nav><canvas class="dots"></canvas>` +
     svg +
     card(2) +
     (built
-      ? `<div class="lw-r ways"><h3></h3>${BUILT.map((b, j) => `<div><h4><a href="#made/${b.m.id}">${b.m.c}</a></h4>${b.ways.map((w, i) => `<button data-j="${j}" data-w="${i}"><b>${w[0]}</b>${ph ? '' : `<em>${w[1]}</em><span></span>`}</button>`).join('')}</div>`).join('')}</div>`
+      ? '<div class="lw-r ways"><h3></h3><div></div><div></div><div></div></div>'
       : `<div class="lw-r ten"><h3>How much of the climb do real ones take back?</h3><div>${[1, 0, 2]
           .map(j => {
             const g = GROUPS[j];
@@ -1836,8 +1851,14 @@ function biggerPage() {
             '',
           )}</div><p class="sm">${ph ? '' : `${W < 1280 ? '' : 'At 100% it is as safe as before; the white bit is thicker bones. '}Past about 300 kg legs are straight, so ${ref('giants slow down', '10.1371/journal.pbio.2000473')}. Cats stay crouched at any size. <a class="ln" href="#proofs">✓ Proved</a>${W < 1280 ? '' : ': ten times bigger, it must be ten times stronger than a copy'}.`}</p></div>`);
   document.documentElement.style.setProperty('--lx', at * 100 + '%');
-  trio = { list, built, way: [0, 0, 0], on: built ? [0, 0, 0] : GROUPS.map(middle), z: 1, c: [1, 1, 1], t: 0, key: [], sx, sy, one };
-  trio.top = () => Math.max(...trio.on.map((i, j) => 1 / list[j].U[i])) * 1.25;
+  // the thing that was asked for, or the first in each column
+  const first = g =>
+    Math.max(
+      0,
+      g.T.findIndex(t => t.id === view.pick),
+    );
+  trio = { list, built, way: [], on: built ? list.map(first) : GROUPS.map(middle), z: 1, c: [1, 1, 1], t: 0, key: [], sx, sy, one };
+  trio.top = () => cl(Math.max(...trio.on.map((i, j) => 1 / list[j].U[i])) * 1.25, 1.6, built ? 40 : 1e9);
   // how far down one step of ten is
   trio.ten = (floor - pad.t) / Math.log10(6 / 8e-6);
   cloud = {
@@ -1847,6 +1868,7 @@ function biggerPage() {
     kind: () => -1,
     ring: i => i >= n,
     z: 2,
+    things: built ? list.flatMap((g, j) => g.T.map((t, i) => ({ j, i, t, x: sx(j, g.X[i]), y: cl(sy(g.U[i]), pad.t, floor) }))) : null,
     on(i) {
       const w = i >= n && WALKERS[i - n].s,
         g = GROUPS[which(i)],
@@ -1879,10 +1901,45 @@ function biggerPage() {
   grow(1);
 }
 // Pull one right and all three grow. t: how far they change as real ones do, from 0, a plain copy, to 1. Pulled by hand, each has its own c.
+// the squares: touch one and it takes its column's place
+function square(e, tap) {
+  if (!cloud || !cloud.things) return false;
+  let b = null,
+    m = (e.pointerType === 'mouse' ? 15 : 24) ** 2;
+  for (const q of cloud.things) {
+    const a = (q.x - e.clientX) ** 2 + (q.y - e.clientY) ** 2;
+    if (a < m) [m, b] = [a, q];
+  }
+  if (!b) return false;
+  const h = $('#ink .hv');
+  document.body.style.cursor = 'pointer';
+  hov = { i: -2, f: [], at: [] };
+  if (tap) {
+    trio.on[b.j] = b.i;
+    trio.way[b.j] = null;
+    trio.c[b.j] = 1;
+    h.innerHTML = '';
+    grow(trio.z);
+  } else {
+    h.innerHTML = `<a>${esc(b.t.c)}</a><span>${esc(trio.list[b.j].is(b.i, 1))}</span>`;
+    h.style.left = cl(b.x + 14, 18, W - 220) + 'px';
+    h.style.top = b.y - 26 + 'px';
+  }
+  return true;
+}
 function grow(z, quick) {
   const B = trio;
   B.z = z = cl(z, 1, B.top());
-  if (B.t != null) B.c = B.list.map((q, j) => cl((q.U[B.on[j]] * z) / q.real(q.X[B.on[j]] * z), 1, q.most(B.on[j], B.way[j])) ** B.t);
+  // the way out that fits is found by a rule, until a hand chooses another
+  const want = z < 1.05 ? 10 : z,
+    word = (a, i) => (typeof a === 'function' ? a(i) : a);
+  if (B.built) B.fit = B.list.map((q, j) => q.fit(B.on[j], mustBe(q.U[B.on[j]], want)));
+  B.use = B.list.map((q, j) => B.built && (B.fit[j].find(a => a.w.n === B.way[j]) || B.fit[j][0]).w);
+  if (B.t != null)
+    B.c = B.list.map((q, j) => {
+      const i = B.on[j];
+      return cl((q.U[i] * z) / q.real(q.X[i] * z, i), 1, q.most(i, B.use[j])) ** B.t;
+    });
   let g = '';
   B.now = [];
   B.at = B.list.map((q, j) => {
@@ -1892,25 +1949,35 @@ function grow(z, quick) {
       s = q.s(i),
       c = B.c[j],
       over = z >= c / u,
-      m = Math.min(z, c / u),
-      P2 = (x, u) => B.sx(j, x).toFixed(1) + ' ' + B.sy(u).toFixed(1);
-    g += `<path class="hf" d="M${P2(x, u)}L${P2(x / u, 1)}"/>${c > 1.03 ? `<path class="dn" d="M${P2(x * m, Math.min(1, u * m))}L${P2(x * m, (u * m) / c)}"/>` : ''}<path class="mv" d="M${P2(x, u)}L${P2(x * m, (u * m) / c)}"/><circle class="st" cx="${B.sx(j, x).toFixed(1)}" cy="${B.sy(u).toFixed(1)}" r="4"/><circle class="hd${over ? ' ov' : ''}" cx="${B.sx(j, x * m).toFixed(1)}" cy="${B.sy((u * m) / c).toFixed(1)}" r="${ph ? 7 : 9}"/>`;
+      // one that is too weak already stays where it is, above the line
+      m = Math.max(1, Math.min(z, c / u)),
+      sx = x => Math.min(W - 14, B.sx(j, x)),
+      P2 = (x, u) => sx(x).toFixed(1) + ' ' + B.sy(u).toFixed(1);
+    g += `<path class="hf" d="M${P2(x, u)}L${P2(x / u, 1)}"/>${c > 1.03 ? `<path class="dn" d="M${P2(x * m, Math.min(1, u * m))}L${P2(x * m, (u * m) / c)}"/>` : ''}<path class="mv" d="M${P2(x, u)}L${P2(x * m, (u * m) / c)}"/><circle class="st" cx="${B.sx(j, x).toFixed(1)}" cy="${B.sy(u).toFixed(1)}" r="4"/><circle class="hd${over ? ' ov' : ''}" cx="${sx(x * m).toFixed(1)}" cy="${B.sy((u * m) / c).toFixed(1)}" r="${ph ? 7 : 9}"/>`;
     const none = x * m > 1.05 * q.max;
     document.querySelectorAll(`.life3[data-j="${j}"]`).forEach(e => {
-      e.href = `#${q.id}/${s.id}`;
+      e.href = B.built ? at1(s.id) : `#${q.id}/${s.id}`;
       e.classList.toggle('ov', over);
       e.querySelector('b').textContent = s.c;
       e.querySelector('span').textContent = q.is(i, m);
       e.querySelector('i').textContent =
         (over
-          ? q.over
+          ? word(q.over, i)
           : c > 1.04
-            ? q.pay(c, i, B.way[j]).split(ph && B.built ? ',' : '\n')[0]
-            : `${q.ends} at ${zText(c / u).replace(' bigger', '')} ≈`) + (none && !ph ? '\nbigger than any measured here' : '');
+            ? q.pay(c, i, B.use[j]).split(ph && B.built ? /,(?! \d)/ : '\n')[0]
+            : `${word(q.ends, i)} at ${zText(c / u).replace(' bigger', '')} ≈`) + (none && !ph ? '\nbigger than any measured here' : '');
     });
-    B.now[j] = q.draw(i, (u * m) / c, over, c, B.way[j]);
-    return [B.sx(j, x * m), B.sy((u * m) / c)];
+    B.now[j] = q.draw(i, (u * m) / c, over, c, B.use[j]);
+    return [sx(x * m), B.sy((u * m) / c)];
   });
+  if (B.built)
+    g =
+      cloud.things
+        .filter(q => B.on[q.j] !== q.i)
+        .map(
+          q => `<rect class="sq${q.t.mine ? ' my' : ''}" x="${(q.x - 5).toFixed(1)}" y="${(q.y - 5).toFixed(1)}" width="10" height="10"/>`,
+        )
+        .join('') + g;
   document.querySelectorAll('.grow .go').forEach(e => (e.innerHTML = g));
   const say = (id, t, w) => {
     const r = $(id);
@@ -1935,18 +2002,11 @@ function grow(z, quick) {
           : 'part of the way',
   );
   if (B.built) {
-    const y = z < 1.05 ? 10 : z;
     $('#blue .ways h3').textContent =
-      `${z < 1.05 ? 'Ten times bigger' : cap(zText(z))}, as safe as before${ph ? '' : ': against a plain copy, it must be'}`;
-    document.querySelectorAll('.ways button').forEach(b => {
-      const j = +b.dataset.j,
-        w = +b.dataset.w,
-        W2 = B.list[j].ways[w],
-        can = y <= W2[4]();
-      b.setAttribute('aria-pressed', w === B.way[j]);
-      b.classList.toggle('no', !can);
-      const e = b.querySelector('span');
-      if (e) e.textContent = can ? W2[3](y) : W2[5];
+      `${cap(zText(want))}${ph ? ', as safe as before' : ' and as safe, against a plain copy' + (W < 1280 ? ' ≈' : '. Least new stuff first ≈')}`;
+    document.querySelectorAll('.ways > div').forEach((e, j) => {
+      const t = B.list[j].T[B.on[j]];
+      e.innerHTML = `<h4><a href="${at1(t.id)}">${esc(t.c)}</a>${!ph && B.list[j].U[B.on[j]] > 1 ? ' too weak: to half its limit ≈' : ''}</h4>${waysHtml(B.fit[j], t.p, mustBe(B.list[j].U[B.on[j]], want), B.use[j], j)}`;
     });
   }
   cancelAnimationFrame(B.raf);
@@ -1961,7 +2021,7 @@ function pull(j, x, dy, c0 = 1) {
     i = B.on[j],
     z = cl(10 ** ((x - B.sx(j, q.X[i])) / B.one), 1, B.top());
   B.t = null;
-  B.c[j] = cl(c0 * 10 ** (dy / B.ten), 1, q.most(i, B.way[j]));
+  B.c[j] = cl(c0 * 10 ** (dy / B.ten), 1, q.most(i, B.use[j]));
   if (B.c[j] < 1.06) B.c[j] = 1;
   grow(z, 1);
 }
@@ -1976,14 +2036,138 @@ function pens(fast) {
     mini2(L[1], null, 2, fast);
   });
 }
-function madePage(m) {
-  document.title = m.c;
-  const nx = MADE[(MADE.indexOf(m) + 1) % MADE.length],
-    b = BUILT[MADE.indexOf(m)],
-    v = C.f(p),
-    by = (L, f) => [...L].sort((a, c) => f(a) - f(c)).slice(0, 4),
+// each way out, for things people make. The first is the one that fits
+const waysHtml = (F, q, c, use, j) =>
+  F.map(
+    ({ w, can }) =>
+      `<button data-j="${j}" data-w="${esc(w.n)}" aria-pressed="${w === use}" class="${can ? '' : 'no'}"><b>${esc(w.n)}</b>${ph ? '' : `<em>${esc(w.as)}</em><span>${esc(can ? w.say(c, q) : w.no)}</span>`}</button>`,
+  ).join('');
+const lowly = t => t.replace(/^[A-Z](?=[a-z])/, a => (/^(DJI|Parrot|Skydio)/.test(t) ? a : a.toLowerCase()));
+/* anybody's own things. They are kept in this browser only; an address holds all of one */
+const KEEP = 'underwing.mine';
+let kept = [];
+try {
+  kept = JSON.parse(localStorage.getItem(KEEP) || '[]')
+    .filter(t => typeof t === 'string' && (readCode(t) || {}).n)
+    .slice(0, 60);
+} catch (x) {
+  kept = [];
+}
+const save = () => {
+    try {
+      localStorage.setItem(KEEP, JSON.stringify(kept));
+    } catch (x) {}
+  },
+  mine = () => {
+    const t = view.pick,
+      L = [...kept];
+    // one that came with the address, from somebody else
+    if (t && t.includes('~') && !L.includes(t) && readCode(t)) L.push(t);
+    return L.map(t => {
+      const o = readCode(t);
+      return { m: o.m, p: o.p, c: o.n, id: t, mine: 1 };
+    });
+  },
+  at1 = t => '#made/' + encodeURIComponent(t),
+  widen = (k, x) => {
+    if (!k.log) return;
+    k.a = Math.min(k.a, x / 4);
+    k.b = Math.max(k.b, x * 4);
+  };
+function forget() {
+  kept = kept.filter(t => t !== view.code);
+  save();
+  view.code = null;
+  view.own = { m: view.made, p: { ...view.made.from } };
+  try {
+    history.replaceState(null, '', '#made/' + view.made.id);
+  } catch (x) {}
+}
+// every change goes into the address, and is kept
+function madeLive() {
+  const m = view.made,
+    h1 = $('#mh'),
+    my = Object.keys(m.from).some(k => Math.abs(p[k] - m.from[k]) > 1e-9 * Math.abs(m.from[k] || 1));
+  if (!h1) return;
+  if (my) {
+    if (!view.own.n) {
+      const base = 'My ' + lowly(m.c);
+      let n = base;
+      for (let i = 2; kept.some(t => t.split('~')[1] === n); i++) n = base + ' ' + i;
+      view.own.n = n;
+    }
+    const t = codeOf(m, view.own.n, p),
+      i = kept.indexOf(view.code);
+    if (t !== view.code) {
+      if (i >= 0) kept[i] = t;
+      else if (!kept.includes(t)) kept.push(t);
+      view.code = t;
+      clearTimeout(madeLive.t);
+      madeLive.t = setTimeout(() => {
+        save();
+        try {
+          if (view.code === t) history.replaceState(null, '', at1(t));
+        } catch (x) {}
+      }, 250);
+    }
+  }
+  if (h1.dataset.my !== String(my)) {
+    h1.dataset.my = my;
+    h1.innerHTML = my ? `<input id="mn" maxlength="40" spellcheck="false" aria-label="Its name" value="${esc(view.own.n)}">` : esc(m.c);
+    $('#ms').textContent = my
+      ? `Yours, from the ${lowly(m.c)}. An idea, not a test ≈. It is kept in this browser, and its address holds all of it.`
+      : m.sure;
+    nameUp();
+  }
+  $('#ma').href = '#bigger/made/' + (my ? encodeURIComponent(view.code) : m.id);
+  const say = w =>
+    w.src
+      ? `<a class="ln" href="${w.src[1]}" target="_blank" rel="noopener">${esc(w.as)}</a>`
+      : w.to
+        ? `<a class="ln" href="#${w.to}">${esc(w.as)}</a>`
+        : esc(w.as);
+  // what it needs: to stay as safe when it grows, or, if it is too weak already, to come down to half of its limit
+  const u = m.k.u(C.f(p)),
+    weak = u > 1,
+    zz = z > 1.02 ? z : weak ? 1 : 10,
+    c = mustBe(u, zz),
+    F = fitting(m.k, p, c);
+  $('#mf').innerHTML =
+    `<h3>${weak ? `Too weak ${zz > 1 ? 'at that size' : 'as it is'}. What brings it down to half of its limit ≈?` : `What fits it? ${cap(zText(zz))} and as safe, against a plain copy`}</h3><div class="outs">` +
+    F.map(
+      ({ w, can }, i) =>
+        `<div class="${can ? (i ? '' : 'it') : 'no'}"><canvas></canvas><p><b>${cap(w.n)}</b>, ${say(w)}<br>${esc(can ? w.say(c, p) : w.no)}</p></div>`,
+    ).join('') +
+    `</div><p class="wy lo">The one that needs least new stuff comes first ≈. ${esc(m.k.miss)}</p>`;
+  // each way out, drawn from its own numbers
+  clearTimeout(madeLive.d);
+  madeLive.d = setTimeout(() => {
+    if (!P || !C || !C.made) return;
+    document.querySelectorAll('.outs canvas').forEach((e, i) => {
+      const { w, can } = F[i];
+      if (can) mini2(e, m.k.pic({ ...p, ...(w.show || w.set)(p, c) }, weak ? HALF : u, false, p), 2, 0);
+    });
+  }, 260);
+  clearTimeout(madeLive.k);
+  madeLive.k = setTimeout(kinOf, $('#mk').innerHTML ? 350 : 0);
+}
+function nameUp() {
+  const n = view.own.n || view.made.c,
+    c = document.querySelector('#ink .crumb > span:last-child');
+  document.title = n;
+  if (c) c.textContent = n;
+}
+function kinOf() {
+  const e = $('#mk');
+  if (!e || !C || !C.made) return;
+  const v = C.f(p),
     far = (x, y) => Math.abs(Math.log(x / y)),
-    kin = {
+    by = (L, f) =>
+      L.map(s => [f(s), s])
+        .sort((a, c) => a[0] - c[0])
+        .slice(0, 4)
+        .map(a => a[1]),
+    [t, L] = {
       tree: () => [
         'Trees that use as much of their limit',
         by(
@@ -1992,27 +2176,119 @@ function madePage(m) {
         ).map(s => [`tree/${s.id}`, ti(s), s.c]),
       ],
       animal: () => [
-        'Animals as heavy as all of it',
+        'Animals that carry as much',
         by(
-          AN.filter(s => !s.dn),
+          AN.filter(s => !s.dn && s.c !== s.n),
           s => far(s.M, p.Ms),
         ).map(s => [`animal/${s.id}`, bi(s), s.c]),
       ],
       bird: () => [
-        'Birds as heavy',
+        'Birds nearest in weight',
         by(
           BD.filter(s => !s.no && s.src === 0 && s.c !== s.n),
           s => far(s.M, p.Ms),
         ).map(s => [`bird/${s.id}`, `<span class="im lt" data-b="${s.id}"></span>`, s.c]),
       ],
-    }[m.life]();
+    }[C.made.k.life](),
+    h = `<h3>${t}</h3><div class="kin">${L.map(([a, i, c]) => `<a class="th" href="#${a}">${i}<b>${esc(c)}</b></a>`).join('')}</div>`;
+  if (kinOf.h === h && e.innerHTML) return;
+  e.innerHTML = kinOf.h = h;
+  if (C.made.k.life === 'bird') setTimeout(thumbs, still ? 0 : 500);
+}
+function madePage(m) {
+  const nx = MADE[(MADE.indexOf(m) + 1) % MADE.length];
+  view.code = view.own.n ? view.id.slice(5) : null;
   workPage({
-    crumb: [['The book', '#'], ['Can we build it bigger?', '#bigger/made'], [m.c]],
-    next: ['Next: ' + nx.n, '#made/' + nx.id],
-    left: `<p class="fg" id="lk"></p><h1>${esc(m.c)}</h1><p class="say">${esc(m.say)}</p><p class="sure">${esc(m.sure)}</p><div class="kn"><h3>${kin[0]}</h3><div class="kin">${kin[1].map(([a, i, t]) => `<a class="th" href="#${a}">${i}<b>${esc(t)}</b></a>`).join('')}</div><a class="ln" href="#bigger/made">See it among all of them</a></div>`,
-    foot: `<div class="dist"><h3>Ten times bigger, as safe as before: against a plain copy, it must be</h3>${b.ways.map(w => `<p class="wy"><b>${cap(w[0])}</b>, ${w[2] ? `<a class="ln" href="#${w[2] === 'tree' ? 'law/stand' : w[2] === 'bird' ? 'law/fly' : w[2]}">${w[1]}</a>` : w[1]}: ${10 <= w[4]() ? w[3](10) : w[5]}.</p>`).join('')}<p class="wy">${esc(m.miss)}</p></div>`,
+    crumb: [['The book', '#'], ['Things we build', '#made'], [view.own.n || m.c]],
+    next: ['Next: ' + lowly(nx.c), '#made/' + nx.id],
+    left: `<p class="fg" id="lk"></p><h1 id="mh">${esc(m.c)}</h1><p class="say">${esc(m.k.say)}</p><p class="sure" id="ms">${esc(m.sure)}</p><p class="sure how">Pull a handle, or touch a size and type it: the thing becomes yours.</p><div class="kn" id="mk"></div><a class="ln" id="ma" href="#bigger/made/${m.id}">See it among all of them</a>`,
+    foot: '<div class="dist" id="mf"></div>',
   });
-  if (m.life === 'bird') setTimeout(thumbs, still ? 0 : 900);
+  nameUp();
+}
+// a size, typed
+function typeIn(s) {
+  const id = s.parentNode.dataset.h,
+    k = kn(id),
+    was = k.f(p[id]),
+    e = document.createElement('input');
+  sel = id;
+  e.type = 'text';
+  e.value = (was.match(k.u === 'sag' ? /\d[\d.,]*(?= ≈)/ : /\d[\d.,]*(\s?([µmck]?m|k?g|t|%)(?![a-z]))?/) || [''])[0];
+  e.setAttribute('aria-label', k.n);
+  s.textContent = '';
+  s.append(e);
+  e.focus();
+  e.select();
+  let done = 0;
+  const end = ok => {
+    if (done) return;
+    done = 1;
+    const x = ok && e.value.trim() ? typed(k, e.value, was) : null;
+    e.remove();
+    if (!C || !C.made) return;
+    if (x != null && isFinite(x)) {
+      widen(k, x);
+      p = { ...p, [id]: x };
+    }
+    rows();
+    again();
+  };
+  e.addEventListener('blur', () => end(1));
+  e.addEventListener('keydown', a => {
+    a.stopPropagation();
+    if (a.key === 'Enter') end(1);
+    if (a.key === 'Escape') end(0);
+  });
+}
+document.addEventListener('input', e => {
+  if (e.target.id !== 'mn') return;
+  view.own.n = e.target.value.replace(/[~/#%]/g, ' ').trim() || 'My own';
+  madeLive();
+  nameUp();
+});
+document.addEventListener('keydown', e => {
+  if (e.target.id === 'mn' && e.key === 'Enter') e.target.blur();
+});
+/* where a thing of your own begins: the one most like it */
+function startPage() {
+  C = null;
+  document.title = 'Things we build';
+  const L = mine(),
+    pic = (id, c, my) => `<a href="${at1(id)}"${my ? ' class="my"' : ''}><canvas data-m="${esc(id)}"></canvas><b>${esc(c)}</b></a>`,
+    // the first of each kind, then the rest, in full rows
+    first = m => MADE.filter(a => a.k === m.k).indexOf(m) < 2 || m.k === KINDS.reach,
+    row = ph ? 3 : 4,
+    own = L.slice(-4).reverse(),
+    show = [...own.map(t => [t.id, t.c, 1]), ...[...MADE.filter(first), ...MADE.filter(m => !first(m))].map(m => [m.id, m.c])].slice(
+      0,
+      ph ? 6 : row * Math.ceil((own.length + 8) / row),
+    );
+  ink.innerHTML = `${crumbs(['The book', '#'], ['Things we build'])}<div class="bk-l begin"><h1>Make your own</h1><p class="lead">Start from the thing most like yours. Pull it, or type its sizes, until it is yours. Then see which living trick fits it.</p><div class="mts">${show.map(a => pic(...a)).join('')}</div></div>`;
+  blue.innerHTML = `<nav class="crumb r"><a href="#bigger/made">See them all under one line</a></nav><div class="bk-r begin"><h2>How does it hold itself up?</h2><ol>${Object.values(
+    KINDS,
+  )
+    .map(
+      k =>
+        `<li><p>${k.how[0]}, ${k.how[2] ? `<a class="ln" href="#${k.how[2]}">${k.how[1]}</a>` : k.how[1]}</p><p class="sm">${[
+          ...MADE.filter(m => m.k === k).map(m => `<a class="ln" href="#made/${m.id}">${esc(m.c)}</a>`),
+          ...L.filter(t => t.m.k === k).map(t => `<a class="ln my" href="${at1(t.id)}">${esc(t.c)}</a>`),
+        ].join(' ')}</p></li>`,
+    )
+    .join('')}</ol></div>`;
+  setTimeout(startPics, still ? 0 : 60);
+}
+function startPics() {
+  const e = document.querySelector('.mts canvas:not([data-ok])');
+  if (!e) return;
+  if (!P) return setTimeout(startPics, 60);
+  e.dataset.ok = 1;
+  const o = readCode(e.dataset.m),
+    c = madeChain(o.m);
+  try {
+    mini2(e, c.frame(3, o.p, c.f(o.p)), 1, 0);
+  } catch (x) {}
+  setTimeout(startPics, 12);
 }
 const doi = (t, d) => `<a class="ln" href="https://doi.org/${esc(d)}" target="_blank" rel="noopener">${esc(t)}</a>`;
 function bonePage(s) {

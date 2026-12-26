@@ -14,9 +14,12 @@
 
 - **One question through all of it: what happens when it gets bigger?** Pull a tree, a leg and a bird at once. A plain copy climbs to its limit: the tree falls, the running leg breaks, the bird drops. Then pull it down to change its shape, as real ones do. Mammals take back about 84% of the climb, nearly all of it by running on straighter legs. Trees over 5 m take back about 63% with thicker trunks (37% to 90%, by how the line is fitted). Birds take back about 25% with wider wings, and the heaviest gave up flying. The legs' share is worked out from this book's bones and a measured rule for posture ([Biewener 1989](https://doi.org/10.1126/science.2740914), [Dick & Clemente 2017](https://doi.org/10.1371/journal.pbio.2000473)), set so that the middle mammal uses a third of its strength when it runs hard ≈.
 
-- **The same question for things we build.** A printed mast, a pine table and a camera drone stand among the trees, the mammals and the birds, under the same line. Copied bigger, the mast falls at about 11 times, the table's legs fold at 14, and the drone can no longer hover for 20 minutes at 6 ≈. Then choose a way out: thicker like a tree, hollow like bamboo, wider like a bird's wings, or simply more of them. Each says what it costs. Wind, thin walls that crumple and heavier motors are left out, and the pages say so.
+- **Make your own.** Start from the thing most like it: a mast, a lamp post, a table, a shelf, a lamp arm, a bridge, or one of six real drones. Pull a handle, or touch a size and type "80 cm". It becomes yours, with a name and an address that holds all of it. Then the book draws every way out and puts first the one that needs least new stuff ≈: hollow like bamboo for the mast, thicker like a tree for the steel post, deep ribs like a water lily for the shelf, wider wings like a bird for the drone.
+- **The same question for things we build.** They stand among the trees, the mammals and the birds, under the same line, and yours stands with them. Pull one bigger until it falls, folds, sags or lands too soon. For the six drones, the simple sum for hovering comes within a tenth of [a careful one](https://arxiv.org/abs/2109.04741). Wind, thin walls that crumple, wood that creeps and heavier motors are left out, and the pages say so.
 
-![A mast, a table and a drone among the trees, mammals and birds, each five times bigger and changed to stay as safe](.github/assets/built.webp)
+![A bridge of planks, its law, and three ways to make it ten times bigger](.github/assets/yours.webp)
+
+![A mast, a shelf and a drone among the trees, mammals and birds, each five times bigger and changed to stay as safe](.github/assets/built.webp)
 
 ![Trees, running mammals and birds under one line. A cedar, a raccoon dog and a kestrel, each three times as big and changed as real ones are](.github/assets/bigger.webp)
 

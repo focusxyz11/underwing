@@ -99,12 +99,46 @@ await W(500);
 ok('another life can be chosen', (await T('#ink .life3[data-j="1"] b')) !== was, await T('#ink .life3[data-j="1"] b'));
 await go('bigger/made', 2500);
 ok('things we build stand in the same picture', (await T('#ink .life3[data-j="1"] b')) === 'Pine table');
-await q.locator('.ways button[data-j="1"][data-w="2"]').click();
+await q.locator('.ways button[data-w="more legs"]').click();
 await W(900);
 ok('another way out can be chosen', /legs/.test(await T('#ink .life3[data-j="1"] i')), await T('#ink .life3[data-j="1"] i'));
-await q.locator('#blue .ways a').nth(2).click();
+const sq = await J(() => (a => [a.x, a.y])(__b.cloud.things.find(t => t.t.id === 'shelf')));
+await q.mouse.click(sq[0], sq[1]);
+await W(500);
+ok('a square can be touched', (await T('#ink .life3[data-j="1"] b')) === 'Pine shelf');
+await q.locator('#blue .ways a').nth(1).click();
 await W(2500);
-ok('a thing we build has its own page', (await T('.wl h1')) === 'Camera drone');
+ok('a thing we build has its own page', (await T('.wl h1')) === 'Pine shelf');
+await q.locator('.ps[data-h="Lg"] .ty').click();
+await q.keyboard.type('1.5 m');
+await q.keyboard.press('Enter');
+await W(700);
+ok(
+  'a size is typed, and it is yours',
+  (await J(() => document.querySelector('#mn').value)) === 'My pine shelf' && /1.5 m/.test(await T('.ps[data-h="Lg"] span')),
+);
+await q.locator('#mn').fill('Cat shelf');
+await W(500);
+ok('its address holds it', /shelf~Cat%20shelf~Lg%3D1.5/.test(await J(() => location.hash)), await J(() => location.hash));
+await q.locator('#ma').click();
+await W(2500);
+ok('it stands among the others', (await T('#ink .life3[data-j="1"] b')) === 'Cat shelf');
+ok(
+  'too weak, it stands above the line',
+  (await J(() => __b.trio.at[1][1] < __b.trio.sy(1))) && /sags/.test(await T('#ink .life3[data-j="1"] i')),
+);
+await q.locator('#zc').fill('1000');
+await W(500);
+ok('changed in shape, it holds', await J(() => __b.trio.at[1][1] > __b.trio.sy(1)), await T('#ink .life3[data-j="1"] i'));
+await q.reload();
+await W(2500);
+await go('made', 1500);
+ok('it is kept', (await T('.mts .my b')) === 'Cat shelf');
+await q.locator('.mts .my').click();
+await W(2000);
+await q.locator('#rs').click();
+await W(500);
+ok('put back, it is gone', (await T('.wl h1')) === 'Pine shelf' && (await J(() => localStorage.getItem('underwing.mine'))) === '[]');
 await go('proofs', 700);
 ok('what is proved is listed', (await J(() => document.querySelectorAll('.pv').length)) > 40);
 for (const [law, word, name] of [

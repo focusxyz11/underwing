@@ -2,8 +2,33 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { load } from '../tools/run.mjs';
-const { MADE, BUILT, madeChain, GROUPS, WALKERS, middle, all, BR, BD, SP, AN, begin, stopAt, LEAN, FIT, EV, LAWS, ORDER } =
-  await load('tests/all.mjs');
+const {
+  MADE,
+  KINDS,
+  built,
+  madeChain,
+  codeOf,
+  readCode,
+  typed,
+  fitting,
+  waysOf,
+  mustBe,
+  GROUPS,
+  WALKERS,
+  middle,
+  all,
+  BR,
+  BD,
+  SP,
+  AN,
+  begin,
+  stopAt,
+  LEAN,
+  FIT,
+  EV,
+  LAWS,
+  ORDER,
+} = await load('tests/all.mjs');
 const chains = [...all()];
 const src = ['src', 'src/laws', 'src/chains', 'src/draw'].flatMap(d =>
   readdirSync(d)
@@ -71,25 +96,96 @@ test('what people make is judged as in a second sum, written apart', () => {
   // a mast: Greenhill's number 7.8373 (the page rounds as McMahon did), with the bending and the weight of a round rod
   near(v.mast[2], Math.cbrt((7.8373 * 2.64e9 * Math.PI * 0.005 ** 4) / 4 / (1170 * 9.81 * Math.PI * 0.005 ** 2)), 'mast');
   near(v.table[2], (Math.PI ** 3 * 8.5e9 * 0.02 ** 4) / 16 / 0.72 ** 2 / 9.81, 'table');
+  // a shelf: 5 w L⁴ ÷ 384 E I, the load for each metre; a lamp arm: W L³ ÷ 3 E I
+  near(v.shelf[2], (5 * ((30 * 9.81) / 0.8) * 0.8 ** 4) / (384 * 8.5e9 * ((0.25 * 0.018 ** 3) / 12)), 'shelf');
+  near(v.lamp[2], (9.81 * 0.6 ** 3) / (3 * 70e9 * ((0.02 ** 4 - 0.016 ** 4) / 12)), 'lamp');
   // a drone: weight to the power 1.5, the way the paper writes it
-  const P = (0.9 * 9.81) ** 1.5 / Math.sqrt(2 * 1.225 * 4 * Math.PI * 0.119 ** 2) / 0.45;
-  near(v.drone[3], (80 * 0.9 * 3600) / P, 'drone');
+  for (const m of MADE.filter(m => m.k === KINDS.drone)) {
+    const { Ms, nr, Rd, eb } = m.from,
+      P = (Ms * 9.81) ** 1.5 / Math.sqrt(2 * 1.225 * nr * Math.PI * (Rd / 2) ** 2) / 0.45;
+    near(v[m.id][3], (eb * Ms * 3600) / P, m.id);
+  }
+});
+test('six real drones stay up about as long as their makers and the paper say', () => {
+  for (const m of MADE.filter(m => m.spec)) {
+    const t = madeChain(m).f(m.from)[3] / 60;
+    assert.ok(Math.abs(t / m.spec - 1) < 0.25, `${m.c}: ${t} min, its maker says ${m.spec}`);
+    assert.ok(Math.abs(t / m.own - 1) < 0.1, `${m.c}: ${t} min, the paper says ${m.own}`);
+  }
 });
 test('each way out makes a thing as much stronger as the page says, by the sums on its own page', () => {
-  const tube = c => ({ hl: Math.sqrt((c - 1) / (c + 1)), k: Math.sqrt((c + 1) / 2) }),
-    way = {
-      mast: [(p, c) => ({ Dw: p.Dw * c ** 0.5 }), (p, c) => ({ hl: tube(c).hl, Dw: p.Dw * tube(c).k })],
-      table: [(p, c) => ({ hl: tube(c).hl, Dw: p.Dw * tube(c).k }), (p, c) => ({ Dw: p.Dw * c ** 0.25 }), (p, c) => ({ nl: 4 * c })],
-      drone: [(p, c) => ({ Rd: p.Rd * c ** 0.5 }), (p, c) => ({ nr: 4 * c })],
-    };
-  for (const b of BUILT)
-    b.ways.forEach((w, i) => {
-      for (const c of [1.5, 2, 4]) {
-        const r = madeChain(b.m).f({ ...b.m.from, ...way[b.m.id][i](b.m.from, c) })[4] / madeChain(b.m).f(b.m.from)[4];
-        assert.ok(Math.abs(r / c - 1) < 1e-9, `${b.m.id}, ${w[0]}: ${r}, not ${c}`);
-        assert.match(w[3](c), /\d/);
+  for (const m of MADE)
+    for (const w of waysOf(m.k, m.from)) {
+      const now = madeChain(m).f(m.from)[4];
+      // a whole number of posts, legs or rotors: at least as strong as asked, and exactly so where it comes out even
+      for (const c of [1.5, 2, 4, 8, 27].filter(c => c <= w.max(m.from))) {
+        const r = madeChain(m).f({ ...m.from, ...w.set(m.from, c) })[4] / now;
+        assert.ok(w.parts ? r > c * (1 - 1e-9) : Math.abs(r / c - 1) < 1e-9, `${m.id}, ${w.n}: ${r}, not ${c}`);
+        assert.doesNotMatch(w.say(c, m.from), /NaN|undefined/);
       }
-    });
+      if (!w.no) assert.ok(w.max(m.from) > 1e3, `${m.id}, ${w.n} has an end and does not say why`);
+    }
+  // more stuff is counted as it is: the same rod in a tube needs no more, a thicker leg does
+  const area = (p, k) => (k === KINDS.reach ? p.bw * p.tk : p.Dw ** 2 * (p.nl || 1)) * (1 - p.hl ** 2);
+  for (const m of MADE.filter(m => m.k !== KINDS.drone))
+    for (const w of waysOf(m.k, m.from).filter(w => w.max(m.from) >= 4))
+      assert.ok(
+        Math.abs(area({ ...m.from, ...w.set(m.from, 4) }, m.k) / area(m.from, m.k) / w.cost(4, m.from) - 1) < 1e-9,
+        `${m.id}, ${w.n}`,
+      );
+});
+test('what fits is found by a rule: it can do it, and nothing that can needs less', () => {
+  for (const m of MADE)
+    for (const c of [2, 10, 100]) {
+      const F = fitting(m.k, m.from, c),
+        can = F.filter(a => a.can);
+      assert.ok(can.length && F[0].can, m.id);
+      for (const a of can) assert.ok(F[0].a <= a.a * (1 + 1e-9), `${m.id} at ${c}: ${a.w.n}`);
+    }
+});
+test('one that is too weak already is told how to hold, at its own size', () => {
+  const { m, p } = readCode('shelf~x~Lg=1.2,Ms=45'),
+    use = p => m.k.u(madeChain(m).f(p)),
+    c = mustBe(use(p), 1);
+  assert.ok(use(p) > 1);
+  for (const { w, can } of fitting(m.k, p, c)) {
+    const u = use({ ...p, ...w.set(p, c) });
+    if (can) assert.ok(w.parts ? u <= 0.5 : Math.abs(u - 0.5) < 1e-9, `${w.n}: ${u}`);
+  }
+});
+test('anybody’s own thing comes back whole from its address, and a broken one does no harm', () => {
+  for (const m of MADE) {
+    const p = { ...m.from };
+    for (const k of madeChain(m).k) p[k.id] = k.int ? Math.min(k.b, p[k.id] + 1) : p[k.id] * 1.37 || 0.4;
+    if (p.hl) p.hl = Math.min(0.95, p.hl);
+    if (p.ef) p.ef = Math.min(0.8, p.ef);
+    const o = readCode(codeOf(m, 'A ~ name / of # mine', p));
+    assert.ok(o.m === m && !/[~/#]/.test(o.n));
+    for (const k in p) assert.ok(Math.abs(o.p[k] - p[k]) <= 1e-4 * Math.abs(p[k]), `${m.id}: ${k} ${p[k]} came back as ${o.p[k]}`);
+  }
+  assert.equal(readCode('nothing~x~y=1'), null);
+  const bad = readCode('shelf~x~tk=-4,Lg=1e99,np=700,zz=3,Ms=abc');
+  assert.ok(madeChain(bad.m).f(bad.p).every(isFinite) && bad.p.np === 9 && !('zz' in bad.p));
+  for (const g of built([{ m: bad.m, p: bad.p, c: 'x', id: 'x', mine: 1 }])) assert.ok(g.X.every(x => x > 0) && g.U.every(isFinite));
+});
+test('a size is read the way people write it', () => {
+  const k = Object.fromEntries(MADE.flatMap(m => madeChain(m).k).map(k => [k.id, k]));
+  for (const [id, t, x, was] of [
+    ['Lg', '80 cm', 0.8],
+    ['Lg', '1.2m', 1.2],
+    ['Lg', '1,2 m', 1.2],
+    ['Lg', '90', 0.9, '80 cm long'],
+    ['Lg', '3 ft', 0.9144],
+    ['Ms', '1,500 kg', 1500],
+    ['Ms', '2 t', 2000],
+    ['Ms', '250 g', 0.25],
+    ['hl', '45%', 0.45],
+    ['sg', '1 in 300', 300],
+    ['nl', '6', 6],
+    ['nl', '99', 16],
+    ['Lg', 'long', null],
+  ])
+    assert.ok(x === null ? typed(k[id], t, was) === null : Math.abs(typed(k[id], t, was) / x - 1) < 1e-9, `${t}: ${typed(k[id], t, was)}`);
 });
 test('nothing here points at one machine', () => {
   for (const f of src) assert.doesNotMatch(readFileSync(f, 'utf8'), /\/home\/|\/tmp\//, f);
@@ -103,8 +199,16 @@ test('a copy z times bigger uses z times more of its limit, by the sums on its o
       table: v => 1 / v[4],
       drone: v => 1 / v[4],
     },
-    long = { stand: ['Dw', 'Ht'], bones: ['Dw'], bird: ['b', 'L', 'c'], mast: ['Dw', 'Ht'], table: ['Dw', 'Lg'], drone: ['Rd'] },
-    heavy = { stand: [], bones: ['Ms'], bird: ['Ms'], mast: [], table: ['Ms'], drone: ['Ms'] };
+    long = {
+      stand: ['Dw', 'Ht'],
+      bones: ['Dw'],
+      bird: ['b', 'L', 'c'],
+      mast: ['Dw', 'Ht'],
+      table: ['Dw', 'Lg'],
+      reach: ['tk', 'bw', 'Lg'],
+      drone: ['Rd'],
+    },
+    heavy = { stand: [], bones: ['Ms'], bird: ['Ms'], mast: [], table: ['Ms'], reach: ['Ms'], drone: ['Ms'] };
   for (const c of chains.filter(c => share[c.kd]))
     for (const z of [2, 10]) {
       const p = begin(c),
