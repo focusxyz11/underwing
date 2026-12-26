@@ -40,6 +40,7 @@ const {
   planned,
   CL,
   HOMES,
+  KIN,
 } = await load('tests/all.mjs');
 const chains = [...all()];
 const src = ['src', 'src/laws', 'src/chains', 'src/draw', 'src/plan'].flatMap(d =>
@@ -372,12 +373,19 @@ test('a copy z times bigger uses z times more of its limit, by the sums on its o
       assert.ok(Math.abs(r / z - 1) < 1e-9, `${c.id}: ${z} times bigger uses ${r} times more`);
     }
 });
-test('how far each group takes back the climb, as in a second sum, written apart', () => {
-  const fit = { tree: [[1.1825, 1.4495]], animal: [null, [1.0222, 1.0363]], bird: [[1.1036, 1.1425]] },
-    back = { tree: 0.63, animal: 0.84, bird: 0.25 };
+test('how far each group takes back the climb, with relatives counted as relatives', () => {
+  const back = { tree: [0.64, 0.42, 0.86], animal: [0.82, 0.8, 0.83], bird: [0.14, 0.03, 0.24] };
   for (const g of GROUPS) {
-    g.back.forEach((b, k) => b.fit && b.fit.forEach((x, i) => assert.ok(Math.abs(x - fit[g.id][k][i]) < 0.001, `${g.id}: ${b.fit}`)));
-    assert.ok(Math.abs(g.back.reduce((a, b) => a + b.v, 0) - back[g.id]) < 0.006, g.id);
+    const P = g.points(),
+      k = KIN[g.id],
+      [x, y] = [0, 1].map(j => P.map(a => Math.log10(a[j]))),
+      mean = v => v.reduce((a, b) => a + b, 0) / v.length,
+      dot = (a, b) => mean(a.map((v, i) => (v - mean(a)) * (b[i] - mean(b)))),
+      plain = [dot(x, y) / dot(x, x), Math.sqrt(dot(y, y) / dot(x, x))];
+    // the family tree was fitted to these very points: if they change, data/make/kin.py must run again
+    assert.equal(P.length, k.n, `${g.id}: run data/make/kin.py again`);
+    plain.forEach((b, i) => assert.ok(Math.abs(b - k.strangers[i]) < 1e-4, `${g.id}: run data/make/kin.py again`));
+    [g.back.reduce((a, b) => a + b.v, 0), ...g.span].forEach((v, i) => assert.ok(Math.abs(v - back[g.id][i]) < 0.006, `${g.id}: ${v}`));
   }
   const run = n => GROUPS[1].U[[...GROUPS[1].U.keys()].find(i => GROUPS[1].s(i).c === n)];
   for (const [n, u] of [

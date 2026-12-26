@@ -12,6 +12,7 @@ import { PLAN } from '../src/plan/movers.js';
 import { planned } from '../src/spread.js';
 import CL from '../src/data/claims.json';
 import HOMES from '../src/data/homes.json';
+import KIN from '../src/data/kin.json';
 import LEAN from '../src/data/proofs.json';
 import FIT from '../src/data/contracts.json';
 import EV from '../src/data/joins.json';
@@ -52,6 +53,7 @@ export {
   fitting,
   waysOf,
   GROUPS,
+  KIN,
   WALKERS,
   middle,
   IDS,

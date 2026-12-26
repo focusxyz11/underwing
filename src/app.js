@@ -1941,14 +1941,16 @@ function biggerPage() {
     card(2) +
     (built
       ? '<div class="lw-r ways"><h3></h3><div></div><div></div><div></div></div>'
-      : `<div class="lw-r ten"><h3>How much of the climb do real ones take back?</h3><div>${[1, 0, 2]
+      : `<div class="lw-r ten"><h3>${ph ? 'How much do real ones take back?' : 'How much of the climb do real ones take back?'}</h3><div>${[
+          1, 0, 2,
+        ]
           .map(j => {
             const g = GROUPS[j];
-            return `<p class="ho"><span>${cap(g.n)}</span><u>${g.back.map(b => `<s style="width:${f1(b.v * 100)}%">${b.v > 0.4 ? b.n : ''}</s>${b.v < 0.4 && b.n ? `<em>${b.n}</em>` : ''}`).join('')}</u><b>${Math.round(100 * g.back.reduce((a, b) => a + b.v, 0))}% ≈</b></p>`;
+            return `<p class="ho"><span>${cap(g.n)}</span><u>${g.back.map(b => `<s style="width:${f1(b.v * 100)}%">${b.v > 0.4 ? b.n : ''}</s>${b.v < 0.4 && b.n ? `<em>${b.n}</em>` : ''}`).join('')}<i style="left:${f1(g.span[0] * 100)}%;width:${f1((g.span[1] - g.span[0]) * 100)}%"></i></u><b>${Math.round(100 * g.back.reduce((a, b) => a + b.v, 0))}% ≈</b></p>`;
           })
           .join(
             '',
-          )}</div><p class="sm">${ph ? '' : `${W < 1280 ? '' : 'At 100% it is as safe as before; the white bit is thicker bones. '}Past about 300 kg legs are straight, so ${ref('giants slow down', '10.1371/journal.pbio.2000473')}. Cats stay crouched at any size. <a class="ln" href="#proofs">✓ Proved</a>${W < 1280 ? '' : ': ten times bigger, it must be ten times stronger than a copy'}.`}</p></div>`);
+          )}</div><p class="sm">${ph ? 'Brackets: two ways to measure, cousins counted as cousins.' : `${W < 1280 ? '' : 'At 100% it is as safe as before; white is thicker bones. '}Brackets: two ways to measure, cousins counted as cousins. Past about 300 kg legs are straight: ${ref('giants slow down', '10.1371/journal.pbio.2000473')}. <a class="ln" href="#proofs">✓ Proved</a>${W < 1280 ? '' : ': 10 times bigger must be 10 times stronger than a copy'}.`}</p></div>`);
   document.documentElement.style.setProperty('--lx', at * 100 + '%');
   // the thing that was asked for, or the first in each column
   const first = g =>
