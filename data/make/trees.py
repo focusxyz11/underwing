@@ -264,5 +264,37 @@ y = np.round((np.log10(g['h.t']) + 2.6) / 4.6 * 65535).astype('<u2')
 z = g.sp.map(ix).astype('<u2')
 pts = base64.b64encode(np.stack([x, y, z], 1).astype('<u2').tobytes()).decode()
 stat = dict(n=len(G), species=len(names), studies=int(G.study.nunique()), C=round(C, 2), tall=int(len(big)), med=round(float(big.f.median()), 3), past=int((G.f > 1).sum()), climb=int(G.climb.sum()), other=int((X.f > 1).sum()))
-json.dump(dict(stat=stat, sp=sp, pts=pts), open(sys.argv[2], 'w'), ensure_ascii=False, separators=(',', ':'))
+# where each kind was measured, and the forest there, as each study gives it
+def site(q):
+    P, L, V = f'{R}/data/{q}/', set(), set()
+    raw = pd.read_csv(P + 'data.csv', encoding='latin-1', dtype=str, skipinitialspace=True)
+    raw.columns = [c.strip() for c in raw.columns]
+    mc = pd.read_csv(P + 'dataMatchColumns.csv', encoding='latin-1', dtype=str)
+    mc.columns = [c.strip() for c in mc.columns]
+    col = {o: raw[i] for i, o in zip(mc.var_in, mc.var_out) if i in raw.columns and o in ('latitude', 'longitude', 'vegetation')}
+    if 'latitude' in col and 'longitude' in col:
+        L |= {(a, o) for a, o in zip(col['latitude'], col['longitude'])}
+    if 'vegetation' in col:
+        V |= set(col['vegetation'].dropna())
+    nw = pd.read_csv(P + 'dataNew.csv', encoding='latin-1', dtype=str, keep_default_na=False)
+    by = {}
+    for _, r in nw.iterrows():
+        v = r['newVariable'].strip()
+        if v == 'vegetation':
+            V.add(r['newValue'].strip())
+        elif v in ('latitude', 'longitude'):
+            by.setdefault((r['lookupVariable'], r['lookupValue']), {})[v] = r['newValue']
+    L |= {(d['latitude'], d['longitude']) for d in by.values() if len(d) == 2}
+    out = set()
+    for a, o in L:
+        a, o = pd.to_numeric(a, errors='coerce'), pd.to_numeric(o, errors='coerce')
+        if np.isfinite(a) and np.isfinite(o) and abs(a) <= 90 and abs(o) <= 180:
+            out.add((round(float(a), 1), round(float(o), 1)))
+    return sorted(out), sorted(V - {'', 'NA'})
+sites = {q: site(q) for q in G.study.unique()}
+at = []
+for n in names:
+    Q = G[G.sp == n].study.unique()
+    at.append([sorted({x for q in Q for x in sites[q][0]})[:16], sorted({x for q in Q for x in sites[q][1]})])
+json.dump(dict(stat=stat, sp=sp, pts=pts, at=at), open(sys.argv[2], 'w'), ensure_ascii=False, separators=(',', ':'))
 print(len(G), 'plants of', len(names), 'kinds from', G.study.nunique(), 'studies')

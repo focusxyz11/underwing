@@ -2,11 +2,11 @@
 
 # Underwing
 
-**Same trick, many lives.** Living things that never met solve the same problem with the same law. This is a book of those laws, named after a moth with wings like bark and colour beneath: a drawing in ink on one side, the plan of how it works on the other, with every handle to pull and the reasoning checked by [Lean](https://lean-lang.org), a proof checker.
+**Same trick, many lives.** Living things that never met solve the same problem with the same law. This is a book of those laws, named after a moth with wings like bark and colour beneath: the living thing as you would meet it on one side, the same thing cut open and measured on the other, with every handle to pull and the reasoning checked by [Lean](https://lean-lang.org), a proof checker.
 
-![The book: drawings of 18 tricks on paper, and the list of laws on blueprint](.github/assets/book.webp)
+![The book: drawings of 19 tricks on paper, and the list of laws on blueprint](.github/assets/book.webp)
 
-**18 laws, 66 lives, 418 trees, 371 animals, 11,009 birds, 883 ways to join them.**
+**19 laws, 68 lives, 418 trees, 371 animals, 11,009 birds, 883 ways to join them.**
 
 - **One law, thousands of lives.** Every dot is one kind of bird. For 868 of the 11,009, some measurements were filled in from close relatives ≈. The wingspan was measured for 1,424; for the other 9,585 it is a guess from the wing ≈. Touch one and it is drawn from its numbers.
 
@@ -23,9 +23,10 @@
 
 ![Trees, running mammals and birds under one line. A cedar, a raccoon dog and a kestrel, each three times as big and changed as real ones are](.github/assets/bigger.webp)
 
+- **Two sheets, two pictures.** On paper, what a naturalist would note: the thing from outside, how many times larger or smaller it is drawn, its parts on one line of sizes, where it lives and what it eats, and who shares its trick. On blueprint, what an engineer would draw: the same thing cut open, with the cut hatched and what was taken away dashed. Pull the edge over the drawing and it opens there.
 - **From molecule to world.** Each page follows one life step by step, with the law between every two steps. Pull a handle and everything after it follows.
 
-![The gecko, from the gap between two molecules to its whole weight](.github/assets/gecko.webp)
+![A giant water lily: on paper, a leaf on the water; on blueprint, the same leaf cut through, from its flesh to the weight it carries](.github/assets/lily.webp)
 
 - **Touch a law** to see today's sum, the proof as Lean reads it, what is taken on trust ≈, and the papers.
 

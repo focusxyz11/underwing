@@ -14,6 +14,7 @@ export const area = (WS, WL, S1) => (Math.PI / 2) * WL * S1 + (WS - 2 * WL) * S1
 export const IND = D.ind,
   BD = (() => {
     const b = atob(D.b),
+      lf = atob(D.life),
       N = 9,
       n = b.length / 2 / N,
       o = new Array(n),
@@ -56,6 +57,8 @@ export const IND = D.ind,
         S,
         stub: F[0] === 'Apterygidae',
         k: 1,
+        // home and food, way of life and travels, middle of its range, how far south and north, how big
+        life: [0, 1, 2, 3, 4, 5, 6].map(j => lf.charCodeAt(i * 7 + j)),
         id: s
           .toLowerCase()
           .replace(/[^a-z]+/g, '-')

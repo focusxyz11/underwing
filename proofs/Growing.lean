@@ -180,6 +180,17 @@ theorem sag_longer (c W L B : Rat) (hB : B ≠ 0) : c*W*((2*L)*(2*L)*(2*L))/B = 
 theorem posts_pay (c W L B n : Rat) (hn : n ≠ 0) (hB : B ≠ 0) (hL : L ≠ 0) :
     (c*(W/n)*((L/n)*(L/n)*(L/n))/B)/(L/n) = ((c*W*(L*L*L)/B)/L)/(n*n*n) := by grind
 
+/-! ## A water lily's leaf -/
+
+/-- the same leaf pressed flat: its thickness, over the whole leaf, holds all of its stuff -/
+theorem pressed_flat (V A t : Rat) (hA : A ≠ 0) (law : t = V/A) : t*A = V := by grind
+
+/-- four times as stiff pushes back exactly twice as hard. K is the push for each bit it sinks, c the weight of water -/
+theorem floats_back (K B c : Rat) (law : K*K = 64*B*c) : (2*K)*(2*K) = 64*(4*B)*c := by grind
+
+/-- twice the weight sinks it exactly twice as far -/
+theorem sinks_even (W K : Rat) : (2*W)/K = 2*(W/K) := by grind
+
 /-! ## A drop on a jumping bug -/
 
 /-- in a jump of k times gravity the drop is pulled exactly k times harder than its own weight, whatever its size -/

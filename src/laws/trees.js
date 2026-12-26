@@ -109,6 +109,8 @@ export const SP = T.sp.map((s, i) => {
     i,
     n,
     c: CN[n] || n,
+    pft: pf,
+    at: T.at[i],
     k,
     st,
     H,

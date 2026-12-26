@@ -14,6 +14,18 @@ await W(900);
 ok('a law opens', (await T('.lw-l h1')) === 'Bend with damp');
 await go('life/movers/cone', 4000);
 ok('a life opens', (await T('.wl h1')) === 'Pine cone');
+ok('the left sheet says how large it is drawn', /life/.test(await T('#lk')), await T('#lk'));
+await q.locator('.lad button').first().click();
+await W(900);
+ok('the smallest can be looked at closer', /times larger/.test(await T('#lk')) && (await J(() => __b.step)) === 0, await T('#lk'));
+await go('bird/jacana-jacana', 1500);
+ok(
+  'a bird has a home, food and a place on the map',
+  (await T('.fct dd')) === 'wetland' && (await J(() => !!document.querySelector('.map .ra'))),
+);
+await go('reach/lily', 2000);
+ok('a water lily reaches wide', (await T('.wl h1')) === 'Giant water lily' && /measured/.test(await T('.stp[data-i="3"] .rl')));
+await go('life/movers/cone', 2000);
 const drawn = await q
   .waitForFunction(
     () =>
@@ -162,6 +174,7 @@ const sweep = await J(async () => {
   let n = 0;
   for (const [pre, L] of [
     ['life/', __b.ORDER],
+    ['reach/', ['lily', 'fig']],
     ['join/', __b.EV.filter((_, i) => i % 9 === 0).map(e => e[0])],
     ['tree/', some(__b.trees, 5)],
     ['animal/', some(__b.animals, 5)],

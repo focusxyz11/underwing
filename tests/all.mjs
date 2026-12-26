@@ -5,6 +5,8 @@ import { AN, boneChain } from '../src/laws/bones.js';
 import { BD, birdChain } from '../src/laws/birds.js';
 import { GROUPS, WALKERS, middle } from '../src/laws/bigger.js';
 import { MADE, KINDS, STUFF, built, madeChain, codeOf, readCode, typed, fitting, waysOf, mustBe } from '../src/laws/made.js';
+import { REACH, reachChain } from '../src/laws/reach.js';
+import { birdField, treeField, animalField, ladder } from '../src/field.js';
 import LEAN from '../src/data/proofs.json';
 import FIT from '../src/data/contracts.json';
 import EV from '../src/data/joins.json';
@@ -16,10 +18,17 @@ export function* all() {
   for (const s of AN) yield boneChain(s);
   for (const s of BD) yield birdChain(s);
   for (const m of MADE) yield madeChain(m);
+  for (const r of REACH) yield reachChain(r);
 }
 export const LAWS = D.laws,
   ORDER = LAWS.flatMap(q => q.L.map(a => a.i));
 export {
+  REACH,
+  reachChain,
+  birdField,
+  treeField,
+  animalField,
+  ladder,
   mustBe,
   MADE,
   KINDS,

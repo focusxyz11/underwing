@@ -24,6 +24,8 @@ export const GROW = {
   bird: { Ms: 3, b: 1, L: 1, c: 1 },
   mast: { Dw: 1, Ht: 1 },
   table: { Dw: 1, Lg: 1, Ms: 3 },
+  lily: { V: 3, R: 1, H: 1, W: 3 },
+  fig: { D: 1, L: 1 },
   reach: { bw: 1, tk: 1, Lg: 1, Ms: 3 },
   drone: { Ms: 3, Rd: 1 },
 };

@@ -1,6 +1,6 @@
 // One small program per structure. Each living thing is drawn from its own numbers: v = value on the axis, a..d = shape.
 export const HEAD = `#extension GL_OES_standard_derivatives:enable
-precision highp float;uniform vec2 res;uniform vec4 P;uniform vec4 Q;uniform vec3 cam;uniform vec4 tint;uniform float zoom;uniform float seed;
+precision highp float;uniform vec2 res;uniform vec4 P;uniform vec4 Q;uniform vec3 cam;uniform vec4 tint;uniform float zoom;uniform float seed;uniform vec2 sec;
 float h1(float n){return fract(sin(n*127.1+seed*.137)*43758.5453);}
 float h2(vec2 p){p=fract(p*vec2(.1031,.1030)+seed*.0131);p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*1.7+p.y*13.1);}
 vec2 h22(vec2 p){return vec2(h2(p),h2(p+37.7));}

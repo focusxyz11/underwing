@@ -1,0 +1,203 @@
+// The left sheet: what somebody would note down who went out and looked. Every line comes from the measurements.
+import LAND from './data/land.json';
+import { forms } from './lives.js';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+// things of a known size, to stand beside: metres ≈
+const BESIDE = [
+  [1.5e-10, 'an atom'],
+  [2.5e-9, 'DNA, across'],
+  [1e-7, 'a virus'],
+  [2e-6, 'a germ'],
+  [7e-5, 'a hair’s width'],
+  [4e-3, 'an ant'],
+  [0.18, 'a hand'],
+  [1.7, 'you'],
+  [12, 'a house'],
+  [330, 'the Eiffel Tower'],
+];
+const nice = x => (x < 9.95 ? +x.toPrecision(2) : +x.toPrecision(2)).toLocaleString('en-US'),
+  word = x => (x >= 0.95e9 ? nice(x / 1e9) + ' billion' : x >= 0.95e6 ? nice(x / 1e6) + ' million' : nice(x));
+// how many times larger than life a drawing is, on a screen of 96 dots an inch
+export const drawn = (px, w) => {
+  if (!(w > 0) || !isFinite(w)) return '';
+  const m = ((px / 96) * 0.0254) / w;
+  return m > 1.06
+    ? `drawn ${word(m)} times larger than life`
+    : m < 0.94
+      ? `drawn ${word(1 / m)} times smaller than life`
+      : 'drawn at life size';
+};
+// every step of a chain at its own size, on one line from the smallest to the largest
+export function ladder(ws, W, c) {
+  const ok = ws.map((w, i) => [w, i]).filter(a => a[0] > 0 && isFinite(a[0]));
+  if (!ok.length) return null;
+  ok.sort((a, b) => a[0] - b[0]);
+  let lo = Math.log10(ok[0][0]) - 0.5,
+    hi = Math.log10(ok[ok.length - 1][0]) + 0.5;
+  // at least three steps of ten, and something known at each end
+  if (hi - lo < 3) [lo, hi] = [(lo + hi) / 2 - 1.5, (lo + hi) / 2 + 1.5];
+  const X = w => ((Math.log10(w) - lo) / (hi - lo)) * (W - 16) + 8,
+    x = ok.map(a => X(a[0])),
+    g = Math.min(c + 6, (W - c) / Math.max(1, ok.length - 1)),
+    q = x.map(v => Math.max(c / 2, Math.min(W - c / 2, v)));
+  for (let r = 0; r < 60; r++)
+    for (let i = 1; i < q.length; i++) {
+      const o = g - (q[i] - q[i - 1]);
+      if (o > 0.1) {
+        q[i] = Math.min(W - c / 2, q[i] + o / 2);
+        q[i - 1] = Math.max(c / 2, q[i - 1] - o / 2);
+      }
+    }
+  let t = '',
+    end = -9;
+  for (let d = Math.ceil(lo); d <= hi; d++) t += `<path class="mi" d="M${X(10 ** d).toFixed(1)} 14v5"/>`;
+  for (const [w, n] of BESIDE) {
+    const u = X(w),
+      half = n.length * 3.3;
+    if (u < 4 || u > W - 4) continue;
+    const at = Math.max(half, Math.min(W - half, u));
+    if (at - half < end + 8) continue;
+    end = at + half;
+    t += `<path d="M${u.toFixed(1)} 14v9"/><text x="${at.toFixed(1)}" y="38" text-anchor="middle">${n}</text>`;
+  }
+  t += `<path d="M2 14H${W - 2}"/>` + q.map((v, i) => `<path class="to" d="M${v.toFixed(1)} 0L${x[i].toFixed(1)} 14"/>`).join('');
+  return { at: ok.map((a, i) => ({ i: a[1], x: q[i] })), svg: t, far: ok[ok.length - 1][0] / ok[0][0] > 30 };
+}
+/* where it lives: the coast as the old maps drew it, with the water in lines */
+const mx = o => (o + 180) * 2,
+  my = a => (90 - a) * 2;
+export function map(m) {
+  let s = '';
+  if (m.lat) {
+    const [a, b] = m.lat;
+    s += `<path class="ba" d="M0 ${my(b).toFixed(0)}H720M0 ${my(a).toFixed(0)}H720"/>`;
+  }
+  for (const [a, o, r] of m.at)
+    s += r
+      ? `<ellipse class="ra" cx="${mx(o).toFixed(0)}" cy="${my(a).toFixed(0)}" rx="${(r * 2).toFixed(1)}" ry="${(r * 2).toFixed(1)}"/><circle cx="${mx(o).toFixed(0)}" cy="${my(a).toFixed(0)}" r="5"/>`
+      : `<circle cx="${mx(o).toFixed(0)}" cy="${my(a).toFixed(0)}" r="7"/>`;
+  return `<svg class="map" viewBox="0 10 720 292" role="img" aria-label="${esc(m.say || 'Where it lives')}"><path class="w1" d="${LAND}"/><path class="w2" d="${LAND}"/><path class="w3" d="${LAND}"/><path class="la" d="${LAND}"/>${s}</svg>`;
+}
+export const facts = L =>
+  `<dl class="fct">${L.filter(a => a[1])
+    .map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`)
+    .join('')}</dl>`;
+export const place = (m, L) =>
+  `<div class="pla${m ? '' : ' one'}">${m ? `<figure>${map(m)}<figcaption>${esc(m.say || '')}</figcaption></figure>` : ''}${facts(L)}</div>`;
+export const story = (a, b) =>
+  `<div class="sto"><div><h3>The trick</h3><p>${esc(a)}</p></div><div><h3>In this one</h3><p>${esc(b)}</p></div></div>`;
+export const trickOf = id => forms[id.split('/')[0]];
+/* birds */
+const HOME = [
+    ,
+    'forest',
+    'shrubland',
+    'open woodland',
+    'grassland',
+    'wetland',
+    'the sea',
+    'rocks and cliffs',
+    'towns and fields',
+    'the coast',
+    'rivers',
+    'desert',
+  ],
+  FOOD = [
+    ,
+    'insects and other small animals',
+    'a bit of everything',
+    'fruit',
+    'fish and other water animals',
+    'seeds',
+    'nectar',
+    'mammals, birds and reptiles',
+    'plants on land',
+    'water plants',
+    'dead animals',
+  ],
+  WAYS = [, 'perched in the open or in trees', 'mostly on the ground', 'now here, now there', 'mostly in the air', 'mostly on the water'],
+  GO = [, 'stays all year', 'some of them travel', 'travels far, every year'];
+export function birdField(s, all) {
+  const l = s.life,
+    at = l[2] && l[3] ? [l[2] - 91, (l[3] - 1) * 2 - 180] : null,
+    km2 = l[6] ? 10 ** (((l[6] - 1) / 254) * 8.2) : 0,
+    lighter = all.filter(b => b.M < s.M).length;
+  return place(
+    at && {
+      at: [[...at, km2 ? Math.sqrt(km2 / Math.PI) / 111 : 0]],
+      lat: l[4] && l[5] ? [l[4] - 91, l[5] - 91] : null,
+      say: 'Its range is as large as the circle, and lies between the dashed lines ≈',
+    },
+    [
+      ['Home', HOME[l[0] >> 4]],
+      ['Eats', FOOD[l[0] & 15]],
+      ['Spends its day', WAYS[l[1] >> 4]],
+      ['Seasons', GO[l[1] & 15]],
+      [
+        'Weight',
+        `${lighter.toLocaleString('en-US')} kinds of bird are lighter, ${(all.length - lighter - 1).toLocaleString('en-US')} heavier`,
+      ],
+    ],
+  );
+}
+/* trees */
+const WOOD = {
+    TempF: 'temperate forest',
+    TropRF: 'tropical rainforest',
+    TempRF: 'temperate rainforest',
+    TropSF: 'tropical forest with a dry season',
+    BorF: 'northern forest',
+    Wo: 'open woodland',
+    Sav: 'savannah',
+    Gr: 'grassland',
+    Sh: 'shrubland',
+    De: 'desert',
+  },
+  LEAF = {
+    EA: 'broad, green all year',
+    EG: 'needles or scales, green all year',
+    DA: 'broad, falls every year',
+    DG: 'needles, falls every year',
+  };
+export function treeField(s, len) {
+  const at = s.at;
+  return place(
+    at[0].length && { at: at[0], say: at[0].length === 1 ? 'Where it was measured' : `The ${at[0].length} places where it was measured` },
+    [
+      [
+        'Home',
+        at[1]
+          .map(v => WOOD[v])
+          .filter(Boolean)
+          .join(', ') || 'planted, or not noted',
+      ],
+      ['Leaves', LEAF[s.pft]],
+      ['Measured', `${s.k.toLocaleString('en-US')} ${s.k === 1 ? 'plant' : 'plants'}, by ${s.st} ${s.st === 1 ? 'team' : 'teams'}`],
+      ['From', s.mn < s.H ? `${len(s.mn)} to ${len(s.H)} tall` : `${len(s.H)} tall`],
+    ],
+  );
+}
+/* animals */
+const KIN = {
+  g: 'rodents and rabbits',
+  c: 'flesh-eaters',
+  r: 'reptiles',
+  u: 'hoofed animals',
+  p: 'monkeys, apes and their kin',
+  m: 'pouched animals',
+  a: 'elephants and their kin',
+  x: 'sloths, anteaters and armadillos',
+  i: 'moles, shrews and hedgehogs',
+  d: 'dinosaurs, on four legs',
+  b: 'dinosaurs, on two legs',
+};
+export function animalField(s, all, kg, wid) {
+  const L = all.filter(b => !b.dn === !s.dn),
+    lighter = L.filter(b => b.M < s.M).length;
+  return place(null, [
+    ['Kin', KIN[s.g] + (s.cla ? ` (${s.cla})` : '')],
+    ['Weight', `${kg(s.M)}${s.dn ? ' ≈' : ''}: heavier than ${lighter} of the ${L.length} ${s.dn ? 'dinosaurs' : 'living animals'} here`],
+    ['Thigh bone', `${wid(s.D)} thick, ${wid(s.Lf / 1000)} long${s.FL ? '' : ' ≈'}`],
+    ['This very one', s.sp ? `${s.sp}, a skeleton kept in a museum` : ''],
+  ]);
+}

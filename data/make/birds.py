@@ -95,6 +95,16 @@ B['rs'] = rs
 B['odd'] = ~B.nofly & ((B.zf.abs() > 6) & (B.rs.abs() > 0.25) | (B.rs.abs() > 0.42))
 fc = np.array([fi[f] for f in B.Family1], dtype=int) | np.where(B.src == 'm', 0, np.where(B.src == 'p', 1, 2)).astype(int) << 9 | B.nofly.values.astype(int) << 11 | (B.Inference == 'YES').values.astype(int) << 12 | B.odd.values.astype(int) << 13
 arr = np.stack([q(*v_) for v_ in cols.values()] + [fc.astype('<u2')], 1).astype('<u2')
+# how it lives: home, food, way of life, travels; the middle of its range, how far north and south, and how big
+HOME = ['Forest', 'Shrubland', 'Woodland', 'Grassland', 'Wetland', 'Marine', 'Rock', 'Human Modified', 'Coastal', 'Riverine', 'Desert']
+FOOD = ['Invertivore', 'Omnivore', 'Frugivore', 'Aquatic predator', 'Granivore', 'Nectarivore', 'Vertivore', 'Herbivore terrestrial', 'Herbivore aquatic', 'Scavenger']
+WAYS = ['Insessorial', 'Terrestrial', 'Generalist', 'Aerial', 'Aquatic']
+no = lambda L, x: L.index(x) + 1 if x in L else 0
+lat = lambda x: 0 if pd.isna(x) else int(np.clip(round(x + 91), 1, 181))
+life = bytearray()
+for h_, f_, w_, m_, a_, o_, lo_, hi_, r_ in zip(B.Habitat, B['Trophic.Niche'], B['Primary.Lifestyle'], B.Migration, B['Centroid.Latitude'], B['Centroid.Longitude'], B['Min.Latitude'], B['Max.Latitude'], B['Range.Size']):
+    # range size: 255 steps of a tenth root, from 1 to 10^8.2 square kilometres
+    life += bytes([no(HOME, h_) << 4 | no(FOOD, f_), no(WAYS, w_) << 4 | (0 if pd.isna(m_) else int(m_)), lat(a_), 0 if pd.isna(o_) else int(np.clip(round((o_ + 180) / 2) + 1, 1, 181)), lat(lo_), lat(hi_), 0 if pd.isna(r_) or r_ <= 0 else int(np.clip(round(np.log10(max(r_, 1)) / 8.2 * 254) + 1, 1, 255))])
 names = '\n'.join(f"{s_}\t{(e_ if isinstance(e_, str) else '').replace(chr(39), '’')}" for s_, e_ in zip(B.Species1, B.en))
-json.dump(dict(b=base64.b64encode(arr.tobytes()).decode(), r=[[v_[1], v_[2]] for v_ in cols.values()], n=names, f=ft, ind=int(B['Total.individuals'].sum())), open(sys.argv[4], 'w'), ensure_ascii=False, separators=(',', ':'))
+json.dump(dict(b=base64.b64encode(arr.tobytes()).decode(), r=[[v_[1], v_[2]] for v_ in cols.values()], n=names, f=ft, life=base64.b64encode(bytes(life)).decode(), ind=int(B['Total.individuals'].sum())), open(sys.argv[4], 'w'), ensure_ascii=False, separators=(',', ':'))
 print(len(B), 'birds,', int(B.nofly.sum()), 'cannot fly,', int(B.odd.sum()), 'marked odd')

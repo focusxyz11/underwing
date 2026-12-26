@@ -28,6 +28,8 @@ import {
   near as alike,
   VFLY,
 } from './laws/birds.js';
+import { REACH, byReach, reachChain } from './laws/reach.js';
+import { drawn, ladder, place as field, story, trickOf, birdField, treeField, animalField } from './field.js';
 import { GROUPS, WALKERS, middle } from './laws/bigger.js';
 import { MADE, KINDS, built as builtOf, madeChain, codeOf, readCode, typed, fitting, mustBe, HALF } from './laws/made.js';
 /* global REPO: the address of the project, from package.json */
@@ -38,6 +40,7 @@ const $ = s => document.querySelector(s),
   esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const LAWS = [
     ...DATA.laws.filter(q => q.id !== 'stand'),
+    { id: 'span', n: 'Reach wide', eq: 'sag ∝ W L³ ÷ (E w t³)', L: [], reach: 1 },
     { id: 'stand', n: 'Stand tall', eq: 'H = 0.79 (E ÷ ρ)^⅓ D^⅔', L: [], trees: 1 },
     { id: 'carry', n: 'Carry weight', eq: 'width = 5.2 mm × M^0.35', L: [], bones: 1 },
     { id: 'fly', n: 'Stay up', eq: 'v = √(2 M g ÷ (ρ S 1.6))', L: [], birds: 1 },
@@ -152,9 +155,9 @@ function lay() {
     const at = view.v === 'join' ? 0.33 : W < 1240 ? 0.33 : 0.36;
     if (ph) {
       const S = Math.min(W * 0.76, H * 0.32);
-      L = { ax: 1, S, cx: W / 2, cy: 50 + S / 2, home: (50 + S + 8) / H };
+      L = { ax: 1, S, cx: W / 2, cy: 50 + S / 2, home: (50 + S + 84) / H };
     } else {
-      const S = view.v === 'join' ? Math.min(H * 0.315, W * at * 0.62) : Math.min(H * 0.465, W * at * 0.9);
+      const S = view.v === 'join' ? Math.min(H * 0.315, W * at * 0.62) : Math.min(H * 0.375, W * at * 0.8);
       L = { ax: 0, S, cx: (W * at) / 2, cy: 62 + S / 2, home: at };
     }
     if (view.v === 'join') {
@@ -195,12 +198,28 @@ function shot(slot, c, i, q, v, n) {
   c.stopAt = null;
   const f = c.frame ? c.frame(i, q, v) : dive(c, i, v, q);
   if (!P.has(f.k)) return;
-  P.shoot(slot, f.k, f.s, n);
+  take(slot, f, n);
+}
+// from outside at once; cut open only when the edge between the two sheets reaches the picture
+const took = [];
+const take = (i, f, n) => {
+  P.shoot(i, f.k, f.s, n);
+  took[i] = { f, n, plan: 0 };
+};
+function cutOpen() {
+  const at = seam * (L.ax ? H : W);
+  for (const i of [0, 1]) {
+    const S = P.S[i],
+      t = took[i];
+    if (!t || t.plan || S.A[0] < 0.01 || (L.ax ? S.R[1] : S.R[0]) + S.R[2] * S.A[1] <= at) continue;
+    P.shoot(i, t.f.k, t.f.s, t.n, 1);
+    t.plan = 1;
+  }
 }
 const res = () => Math.round(Math.min(1150, L.S * dpr) * (sharp > performance.now() ? 0.55 : 1));
 function shoot() {
   if (!C) {
-    if (hov) hov.f.forEach((f, i) => P.shoot(i, f.k, f.s, Math.round(hov.at[i][2] * 2 * dpr)));
+    if (hov) hov.f.forEach((f, i) => take(i, f, Math.round(hov.at[i][2] * 2 * dpr)));
     return;
   }
   if (C.j) {
@@ -294,6 +313,7 @@ function tick() {
       shoot();
     }
     place();
+    cutOpen();
     P.print({ w: W, h: H, dpr, seam: seam * (L.ax ? H : W), ax: L.ax });
   }
   requestAnimationFrame(tick);
@@ -342,8 +362,9 @@ const numS = (x, u) => {
 function book() {
   C = null;
   document.title = 'Underwing: same trick, many lives';
-  ink.innerHTML = `<div class="bk-l"><div class="hd"><div><h1>Underwing</h1><p class="lead">Same trick, many lives. On this side, drawings of what living things do. On the other side, the plan of how.</p></div><figure class="moth">${MOTH}<figcaption>The blue underwing: a moth with wings like bark, and blue beneath.</figcaption></figure></div><div class="plate">${LAWS.map(q => `<a href="#law/${q.id}" data-l="${q.id}" aria-label="${esc(q.n)}">${q.trees ? pk(PICK.findIndex(p => p.w === 'measured most')) : q.bones ? bk(0) : q.birds ? dk(5) : im(FACE[q.id])}</a>`).join('')}</div></div>`;
-  blue.innerHTML = `<div class="bk-r"><h2>${LAWS.length} laws, ${LIVES} lives, ${SP.length} trees, ${AN.length} animals, ${BD.length.toLocaleString('en-US')} birds</h2><p class="sm bj">${EV.length} ways to join them, <a href="#proofs">what is proved</a>, and one question: what happens when <a href="#bigger">lives</a>, or <a href="#bigger/made">things we build</a>, get bigger?</p><ol>${LAWS.map(q => `<li><a href="#law/${q.id}" data-l="${q.id}"><b>${esc(q.n)}</b><span>${q.trees ? SP.length + ' trees' : q.bones ? AN.length + ' animals' : q.birds ? BD.length.toLocaleString('en-US') + ' birds' : q.L.length === 1 ? '1 life' : q.L.length + ' lives'}</span></a></li>`).join('')}</ol></div>`;
+  ink.innerHTML = `<div class="bk-l"><div class="hd"><div><h1>Underwing</h1><p class="lead">Same trick, many lives. On this side, living things as you would meet them. On the other side, cut open, to see how they do it.</p></div><figure class="moth">${MOTH}<figcaption>The blue underwing: a moth with wings like bark, and blue beneath.</figcaption></figure></div><div class="plate">${LAWS.map(q => `<a href="#law/${q.id}" data-l="${q.id}" aria-label="${esc(q.n)}">${q.reach ? '<span class="im"><canvas data-m="reach/lily"></canvas></span>' : q.trees ? pk(PICK.findIndex(p => p.w === 'measured most')) : q.bones ? bk(0) : q.birds ? dk(5) : im(FACE[q.id])}</a>`).join('')}</div></div>`;
+  blue.innerHTML = `<div class="bk-r"><h2>${LAWS.length} laws, ${LIVES + REACH.length} lives, ${SP.length} trees, ${AN.length} animals, ${BD.length.toLocaleString('en-US')} birds</h2><p class="sm bj">${EV.length} ways to join them, <a href="#proofs">what is proved</a>, and one question: what if <a href="#bigger">lives</a>, or <a href="#bigger/made">things we build</a>, get bigger?</p><ol>${LAWS.map(q => `<li><a href="#law/${q.id}" data-l="${q.id}"><b>${esc(q.n)}</b><span>${q.reach ? REACH.length + ' lives' : q.trees ? SP.length + ' trees' : q.bones ? AN.length + ' animals' : q.birds ? BD.length.toLocaleString('en-US') + ' birds' : q.L.length === 1 ? '1 life' : q.L.length + ' lives'}</span></a></li>`).join('')}</ol></div>`;
+  setTimeout(startPics, still ? 0 : 60);
   setTimeout(() => document.querySelector('.moth')?.classList.add('open'), still ? 0 : 900);
 }
 function lawPage(q) {
@@ -509,7 +530,7 @@ function workPage(o) {
   pumps = new Set(C.d.keys());
   ink.innerHTML =
     crumbs(...o.crumb) + `<section class="wl${C.j ? ' two' : ''}">${o.left}</section><div class="sc"><i></i><span></span></div>`;
-  blue.innerHTML = `<nav class="crumb r"><a href="${o.next[1]}">${esc(o.next[0])}</a></nav><section class="ws${C.j ? ' two' : ''}"><div id="chain">${chainHtml()}</div>${C.made ? o.foot : ''}<div id="low"></div><div id="tools">${C.j ? '' : Object.keys(GROW[C.kd]).length ? range('zr', Math.log10(z) / 3, 'Make it bigger', '') + '<p class="sm" id="zt" aria-live="polite"></p>' : `<p class="sm">${esc(NOTE[C.kd] || '')}</p>`}<button id="rs" hidden>Put it back as it was</button></div>${C.made ? '' : o.foot || ''}<p class="rv"><a class="ln" href="${REPO}/issues/new?template=wrong.yml&title=${encodeURIComponent(document.title + ': ')}&where=${encodeURIComponent(location.hash)}" target="_blank" rel="noopener">Something wrong on this page?</a></p></section>`;
+  blue.innerHTML = `<nav class="crumb r"><a href="${o.next[1]}">${esc(o.next[0])}</a></nav><section class="ws${C.j ? ' two' : ''}"><p class="cutk">Cut open. Hatched: the cut. Dashed: what was taken away.</p><div id="chain">${chainHtml()}</div>${C.made ? o.foot : ''}<div id="low"></div><div id="tools">${C.j ? '' : Object.keys(GROW[C.kd]).length ? range('zr', Math.log10(z) / 3, 'Make it bigger', '') + '<p class="sm" id="zt" aria-live="polite"></p>' : `<p class="sm">${esc(NOTE[C.kd] || '')}</p>`}<button id="rs" hidden>Put it back as it was</button></div>${C.made ? '' : o.foot || ''}<p class="rv"><a class="ln" href="${REPO}/issues/new?template=wrong.yml&title=${encodeURIComponent(document.title + ': ')}&where=${encodeURIComponent(location.hash)}" target="_blank" rel="noopener">Something wrong on this page?</a></p></section>`;
   lowHtml();
   rows();
 }
@@ -532,7 +553,7 @@ function lowHtml() {
     take = l.take || (q ? q[0] : c ? c[0] : ''),
     lm = q ? [q[1], q[2]] : c && c[1].length ? c[1][0] : null,
     op = (q && q[3]) || (c && c[3]) || '',
-    num = isNew() && !C.made && (C.tree ? ['num_Trees', i > 1] : C.one ? ['num_Bones', i > 1] : ['num_Birds', i > 0]);
+    num = isNew() && !C.made && !C.reach && (C.tree ? ['num_Trees', i > 1] : C.one ? ['num_Bones', i > 1] : ['num_Birds', i > 0]);
   const nb = num && num[1] ? band(i) : null;
   e.className = 'prf';
   e.innerHTML = `<div class="p1"><p class="big eq">${esc(l.eq)}</p><p id="ln" class="eq"></p><h3>Taken on trust ≈</h3><p>${esc(l.assume || 'Nothing more.')}</p>${take ? `<h3>It can take</h3><p>${esc(cap(take.replace(/^unknown: /, 'an unknown range: ')))}.${lm ? ` Limit: ${esc(lm[0])} (${BAS[lm[1]]}).` : ''}${op ? ` Not known: ${esc(op.replace(/^only/, 'whether it holds elsewhere; only'))}.` : ''}</p>` : ''}<h3>From</h3><p>${
@@ -657,12 +678,71 @@ function rows() {
     }
     scale(0);
   } else {
-    if (lk) lk.innerHTML = `${esc(cap(C.d[step][1]))} <b>${esc(dead(step) ? '?' : fmt(step, v, q))}</b>`;
-    scale(C.d[step][3] && C.d[step][3](v, q));
+    const w = C.d[step][3] && C.d[step][3](v, q);
+    if (lk) lk.textContent = w ? cap(drawn(L.S, w)) + ' ≈' : '';
+    scale(w);
+    rungs(q, v);
   }
   for (let i = 0; i <= n; i++) pumps.add(i);
   if (C.made) madeLive();
 }
+// the left sheet: every step at its own size, from the smallest to the whole
+const LADDER = '<div class="lad"><h3></h3><div class="ru"></div><svg aria-hidden="true"></svg></div>';
+let rung = null;
+function rungs(q, v) {
+  const e = document.querySelector('.lad');
+  if (!e) return;
+  const w = e.clientWidth - 6,
+    c = Math.min(74, Math.floor(w / C.d.length) - 6),
+    g = ladder(
+      C.d.map(d => (d[3] ? d[3](v, q) : 0)),
+      w,
+      c,
+    );
+  e.hidden = !g;
+  if (!g) return;
+  const box = e.querySelector('.ru'),
+    svg = e.querySelector('svg');
+  e.querySelector('h3').textContent = g.far ? 'Closer and closer' : 'How big it is';
+  svg.setAttribute('viewBox', `0 0 ${w} 44`);
+  svg.innerHTML = g.svg;
+  if (box.childElementCount !== g.at.length || rung !== C) {
+    rung = C;
+    box.innerHTML = g.at
+      .map(a => `<button data-r="${a.i}" aria-label="${esc(C.d[a.i][1])}: look closer"><canvas></canvas></button>`)
+      .join('');
+  }
+  box.style.height = c + 'px';
+  const key = JSON.stringify([q, w]);
+  g.at.forEach(a => {
+    const b = box.querySelector(`[data-r="${a.i}"]`);
+    b.style.cssText = `left:${(a.x - c / 2).toFixed(1)}px;width:${c}px;height:${c}px`;
+    b.setAttribute('aria-pressed', a.i === step);
+    b.dataset.w = key;
+  });
+  const one = () => {
+    const b = P && rung === C && [...box.children].find(b => b.dataset.k !== b.dataset.w);
+    if (!b) return false;
+    b.dataset.k = b.dataset.w;
+    try {
+      const i = +b.dataset.r;
+      mini2(b.firstChild, C.frame ? C.frame(i, q, v) : dive(C, i, v, q), 1, 0);
+    } catch (x) {}
+    return true;
+  };
+  rungs.all = () => {
+    while (one());
+  };
+  clearTimeout(rungs.t);
+  const go = () => {
+    if (one()) rungs.t = setTimeout(go, 12);
+  };
+  if (!window.__hold) rungs.t = setTimeout(go, 240);
+}
+ink.addEventListener('click', e => {
+  const b = e.target.closest('[data-r]');
+  if (b) toStep(+b.dataset.r);
+});
 // how the last number follows the handle you touched, and which handle matters most
 function plot() {
   const n = C.d.length - 1,
@@ -906,9 +986,13 @@ const provedList = () => {
     };
   ORDER.forEach(i => lone(i).l.forEach(l => add(l, i)));
   BR.forEach(l => add(l, l.id));
-  [treeChain(SP[0]), boneChain(AN[0]), birdChain(BD[0]), ...Object.values(KINDS).map(k => madeChain(MADE.find(m => m.k === k)))].forEach(
-    c => c.l.forEach(l => add(l, c.kd)),
-  );
+  [
+    ...REACH.map(reachChain),
+    treeChain(SP[0]),
+    boneChain(AN[0]),
+    birdChain(BD[0]),
+    ...Object.values(KINDS).map(k => madeChain(MADE.find(m => m.k === k))),
+  ].forEach(c => c.l.forEach(l => add(l, c.kd)));
   return (PV = [...m.values()].sort((a, b) => /^units_/.test(a.n) - /^units_/.test(b.n)));
 };
 function proofsPage() {
@@ -951,7 +1035,7 @@ function lifePage(id) {
   workPage({
     crumb: [['The book', '#'], [q.n, '#law/' + q.id], [a.n]],
     next: ['Next page: ' + fact[nx].n, '#life/' + nx],
-    left: `<p class="fg" id="lk"></p><h1>${esc(a.n)}</h1><p class="say">${esc(a.t)}</p><p class="sure">${esc(cap(a.b))}. ${a.u.map(href).join(', ')}</p>${kin.length ? `<div class="kn"><h3>The same trick</h3><div class="kin">${kin.map(b => thumb(b.i)).join('')}</div>${q.L.length > 1 ? `<a class="ln" href="#law/${q.id}">See all ${q.L.length} on one line</a>` : ''}</div>` : `<a class="ln" href="#law/${q.id}">See its law</a>`}`,
+    left: `<p class="fg" id="lk"></p><h1>${esc(a.n)}</h1><p class="say">${esc(a.t)}</p>${LADDER}${story(trickOf(id).p, a.s)}<p class="sure">${esc(cap(a.b))}. ${a.u.map(href).join(', ')}</p>${kin.length ? `<div class="kn"><h3>The same trick</h3><div class="kin">${kin.map(b => thumb(b.i)).join('')}</div>${q.L.length > 1 ? `<a class="ln" href="#law/${q.id}">See all ${q.L.length} on one line</a>` : ''}</div>` : `<a class="ln" href="#law/${q.id}">See its law</a>`}`,
     foot: Object.keys(G).length
       ? `<div class="gv"><span>It can hand on</span>${Object.entries(G)
           .map(([w, l]) => `<a href="#join/${l[0].id}">${esc(w)} <i>${l.length}</i></a>`)
@@ -1029,6 +1113,7 @@ function go() {
   if (v === 'tree' && byTree[id]) view = { v: 'life', id: 'tree/' + id, tree: byTree[id] };
   else if (v === 'animal' && byAn[id]) view = { v: 'life', id: 'animal/' + id, one: byAn[id] };
   else if (v === 'bird' && byBird[id]) view = { v: 'life', id: 'bird/' + id, bird: byBird[id] };
+  else if ((v === 'reach' && byReach[id]) || h === 'law/span') view = { v: 'life', id: h, reach: byReach[id] || REACH[0] };
   else if (v === 'made' && (own = readCode(id))) view = { v: 'life', id: h, made: own.m, own };
   else if (v === 'made') view = { v: 'book', start: 1 };
   else if (v === 'proofs') view = { v: 'proofs' };
@@ -1065,6 +1150,11 @@ function go() {
     p = { ...view.own.p };
     step = 3;
     madePage(view.made);
+  } else if (view.reach) {
+    C = reachChain(view.reach);
+    p = begin(C);
+    step = 3;
+    reachPage(view.reach);
   } else if (view.bird) {
     C = birdChain(view.bird);
     p = begin(C);
@@ -1227,15 +1317,17 @@ addEventListener('keydown', e => {
           ? ''
           : view.made
             ? 'bigger/made'
-            : view.bird
-              ? 'law/fly'
-              : view.one
-                ? 'law/carry'
-                : view.tree
-                  ? 'law/stand'
-                  : view.v === 'life'
-                    ? 'law/' + lawOf[view.id].id
-                    : '';
+            : view.reach
+              ? ''
+              : view.bird
+                ? 'law/fly'
+                : view.one
+                  ? 'law/carry'
+                  : view.tree
+                    ? 'law/stand'
+                    : view.v === 'life'
+                      ? 'law/' + lawOf[view.id].id
+                      : '';
   else if (view.v === 'life') {
     if (e.key === 'ArrowUp') {
       e.preventDefault();
@@ -1243,7 +1335,8 @@ addEventListener('keydown', e => {
     } else if (e.key === 'ArrowDown') {
       e.preventDefault();
       toStep(step + 1);
-    } else if (view.made && /^Arrow[LR]/.test(e.key))
+    } else if (view.reach && /^Arrow[LR]/.test(e.key)) location.hash = 'reach/' + REACH[(REACH.indexOf(view.reach) + 1) % REACH.length].id;
+    else if (view.made && /^Arrow[LR]/.test(e.key))
       location.hash = 'made/' + MADE[(MADE.indexOf(view.made) + (e.key === 'ArrowRight' ? 1 : -1) + MADE.length) % MADE.length].id;
     else if (view.bird && /^Arrow[LR]/.test(e.key))
       location.hash = 'bird/' + BD[(view.bird.i + (e.key === 'ArrowRight' ? 1 : -1) + BD.length) % BD.length].id;
@@ -1739,7 +1832,8 @@ const mini2 = (e, f, pen, fast) => {
     d = Math.min(2, Math.max(1.4, devicePixelRatio || 1)),
     m = getMini();
   if (w < 8) return;
-  if (f) m.p.shoot(0, f.k, f.s, Math.round(w * d * (fast ? 0.8 : 1.25)));
+  m.f = f || m.f;
+  if (f || pen === 2) m.p.shoot(0, m.f.k, m.f.s, Math.round(w * d * (fast ? 0.8 : 1.25)), pen === 2 ? 2 : 0);
   m.p.S[0].A[0] = m.p.S[0].A[1] = 1;
   m.p.S[0].R = [w / 2, w / 2, w / 2, 0];
   m.p.S[1].A[0] = 0;
@@ -2195,13 +2289,27 @@ function kinOf() {
   e.innerHTML = kinOf.h = h;
   if (C.made.k.life === 'bird') setTimeout(thumbs, still ? 0 : 500);
 }
+function reachPage(s) {
+  document.title = s.c;
+  const nx = REACH[(REACH.indexOf(s) + 1) % REACH.length],
+    kin = [
+      ...REACH.filter(b => b !== s).map(b => ['reach/' + b.id, b.c]),
+      ...MADE.filter(m => m.k === KINDS.reach).map(m => ['made/' + m.id, m.c]),
+    ];
+  workPage({
+    crumb: [['The book', '#'], ['Reach wide', '#law/span'], [s.c]],
+    next: ['Next life: ' + nx.c, '#reach/' + nx.id],
+    left: `<p class="fg" id="lk"></p><h1>${esc(s.c)}</h1><p class="say"><em>${esc(s.n)}</em>. ${esc(s.t)}</p>${LADDER}${story(s.trick, s.seen)}${field(s.map, s.facts)}<p class="sure">${esc(s.how)} ${href(s.src)}</p><div class="kn"><h3>They reach across too</h3><div class="kin">${kin.map(([a, c]) => `<a class="th" href="#${a}"><span class="im"><canvas data-m="${a}"></canvas></span><b>${esc(c)}</b></a>`).join('')}</div><a class="ln" href="#made">Make your own, and give it ribs or posts</a></div>`,
+  });
+  setTimeout(startPics, still ? 0 : 600);
+}
 function madePage(m) {
   const nx = MADE[(MADE.indexOf(m) + 1) % MADE.length];
   view.code = view.own.n ? view.id.slice(5) : null;
   workPage({
     crumb: [['The book', '#'], ['Things we build', '#made'], [view.own.n || m.c]],
     next: ['Next: ' + lowly(nx.c), '#made/' + nx.id],
-    left: `<p class="fg" id="lk"></p><h1 id="mh">${esc(m.c)}</h1><p class="say">${esc(m.k.say)}</p><p class="sure" id="ms">${esc(m.sure)}</p><p class="sure how">Pull a handle, or touch a size and type it: the thing becomes yours.</p><div class="kn" id="mk"></div><a class="ln" id="ma" href="#bigger/made/${m.id}">See it among all of them</a>`,
+    left: `<p class="fg" id="lk"></p><h1 id="mh">${esc(m.c)}</h1><p class="say">${esc(m.k.say)}</p><p class="sure" id="ms">${esc(m.sure)}</p><p class="sure how">Pull a handle, or touch a size and type it: the thing becomes yours.</p>${LADDER}<div class="kn" id="mk"></div><a class="ln" id="ma" href="#bigger/made/${m.id}">See it among all of them</a>`,
     foot: '<div class="dist" id="mf"></div>',
   });
   nameUp();
@@ -2279,14 +2387,17 @@ function startPage() {
   setTimeout(startPics, still ? 0 : 60);
 }
 function startPics() {
-  const e = document.querySelector('.mts canvas:not([data-ok])');
+  const e = document.querySelector('canvas[data-m]:not([data-ok])');
   if (!e) return;
   if (!P) return setTimeout(startPics, 60);
   e.dataset.ok = 1;
-  const o = readCode(e.dataset.m),
-    c = madeChain(o.m);
+  const t = e.dataset.m,
+    w = byReach[t.replace('reach/', '')],
+    o = w ? null : readCode(t.replace('made/', '')),
+    c = w ? reachChain(w) : madeChain(o.m),
+    q = w ? begin(c) : o.p;
   try {
-    mini2(e, c.frame(3, o.p, c.f(o.p)), 1, 0);
+    mini2(e, c.frame(3, q, c.f(q)), 1, 0);
   } catch (x) {}
   setTimeout(startPics, 12);
 }
@@ -2313,7 +2424,7 @@ function bonePage(s) {
   workPage({
     crumb: [['The book', '#'], ['Carry weight', '#law/carry'], [s.c]],
     next: ['Next animal: ' + nx.c, '#animal/' + nx.id],
-    left: `<p class="fg" id="lk"></p><h1>${esc(s.c)}</h1><p class="say">${s.c !== s.n ? `<em>${esc(s.n)}</em>. ` : ''}${esc(say)} To run hard takes ${runs(s) ? `25 to 50% of its strength, ${doi('as in other mammals', '10.1126/science.2251499')} ≈` : 'an unknown share of its strength'}.</p><p class="sure">${s.dn ? `The bone’s width was measured (${doi('Campione & Evans 2020', '10.1111/brv.12638')}). Its weight is calculated from it, give or take a quarter ≈. Models of the whole body, for a bone this wide, say ${s.lo === s.hi ? kg(s.lo) : `${kg(s.lo)} to ${kg(s.hi)}`}. Its length is a guess ≈.` : `Weight and bones were measured on one animal (${doi('Campione & Evans 2012', '10.1186/1741-7007-10-60')})${s.FL ? '' : ', but not the lengths ≈'}.`}</p><div class="kn"><h3>As heavy as this one</h3><div class="kin">${kin.map(b => `<a class="th" href="#animal/${b.id}">${bi(b)}<b>${esc(b.c)}</b></a>`).join('')}</div><a class="ln" href="#law/carry">See all ${AN.length} on one line</a></div>`,
+    left: `<p class="fg" id="lk"></p><h1>${esc(s.c)}</h1><p class="say">${s.c !== s.n ? `<em>${esc(s.n)}</em>. ` : ''}${esc(say)} To run hard takes ${runs(s) ? `25 to 50% of its strength, ${doi('as in other mammals', '10.1126/science.2251499')} ≈` : 'an unknown share of its strength'}.</p>${LADDER}${animalField(s, AN, kg, wid)}<p class="sure">${s.dn ? `The bone’s width was measured (${doi('Campione & Evans 2020', '10.1111/brv.12638')}). Its weight is calculated from it, give or take a quarter ≈. Models of the whole body, for a bone this wide, say ${s.lo === s.hi ? kg(s.lo) : `${kg(s.lo)} to ${kg(s.hi)}`}. Its length is a guess ≈.` : `Weight and bones were measured on one animal (${doi('Campione & Evans 2012', '10.1186/1741-7007-10-60')})${s.FL ? '' : ', but not the lengths ≈'}.`}</p><div class="kn"><h3>As heavy as this one</h3><div class="kin">${kin.map(b => `<a class="th" href="#animal/${b.id}">${bi(b)}<b>${esc(b.c)}</b></a>`).join('')}</div><a class="ln" href="#law/carry">See all ${AN.length} on one line</a></div>`,
     foot: `<div class="dist"><h3>How close to breaking, among all ${NL} living</h3><svg class="strip" viewBox="0 0 400 54" preserveAspectRatio="none" aria-hidden="true">${AN.filter(
       b => !b.dn,
     )
@@ -2346,7 +2457,7 @@ function treePage(s) {
   workPage({
     crumb: [['The book', '#'], ['Stand tall', '#law/stand'], [s.c]],
     next: ['Next tree: ' + nx.c, '#tree/' + nx.id],
-    left: `<p class="fg" id="lk"></p><h1>${esc(s.c)}</h1><p class="say">${s.c !== s.n ? `<em>${esc(s.n)}</em>. ` : ''}${say}</p><p class="sure">Height and trunk width were measured (${src}, in the open database ${doi('BAAD', '10.1890/14-1889.1')}). ${s.cw && s.hc ? 'So was the crown.' : s.cw ? 'So was the crown’s width.' : s.hc ? 'So was where the crown begins. Its width is a guess ≈.' : 'The crown is a guess ≈.'}</p><div class="kn"><h3>Just as daring</h3><div class="kin">${kin.map(b => `<a class="th" href="#tree/${b.id}">${ti(b)}<b>${esc(b.c)}</b></a>`).join('')}</div><a class="ln" href="#law/stand">See all ${SP.length} under one line</a></div>`,
+    left: `<p class="fg" id="lk"></p><h1>${esc(s.c)}</h1><p class="say">${s.c !== s.n ? `<em>${esc(s.n)}</em>. ` : ''}${say}</p>${treeField(s, len)}${LADDER}<p class="sure">Height and trunk width were measured (${src}, in the open database ${doi('BAAD', '10.1890/14-1889.1')}). ${s.cw && s.hc ? 'So was the crown.' : s.cw ? 'So was the crown’s width.' : s.hc ? 'So was where the crown begins. Its width is a guess ≈.' : 'The crown is a guess ≈.'}</p><div class="kn"><h3>Just as daring</h3><div class="kin">${kin.map(b => `<a class="th" href="#tree/${b.id}">${ti(b)}<b>${esc(b.c)}</b></a>`).join('')}</div><a class="ln" href="#law/stand">See all ${SP.length} under one line</a></div>`,
     foot: `<div class="dist"><h3>${all.length === 1 ? 'The one that was measured' : `All ${all.length} that were measured`}</h3><svg class="strip" viewBox="0 0 400 54" preserveAspectRatio="none" aria-hidden="true">${all.map((f, i) => `<circle cx="${((f / mx) * 400).toFixed(1)}" cy="${(8 + ((i * 0.618) % 1) * 28).toFixed(1)}" r="2.6"/>`).join('')}<path d="M0 44H400"/><path class="e" d="M${(400 / mx).toFixed(1)} 0V54"/></svg><p class="st"><span>0%</span><span style="left:${X(1)}%">its limit</span></p></div>`,
   });
 }
@@ -2379,7 +2490,7 @@ function birdPage(s) {
   workPage({
     crumb: [['The book', '#'], ['Stay up', '#law/fly'], [s.c]],
     next: ['Next bird: ' + nx.c, '#bird/' + nx.id],
-    left: `<p class="fg" id="lk"></p><h1>${esc(s.c)}</h1><p class="say">${s.c !== s.n ? `<em>${esc(s.n)}</em>. ` : ''}${esc(say)}${cr === cr ? ` On a long flight it does about ${ms(cr)} ≈, by ${doi('a rule from 138 kinds', '10.1371/journal.pbio.0050197')}.` : ''}</p><p class="sure">Weight, beak, legs, wing and tail ${s.inf ? 'were partly filled in from close relatives ≈' : 'were measured'} (${doi('AVONET', '10.1111/ele.13898')}). Its span ${s.src === 0 ? 'was measured' : 'is a guess from its wing ≈'} (${doi('Fox 2026', '10.6084/m9.figshare.32089083')}). Neck, stance and feathers are a guess ≈.</p><div class="kn"><h3>Same build, another family</h3><div class="kin">${kin.map(b => `<a class="th" href="#bird/${b.id}"><span class="im lt" data-b="${b.id}"></span><b>${esc(b.c)}</b></a>`).join('')}</div><a class="ln" href="#law/fly">See all ${BD.length.toLocaleString('en-US')} at once</a></div>`,
+    left: `<p class="fg" id="lk"></p><h1>${esc(s.c)}</h1><p class="say">${s.c !== s.n ? `<em>${esc(s.n)}</em>. ` : ''}${esc(say)}${cr === cr ? ` On a long flight it does about ${ms(cr)} ≈, by ${doi('a rule from 138 kinds', '10.1371/journal.pbio.0050197')}.` : ''}</p>${birdField(s, BD)}${LADDER}<p class="sure">Weight, beak, legs, wing and tail ${s.inf ? 'were partly filled in from close relatives ≈' : 'were measured'} (${doi('AVONET', '10.1111/ele.13898')}). Its span ${s.src === 0 ? 'was measured' : 'is a guess from its wing ≈'} (${doi('Fox 2026', '10.6084/m9.figshare.32089083')}). Neck, stance and feathers are a guess ≈.</p><div class="kn"><h3>Same build, another family</h3><div class="kin">${kin.map(b => `<a class="th" href="#bird/${b.id}"><span class="im lt" data-b="${b.id}"></span><b>${esc(b.c)}</b></a>`).join('')}</div><a class="ln" href="#law/fly">See all ${BD.length.toLocaleString('en-US')} at once</a></div>`,
     foot: `<div class="dist"><h3>How fast the others must go</h3><svg class="strip" viewBox="0 0 400 54" preserveAspectRatio="none" aria-hidden="true">${bins.map((n, i) => (n ? `<rect x="${(i * 6.25).toFixed(1)}" y="${(44 - (Math.sqrt(n) / mx) * 42).toFixed(1)}" width="5.2" height="${((Math.sqrt(n) / mx) * 42).toFixed(1)}"/>` : '')).join('')}<path d="M0 44H400"/><path class="mk" d="M${X(s.v).toFixed(1)} 0V48"/><path class="e" d="M${X(15).toFixed(1)} 0V54"/></svg><p class="st"><span>0</span><span style="left:${(X(15) / 4).toFixed(1)}%">15 m/s</span></p></div>`,
   });
   setTimeout(thumbs, still ? 0 : 900);
@@ -2394,6 +2505,7 @@ try {
 go();
 requestAnimationFrame(tick);
 window.__b = {
+  picks: () => [PICK, BPICK, DPICK].map(L => L.map(q => q.s.id)),
   trees: SP,
   animals: AN,
   birds: BD,
@@ -2419,6 +2531,8 @@ window.__b = {
   get seam() {
     return seam;
   },
+  mini: (...a) => mini2(...a),
+  pic: (c, i, q, v) => (c.frame ? c.frame(i, q, v) : dive(c, i, v, q)),
   view: () => view,
   ORDER,
   EV,
@@ -2441,10 +2555,12 @@ window.__b = {
   },
   pics() {
     pump(1);
+    rungs.all && rungs.all();
   },
   setK,
   draw() {
     pump(1);
+    rungs.all && rungs.all();
     shootNow = false;
     fade = null;
     seam = seamT;
@@ -2452,6 +2568,7 @@ window.__b = {
     sharp = 0;
     shoot();
     place();
+    cutOpen();
     P.print({ w: W, h: H, dpr, seam: seam * (L.ax ? H : W), ax: L.ax });
   },
   split: x => {

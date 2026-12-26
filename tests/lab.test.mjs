@@ -13,6 +13,12 @@ const {
   fitting,
   waysOf,
   mustBe,
+  REACH,
+  reachChain,
+  birdField,
+  treeField,
+  animalField,
+  ladder,
   GROUPS,
   WALKERS,
   middle,
@@ -186,6 +192,28 @@ test('a size is read the way people write it', () => {
     ['Lg', 'long', null],
   ])
     assert.ok(x === null ? typed(k[id], t, was) === null : Math.abs(typed(k[id], t, was) / x - 1) < 1e-9, `${t}: ${typed(k[id], t, was)}`);
+});
+test('a water lily pushes back as hard as it was measured to', () => {
+  const c = reachChain(REACH[0]),
+    v = c.f(begin(c));
+  // Box 2022: 690.8 N/m, give or take 17.3; pressed flat it would be 0.47 cm thick
+  assert.ok(Math.abs(v[3] / 690.8 - 1) < 0.03, `${v[3]} N/m`);
+  assert.ok(Math.abs(v[1] - 0.0047) < 5e-5, `${v[1]} m`);
+});
+test('every bird, tree and animal has something to say for itself on the left', () => {
+  const words = h => h.replace(/<[^>]*>/g, ' ');
+  for (const s of BD) assert.doesNotMatch(words(birdField(s, BD.slice(0, 9))), /undefined|NaN/, s.id);
+  for (const s of SP) assert.doesNotMatch(words(treeField(s, String)), /undefined|NaN/, s.id);
+  for (const s of AN) assert.doesNotMatch(words(animalField(s, AN, String, String)), /undefined|NaN/, s.id);
+  assert.ok(BD.filter(s => s.life[2]).length > 10900 && SP.filter(s => s.at[0].length).length > 400);
+  const j = BD.find(s => s.n === 'Jacana jacana');
+  assert.match(birdField(j, BD), /wetland/);
+});
+test('a ladder keeps its pictures in order and on the sheet', () => {
+  for (const ws of [[2e-9, 4e-7, 8e-4, 0.1, 2], [0.3, 0.31, 0.32, 0.33], [1]]) {
+    const g = ladder(ws, 440, 70);
+    g.at.forEach((a, i) => assert.ok(a.x >= 35 - 1e-6 && a.x <= 405 + 1e-6 && (!i || a.x > g.at[i - 1].x)));
+  }
 });
 test('nothing here points at one machine', () => {
   for (const f of src) assert.doesNotMatch(readFileSync(f, 'utf8'), /\/home\/|\/tmp\//, f);

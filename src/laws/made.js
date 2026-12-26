@@ -22,9 +22,7 @@ const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)),
     'LibreTexts, Strength of Materials',
     'https://eng.libretexts.org/Bookshelves/Mechanical_Engineering/Strength_of_Materials/16:_Appendices/16.03:_Material_Properties',
   ],
-  BAU = ['Bauersfeld & Scaramuzza 2022', 'https://arxiv.org/abs/2109.04741'],
-  BOX = ['Box 2022', 'https://doi.org/10.1126/sciadv.abg3790'],
-  MOL = ['Moles 2019', 'https://doi.org/10.1371/journal.pone.0226845'];
+  BAU = ['Bauersfeld & Scaramuzza 2022', 'https://arxiv.org/abs/2109.04741'];
 // what it is made of, from the least to the most stiffness for its weight. tex: 0 wood, 1 printed in layers, 2 smooth
 export const STUFF = [
   { n: 'printed plastic', w: 'plastic', E: 2.64e9, ro: 1170, tex: 1, src: PLA },
@@ -325,8 +323,8 @@ const reach = {
   id: 'reach',
   col: 1,
   life: 'animal',
-  how: ['Reaches across', 'like a water lily’s leaf'],
-  say: 'It reaches across, like a water lily’s leaf or a banyan’s branch. Long before it breaks, it sags.',
+  how: ['Reaches across', 'like a water lily’s leaf', 'reach/lily'],
+  say: 'It reaches across, like a water lily’s leaf or a fig’s branch. Long before it breaks, it sags.',
   miss: `The sag is drawn ${DEEP} times too deep. Creep is left out: wood under a load goes on sagging for years.`,
   x: p => block(p.Ms),
   u: v => v[3] / 100,
@@ -442,7 +440,7 @@ const reach = {
     {
       n: 'deep ribs',
       as: 'like a water lily',
-      src: BOX,
+      to: 'reach/lily',
       ok: p => p.np > 1.5 && p.hl < 0.02,
       // ribs more than ten times as deep as they are wide would fold over ≈
       max: p => Math.max(1, (10 * p.bw) / (LEAF * p.tk)),
@@ -454,8 +452,8 @@ const reach = {
     },
     {
       n: 'posts',
-      as: 'like a banyan',
-      src: MOL,
+      as: 'like a fig',
+      to: 'reach/fig',
       ok: p => p.np > 1.5,
       max: p => (8 / spans(p)) ** 3,
       no: 'more than 7 posts',
