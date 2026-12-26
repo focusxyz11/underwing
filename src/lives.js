@@ -79,7 +79,7 @@ export const life = {
   catfish: ['Electric catfish', 'F', 1352, 372, 0.4],
   shark: ['White shark', 'F', 1424, 306, 0.72],
   ray: ['Electric ray', 'F', 1508, 392, 0.4, 1],
-  crab: ['Crab', 'C', 1322, 418, 0.34],
+  scorpion: ['Scorpion', 'I', 1322, 418, 0.34],
   mantis: ['Mantis shrimp', 'C', 1450, 420, 0.4],
   sponge: ['Sponge', 'O', 1566, 352, 0.5],
   mouse: ['House mouse', 'M', 0, 0, 0.3],
@@ -225,12 +225,12 @@ export const forms = {
         u: ['Sharma 2009', 'https://hg.gatech.edu/node/46258'],
         dots: [[0.187]],
       },
-      crab: {
+      scorpion: {
         x: 5,
         rg: [3, 8],
         t: 'The same twist, thirty times bigger.',
-        s: 'Its shell layers go from about 8 µm outside to 3 µm inside.',
-        u: ['Nature Communications', 'https://www.nature.com/articles/s41467-019-13978-6.pdf'],
+        s: 'The layers of its claw go from about 8 µm outside to 3 µm inside. Crabs and lobsters have the same twist.',
+        u: ['Greenfeld 2020', 'https://doi.org/10.1038/s41467-019-13978-6'],
       },
       mantis: {
         x: 75,
@@ -460,7 +460,7 @@ export const forms = {
         x: 45,
         t: 'It twists until it bursts.',
         s: 'Two layers of fibres nearly cross. As the pod dries, the halves wrench apart.',
-        u: ['pod study', P + '5604587'],
+        u: ['Armon 2011', 'https://doi.org/10.1126/science.1203874'],
       },
     },
     deep: 'cone',

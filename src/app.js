@@ -326,7 +326,7 @@ const crumbs = (...a) =>
 const thumb = (i, pl, cls = '') => `<a class="th ${cls}" href="#life/${i}" data-i="${i}">${im(i, pl)}<b>${esc(fact[i].n)}</b></a>`;
 const FACE = {
   colour: 'layers/morpho',
-  crack: 'twist/crab',
+  crack: 'twist/scorpion',
   dry: 'bumps/lotus',
   glare: 'bumps/glasswing',
   slip: 'bumps/shark',

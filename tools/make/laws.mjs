@@ -70,14 +70,14 @@ law(
     xl: 1,
     yl: 1,
     c: sweep(
-      'twist/crab',
+      'twist/scorpion',
       'a',
       span(12, 0.12, 1),
       v => v[1] / 1000,
       v => v[2],
     ),
   },
-  ['twist/crab', 'twist/mantis', 'twist/arapaima'],
+  ['twist/scorpion', 'twist/mantis', 'twist/arapaima'],
   v => [v[1] / 1000, v[2], 0, v[2]],
 );
 law(
