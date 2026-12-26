@@ -16,7 +16,13 @@ ok('a law opens', (await T('.lw-l h1')) === 'Bend with damp');
 await q.setViewportSize({ width: 390, height: 664 });
 await go('life/suckers/octopus', 3000);
 const box = s => J(s => (r => [r.left, r.top, r.right, r.bottom].map(Math.round))(document.querySelector(s).getBoundingClientRect()), s),
-  fold = async () => (await box('#ink'))[3];
+  // where the fold is, once it has come to rest
+  fold = async () => {
+    for (let was = -1, y; ; was = y)
+      if ((y = (await box('#ink'))[3]) === was) return y;
+      else await W(300);
+  };
+await fold();
 ok(
   'a life opens on a phone',
   (await T('.sp.l h1')) === 'Octopus' && (await box('.sp.r .stage'))[3] < 664,

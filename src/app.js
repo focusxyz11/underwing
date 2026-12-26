@@ -164,9 +164,13 @@ const again = () => (shootNow = dirty = true),
       if (a) P.S[i].R = [...a, 0];
     }
   };
-function tick() {
+let before = 0;
+function tick(at = 0) {
+  // by the clock, not by the frame: a slow phone moves the fold as fast as a quick one
+  const part = 1 - Math.exp(-Math.min(at - before, 400) / 110);
+  before = at;
   if (Math.abs(seamT - seam) > 0.0004) {
-    seam = still ? seamT : seam + (seamT - seam) * 0.14;
+    seam = still ? seamT : seam + (seamT - seam) * part;
     cut();
     dirty = true;
   } else if (seam !== seamT) {
