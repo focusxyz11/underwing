@@ -2035,11 +2035,11 @@ function biggerPage() {
         ]
           .map(j => {
             const g = GROUPS[j];
-            return `<p class="ho"><span>${cap(g.n)}</span><u>${g.back.map(b => `<s style="width:${f1(b.v * 100)}%">${b.v > 0.4 ? b.n : ''}</s>${b.v < 0.4 && b.n ? `<em>${b.n}</em>` : ''}`).join('')}<i style="left:${f1(g.span[0] * 100)}%;width:${f1((g.span[1] - g.span[0]) * 100)}%"></i></u><b>${Math.round(100 * g.back.reduce((a, b) => a + b.v, 0))}% ≈</b></p>`;
+            return `<p class="ho"><span>${cap(g.n)}</span><u>${g.back.map(b => `<s style="width:${f1(b.v * 100)}%">${b.v > 0.4 ? (W < 1400 && !ph ? b.short : b.n) : ''}</s>${b.v < 0.4 && b.n ? `<em>${b.n}</em>` : ''}`).join('')}<i style="left:${f1(g.span[0] * 100)}%;width:${f1((g.span[1] - g.span[0]) * 100)}%"></i></u><b>${Math.round(100 * g.back.reduce((a, b) => a + b.v, 0))}% ≈</b></p>`;
           })
           .join(
             '',
-          )}</div><p class="sm">${ph ? 'Brackets: two ways to measure, cousins counted as cousins.' : `${W < 1280 ? '' : 'At 100% it is as safe as before; white is thicker bones. '}Brackets: two ways to measure, cousins counted as cousins. Past about 300 kg legs are straight: ${ref('giants slow down', '10.1371/journal.pbio.2000473')}. <a class="ln" href="#proofs">✓ Proved</a>${W < 1280 ? '' : ': 10 times bigger must be 10 times stronger than a copy'}.`}</p></div>`);
+          )}</div><p class="sm">${ph ? 'Brackets: how sure we are, cousins counted as cousins.' : `${W < 1280 ? '' : 'At 100% it is as safe as before; white is thicker bones. '}Brackets: how sure we are, cousins counted as cousins. Past about 300 kg legs are straight: ${ref('giants slow down', '10.1371/journal.pbio.2000473')}. <a class="ln" href="#proofs">✓ Proved</a>${W < 1280 ? '' : ': 10 times bigger must be 10 times stronger than a copy'}.`}</p></div>`);
   document.documentElement.style.setProperty('--lx', at * 100 + '%');
   // the thing that was asked for, or the first in each column
   const first = g =>
