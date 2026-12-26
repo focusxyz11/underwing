@@ -85,7 +85,8 @@ const more = c => (c < 9.95 ? +c.toFixed(1) : Math.round(c)) + '×',
     cost: () => 1,
     say: (c, p) => `${p.hl > 0.02 ? 'a thin tube' : 'a tube'} ${more(tube(p.hl, c).k)} as wide, same ${st(p).w}`,
   });
-const LEAF = 4; // ribs under a board ≈
+export const LEAF = 4; // ribs under a board ≈
+const RIB = 10; // a rib deeper than this many times its width would fold over ≈
 /* a mast stands alone, like a tree */
 const mast = {
   id: 'mast',
@@ -314,18 +315,21 @@ const table = {
 const spans = p => Math.max(1, Math.round(p.np) - 1),
   held = v =>
     v < 1.5
-      ? 'held at one end, the weight at the other'
+      ? 'held at one end'
       : v < 2.5
         ? 'held at both ends'
         : `held at both ends, ${Math.round(v) - 2} ${v < 3.5 ? 'post' : 'posts'} between`,
-  sagK = p => (p.np < 1.5 ? 1 / 3 : 5 / 384);
+  sagK = p => (p.np < 1.5 ? 1 / 3 : 5 / 384),
+  // one rib, or the whole board where there are none
+  deep = p => p.tk * (p.rb || 1),
+  broad = p => (p.rb > 1.03 ? p.bw / (LEAF * p.rb) : p.bw);
 const reach = {
   id: 'reach',
   col: 1,
   life: 'animal',
   how: ['Reaches across', 'like a water lily’s leaf', 'reach/lily'],
   say: 'It reaches across, like a water lily’s leaf or a fig’s branch. Long before it breaks, it sags.',
-  miss: `The sag is drawn ${DEEP} times too deep. Creep is left out: wood under a load goes on sagging for years.`,
+  miss: `On paper the sag is drawn ${DEEP} times too deep. Creep is left out: wood under a load goes on sagging for years.`,
   x: p => block(p.Ms),
   u: v => v[3] / 100,
   is: (p, z) => `${len(p.Lg * z)} long, ${kg(p.Ms * z ** 3)}`,
@@ -336,6 +340,18 @@ const reach = {
     size(p0, 'tk', 'thickness', 0, v => len(v) + ' thick'),
     size(p0, 'bw', 'width', 0, v => len(v) + ' wide'),
     hollow(p0, 0),
+    {
+      id: 'rb',
+      n: 'depth of the ribs',
+      a: 1,
+      b: Math.max(2, Math.sqrt((RIB * p0.bw) / (LEAF * p0.tk))),
+      s: p0.rb || 1,
+      log: 1,
+      l: 0,
+      u: 'rib',
+      f: v => (v < 1.03 ? 'flat, no ribs' : `ribs ${+v.toPrecision(2)}× as deep`),
+      try: v => [v * 2, 'ribs twice as deep'],
+    },
     size(p0, 'Lg', 'length', 1, v => len(v) + ' long'),
     load(p0, 1, 'weight on it, and its own'),
     { ...count(p0, 'np', 1, 'supports', 'one more support', held, 1, 9), u: null },
@@ -353,7 +369,7 @@ const reach = {
   ],
   sel: 'tk',
   d: [
-    ['cut', 'it is made of', (v, p) => st(p).n, (v, p) => 1.6 * Math.max(p.bw, p.tk), 'st'],
+    ['cut', 'it is made of', (v, p) => st(p).n, (v, p) => 1.6 * Math.max(broad(p), deep(p)), 'st'],
     ['bar', 'it resists bending with', v => g3(v) + ' N·m² ≈', (v, p) => p.Lg * 1.15],
     ['sag', 'under its load it sags', v => len(v) + ' ≈', (v, p) => p.Lg * 1.15],
     ['share', 'share of the sag you allow', v => pc(v) + ' ≈', (v, p) => p.Lg * 1.15],
@@ -361,15 +377,17 @@ const reach = {
   ],
   l: [
     {
-      eq: 'B = E w t³ (1 − h⁴) ÷ 12',
+      eq: 'B = E w t³ k² (1−h⁴) ÷ 12',
       w: 'deep beats wide',
       lean: 'slab_stiffer',
       with: 'on_edge',
       proves: 'Twice as thick is exactly 8 times as stiff. The same stuff on its edge, k times as deep, is k² times as stiff.',
-      assume: 'One typical number for each stuff ≈, without knots or flaws. A straight bar; h is the hole’s share of its width.',
+      assume:
+        'One typical number for each stuff ≈, without knots or flaws. A straight bar. h is the hole’s share of its width. k is how many times as deep its ribs are; all of its stuff is in them, and a flat board has k = 1.',
       src: srcs,
       take: 'a board, a beam or a square tube',
-      now: (v, p) => `${g3(st(p).E / 1e9)} GPa × ${len(p.bw)} × ${len(p.tk)}³ × (1 − ${+(p.hl ** 4).toFixed(2)}) ÷ 12 = ${g3(v[1])} N·m²`,
+      now: (v, p) =>
+        `${g3(st(p).E / 1e9)} GPa × ${len(p.bw)} × ${len(p.tk)}³${p.rb > 1.03 ? ` × ${+p.rb.toPrecision(3)}²` : ''}${p.hl > 0.02 ? ` × (1 − ${+(p.hl ** 4).toFixed(2)})` : ''} ÷ 12 = ${g3(v[1])} N·m²`,
     },
     {
       eq: 's = k W L³ ÷ B',
@@ -407,9 +425,12 @@ const reach = {
       now: v => `1 ÷ ${+(v[3] / 100).toPrecision(3)} = ${times(v[4])}`,
     },
   ],
-  lim: [[2, v => v[3] > 100, 'it sags too far']],
+  lim: [
+    [2, v => v[3] > 100, 'it sags too far'],
+    [0, (v, p) => p.rb > 1.03 && (LEAF * p.tk * p.rb ** 2) / p.bw > RIB * 1.001, 'ribs this thin would fold over ≈'],
+  ],
   f(p) {
-    const B = (st(p).E * p.bw * p.tk ** 3 * (1 - p.hl ** 4)) / 12,
+    const B = (st(p).E * p.bw * p.tk ** 3 * (p.rb || 1) ** 2 * (1 - p.hl ** 4)) / 12,
       m = spans(p),
       a = p.Lg / m,
       s = (sagK(p) * (p.Ms / m) * G0 * a ** 3) / B,
@@ -420,10 +441,10 @@ const reach = {
   draw: (p, u, S) => ({
     k: 'reach',
     s: {
-      P: [p.bw / p.Lg, p.tk / p.Lg, 0.35 + 0.65 * part(u), 0],
-      Q: [cl(S, 0, 1.3), p.np, p.rb || 0, p.lk || 0],
+      P: [p.bw / p.Lg, (p.tk * (p.rb || 1)) / p.Lg, 0.35 + 0.65 * part(u), 0],
+      Q: [cl(S, 0, 1.3), p.np, p.rb > 1.03 ? p.rb : 0, p.lk || 0],
       zoom: 1,
-      ...(p.rb ? { cam: [-0.5, -0.24, 11.2] } : {}),
+      ...(p.rb > 1.03 ? { cam: [-0.9, 0.2, 11.2] } : {}),
     },
   }),
   pic(p, u, over) {
@@ -431,7 +452,7 @@ const reach = {
   },
   frame(n, p, v) {
     const f = v[3] / 100;
-    if (n === 'cut') return { k: 'bar', s: { P: [p.tk / p.bw, p.hl, st(p).tex, 0], Q: [0, 0, 0, 0] } };
+    if (n === 'cut') return { k: 'bar', s: { P: [deep(p) / broad(p), p.hl, st(p).tex, 0], Q: [0, 0, 0, 0] } };
     if (n === 'bar') return this.draw(p, 0.02, 0);
     if (n === 'grown') return this.pic(p, 1, 1);
     return this.pic(p, f, f > 1);
@@ -442,11 +463,9 @@ const reach = {
       as: 'like a water lily',
       to: 'reach/lily',
       ok: p => p.np > 1.5 && p.hl < 0.02,
-      // ribs more than ten times as deep as they are wide would fold over ≈
-      max: p => Math.max(1, (10 * p.bw) / (LEAF * p.tk)),
+      max: p => Math.max(1, (RIB * p.bw) / (LEAF * p.tk * (p.rb || 1) ** 2)),
       no: 'ribs this thin would fold over ≈',
-      set: (p, c) => ({ tk: p.tk * Math.sqrt(c), bw: p.bw / Math.sqrt(c) }),
-      show: (p, c) => ({ tk: p.tk * Math.sqrt(c), rb: c > 1.03 ? Math.sqrt(c) : 0 }),
+      set: (p, c) => ({ rb: (p.rb || 1) * Math.sqrt(c) }),
       cost: () => 1,
       say: (c, p) => `ribs ${more(Math.sqrt(c))} as deep, same ${st(p).w}`,
     },
@@ -658,21 +677,21 @@ export const MADE = [
     id: 'shelf',
     c: 'Pine shelf',
     k: reach,
-    from: { st: pine, bw: 0.25, tk: 0.018, hl: 0, Lg: 0.8, Ms: 30, np: 2, sg: 200 },
+    from: { st: pine, bw: 0.25, tk: 0.018, hl: 0, Lg: 0.8, Ms: 30, rb: 1, np: 2, sg: 200 },
     sure: 'A pine board, 80 cm long and 1.8 cm thick, with 30 kg of books and board. The sizes are a choice ≈.',
   },
   {
     id: 'lamp',
     c: 'Lamp arm',
     k: reach,
-    from: { st: of('aluminium'), bw: 0.02, tk: 0.02, hl: 0.8, Lg: 0.6, Ms: 1, np: 1, sg: 200 },
+    from: { st: of('aluminium'), bw: 0.02, tk: 0.02, hl: 0.8, Lg: 0.6, Ms: 1, rb: 1, np: 1, sg: 200 },
     sure: 'A square aluminium tube, 60 cm long and 2 cm wide, with a lamp of 1 kg at its end. The sizes are a choice ≈.',
   },
   {
     id: 'bridge',
     c: 'Plank bridge',
     k: reach,
-    from: { st: pine, bw: 1.2, tk: 0.08, hl: 0, Lg: 4, Ms: 500, np: 2, sg: 200, lk: 1 },
+    from: { st: pine, bw: 1.2, tk: 0.08, hl: 0, Lg: 4, Ms: 500, rb: 1, np: 2, sg: 200, lk: 1 },
     sure: 'Pine planks 4 metres long and 8 cm thick, with 500 kg: the bridge and a few people. The sizes are a choice ≈.',
   },
   flies('drone', 'Camera drone', 0.9, 4, 0.119, 4, 5, 46, 48),
@@ -701,7 +720,7 @@ export function madeChain(m, from = m.from) {
   };
 }
 /* anybody's own: a thing to start from, a name, and the numbers that were changed. Its address holds all of it */
-export const HARD = { len: [1e-4, 1e4], kg: [1e-3, 1e7], pct: [0, THIN], num: [1, 600], sag: [20, 2000] };
+export const HARD = { len: [1e-4, 1e4], kg: [1e-3, 1e7], pct: [0, THIN], num: [1, 600], rib: [1, 12], sag: [20, 2000] };
 export const codeOf = (m, n, p) =>
   `${m.id}~${n.replace(/[~/#%]/g, ' ').trim() || 'My ' + m.c.toLowerCase()}~${Object.keys(m.from)
     .filter(k => Math.abs(p[k] - m.from[k]) > 1e-9 * Math.abs(m.from[k] || 1))
@@ -773,7 +792,7 @@ export const built = (mine = []) =>
       pay: (c, i, w) => w.say(c, T[i].p),
       draw(i, u, over, c, w) {
         const p = T[i].p;
-        return K(i).pic({ ...p, ...(c > 1 ? (w.show || w.set)(p, c) : {}) }, u, over, p);
+        return K(i).pic({ ...p, ...(c > 1 ? w.set(p, c) : {}) }, u, over, p);
       },
       real(x, i) {
         return this.U[i] > 1 ? HALF : this.U[i]; // as safe as before

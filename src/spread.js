@@ -55,12 +55,17 @@ export const mostOf = (S, v, mark = () => '') => {
     n = C.d.length - 1,
     a = C.k
       .filter(q => !q.hid)
-      .map(q => ({ q, d: (C.f({ ...S.p, [q.id]: S.p[q.id] * 1.1 })[n] / v[n] - 1) * 100 }))
+      .map(q => {
+        // one more leg, or steel for pine, is a leap and not a tenth
+        const [x, t] = q.try ? q.try(S.p[q.id]) : [S.p[q.id] * 1.1, q.n];
+        return { q, t, d: (C.f({ ...S.p, [q.id]: x })[n] / v[n] - 1) * 100 };
+      })
       .filter(a => isFinite(a.d))
       .sort((a, b) => Math.abs(b.d) - Math.abs(a.d))
       .slice(0, 6),
-    m = Math.max(10, ...a.map(a => Math.abs(a.d)));
-  return `<h3>10% more of each moves it by</h3>${a.map(({ q, d }) => `<button data-k="${q.id}" class="${q.id === S.sel ? 'on' : ''}"><span>${mark(q)}${esc(cap(q.n))}</span><i><u style="${d < 0 ? 'right:50%' : 'left:50%'};width:${((Math.abs(d) / m) * 50).toFixed(1)}%"></u></i><b>${d > 0 ? '+' : '−'}${Math.abs(d) < 9.95 ? Math.abs(d).toFixed(1) : Math.round(Math.abs(d))}%</b></button>`).join('')}`;
+    m = Math.max(10, ...a.filter(a => !a.q.try).map(a => Math.abs(a.d))),
+    far = d => Math.min(1, Math.abs(d) / m) * 50;
+  return `<h3>10% more of each moves it by</h3>${a.map(({ q, t, d }) => `<button data-k="${q.id}" class="${q.id === S.sel ? 'on' : ''}"><span>${mark(q)}${esc(cap(t))}</span><i><u style="${d < 0 ? 'right:50%' : 'left:50%'};width:${far(d).toFixed(1)}%"></u></i><b>${d > 200 ? '× ' + +(1 + d / 100).toPrecision(2) : `${d > 0 ? '+' : '−'}${Math.abs(d) < 9.95 ? Math.abs(d).toFixed(1) : Math.round(Math.abs(d))}%`}</b></button>`).join('')}`;
 };
 // one slider for each handle, with what it says now
 export function sliders(hs, K, p, quick) {
@@ -74,7 +79,11 @@ export function sliders(hs, K, p, quick) {
   hs.querySelectorAll('input').forEach(e => {
     const q = K.find(a => a.id === e.dataset.k);
     if (document.activeElement !== e || !quick) e.value = Math.round(cl(tOf(q, p[q.id])) * 1000);
-    e.previousSibling.textContent = q.f(p[q.id]);
+    const t = e.previousSibling;
+    // a size of your own can be typed
+    if (t.firstElementChild) return;
+    t.textContent = q.f(p[q.id]);
+    t.className = q.u ? 'ty' : '';
   });
 }
 // how large the picture on paper is drawn, in words and as a bar; before: what to say first
@@ -160,11 +169,14 @@ export const now = () => open1,
   hold = s => (open1 = s);
 export function spread(o) {
   const { ink, blue, C, start, step } = o;
-  const S = hold({ C, p: { ...start }, z: 1, open: false, step, sel: C.sel || C.k[0].id });
+  const S = hold({ C, p: { ...(o.begin || start) }, z: 1, open: false, step, sel: C.sel || C.k[0].id });
   ink.innerHTML =
     o.crumbs +
-    `<section class="sp l"><header><h1>${esc(o.name)}</h1><p>${o.latin ? `<em>${esc(o.latin)}</em> ` : ''}${esc(o.tag)}</p></header><div class="stage"><canvas></canvas><div class="bar"><i></i><span></span></div></div><p class="cap"></p><div class="lad"><div class="ru"></div><svg aria-hidden="true"></svg></div><div class="info"><div><h3>The trick</h3><p>${esc(o.trick)}</p><h3>In this one</h3><p>${o.rich ? o.seen : esc(o.seen)}</p><p class="src">${o.src} <a href="${o.wrong}" target="_blank" rel="noopener">Something wrong here?</a></p></div>${o.home}</div></section>`;
-  blue.innerHTML = `<nav class="crumb r"><button class="back" hidden>Put it back</button><a href="${o.next[1]}">${esc(o.next[0])}</a></nav><section class="sp r"><header><h1></h1><p></p></header><div class="stage"></div><div class="hs"></div><ol class="st">${C.d.map((d, i) => `<li>${i ? `<button class="eqn" data-l="${i}" title="${esc(C.l[i - 1].w)}"><i>${esc(C.l[i - 1].eq)} </i>✓</button>` : '<span class="eqn"></span>'}<button data-i="${i}"><b></b><span>${esc(d[1])}</span></button></li>`).join('')}</ol><div class="info"><div class="pf"></div><div class="cu"></div><div class="ma"></div></div><div class="info opn" hidden></div><p class="ft">${Object.keys(GROW[C.kd] || {}).length ? `<label title="${esc(NOTE[C.kd] || '')}">Make it bigger <input type="range" class="big" min="0" max="1000" value="0" aria-label="Make it bigger"> <b>life size</b></label>` : ''}<span>${o.gives.length ? 'It can hand on ' + o.gives.map(g => `<a href="${g[2]}">${esc(g[0])} <i>${g[1]}</i></a>`).join(' ') : ''}</span></p></section>`;
+    `<section class="sp l"><header><h1>${esc(o.name)}</h1><p class="tag">${o.latin ? `<em>${esc(o.latin)}</em> ` : ''}${esc(o.tag)}</p></header><div class="stage"><canvas></canvas><div class="bar"><i></i><span></span></div></div><p class="cap"></p><div class="lad"><div class="ru"></div><svg aria-hidden="true"></svg></div>${
+      o.low ||
+      `<div class="info"><div><h3>The trick</h3><p>${esc(o.trick)}</p><h3>In this one</h3><p>${o.rich ? o.seen : esc(o.seen)}</p><p class="src">${o.src} <a href="${o.wrong}" target="_blank" rel="noopener">Something wrong here?</a></p></div>${o.home}</div>`
+    }</section>`;
+  blue.innerHTML = `<nav class="crumb r"><button class="back" hidden>Put it back</button><a href="${o.next[1]}">${esc(o.next[0])}</a></nav><section class="sp r"><header><h1></h1><p></p></header><div class="stage"></div><div class="hs"></div><ol class="st">${C.d.map((d, i) => `<li>${i ? `<button class="eqn" data-l="${i}" title="${esc(C.l[i - 1].w)}"><i>${esc(C.l[i - 1].eq)} </i>✓</button>` : '<span class="eqn"></span>'}<button data-i="${i}"><b></b><span>${esc(d[1])}</span></button></li>`).join('')}</ol><div class="info"><div class="pf"></div><div class="cu"></div><div class="ma"></div></div><div class="info opn" hidden></div><p class="ft">${Object.keys(GROW[C.kd] || {}).length ? `<label title="${esc(NOTE[C.kd] || '')}">Make it bigger <input type="range" class="big" min="0" max="1000" value="0" aria-label="Make it bigger"> <b>life size</b></label>` : ''}<span>${o.foot || ''}${o.gives.length ? 'It can hand on ' + o.gives.map(g => `<a href="${g[2]}">${esc(g[0])} <i>${g[1]}</i></a>`).join(' ') : ''}</span></p></section>`;
   const L = ink.querySelector('.sp'),
     R = blue.querySelector('.sp'),
     k = id => C.k.find(q => q.id === id);
@@ -175,10 +187,15 @@ export function spread(o) {
       b = k(C.d[i][4]);
     return a.length ? a : [b || k(S.sel)];
   };
+  // a number of its own; whole where only whole ones make sense
+  const put = (id, x) => {
+    S.took = C.was = null;
+    S.p = { ...S.p, [id]: C.made && k(id).int ? Math.round(x) : x };
+    paint(true);
+  };
   const set = (id, t) => {
     S.sel = id;
-    S.p = { ...S.p, [id]: xOf(k(id), cl(t)) };
-    paint(true);
+    put(id, xOf(k(id), cl(t)));
   };
   const go = i => {
     S.step = i;
@@ -187,6 +204,7 @@ export function spread(o) {
   };
   // the whole of it, z times as long: every size in it grows by its own power
   const bigger = z => {
+    S.took = C.was = null;
     const one = grown(S.p, C.kd, 1 / S.z);
     S.z = z < 1.02 ? 1 : z;
     S.p = grown(one, C.kd, S.z);
@@ -200,6 +218,7 @@ export function spread(o) {
   };
   S.show = open;
   S.set = set;
+  S.put = put;
   S.go = go;
   const inks = quick => now() === S && (was = pictures(L, S, o.draw, was, quick));
   // past a limit, what comes after it never happens
@@ -212,7 +231,7 @@ export function spread(o) {
     return r ? `. ${esc(cap(r[1]))}` : '';
   };
   const back = blue.querySelector('.back');
-  back.onclick = () => ((S.p = { ...o.start }), (S.z = 1), paint());
+  back.onclick = () => ((S.p = { ...o.start }), (S.z = 1), (S.took = C.was = null), o.back?.(), paint());
   const paint = quick => {
     back.hidden = C.k.every(q => S.p[q.id] === o.start[q.id]);
     const { p, step: i } = S,
@@ -264,6 +283,7 @@ export function spread(o) {
       R.querySelector('.ma').innerHTML = mostOf(S, v);
     }
     howLarge(L, d[3] ? d[3](v, p) : 0, o.size);
+    o.live?.(S);
     cancelAnimationFrame(raf);
     if (window.__hold) return;
     raf = requestAnimationFrame(() => inks(quick));
@@ -281,6 +301,13 @@ export function spread(o) {
   R.onclick = e => {
     if (e.target.closest('.pf a')) return (e.preventDefault(), open(true));
     if (e.target.id === 'cl') return open(false);
+    const y = o.type && e.target.closest('.ty');
+    if (y) {
+      e.preventDefault();
+      const q = k(y.parentNode.lastChild.dataset.k);
+      if (!y.firstElementChild) o.type(y, q, S.p[q.id], x => (x == null ? paint() : put(q.id, x)));
+      return;
+    }
     const f = e.target.closest('.eqn');
     if (f) {
       S.open = true;

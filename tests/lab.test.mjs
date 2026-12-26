@@ -235,8 +235,8 @@ const drawnOnes = () => {
     return !k || n[g] % k === 1;
   });
 };
-test('every life has a working drawing for every step', () => {
-  for (const c of chains) if (!c.j && !c.id.startsWith('made/')) assert.ok(planned(c), c.id);
+test('every life, and every thing we build, has a working drawing for every step', () => {
+  for (const c of chains) if (!c.j) assert.ok(planned(c), c.id);
 });
 test('a working drawing is made from the numbers: it has a size on it, and it changes when a handle is pulled', () => {
   for (const C of drawnOnes()) {
@@ -297,6 +297,46 @@ test('on a working drawing no words lie on other words, and none leave the sheet
         tidy(planOf(C, i)(C, i, v, p, w, h).svg(), w, h, `${C.id} ${d[1]}`);
       }
     });
+  }
+});
+test('a thing that takes a living trick is drawn with it, over how it was, and no words lie on others', () => {
+  for (const m of MADE)
+    for (const z of [1, 4])
+      for (const w of waysOf(m.k, m.from)) {
+        const C = madeChain(m),
+          from = { ...m.from };
+        // longer and heavier than it can bear: the page then offers what holds it
+        for (const k of ['Lg', 'Ht', 'Rd']) if (from[k]) from[k] *= z ** (k === 'Rd' ? -0.5 : 0.5);
+        const u = m.k.u(C.f(from)),
+          c = mustBe(u, u > 1 ? 1 : 10);
+        if (c > w.max(from)) continue;
+        const p = { ...from, ...w.set(from, c) },
+          v = C.f(p);
+        C.was = from;
+        let old = 0;
+        C.d.forEach((d, i) => {
+          for (const [a, b] of [
+            [644, 342],
+            [514, 226],
+          ]) {
+            const s = planOf(C, i)(C, i, v, p, a, b).svg();
+            assert.doesNotMatch(s, /NaN|undefined|Infinity/, `${m.id}, ${w.n}: ${d[1]}`);
+            tidy(s, a, b, `${m.id}, ${w.n}, ${z}: ${d[1]}`);
+            old += /as it was|before/.test(s);
+          }
+        });
+        assert.ok(old || m.k === KINDS.table, `${m.id}, ${w.n}: it does not show how it was`);
+      }
+});
+test('ribs are the same stuff, only deeper: twice as deep is four times as stiff, up to where they would fold over', () => {
+  for (const m of MADE.filter(m => m.k === KINDS.reach && m.from.np > 1)) {
+    const C = madeChain(m),
+      at = rb => C.f({ ...m.from, rb })[1];
+    assert.ok(near(at(2), 4 * at(1)), m.id);
+    const w = waysOf(m.k, m.from).find(w => w.n === 'deep ribs'),
+      p = { ...m.from, ...w.set(m.from, w.max(m.from)) },
+      folds = q => C.lim.some(l => l[0] === 0 && l[1](C.f(q), q));
+    assert.ok(!folds(p) && folds({ ...p, rb: p.rb * 1.1 }), m.id);
   }
 });
 test('of two lives joined, the taker is drawn with its new sizes, and a size that is given cannot be pulled there', () => {
