@@ -60,6 +60,7 @@ const {
   kinds,
   forms,
   K,
+  shape,
 } = await load('tests/all.mjs');
 const chains = [...all()];
 const src = ['src', 'src/laws', 'src/chains', 'src/draw', 'src/plan'].flatMap(d =>
@@ -122,7 +123,8 @@ test('every life is on a branch, and every branch has a law, a life drawn whole,
 test('no branch of animals is thin: each has three kinds or more, and a life that says it has a drawing has one', () => {
   const n = {};
   for (const r of Object.values(ROWS)) n[r.kin] = (n[r.kin] || 0) + 1;
-  for (const b of ['sponges', 'molluscs', 'spiders', 'crabs', 'insects', 'sharks']) assert.ok(n[b] >= 3, `${b}: ${n[b]}`);
+  for (const b of ['sponges', 'molluscs', 'spiders', 'crabs', 'insects', 'sharks', 'jellyfish', 'starfish', 'frogs'])
+    assert.ok(n[b] >= 3, `${b}: ${n[b]}`);
   for (const f of Object.values(forms)) for (const [l, a] of Object.entries(f.l)) if (a.body) assert.ok(K[a.body[0]], l);
 });
 test('layers that were measured give the colour that was seen, and the page says where they do not', () => {
@@ -693,4 +695,59 @@ test('no mammal here runs, and no bird flies, past the line', () => {
   for (const g of GROUPS.slice(1)) assert.ok(Math.max(...g.U) < 1, g.id);
   assert.ok(WALKERS.length === 52 && WALKERS.some(w => w.u > 1));
   for (const g of GROUPS) assert.ok(g.U[middle(g)] < 1 && g.real(g.max * 9) === g.real(g.max), g.id);
+});
+
+test('gas in a stiff box: narrow tubes come near what was measured over all widths, and one is a miss that is told', () => {
+  const at = (l, q = {}) => {
+    const c = chains.find(c => c.id === 'floats/' + l);
+    return c.f({ ...begin(c), ...q });
+  };
+  // Bright & Walsby 1999: 461 d^-1.53 MPa, for tubes 48 to 107 nm wide
+  for (const d of [48, 60, 75, 90, 107]) assert.ok(Math.abs(at('anabaena', { d })[1] / (461e6 * d ** -1.53) - 1) < 0.3, String(d));
+  assert.ok(Math.abs(at('nautilus')[2] / 785 - 1) < 0.05);
+  const salt = at('salt')[1] / 59e3;
+  assert.ok(salt > 1.5 && /[Mm]easured 59 kPa/.test(JSON.stringify(forms.floats.l.salt)), String(salt));
+});
+test('a frog that jumps needs more power than its muscle has, a toad that hops does not', () => {
+  // the watts of the jump against what the muscle can give, both for a kg of muscle (Roberts 2011)
+  for (const [l, spring] of [
+    ['treefrog', true],
+    ['leopard', true],
+    ['canetoad', false],
+  ]) {
+    const n = [...forms.jumpers.l[l].s.matchAll(/([\d,]+) watts for each kg of muscle[^\d]*([\d,]+)/g)][0]
+      .slice(1)
+      .map(x => +x.replace(',', ''));
+    assert.equal(n[0] > n[1], spring, l);
+  }
+});
+test('what is thrown stops where it was seen to stop, and glue holds harder than any suction in the air', () => {
+  const end = l => {
+    const c = chains.find(c => c.id === 'jumpers/' + l);
+    return c.f(begin(c))[4];
+  };
+  assert.ok(end('hatthrower') <= 2.5 && end('hatthrower') > 1.8);
+  assert.ok(end('dungcannon') <= 0.3 && end('dungcannon') > 0.15);
+  const c = chains.find(c => c.id === 'suckers/starfish');
+  assert.ok(c.f(begin(c))[1] < 0);
+});
+test('on the first page no picture and no name lies on another, however wide the page', () => {
+  for (const [w, h] of [
+    [620, 640],
+    [560, 520],
+    [500, 560],
+    [760, 760],
+    [900, 700],
+  ]) {
+    const { ends } = shape(w, h, Math.min(70, h * 0.11), b => NAMES[b].length * 7.6 + 34);
+    ends.forEach((a, i) =>
+      ends.slice(i + 1).forEach(b => {
+        const wa = Math.max(a.s, NAMES[a.id].length * 7.6 + 34),
+          wb = Math.max(b.s, NAMES[b.id].length * 7.6 + 34),
+          x = (wa + wb) / 2 - Math.abs(a.x - b.x),
+          y = (a.s + b.s) / 2 + 18 - Math.abs(a.y - b.y);
+        assert.ok(x < 6 || y < 6, `${a.id} on ${b.id} at ${w} by ${h}: ${x.toFixed(0)} ${y.toFixed(0)}`);
+      }),
+    );
+  }
 });

@@ -1,5 +1,9 @@
 {
-  "layers/peacock": { "kin": "birds", "kind": "Pavo muticus, the green peafowl", "bird": "Pavo muticus" },
+  "layers/peacock": {
+    "kin": "birds",
+    "kind": "Pavo muticus, the green peafowl",
+    "bird": "Pavo muticus"
+  },
   "layers/tetra": {
     "kin": "fish",
     "kind": "Paracheirodon innesi",
@@ -8,7 +12,12 @@
     "home": "rivers and streams that feed the upper Amazon",
     "src": [["Catalog of Fishes", "https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=4508"]]
   },
-  "layers/begonia": { "kin": "plants", "kind": "begonias of the shade", "plant": "Begonia", "home": "the dim floor of tropical forests" },
+  "layers/begonia": {
+    "kin": "plants",
+    "kind": "begonias of the shade",
+    "plant": "Begonia",
+    "home": "the dim floor of tropical forests"
+  },
   "layers/morpho": {
     "kin": "insects",
     "kind": "Morpho rhetenor ≈",
@@ -17,8 +26,16 @@
     "eats": "as a caterpillar, palms and a forest tree",
     "src": [["EOL", "https://media.eol.org/pages/150685/articles"]]
   },
-  "layers/longhorn": { "kin": "insects", "kind": "Tmesisternus isabellae", "home": "not found for this book yet" },
-  "twist/pollia": { "kin": "plants", "kind": "Pollia condensata", "plant": "Pollia condensata" },
+  "layers/longhorn": {
+    "kin": "insects",
+    "kind": "Tmesisternus isabellae",
+    "home": "not found for this book yet"
+  },
+  "twist/pollia": {
+    "kin": "plants",
+    "kind": "Pollia condensata",
+    "plant": "Pollia condensata"
+  },
   "twist/jewel": {
     "kin": "insects",
     "kind": "Chrysina gloriosa",
@@ -57,7 +74,11 @@
     "eats": "mostly fish. It comes up to breathe air",
     "src": [["Smithsonian’s National Zoo", "https://www.nationalzoo.si.edu/animals/arapaima"]]
   },
-  "bumps/moth": { "kin": "insects", "kind": "Daphnis nerii", "home": "India and the rest of Asia" },
+  "bumps/moth": {
+    "kin": "insects",
+    "kind": "Daphnis nerii",
+    "home": "India and the rest of Asia"
+  },
   "bumps/glasswing": {
     "kin": "insects",
     "kind": "Greta oto",
@@ -70,17 +91,40 @@
       ["Tropical Lepidoptera", "https://journals.flvc.org/troplep/article/download/90083/86441/117103"]
     ]
   },
-  "bumps/cicada": { "kin": "insects", "kind": "32 kinds of cicada, measured together" },
+  "bumps/cicada": {
+    "kin": "insects",
+    "kind": "32 kinds of cicada, measured together"
+  },
   "bumps/springtail": {
     "kin": "insects",
     "kind": "35 kinds of springtail, looked at together",
     "home": "soil, rotting leaves, and on plants"
   },
-  "bumps/lotus": { "kin": "plants", "kind": "Nelumbo nucifera", "plant": "Nelumbo nucifera" },
-  "bumps/pansy": { "kin": "plants", "kind": "Viola tricolor", "plant": "Viola tricolor" },
-  "bumps/rose": { "kin": "plants", "kind": "a garden rose; the wild ones are on the map", "plant": "Rosa" },
-  "bumps/taro": { "kin": "plants", "kind": "Colocasia esculenta", "plant": "Colocasia esculenta" },
-  "bumps/earleaf": { "kin": "plants", "kind": "Alocasia macrorrhizos", "plant": "Alocasia macrorrhizos" },
+  "bumps/lotus": {
+    "kin": "plants",
+    "kind": "Nelumbo nucifera",
+    "plant": "Nelumbo nucifera"
+  },
+  "bumps/pansy": {
+    "kin": "plants",
+    "kind": "Viola tricolor",
+    "plant": "Viola tricolor"
+  },
+  "bumps/rose": {
+    "kin": "plants",
+    "kind": "a garden rose; the wild ones are on the map",
+    "plant": "Rosa"
+  },
+  "bumps/taro": {
+    "kin": "plants",
+    "kind": "Colocasia esculenta",
+    "plant": "Colocasia esculenta"
+  },
+  "bumps/earleaf": {
+    "kin": "plants",
+    "kind": "Alocasia macrorrhizos",
+    "plant": "Alocasia macrorrhizos"
+  },
   "bumps/shark": {
     "kin": "sharks",
     "kind": "Carcharodon carcharias",
@@ -104,8 +148,14 @@
       ["NOAA Fisheries", "https://www.fisheries.noaa.gov/species/white-shark/science"]
     ]
   },
-  "hairs/hoverfly": { "kin": "insects", "kind": "a hoverfly; we have not read which one" },
-  "hairs/leafbeetle": { "kin": "insects", "kind": "a leaf beetle; we have not read which one" },
+  "hairs/hoverfly": {
+    "kin": "insects",
+    "kind": "a hoverfly; we have not read which one"
+  },
+  "hairs/leafbeetle": {
+    "kin": "insects",
+    "kind": "a leaf beetle; we have not read which one"
+  },
   "hairs/spider": {
     "kin": "spiders",
     "kind": "Cupiennius salei ≈",
@@ -146,11 +196,31 @@
       ["National Zoo", "https://nationalzoo.si.edu/node/6861"]
     ]
   },
-  "movers/cone": { "kin": "plants", "kind": "Pinus radiata", "plant": "Pinus radiata" },
-  "movers/dandelion": { "kin": "plants", "kind": "Taraxacum officinale", "plant": "Taraxacum officinale" },
-  "movers/wheat": { "kin": "plants", "kind": "Triticum turgidum dicoccoides", "plant": "Triticum turgidum subsp. dicoccoides" },
-  "movers/stork": { "kin": "plants", "kind": "Erodium gruinum", "plant": "Erodium gruinum" },
-  "movers/pod": { "kin": "plants", "kind": "Bauhinia variegata", "plant": "Bauhinia variegata" },
+  "movers/cone": {
+    "kin": "plants",
+    "kind": "Pinus radiata",
+    "plant": "Pinus radiata"
+  },
+  "movers/dandelion": {
+    "kin": "plants",
+    "kind": "Taraxacum officinale",
+    "plant": "Taraxacum officinale"
+  },
+  "movers/wheat": {
+    "kin": "plants",
+    "kind": "Triticum turgidum dicoccoides",
+    "plant": "Triticum turgidum subsp. dicoccoides"
+  },
+  "movers/stork": {
+    "kin": "plants",
+    "kind": "Erodium gruinum",
+    "plant": "Erodium gruinum"
+  },
+  "movers/pod": {
+    "kin": "plants",
+    "kind": "Bauhinia variegata",
+    "plant": "Bauhinia variegata"
+  },
   "cells/eel": {
     "kin": "fish",
     "kind": "Electrophorus voltai, one of three electric eels",
@@ -201,10 +271,26 @@
       ["von der Emde 2002", "https://doi.org/10.1016/S0928-4257(03)00021-4"]
     ]
   },
-  "wings/maple": { "kin": "plants", "kind": "a maple; we have not read which one", "plant": "Acer" },
-  "wings/humming": { "kin": "birds", "kind": "Calypte anna, Anna’s hummingbird", "bird": "Calypte anna" },
-  "wings/mahogany": { "kin": "plants", "kind": "Swietenia mahagoni", "plant": "Swietenia mahagoni" },
-  "wings/buddha": { "kin": "plants", "kind": "Pterygota alata", "plant": "Pterygota alata" },
+  "wings/maple": {
+    "kin": "plants",
+    "kind": "a maple; we have not read which one",
+    "plant": "Acer"
+  },
+  "wings/humming": {
+    "kin": "birds",
+    "kind": "Calypte anna, Anna’s hummingbird",
+    "bird": "Calypte anna"
+  },
+  "wings/mahogany": {
+    "kin": "plants",
+    "kind": "Swietenia mahagoni",
+    "plant": "Swietenia mahagoni"
+  },
+  "wings/buddha": {
+    "kin": "plants",
+    "kind": "Pterygota alata",
+    "plant": "Pterygota alata"
+  },
   "wings/monarch": {
     "kin": "insects",
     "kind": "Danaus plexippus",
@@ -235,14 +321,40 @@
     "say": "Where these were caught",
     "home": "these lived in Berkeley, California"
   },
-  "branches/sponge": { "kin": "sponges", "kind": "sponges; one number for all" },
-  "branches/hopper": { "kin": "insects", "kind": "insects; one number for all" },
-  "branches/lungs": { "kin": "mammals", "kind": "lungs; one number for all" },
-  "branches/pig": { "kin": "mammals", "kind": "Sus scrofa, the pig", "mammal": "Sus scrofa" },
-  "branches/person": { "kin": "mammals", "kind": "Homo sapiens" },
-  "branches/oak": { "kin": "plants", "kind": "the oaks; any leaf would do", "plant": "Quercus" },
-  "tubes/deer": { "kin": "mammals", "kind": "56 kinds of land mammal, measured together" },
-  "tubes/ptero": { "kin": "reptiles", "kind": "pterosaurs, known only from fossils" },
+  "branches/sponge": {
+    "kin": "sponges",
+    "kind": "sponges; one number for all"
+  },
+  "branches/hopper": {
+    "kin": "insects",
+    "kind": "insects; one number for all"
+  },
+  "branches/lungs": {
+    "kin": "mammals",
+    "kind": "lungs; one number for all"
+  },
+  "branches/pig": {
+    "kin": "mammals",
+    "kind": "Sus scrofa, the pig",
+    "mammal": "Sus scrofa"
+  },
+  "branches/person": {
+    "kin": "mammals",
+    "kind": "Homo sapiens"
+  },
+  "branches/oak": {
+    "kin": "plants",
+    "kind": "the oaks; any leaf would do",
+    "plant": "Quercus"
+  },
+  "tubes/deer": {
+    "kin": "mammals",
+    "kind": "56 kinds of land mammal, measured together"
+  },
+  "tubes/ptero": {
+    "kin": "reptiles",
+    "kind": "pterosaurs, known only from fossils"
+  },
   "tubes/bluecrab": {
     "kin": "crabs",
     "kind": "Callinectes sapidus",
@@ -270,12 +382,35 @@
       ["FAO", "https://www.fao.org/locust-watch/resources/frequently-asked-questions-%28faqs%29-about-locusts/"]
     ]
   },
-  "tubes/vulture": { "kin": "birds", "kind": "birds with air in their bones, measured together" },
-  "tubes/bamboo": { "kin": "plants", "kind": "Phyllostachys edulis, moso bamboo", "plant": "Phyllostachys edulis" },
-  "shakers/mouse": { "kin": "mammals", "kind": "Mus musculus", "mammal": "Mus musculus" },
-  "shakers/rat": { "kin": "mammals", "kind": "Rattus norvegicus ≈", "mammal": "Rattus norvegicus" },
-  "shakers/dog": { "kin": "mammals", "kind": "Canis familiaris, the dog", "home": "with people" },
-  "shakers/bear": { "kin": "mammals", "kind": "Ursus arctos", "mammal": "Ursus arctos" },
+  "tubes/vulture": {
+    "kin": "birds",
+    "kind": "birds with air in their bones, measured together"
+  },
+  "tubes/bamboo": {
+    "kin": "plants",
+    "kind": "Phyllostachys edulis, moso bamboo",
+    "plant": "Phyllostachys edulis"
+  },
+  "shakers/mouse": {
+    "kin": "mammals",
+    "kind": "Mus musculus",
+    "mammal": "Mus musculus"
+  },
+  "shakers/rat": {
+    "kin": "mammals",
+    "kind": "Rattus norvegicus ≈",
+    "mammal": "Rattus norvegicus"
+  },
+  "shakers/dog": {
+    "kin": "mammals",
+    "kind": "Canis familiaris, the dog",
+    "home": "with people"
+  },
+  "shakers/bear": {
+    "kin": "mammals",
+    "kind": "Ursus arctos",
+    "mammal": "Ursus arctos"
+  },
   "jumpers/froghopper": {
     "kin": "insects",
     "kind": "Philaenus spumarius",
@@ -312,8 +447,15 @@
     "say": "Hatched: the Cape, in South Africa ≈",
     "home": "shrubland, which it shares with grasshoppers"
   },
-  "jumpers/stickhopper": { "kin": "insects", "kind": "Prosarthria teretrirostris" },
-  "suckers/octopus": { "kin": "molluscs", "kind": "octopuses; we have not read which ones", "home": "the sea" },
+  "jumpers/stickhopper": {
+    "kin": "insects",
+    "kind": "Prosarthria teretrirostris"
+  },
+  "suckers/octopus": {
+    "kin": "molluscs",
+    "kind": "octopuses; we have not read which ones",
+    "home": "the sea"
+  },
   "suckers/clingfish": {
     "kin": "fish",
     "kind": "Gobiesox maeandricus",
@@ -381,8 +523,14 @@
     "eats": "seaweed, scraped off dead coral",
     "src": [["FAO", "https://www.fao.org/3/ag150e/AG150E03.htm"]]
   },
-  "reach/lily": { "kin": "plants", "plant": "Victoria cruziana" },
-  "reach/fig": { "kin": "plants", "plant": "Ficus rubiginosa" },
+  "reach/lily": {
+    "kin": "plants",
+    "plant": "Victoria cruziana"
+  },
+  "reach/fig": {
+    "kin": "plants",
+    "plant": "Ficus rubiginosa"
+  },
   "layers/singblue": {
     "kin": "spiders",
     "kind": "Omothymus violaceopes",
@@ -575,5 +723,148 @@
       ["Leys 2011", "https://pmc.ncbi.nlm.nih.gov/articles/PMC3236749"],
       ["Stevenson 2020", "https://pmc.ncbi.nlm.nih.gov/articles/PMC7235243"]
     ]
+  },
+  "floats/anabaena": {
+    "kin": "bacteria",
+    "kind": "Anabaena flos-aquae",
+    "home": "open water, near the light",
+    "eats": "light and air",
+    "src": [["Walsby 1994", "https://pmc.ncbi.nlm.nih.gov/articles/PMC372955"]]
+  },
+  "floats/redlake": {
+    "kin": "bacteria",
+    "kind": "Planktothrix rubescens",
+    "at": [[47.25, 8.68]],
+    "say": "Where these were caught",
+    "home": "deep, cold lakes; these came from Lake Zürich",
+    "eats": "light, even a very little",
+    "src": [["Bright & Walsby 1999", "https://doi.org/10.1099/00221287-145-10-2769"]]
+  },
+  "floats/salt": {
+    "kin": "archaea",
+    "kind": "Halobacterium salinarum",
+    "home": "salt ponds and salt lakes",
+    "eats": "what other cells leave behind, and light when air runs short",
+    "src": [["Oren 2013", "https://pmc.ncbi.nlm.nih.gov/articles/PMC4187190"]]
+  },
+  "floats/square": {
+    "kin": "archaea",
+    "kind": "Haloquadratum walsbyi",
+    "at": [[29.56, 34.97]],
+    "say": "One of the ponds where it was studied",
+    "home": "salt ponds all over the world: Spain, Israel, Mexico, the USA, Australia",
+    "src": [["Oren 2013", "https://pmc.ncbi.nlm.nih.gov/articles/PMC4187190"]]
+  },
+  "floats/nautilus": {
+    "kin": "molluscs",
+    "kind": "Nautilus pompilius",
+    "at": [[-13.9, 146.6]],
+    "say": "Where eleven of them were followed",
+    "home": "the steep sides of coral reefs, down to about 600 m",
+    "src": [
+      ["Dunstan 2011", "https://doi.org/10.1371/journal.pone.0016311"],
+      ["Westermann & Ward 1980", "https://doi.org/10.1017/s0094837300012495"]
+    ]
+  },
+  "floats/ramshorn": {
+    "kin": "molluscs",
+    "kind": "Spirula spirula",
+    "home": "the open sea",
+    "src": [["Lemanis 2016", "https://pmc.ncbi.nlm.nih.gov/articles/PMC5028744"]]
+  },
+  "jumpers/hatthrower": {
+    "kin": "fungi",
+    "kind": "Pilobolus kleinii",
+    "home": "the dung of animals that eat grass",
+    "eats": "dung",
+    "src": [["Yafetto 2008", "https://pmc.ncbi.nlm.nih.gov/articles/PMC2528943"]]
+  },
+  "jumpers/dungcannon": {
+    "kin": "fungi",
+    "kind": "Ascobolus immersus",
+    "home": "the dung of animals that eat grass",
+    "eats": "dung",
+    "src": [["Yafetto 2008", "https://pmc.ncbi.nlm.nih.gov/articles/PMC2528943"]]
+  },
+  "jumpers/jellyear": {
+    "kin": "fungi",
+    "kind": "Auricularia auricula",
+    "at": [[39.51, -84.74]],
+    "say": "Where these were caught",
+    "home": "dead wood; these came from gardens and woods in Ohio",
+    "eats": "wood",
+    "src": [["Stolze-Rybczynski 2009", "https://pmc.ncbi.nlm.nih.gov/articles/PMC2612744"]]
+  },
+  "jumpers/hydra": {
+    "kin": "jellyfish",
+    "kind": "Hydra vulgaris and Hydra oligactis",
+    "home": "ponds and slow streams",
+    "eats": "small animals that touch its arms",
+    "src": [["Nüchter 2006", "https://www.biophysik.physik.lmu.de/publications/pdf/2006nanosecond.pdf"]]
+  },
+  "suckers/plumose": {
+    "kin": "jellyfish",
+    "kind": "Metridium senile",
+    "home": "rocks under the sea",
+    "src": [
+      [
+        "van Hemmen & Ditsche 2014",
+        "https://digital.lib.washington.edu/server/api/core/bitstreams/6f30c4ad-acad-4f4e-a047-330ad799b31d/content"
+      ]
+    ]
+  },
+  "suckers/giantplumose": {
+    "kin": "jellyfish",
+    "kind": "Metridium farcimen",
+    "home": "rocks and piers under the sea",
+    "src": [
+      [
+        "van Hemmen & Ditsche 2014",
+        "https://digital.lib.washington.edu/server/api/core/bitstreams/6f30c4ad-acad-4f4e-a047-330ad799b31d/content"
+      ]
+    ]
+  },
+  "suckers/starfish": {
+    "kin": "starfish",
+    "kind": "Asterias rubens",
+    "at": [[48.36, -4.55]],
+    "say": "Where these were caught",
+    "home": "rocky shores; these came from Brest, in France",
+    "src": [["Santos 2005", "https://cob.silverchair.com/jeb/article-pdf/208/13/2555/1252762/2555.pdf"]]
+  },
+  "suckers/urchin": {
+    "kin": "starfish",
+    "kind": "Paracentrotus lividus",
+    "at": [[48.36, -4.55]],
+    "say": "Where some of these were caught",
+    "home": "rocky shores in the surf",
+    "src": [
+      ["Santos 2005", "https://cob.silverchair.com/jeb/article-pdf/208/13/2555/1252762/2555.pdf"],
+      ["Santos & Flammang 2007", "https://vliz.be/imisdocs/publications/ocrd/280026.pdf"]
+    ]
+  },
+  "suckers/blackurchin": {
+    "kin": "starfish",
+    "kind": "Arbacia lixula",
+    "home": "rocky shores",
+    "src": [["Santos & Flammang 2007", "https://vliz.be/imisdocs/publications/ocrd/280026.pdf"]]
+  },
+  "jumpers/treefrog": {
+    "kin": "frogs",
+    "kind": "Osteopilus septentrionalis",
+    "home": "trees",
+    "src": [["Roberts 2011", "https://pmc.ncbi.nlm.nih.gov/articles/PMC3130445"]]
+  },
+  "jumpers/leopard": {
+    "kin": "frogs",
+    "kind": "Rana pipiens",
+    "home": "wet meadows and ponds",
+    "src": [["Roberts 2011", "https://pmc.ncbi.nlm.nih.gov/articles/PMC3130445"]]
+  },
+  "jumpers/canetoad": {
+    "kin": "frogs",
+    "kind": "Rhinella marina",
+    "home": "the ground, in warm lands",
+    "src": [["Roberts 2011", "https://pmc.ncbi.nlm.nih.gov/articles/PMC3130445"]]
   }
 }

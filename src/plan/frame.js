@@ -1,5 +1,6 @@
 // Working drawings of what bears a load, flies or leaps: bones, bamboo, shell, wings, springs.
 import { Sheet, page, rad, say, hv, at0, cl, rect, oval, strip, turned } from './kit.js';
+import { metres } from '../chains/deep.js';
 const G0 = 9.81;
 // something pulled from both ends, and how hard
 const pulled = (g, x, y, a, b, t, c, k) => {
@@ -690,6 +691,17 @@ export const wings = {
     return g;
   },
 };
+// an insect from the side, its head to the right
+const BUG = [
+  [0, 0.12],
+  [0.14, 0.34],
+  [0.4, 0.42],
+  [0.78, 0.3],
+  [1, 0.16],
+  [0.95, 0.08],
+  [0.5, 0.04],
+  [0.1, 0.03],
+];
 export const jumpers = {
   // the bow beneath its wings: straight when at rest, bent when wound up
   arch(C, i, v, p, w, h) {
@@ -731,14 +743,14 @@ export const jumpers = {
       .box(-q / 2, 0, q, q, 'gh')
       .box(-q / 2, H, q, q, 'fi')
       .box(-q / 2, H, q, q, 'ob', 45, 7);
-    g.dim([q / 2, 0], [q / 2, H], 30, (H < 10 ? H.toFixed(1) : H.toFixed(0)) + ' mm', '', { flat: 1, dx: 40 });
+    g.dim([q / 2, 0], [q / 2, H], 30, metres(H / 1000), '', { flat: 1, dx: 40 });
     g.label(g.X(-q / 2) - 76, g.Y(H + q / 2), say(C, i, v, p), 'out');
     g.note(g.X(-q / 2) - 76, g.Y(H + q / 2) + 28, 'lifts 1 g of water');
     g.label(g.X(W) + 40, h * 0.3, 'body ' + hv(C, 'm', p), 'hot', 'm');
     return g;
   },
   // one push of the legs: how far it moves while it still touches the ground
-  self(C, i, v, p, w, h) {
+  self(C, i, v, p, w, h, body = BUG) {
     const L = p.Ln,
       s = (v[2] * p.t) / 2,
       g = new Sheet(
@@ -752,16 +764,7 @@ export const jumpers = {
       ),
       bug = (x, y, c, ha) => {
         const P = turned(
-          [
-            [0, 0.12],
-            [0.14, 0.34],
-            [0.4, 0.42],
-            [0.78, 0.3],
-            [1, 0.16],
-            [0.95, 0.08],
-            [0.5, 0.04],
-            [0.1, 0.03],
-          ].map(a => [(1 - a[0]) * L, a[1] * L]),
+          body.map(a => [(1 - a[0]) * L, a[1] * L]),
           28,
           x,
           y,

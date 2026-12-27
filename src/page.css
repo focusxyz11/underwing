@@ -350,7 +350,7 @@ input:focus-visible {
   width: 100%;
   aspect-ratio: 1;
 }
-/* on paper, a word keeps the wood behind it away */
+/* on paper, a word keeps the wood behind it away, and a hole in the tree does it for a picture */
 .br .nm {
   text-shadow:
     0 0 3px #ded3bc,
@@ -439,11 +439,6 @@ input:focus-visible {
   padding: 0 8px;
   transition: opacity 0.25s;
 }
-@media (max-height: 760px) and (min-width: 820px) {
-  .bk-r {
-    padding: 26px 0 12px;
-  }
-}
 .bk-r li > a {
   text-decoration: none;
   white-space: nowrap;
@@ -479,6 +474,26 @@ input:focus-visible {
 }
 .bk-r li.lit b {
   color: #ffd666;
+}
+@media (max-height: 760px) and (min-width: 820px) {
+  .bk-r {
+    padding: 22px 0 10px;
+  }
+  .bk-r ol {
+    margin-top: 8px;
+  }
+  .bk-r li a,
+  .bk-r li b,
+  .bk-r li .who {
+    font-size: 18px;
+    line-height: 1.22;
+  }
+}
+/* where the tree has less room, its names are shorter and its pictures larger */
+@media (max-width: 1240px) {
+  .br .nm s {
+    display: none;
+  }
 }
 /* a law */
 .plot {
@@ -1030,7 +1045,7 @@ input::-moz-range-thumb {
 }
 .ph .tol {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   grid-template-rows: repeat(3, 1fr);
   gap: 2px 4px;
   margin-top: 6px;
@@ -1047,8 +1062,7 @@ input::-moz-range-thumb {
   width: min(100cqw, 100cqh - 18px);
   margin: 0 auto;
 }
-.ph /* on paper, a word keeps the wood behind it away */
-.br .nm {
+.ph .br .nm {
   text-shadow:
     0 0 3px #ded3bc,
     0 0 3px #ded3bc,

@@ -1735,179 +1735,246 @@ const DEEP = {
 };
 Object.assign(DEEP, {
   jumpers(l) {
-    const [e, m, t, Ar, Ln, real, sp] = {
-      froghopper: [
-        11.06,
-        12.3,
-        0.875,
-        12,
-        6.1,
-        [
-          [2, 'measured 4.7 m/s', 4.7],
-          [3, 'measured 550×', 550],
-          [4, 'measured 70 cm', 0.7],
-          [5, 'measured 115 times', 115],
-        ],
-        '2% of its body is hind leg',
-      ],
-      planthopper: [
-        15.1,
-        20,
-        0.78,
-        17,
-        7,
-        [
-          [2, 'measured 5.5 m/s', 5.5],
-          [3, 'measured 719×', 719],
-        ],
-      ],
-      lantern: [
-        10.8,
-        444,
-        6,
-        130,
-        30,
-        [
-          [2, 'measured 4.65 m/s', 4.65],
-          [3, 'measured 77×', 77],
-        ],
-      ],
-      leaproach: [
-        2.2,
-        17.2,
-        10,
-        14,
-        9,
-        [
-          [2, 'measured 2.1 m/s', 2.1],
-          [3, 'measured 23×', 23],
-        ],
-      ],
-      stickhopper: [
-        3.04,
-        280,
-        15,
-        300,
-        67,
-        [
-          [2, 'measured 2.5 m/s', 2.5],
-          [3, 'measured 165 m/s², or 17×', 16.8],
-        ],
-      ],
-    }[l];
+    const own = forms.jumpers.l[l],
+      [e, m, t, Ar, Ln] = own.q,
+      shot = own.as === 'shot',
+      sting = own.as === 'sting',
+      frog = own.as === 'frog',
+      // a ball of water of this weight: how wide it is, and how the air holds it back
+      ball = p => Math.cbrt((3 * p.m * 1e-6) / (4 * Math.PI * 1000)),
+      secs = v => pre(v * 1e-3, 's'),
+      long = v => metres(v * 1e-3);
     return {
       k: [
         K('e', 'spring energy', v => N0(v, 1) + ' J wound up for each kg', 0.3, 60, e, null, 1),
-        K('m', 'body weight', v => N0(v, v < 10 ? 1 : 0) + ' mg', m / 20, m * 40, m, 0, 1),
-        K('t', 'time to let go', v => 'let go in ' + N0(v, v < 10 ? 2 : 0) + ' ms', t / 8, t * 12, t, 2, 1),
-        K('Ar', 'side it shows the wind', v => 'faces the air with ' + N0(v) + ' mm²', Ar / 10, Ar * 20, Ar, 3, 1, G),
+        K(
+          'm',
+          shot ? 'weight of the shot' : sting ? 'weight of the dart' : 'body weight',
+          v => pre(v * 1e-3, 'g'),
+          m / 20,
+          m * 40,
+          m,
+          0,
+          1,
+          m < 0.1 ? G : 0,
+        ),
+        K('t', 'time to let go', v => 'let go in ' + secs(v), t / 8, t * 12, t, 2, 1),
+        ...(Ar ? [K('Ar', 'side it shows the wind', v => 'faces the air with ' + N0(v) + ' mm²', Ar / 10, Ar * 20, Ar, 3, 1, G)] : []),
         K(
           'Ln',
-          'body length',
-          v => N0(v, v < 10 ? 1 : 0) + ' mm long',
+          shot ? 'its own width' : sting ? 'radius of its tip' : 'body length',
+          shot ? v => long(v) + ' wide' : sting ? v => 'a tip of ' + N0(v) + ' nm' : v => N0(v, v < 10 ? 1 : 0) + ' mm long',
           Ln / 3,
           Ln * 4,
           Ln,
           4,
           1,
-          l === 'froghopper' || l === 'stickhopper' ? 0 : G,
+          ['froghopper', 'stickhopper', 'jellyear', 'hydra'].includes(l) ? 0 : G,
         ),
       ],
       d: [
-        ['arch', 'the bent spring holds', v => N0(v, 1) + ' J/kg', () => 4e-4, 'e'],
-        ['spring', 'wound up in all', v => pre(v, 'J'), (v, p) => p.Ln * 4e-4, 'm'],
-        ['self', 'so it takes off at', v => N0(v, 1) + ' m/s', (v, p) => p.Ln * 3e-3, 'e'],
-        ['whipg', 'it is pressed with', v => N0(v, v < 10 ? 1 : 0) + '× gravity', (v, p) => p.Ln * 3e-3, 't'],
-        ['leap', 'so it could rise', v => metres(v), v => v[4] * 1.5, 'Ar'],
-        ['bodies', 'times its own length', v => N0(v) + '×', v => v[4] * 1.5, 'Ln'],
+        [
+          'arch',
+          shot
+            ? 'the push gives'
+            : sting
+              ? 'the stretched wall gives'
+              : l === 'canetoad'
+                ? 'its muscle gives'
+                : frog
+                  ? 'the stretched tendon gives'
+                  : 'the bent spring holds',
+          v => N0(v, 1) + ' J/kg',
+          (v, p) => (shot ? p.Ln * 4e-3 : own.as ? 8e-9 : 4e-4),
+          'e',
+        ],
+        ['spring', 'wound up in all', v => pre(v, 'J'), (v, p) => (shot ? p.Ln * 3e-3 : sting ? 3e-5 : p.Ln * (frog ? 7e-4 : 4e-4)), 'm'],
+        [
+          'self',
+          shot ? 'so it leaves at' : sting ? 'so the dart strikes at' : 'so it takes off at',
+          v => N0(v, 1) + ' m/s',
+          (v, p) => (sting ? 0.012 : shot ? { hatthrower: 0.012, dungcannon: 0.004, jellyear: 0.09 }[l] : p.Ln * 3e-3),
+          'e',
+        ],
+        [
+          'whipg',
+          'it is pressed with',
+          v => (v >= 1e6 ? N0(v / 1e6, 1) + ' million' : N0(v, v < 10 ? 1 : 0)) + '× gravity',
+          (v, p) => (sting ? 3e-5 : p.Ln * 3e-3),
+          't',
+        ],
+        ...(sting
+          ? [
+              ['gap', 'while it moves only', v => metres(v), () => 3e-5, 't'],
+              ['prick', 'and its tip presses with', v => pre(v, 'Pa'), (v, p) => p.Ln * 1e-8, 'Ln'],
+            ]
+          : [
+              ['leap', shot ? 'the air stops it after' : 'so it could rise', v => metres(v), v => v[4] * 1.5, shot ? 'm' : 'Ar'],
+              ['bodies', shot ? 'times its own width' : 'times its own length', v => N0(v, v < 10 ? 1 : 0) + '×', v => v[4] * 1.5, 'Ln'],
+            ]),
       ],
       l: [
         L(
           'energy × weight',
           'all of it is one spring',
-          (v, p) => `${N0(p.e, 1)} J/kg × ${N0(p.m, 1)} mg = ${pre(v[1], 'J')}`,
+          (v, p) => `${N0(p.e, 1)} J/kg × ${pre(p.m * 1e-3, 'g')} = ${pre(v[1], 'J')}`,
           'twice',
           'Twice the weight needs exactly twice the energy.',
-          l === 'leaproach' || l === 'stickhopper'
-            ? 'The energy is the one measured in the jump. How much of it a spring stored is not known here.'
-            : 'The energy is the one measured in the jump. It is let go far faster than muscle can shorten, so it was stored first.',
-          S.burL,
-          S.resil,
+          own.as
+            ? own.spring +
+                (frog ? '.' : '. Only the part that ends up as movement is counted here, worked back from the speed that was seen.')
+            : l === 'leaproach' || l === 'stickhopper'
+              ? 'The energy is the one measured in the jump. How much of it a spring stored is not known here.'
+              : 'The energy is the one measured in the jump. It is let go far faster than muscle can shorten, so it was stored first.',
+          ...(own.as ? [own.u2 || own.u] : [S.burL, S.resil]),
         ),
         L(
           '√(2 E ÷ m)',
           'weight drops out',
-          (v, p) => `√(2 × ${pre(v[1], 'J')} ÷ ${N0(p.m, 1)} mg) = ${N0(v[2], 1)} m/s`,
+          (v, p) => `√(2 × ${pre(v[1], 'J')} ÷ ${pre(p.m * 1e-3, 'g')}) = ${N0(v[2], 1)} m/s`,
           'same_speed_any_size',
           'A body k times heavier with k times the energy leaves at exactly the same speed.',
-          'Nothing is lost on the way to the legs.',
-          S.bur,
-          S.burL,
+          frog
+            ? 'Nothing is lost, and the height won before the feet let go is left out.'
+            : 'Nothing is lost on the way' + (own.as ? '.' : ' to the legs.'),
+          ...(own.as ? [own.u] : [S.bur, S.burL]),
         ),
         L(
           'speed ÷ time ÷ g',
           'sooner gone, harder pressed',
-          (v, p) => `${N0(v[2], 1)} m/s in ${N0(p.t, 2)} ms = ${N0(v[3])}× gravity`,
+          (v, p) => `${N0(v[2], 1)} m/s in ${secs(p.t)} = ${N0(v[3], v[3] < 10 ? 1 : 0)}× gravity`,
           'half_below',
           'The same speed in half the time presses exactly twice as hard.',
           l === 'stickhopper'
             ? 'A steady push. It takes 30 ms in all, but we use 15 to match the measured pull.'
-            : 'A steady push from start to end.',
-          S.bur,
+            : shot
+              ? 'A steady push. The time is worked back from the hardest start that was filmed.'
+              : 'A steady push from start to end.',
+          own.as ? own.u : S.bur,
         ),
-        L(
-          '(m ÷ 2k) ln(1 + k v² ÷ m g)',
-          'the air takes its share',
-          (v, p) => `without air ${metres((v[2] * v[2]) / 19.62)}, with it ${metres(v[4])}`,
-          'air_only_lowers',
-          'Air can only make the jump lower, never higher.',
-          'Straight up, with a drag of 1. Real jumps go forward. The area is our guess.',
-          S.bur,
-        ),
-        L(
-          'height ÷ length',
-          'in its own measure',
-          (v, p) => `${metres(v[4])} ÷ ${N0(p.Ln, 1)} mm = ${N0(v[5])}`,
-          'half_below',
-          'The same height for a body half as long is exactly twice as many lengths.',
-          'Straight up. A flat jump would go farther.',
-          S.bur,
-        ),
+        ...(sting
+          ? [
+              L(
+                '½ speed × time',
+                'it hardly has to move',
+                (v, p) => `½ × ${N0(v[2], 1)} m/s × ${secs(p.t)} = ${metres(v[4])}`,
+                'half_run_half_time',
+                'The same speed in half the time needs exactly half the way.',
+                'A steady push from start to end.',
+                own.u,
+              ),
+              L(
+                'weight × kick ÷ tip',
+                'all of it on one point',
+                (v, p) => `${pre(p.m * 1e-6 * v[3] * 9.81, 'N')} on a tip ${N0(2 * p.Ln)} nm wide = ${pre(v[5], 'Pa')}`,
+                'half_tip_four',
+                'A tip half as wide presses exactly four times as hard.',
+                'As if the prey stopped it as hard as the cell threw it. The authors say only: more than 7 GPa.',
+                own.u,
+              ),
+            ]
+          : shot
+            ? [
+                L(
+                  'speed × weight ÷ drag',
+                  'the air is thick for small things',
+                  (v, p) => `${N0(v[2], 1)} m/s × ${pre(p.m * 1e-3, 'g')} ÷ (6π × air × ${metres(ball(p))}) = ${metres(v[4])}`,
+                  'small_stops_soon',
+                  'Twice as wide, and so eight times as heavy, it flies exactly four times as far.',
+                  'A ball of water in still air, with no pull down. The simple rule of slow drag fits these flights better than the full one, and nobody quite knows why.',
+                  own.u,
+                ),
+                L(
+                  'way ÷ width',
+                  'in its own measure',
+                  (v, p) => `${metres(v[4])} ÷ ${long(p.Ln)} = ${N0(v[5])}`,
+                  'half_below',
+                  'The same flight for a shot half as wide is exactly twice as many widths.',
+                  l === 'jellyear' ? 'The spore was measured.' : 'The width is worked back from the flight.',
+                  own.u,
+                ),
+              ]
+            : [
+                L(
+                  '(m ÷ 2k) ln(1 + k v² ÷ m g)',
+                  'the air takes its share',
+                  (v, p) => `without air ${metres((v[2] * v[2]) / 19.62)}, with it ${metres(v[4])}`,
+                  'air_only_lowers',
+                  'Air can only make the jump lower, never higher.',
+                  'Straight up, with a drag of 1. Real jumps go forward. The area is our guess.',
+                  own.as ? own.u : S.bur,
+                ),
+                L(
+                  'height ÷ length',
+                  'in its own measure',
+                  (v, p) => `${metres(v[4])} ÷ ${N0(p.Ln, p.Ln < 10 ? 1 : 0)} mm = ${N0(v[5], v[5] < 10 ? 1 : 0)}`,
+                  'half_below',
+                  'The same height for a body half as long is exactly twice as many lengths.',
+                  'Straight up. A flat jump would go farther.',
+                  own.as ? own.u : S.bur,
+                ),
+              ]),
       ],
       f: p => {
         const m = p.m * 1e-6,
           E = p.e * m,
           v = Math.sqrt(2 * p.e),
-          k = 0.5 * 1.2 * p.Ar * 1e-6,
+          a = v / (p.t * 1e-3);
+        if (sting) return [p.e, E, v, a / 9.81, 0.5 * v * p.t * 1e-3, (m * a) / (Math.PI * (p.Ln * 1e-9) ** 2)];
+        if (shot) {
+          const go = (v * m) / (6 * Math.PI * 1.81e-5 * ball(p));
+          return [p.e, E, v, a / 9.81, go, go / (p.Ln * 1e-3)];
+        }
+        const k = 0.5 * 1.2 * p.Ar * 1e-6,
           h = (m / (2 * k)) * Math.log(1 + (k * v * v) / (m * 9.81));
-        return [p.e, E, v, v / (p.t * 1e-3) / 9.81, h, h / (p.Ln * 1e-3)];
+        return [p.e, E, v, a / 9.81, h, h / (p.Ln * 1e-3)];
       },
       lim: [],
-      real,
+      real: own.real,
       sel: 'e',
     };
   },
   suckers(l) {
     const own = forms.suckers.l[l],
       [P, A, n, sh, M, Cd, z0 = 0] = own.q,
-      one = own.t.includes('foot'),
-      wt = l === 'midge' || own.arm || one ? G : 0;
+      one = own.one,
+      glue = own.as === 'glue',
+      wt = l === 'midge' || own.arm || (one && !own.real[1]) || (glue && !one) ? G : 0;
     return {
       k: [
-        K('P', 'pressure drop', v => 'pressure down by ' + pre(v, 'Pa'), P / 20, Math.max(3e5, P * 1.8), P, null, 1),
+        K(
+          'P',
+          glue ? 'glue' : 'pressure drop',
+          v => (glue ? 'glue bears ' : 'pressure down by ') + pre(v, 'Pa'),
+          P / 20,
+          Math.max(3e5, P * 1.8),
+          P,
+          null,
+          1,
+        ),
         K('z', 'depth', v => N0(v, v < 10 ? 1 : 0) + ' m under water', 0, 60, z0, 0, 0, z0 ? G : 0),
-        K('A', 'one sucker', v => (v < 1 ? N0(v, 3) : N0(v)) + ' mm² each', A / 10, A * 10, A, 1, 1, own.arm || one ? G : 0),
-        K('sh', 'share that seals', v => N0(100 * v) + '% sealed', 0.05, 1, sh, 1, 0, G),
+        K(
+          'A',
+          glue ? 'one foot' : 'one sucker',
+          v => (v < 1 ? N0(v, 3) : N0(v, glue && v < 10 ? 1 : 0)) + ' mm² each',
+          A / 10,
+          A * 10,
+          A,
+          1,
+          1,
+          own.arm || (one && !own.real[1]) ? G : 0,
+        ),
+        K('sh', glue ? 'share that sticks' : 'share that seals', v => N0(100 * v) + (glue ? '% stuck' : '% sealed'), 0.05, 1, sh, 1, 0, G),
         K(
           'n',
-          'suckers',
-          v => N0(v) + (v < 1.5 ? ' sucker' : ' suckers'),
+          glue ? 'feet' : 'suckers',
+          v => N0(v) + (glue ? (v < 1.5 ? ' foot' : ' feet') : v < 1.5 ? ' sucker' : ' suckers'),
           1,
-          l === 'midge' ? 6 : own.arm ? 300 : 4,
+          l === 'midge' ? 6 : own.arm ? 300 : glue && !one ? n * 3 : 4,
           n,
           2,
           0,
-          l === 'cuttlefish' ? G : 0,
+          l === 'cuttlefish' || l === 'starfish' ? G : 0,
         ),
         K(
           'M',
@@ -1923,12 +1990,18 @@ Object.assign(DEEP, {
         K('Cd', 'shape', v => 'drag ' + N0(v, 2), 0.05, 1.5, Cd, 4, 1, G),
       ],
       d: [
-        ['strand', 'it lowers the pressure by', v => pre(v, 'Pa'), () => 4e-9, 'P'],
-        ['seal', 'left inside the cup', v => (v < 0 ? '−' : '') + pre(Math.abs(v), 'Pa'), (v, p) => Math.sqrt(p.A) * 2e-4, 'z'],
-        ['self', 'one sucker holds', v => pre(v, 'N'), (v, p) => Math.sqrt(p.A) * 2.2e-3, 'A'],
+        ['strand', glue ? 'its glue bears' : 'it lowers the pressure by', v => pre(v, 'Pa'), () => 4e-9, 'P'],
+        [
+          'seal',
+          glue ? 'by suction, left inside' : 'left inside the cup',
+          v => (v < 0 ? '−' : '') + pre(Math.abs(v), 'Pa'),
+          (v, p) => Math.sqrt(p.A) * 2e-4,
+          'z',
+        ],
+        ['self', glue ? 'one foot holds' : 'one sucker holds', v => pre(v, 'N'), (v, p) => Math.sqrt(p.A) * 2.2e-3, 'A'],
         [
           'arm',
-          own.arm ? 'one arm holds' : one ? 'so the whole foot holds' : 'all of them hold',
+          own.arm ? 'one arm holds' : one ? 'so the whole foot holds' : glue ? 'all that are down hold' : 'all of them hold',
           v => pre(v, 'N'),
           (v, p) => Math.sqrt(p.A * p.n) * 3e-3,
           'n',
@@ -1938,36 +2011,43 @@ Object.assign(DEEP, {
       ],
       l: [
         L(
-          'air + water above − drop',
-          'deeper leaves more to use',
+          glue ? 'air + water above − glue' : 'air + water above − drop',
+          glue ? 'if it were suction' : 'deeper leaves more to use',
           (v, p) =>
-            `101 kPa of air + ${N0(9.98 * p.z)} of water − ${pre(p.P, 'Pa')} = ${v[1] < 0 ? '−' : ''}${pre(Math.abs(v[1]), 'Pa')}${v[1] < 0 ? ': the water is stretched' : ''}`,
+            `101 kPa of air + ${N0(9.98 * p.z)} of water − ${pre(p.P, 'Pa')} = ${v[1] < 0 ? '−' : ''}${pre(Math.abs(v[1]), 'Pa')}${v[1] < 0 ? (glue ? ': less than nothing' : ': the water is stretched') : ''}`,
           'deeper_more',
           'The water above only adds to the air: deeper down, a sucker never has less to use.',
-          'Sea water, 998 kg/m³ or a little more. Stretched water holds together, for a while.',
-          S.smithS,
+          glue
+            ? P > 101325
+              ? 'A question, not a step: near the surface a sucker cannot hold this hard for long. It has to be glue, and glue is what its footprints are made of.'
+              : 'A question, not a step: suction could hold this hard. What it leaves behind on the rock is glue.'
+            : 'Sea water, 998 kg/m³ or a little more. Stretched water holds together, for a while.',
+          glue ? own.u2 || own.u : S.smithS,
         ),
         L(
-          'drop × area × sealed share',
-          'the sea presses it on',
-          (v, p) => `${pre(p.P, 'Pa')} × ${p.A < 1 ? N0(p.A, 3) : N0(p.A)} mm² × ${N0(100 * p.sh)}% = ${pre(v[2], 'N')}`,
+          glue ? 'glue × area × share that sticks' : 'drop × area × sealed share',
+          glue ? 'a bigger foot, a bigger hold' : 'the sea presses it on',
+          (v, p) =>
+            `${pre(p.P, 'Pa')} × ${p.A < 1 ? N0(p.A, 3) : N0(p.A, glue && p.A < 10 ? 1 : 0)} mm² × ${N0(100 * p.sh)}% = ${pre(v[2], 'N')}`,
           'share_of_all',
-          'A leaky edge can only make it weaker.',
-          l === 'remora'
-            ? 'We set the sealed share so that the pull comes out near the reported 10 to 20 N.'
-            : own.arm
-              ? 'The size of the sucker is our pick: they come in many sizes.'
-              : one
-                ? 'The size of its foot is our guess, and that all of it seals.'
-                : 'The whole cup keeps its seal.',
-          l === 'midge' ? S.kang : l === 'clingfish' ? S.wain : one ? own.u : S.smithS,
+          glue ? 'A foot that is only part stuck can only hold less.' : 'A leaky edge can only make it weaker.',
+          glue
+            ? 'It is pulled straight off smooth glass or plastic.'
+            : l === 'remora'
+              ? 'We set the sealed share so that the pull comes out near the reported 10 to 20 N.'
+              : own.arm
+                ? 'The size of the sucker is our pick: they come in many sizes.'
+                : one
+                  ? 'The size of its foot is our guess, and that all of it seals.'
+                  : 'The whole cup keeps its seal.',
+          l === 'midge' ? S.kang : l === 'clingfish' ? S.wain : one || glue ? own.u : S.smithS,
         ),
         L(
-          '× suckers',
+          glue ? '× feet' : '× suckers',
           'many small ones, one grip',
           (v, p) => `${pre(v[2], 'N')} × ${N0(p.n)} = ${pre(v[3], 'N')}`,
           'rows_add',
-          'However the suckers are shared out, their pulls add.',
+          glue ? 'However the feet are shared out, their pulls add.' : 'However the suckers are shared out, their pulls add.',
           'That all of them hold at once.',
           forms.suckers.l[l].u,
         ),
@@ -1976,22 +2056,29 @@ Object.assign(DEEP, {
           'force against gravity',
           (v, p) => `${pre(v[3], 'N')} ÷ ${pre(p.M * 9.81, 'N')} = ${N0(v[4], 1)}`,
           'twice_as_big',
-          'Grow twice in every direction: the suckers grow 4 times, the weight 8 times, so the hold is worth half as much.',
+          glue
+            ? 'Grow twice in every direction: the feet grow 4 times, the weight 8 times, so the hold is worth half as much.'
+            : 'Grow twice in every direction: the suckers grow 4 times, the weight 8 times, so the hold is worth half as much.',
           l === 'midge'
             ? 'Its weight is worked back from the pull of 600 times its weight that others measured.'
             : own.arm
               ? `One arm against a whole ${N0(M, M < 1 ? 1 : 0)} kg animal. Its weight is our pick.`
-              : 'A typical body weight.',
+              : glue
+                ? wt
+                  ? 'Its weight is our guess. In the sea it weighs far less.'
+                  : 'Its weight in air. In the sea it weighs far less.'
+                : 'A typical body weight.',
           forms.suckers.l[l].u,
         ),
         L(
           '√(2 F ÷ ρ c A)',
-          'then the river pulls',
+          glue ? 'then the waves pull' : 'then the river pulls',
           (v, p) =>
             `its front meets the water with ${N0((p.M / 1000) ** (2 / 3) * 1e6, p.M < 0.001 ? 1 : 0)} mm²: it lets go at ${N0(v[5], 1)} m/s`,
           'twice_speed_four_pull',
           'Twice the speed pulls exactly four times as hard.',
-          'Its front is taken as one side of a cube of the same weight, and it holds sideways as well as straight.',
+          'Its front is taken as one side of a cube of the same weight, and it holds sideways as well as straight.' +
+            (glue ? ' Water that rushes over it also lifts it: that is left out.' : ''),
           l === 'midge' ? S.kang : null,
         ),
       ],
@@ -2007,9 +2094,143 @@ Object.assign(DEEP, {
           Math.sqrt((2 * T) / (1025 * p.Cd * (p.M / 1000) ** (2 / 3))),
         ];
       },
-      lim: [[0, (v, p) => v[1] < -1e5, 'the water itself tears: bubbles break the hold']],
+      lim: glue ? [] : [[0, (v, p) => v[1] < -1e5, 'the water itself tears: bubbles break the hold']],
       real: own.real,
       sel: z0 ? 'z' : 'P',
+    };
+  },
+  floats(l) {
+    const own = forms.floats.l[l],
+      dome = own.as === 'dome',
+      [E, d, t, Lg, Tu, rw, rb] = own.q,
+      // widths are in nm for a tube of protein, in mm for a wall of shell
+      un = dome ? 1e-3 : 1e-9,
+      wide = v => metres(v * un),
+      stuff = dome ? 2700 : 1350;
+    return {
+      k: [
+        K(
+          'E',
+          dome ? 'strength of the wall' : 'stiffness of the wall',
+          v => (dome ? 'bears ' + N0(v) + ' MPa' : N0(v, 1) + ' GPa stiff'),
+          E / 6,
+          E * 4,
+          E,
+          1,
+          1,
+          G,
+        ),
+        K(
+          'd',
+          dome ? 'curve of the wall' : 'width',
+          v => (dome ? 'as round as a ball ' + wide(v) + ' wide' : wide(v) + ' wide'),
+          d / 4,
+          d * 4,
+          d,
+          0,
+          1,
+          own.g && !dome ? G : 0,
+        ),
+        K('t', 'wall', v => 'wall ' + wide(v), t / 2, t * 3, t, 0, 1, dome ? 0 : G),
+        ...(dome ? [] : [K('Lg', 'length', v => wide(v) + ' long', Lg / 4, Lg * 4, Lg, 1, 1, l === 'anabaena' ? 0 : G)]),
+        K(
+          'Tu',
+          dome ? 'air on top of the sea' : 'push of its own cell',
+          v => (dome ? 'air adds ' : 'the cell presses with ') + pre(v, 'Pa'),
+          0,
+          Math.max(5e5, Tu * 4),
+          Tu,
+          2,
+          0,
+          l === 'anabaena' ? 0 : G,
+        ),
+        K('rb', dome ? 'body and shell' : 'the cell without gas', v => 'body ' + N0(v) + ' kg/m³', rw + 4, rw + 300, rb, 4, 0, G),
+      ],
+      d: [
+        ['self', 'the box, width ÷ wall', v => N0(v) + '×', (v, p) => p.d * un * (dome ? 1.6 : 6), 'd'],
+        ['giveway', dome ? 'its wall breaks at' : 'it is pressed flat at', v => pre(v, 'Pa'), (v, p) => p.d * un * (dome ? 1.6 : 3), 't'],
+        [
+          'deep',
+          'so it is safe down to',
+          v => (v <= 0 ? 'nowhere' : v < 10 ? N0(v, 1) + ' m' : N0(v) + ' m'),
+          v => Math.max(1, v[2]),
+          'Tu',
+        ],
+        ['airy', 'a litre of it weighs', v => (v < 1000 ? N0(v) + ' g' : N0(v / 1000, 2) + ' kg'), (v, p) => p.d * un * 6, 't'],
+        [
+          'afloat',
+          'to float, it must fill',
+          v => N0(v, v < 10 ? 1 : 0) + '% of it',
+          () => ({ anabaena: 6e-5, redlake: 6e-5, salt: 6e-6, square: 6e-6, nautilus: 0.24, ramshorn: 0.06 })[l],
+          'rb',
+        ],
+      ],
+      l: [
+        dome
+          ? L(
+              '4 strength × wall ÷ width',
+              'a dome turns a push into a pull',
+              (v, p) => `4 × ${N0(p.E)} MPa × ${wide(p.t)} ÷ ${wide(p.d)} = ${pre(v[1], 'Pa')}`,
+              'half_below',
+              'A dome curved twice as tight bears exactly twice the sea.',
+              'An even dome, held all round. Real ones are thinner in places and pierced by a tube. The strength was worked back from shells that broke.',
+              own.u,
+            )
+          : L(
+              '3 E (wall ÷ width)^2.5 ÷ (length ÷ width)',
+              'narrow tubes buckle late',
+              (v, p) => `3 × ${N0(p.E, 1)} GPa × (${N0(p.t, 1)} ÷ ${N0(p.d)})^2.5 ÷ ${N0(p.Lg / p.d, 1)} = ${pre(v[1], 'Pa')}`,
+              'quarter_wide_eight',
+              'A tube a quarter as wide, just as long, bears exactly eight times the pressure.',
+              'The rule for short, thin pipes. The stiffness is our pick, so that Anabaena comes out right. It lies between the two that were used for this wall, 1 and 4 GPa: along the ribs and across them.',
+              A('Dutka 2023', P + '10185304'),
+              A('Bright & Walsby 1999', D + '10.1099/00221287-145-10-2769'),
+            ),
+        L(
+          '(limit − push) ÷ weight of water',
+          dome ? 'the sea does the rest' : 'its own cell presses too',
+          (v, p) =>
+            `(${pre(v[1], 'Pa')} − ${pre(p.Tu, 'Pa')}) ÷ (${N0(rw)} kg/m³ × g) = ${v[2] <= 0 ? 'nothing left' : N0(v[2], v[2] < 10 ? 1 : 0) + ' m'}`,
+          'push_costs_depth',
+          'Whatever presses on it from inside the ' + (dome ? 'room' : 'cell') + ' comes off the depth. It never adds any.',
+          dome
+            ? 'The gas in its rooms is thinner than air, so the air on top of the sea presses a little too.'
+            : 'A plump cell presses on all that is in it.' + (l === 'anabaena' ? ' This one was measured.' : ''),
+          own.u2 || own.u,
+        ),
+        L(
+          'share of wall × its weight',
+          'most of it is nothing',
+          (v, p) => `${N0((100 * v[3]) / stuff, 1)}% of the box is solid, at ${N0(stuff / 1000, 2)} kg for each litre`,
+          'share_of_all',
+          'A box is never heavier than a full one of the same stuff.',
+          dome
+            ? 'As if the room were a ball. The gas weighs almost nothing.'
+            : 'The ribs stand 4 nm high, but only half of that is solid protein ≈. The air inside weighs almost nothing.',
+          own.u2 || own.u,
+        ),
+        L(
+          '(body − water) ÷ (body − box)',
+          'just enough gas, no more',
+          (v, p) => `(${N0(p.rb)} − ${N0(rw)}) ÷ (${N0(p.rb)} − ${N0(v[3])}) = ${N0(v[4], v[4] < 10 ? 1 : 0)}% of it`,
+          'floats_even',
+          'With exactly this share of gas it neither sinks nor rises.',
+          'How heavy the body is without gas is our guess.' + (dome ? '' : ' Others say 3 to 10% of a cell is enough.'),
+          own.u,
+        ),
+      ],
+      f: p => {
+        const w = Math.max(0, 1 - (2 * p.t) / p.d),
+          give = dome ? (4 * p.E * 1e6 * p.t) / p.d : (3 * p.E * 1e9 * (p.t / p.d) ** 2.5 * p.d) / p.Lg,
+          box = dome ? stuff * (1 - w ** 3) : stuff * 0.5 * (1 - w * w);
+        return [p.d / p.t, give, (give - p.Tu) / (rw * 9.81), box, (100 * (p.rb - rw)) / (p.rb - box)];
+      },
+      lim: [
+        [1, (v, p) => v[2] <= 0, dome ? 'the air alone would break it' : 'its own cell crushes it'],
+        [3, v => v[3] >= rw, 'the box itself is heavier than water'],
+      ],
+      real: own.real || [],
+      sel: 'd',
     };
   },
   bricks(l) {

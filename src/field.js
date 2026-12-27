@@ -86,7 +86,11 @@ export const place = (m, L) =>
   `<div class="pla${m ? '' : ' one'}">${m ? `<figure>${map(m)}<figcaption>${esc(m.say || '')}</figcaption></figure>` : ''}${facts(L)}</div>`;
 export const story = (a, b) =>
   `<div class="sto"><div><h3>The trick</h3><p>${esc(a)}</p></div><div><h3>In this one</h3><p>${esc(b)}</p></div></div>`;
-export const trickOf = id => forms[id.split('/')[0]];
+export const trickOf = id => {
+  const [k, l] = id.split('/'),
+    f = forms[k];
+  return f.ps?.[f.l[l]?.as] || f.p;
+};
 /* birds */
 const HOME = [
     ,

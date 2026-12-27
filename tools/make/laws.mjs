@@ -166,8 +166,8 @@ law(
   {
     id: 'suck',
     n: 'Hold on with suckers',
-    eq: 'pull = pressure drop × area',
-    xn: 'area of all its suckers',
+    eq: 'pull = pressure × area, by suction or by glue',
+    xn: 'area of all its suckers, or feet',
     yn: 'pull',
     xu: 'mm²',
     yu: 'N',
@@ -213,11 +213,11 @@ law(
     yn: 'take-off speed',
     xu: 'J',
     yu: 'm/s',
-    xr: [1, 40],
-    yr: [1.2, 10],
+    xr: [0.5, 1200],
+    yr: [0.8, 60],
     xl: 1,
     yl: 1,
-    c: span(1, 40, 1).map(x => [x, Math.sqrt(2 * x)]),
+    c: span(0.5, 1200, 1).map(x => [x, Math.sqrt(2 * x)]),
   },
   all('jumpers'),
   v => [v[0], v[2], 0, v[2]],
@@ -335,6 +335,38 @@ law(
   all('bricks'),
   v => [v[1], v[2], 0, v[2]],
 );
+law(
+  {
+    id: 'float',
+    n: 'Float on air',
+    eq: 'it gives way at ≈ (wall ÷ width) × stiffness or strength',
+    xn: 'width ÷ wall',
+    yn: 'pressure it bears',
+    xu: '',
+    yu: 'kPa',
+    xr: [9, 90],
+    yr: [30, 40000],
+    xl: 1,
+    yl: 1,
+    c: sweep(
+      'floats/anabaena',
+      'd',
+      span(36, 360, 1),
+      v => v[0],
+      v => v[1] / 1000,
+    ),
+    c2: sweep(
+      'floats/nautilus',
+      'd',
+      span(7.2, 72, 1),
+      v => v[0],
+      v => v[1] / 1000,
+    ),
+    say: 'Lower line: tubes of protein. Upper line: domed walls of mother of pearl.',
+  },
+  all('floats'),
+  v => [v[0], v[1] / 1000, 0, v[1] / 1000],
+);
 const tests = new Set(Object.values(forms).flatMap(f => Object.keys(f.l).filter(l => f.l[l].test)));
 const back = 'measured. The other number was worked back from it, so it is no test ≈';
 L.forEach(q =>
@@ -404,6 +436,9 @@ const Q = {
     cling: 'a kick',
     mould: 'strength',
     weave: 'toughness',
+    crush: 'pressure',
+    lighten: 'lightness',
+    line: 'strength',
   },
   J = {};
 for (const e of every()) {

@@ -1,6 +1,6 @@
 // Do the values fit? What each law can take and give (src/data/contracts.json), and the table that Lean checks (proofs/ValuesFit.lean).
 import { JOIN, WR, sort, join } from './contracts.mjs';
-import { BR, begin, every, lone } from '../../src/chains/splice.js';
+import { BR, IDS, begin, every, kindOf, lone } from '../../src/chains/splice.js';
 import { forms } from '../../src/lives.js';
 import fs from 'node:fs';
 const J = every()
@@ -131,6 +131,39 @@ I.bricks = [
   ['a crack that goes round every plate', 'none known', 'U', 'how many rows slide in other shells'],
   ['one scratch in a wide wall', 'none known', 'U', 'a scratch near an edge'],
   ['one clean break', 'none known', 'U', 'the ground, and a shell that rolls'],
+];
+I.shot = [
+  I.jumpers[0],
+  I.jumpers[1],
+  ['a time above zero', 'none known', 'U', 'the push that would tear the spores'],
+  ['a shot small enough for slow drag', 'none known', 'U', 'why the simple rule fits these flights so well'],
+  I.jumpers[4],
+];
+I.sting = [
+  I.jumpers[0],
+  I.jumpers[1],
+  ['a time above zero', 'none known', 'U', 'what the dart itself can bear'],
+  [any, 'none needed', 'C'],
+  ['a tip above zero', 'none known', 'U', 'how much of the push reaches the tip'],
+];
+I.glue = [
+  [any, 'none needed', 'C', 'it asks only what suction could do'],
+  ['a foot that lies flat', 'none known', 'U', 'how rough or dirty a rock it can still stick to'],
+  ['feet that all hold at once', 'none known', 'U', 'how many hold in a storm'],
+  [any, 'under 1 × it falls', 'C'],
+  ['a steady stream', 'none known', 'U', 'the lift, and waves'],
+];
+I.gastube = [
+  ['a tube with a thin wall', 'none known', 'U', 'what the strap round the wall adds in each species'],
+  ['a push below what the box bears', 'its own cell would crush it', 'C'],
+  [any, 'none needed', 'C'],
+  ['a box lighter than water', 'the box would sink', 'C'],
+];
+I.gasdome = [
+  ['a thin, even dome', 'none known', 'U', 'the hole for the tube, and the edge where it meets the shell'],
+  ['a push below what the wall bears', 'the air alone would break it', 'C'],
+  [any, 'none needed', 'C'],
+  ['a box lighter than water', 'the box would sink', 'C'],
 ];
 I.turner = [I.opener[0], I.opener[1], I.opener[2], I.opener[4]];
 const pk = x => +(+x).toPrecision(5);
@@ -307,3 +340,47 @@ fs.writeFileSync(
     tail,
 );
 console.log('contracts', BR.length, 'joining laws; table', table.length, 'joins');
+
+/* how many lives of each kind there are, for proofs/Joins.lean, which counts the joins that the laws allow */
+const PLACE = { jumpers: 'jumper', suckers: 'sucker', shakers: 'shaker', gastube: 'gasTube', gasdome: 'gasDome' },
+  n = {};
+for (const id of IDS) {
+  const [k, l] = id.split('/'),
+    kd = kindOf(k, l),
+    c =
+      k === 'layers'
+        ? ['morpho', 'peacock'].includes(l)
+          ? 'airLayers'
+          : 'wetLayers'
+        : kd === 'vessels'
+          ? forms.branches.l[l].full === 'air'
+            ? 'airPipes'
+            : 'waterPipes'
+          : PLACE[kd] || kd;
+  n[c] = (n[c] || 0) + 1;
+}
+const J1 = 'proofs/Joins.lean',
+  was = fs.readFileSync(J1, 'utf8'),
+  all = Object.entries(n);
+fs.writeFileSync(
+  J1,
+  was
+    .replace(
+      /(def many : C → Nat\n)(?:  \|.*\n)+/,
+      (_, a) =>
+        a +
+        [0, 9, 18]
+          .map(
+            i =>
+              '  | ' +
+              all
+                .slice(i, i + 9)
+                .map(([k, v]) => `${k} => ${v}`)
+                .join(' | ') +
+              '\n',
+          )
+          .join(''),
+    )
+    .replace(/(theorem every_life : total everyone = )\d+/, (_, a) => a + IDS.length)
+    .replace(/(theorem every_join : .* = )\d+( := by decide)/, (_, a, b) => a + every().length + b),
+);

@@ -78,8 +78,40 @@ function wood(A, B, C, D, w0, w1) {
   }
   return s;
 }
+// no picture and no name may lie on another: they push each other away until none does. The trunk keeps its place
+function apart(ends, w, h, foot, wide) {
+  const B = ends.map(o => ({ o, w: Math.max(o.s, wide(o.id)) + 6, h: o.s + 20 })),
+    lid = b => {
+      b.o.x = Math.max(b.w / 2, Math.min(w - b.w / 2, b.o.x));
+      b.o.y = Math.max(b.o.s / 2, Math.min(h - 18 - b.o.s / 2, b.o.y));
+    };
+  for (let n = 0; n < 900; n++) {
+    let moved = 0;
+    for (let i = 0; i < B.length; i++) {
+      const a = B[i];
+      for (let j = i + 1; j < B.length; j++) {
+        const b = B[j],
+          dx = b.o.x - a.o.x,
+          dy = b.o.y - a.o.y,
+          x = (a.w + b.w) / 2 - Math.abs(dx),
+          y = (a.h + b.h) / 2 - Math.abs(dy);
+        if (x <= 0.5 || y <= 0.5) continue;
+        moved = 1;
+        const k = x < y ? 'x' : 'y',
+          z = (Math.min(x, y) / 2) * 0.6 * ((k === 'x' ? dx : dy) < 0 ? -1 : 1);
+        a.o[k] -= z;
+        b.o[k] += z;
+      }
+      const t = a.w / 2 + 16 - Math.abs(a.o.x - w / 2);
+      if (a.o.y + a.o.s / 2 > h - foot * 2.4 && t > 0.5) ((moved = 1), (a.o.x += t * 0.5 * (a.o.x < w / 2 ? -1 : 1)));
+      lid(a);
+    }
+    if (!moved) return true;
+  }
+  return false;
+}
 // where every branch ends: on two arcs, one behind the other, so that each has room
-function shape(w, h, foot) {
+export function shape(w, h, foot, wide = () => 110) {
   const ends = [],
     walk = (q, d) => {
       const kids = Array.isArray(q) ? q.map(a => walk(a, d + 1)) : null,
@@ -89,7 +121,7 @@ function shape(w, h, foot) {
     },
     top = walk(TREE, 0),
     n = ends.length,
-    big = Math.min(136, w * 0.205, h * 0.19),
+    big = Math.min(136, w * 0.17, h * 0.17),
     ax = w / 2 - big * 0.5,
     ay = h - foot - big * 0.52,
     by = h - foot,
@@ -103,15 +135,27 @@ function shape(w, h, foot) {
       q = P(1, a0 * (1 - i / M));
     arc.push(arc[i - 1] + Math.hypot(p[0] - q[0], p[1] - q[1]));
   }
-  ends.forEach((o, i) => {
-    const l = (arc[M] * i) / (n - 1),
-      k = arc.findIndex(x => x >= l - 1e-6);
-    o.a = a0 * (1 - k / M);
-    o.r = i % 2 ? 0.585 : 1;
-    o.s = i % 2 ? big * 0.86 : big;
-    [o.x, o.y] = P(o.r, o.a);
-    o.k = 1;
-  });
+  const settle = s => {
+    ends.forEach((o, i) => {
+      const l = (arc[M] * i) / (n - 1),
+        k = arc.findIndex(x => x >= l - 1e-6);
+      o.a = a0 * (1 - k / M);
+      o.r = [1, 0.56][i % 2];
+      o.s = s;
+      [o.x, o.y] = P(o.r, o.a);
+      o.k = 1;
+    });
+    return apart(ends, w, h, foot, wide);
+  };
+  // where there is less room, the pictures are smaller
+  for (let s = big; !settle(s) && s > 44;) s *= 0.93;
+  for (const o of ends) {
+    // where it came to rest, seen from the foot of the tree
+    const x = (o.x - w / 2) / ax,
+      y = (by - o.y) / ay;
+    o.a = Math.atan2(y, x);
+    o.r = Math.hypot(x, y);
+  }
   const up = o => {
     if (!o.kids) return o;
     o.kids.forEach(up);
@@ -147,7 +191,12 @@ function shape(w, h, foot) {
       l = 9 + ((i * 53) % 17);
     s += `<path d="M${x.toFixed(1)} ${h - 6}l${(-l * 0.7).toFixed(1)} ${(l * 0.32).toFixed(1)}" style="stroke-width:.9;opacity:.6"/>`;
   }
-  return { ends, svg: s };
+  // a hole in the wood for every picture, so that no branch runs through a life
+  const holes = ends.map(o => `<circle cx="${o.x.toFixed(1)}" cy="${o.y.toFixed(1)}" r="${(o.s * 0.41).toFixed(1)}"/>`).join('');
+  return {
+    ends,
+    svg: `<defs><filter id="soft"><feGaussianBlur stdDeviation="4"/></filter><mask id="holes" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="#fff" stroke="none"/><g fill="#000" stroke="none" filter="url(#soft)">${holes}</g></mask></defs><g mask="url(#holes)">${s}</g>`,
+  };
 }
 let grown = false;
 export function cover(o) {
@@ -177,7 +226,7 @@ export function cover(o) {
     const w = tol.clientWidth,
       h = tol.clientHeight;
     if (ph || w < 50 || h < 50) return;
-    const { ends, svg } = shape(w, h, Math.min(70, h * 0.11)),
+    const { ends, svg } = shape(w, h, Math.min(70, h * 0.11), b => box(b).querySelector('.nm').offsetWidth),
       e = tol.querySelector('.trk');
     e.setAttribute('viewBox', `0 0 ${w} ${h}`);
     e.innerHTML = svg;
@@ -203,7 +252,7 @@ export function cover(o) {
       }
       e.href = a.href;
       e.setAttribute('aria-label', a.n);
-      n.innerHTML = name ? `<em>${esc(a.n)}</em>` : `${esc(NAMES[b]).replace(' and kin', '<s> and kin</s>')} <i>${num(count(b))}</i>`;
+      n.innerHTML = name ? `<em>${esc(a.n)}</em>` : `${esc(NAMES[b]).replace(/ and (kin|toads)/, '<s>$&</s>')} <i>${num(count(b))}</i>`;
     };
   // S: what is chosen, a law or a branch; soft: nobody has chosen yet, and one law shows what the page does
   let S = null;

@@ -6,9 +6,10 @@ import { cells, vessels, sap, shakers } from './flow.js';
 import { tubes, bamboo, bricks, wings, jumpers } from './frame.js';
 import { lily, fig } from './wide.js';
 import { tree, animal, bird, fish, small } from './many.js';
+import { floats, shots, stings, frogs, glued } from './float.js';
 import * as built from './built.js';
 import { forms } from '../lives.js';
-const of = { movers, layers, twist, hairs, suckers, cells, shakers, bricks, wings, jumpers, tree, animal, bird, fish, small },
+const of = { floats, movers, layers, twist, hairs, suckers, cells, shakers, bricks, wings, jumpers, tree, animal, bird, fish, small },
   own = {
     'branches/oak': sap,
     'tubes/bamboo': bamboo,
@@ -17,11 +18,17 @@ const of = { movers, layers, twist, hairs, suckers, cells, shakers, bricks, wing
   },
   // bumps do one of three jobs, and each life says which
   jobs = { shark: swim, glare },
+  // and so may a spring or a sucker
+  odd = { shot: shots, sting: stings, frog: frogs, glue: glued },
   rest = { bumps: dry, branches: vessels, tubes };
 export function planOf(C, i) {
   if (C.j) return null;
   const g = C.id.split('/')[0];
   if (C.made) return built[C.kd][C.d[i][0]];
-  return (own[C.id] || (g === 'bumps' && jobs[forms.bumps.l[C.id.slice(6)].as]) || of[g] || rest[g])?.[C.d[i][0]] || null;
+  return (
+    (own[C.id] || (g === 'bumps' && jobs[forms.bumps.l[C.id.slice(6)].as]) || odd[forms[g]?.l[C.l0]?.as] || of[g] || rest[g])?.[
+      C.d[i][0]
+    ] || null
+  );
 }
 export const planned = C => !C.j && C.d.every((_, i) => planOf(C, i));

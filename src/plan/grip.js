@@ -434,7 +434,8 @@ const press = (C, i, v, p, w, h, full) => {
   if (full) {
     g.box(x3, Math.min(0, v[1]), x4 - x3, Math.abs(v[1]), 'ob out', v[1] < 0 ? 135 : 45, 9);
     g.line([x2, out], [x4, out], 'gh').line([x3 - 30 / g.s, v[1]], [x3, v[1]], 'ex');
-    g.text((x3 + x4) / 2, 0, 'in the cup', 'la', 'middle', 0, v[1] < 0 ? -8 : 20);
+    const glue = C.k.some(q => q.n === 'share that sticks');
+    g.text((x3 + x4) / 2, glue ? out : 0, glue ? 'by suction' : 'in the cup', 'la', 'middle', 0, glue || v[1] < 0 ? -8 : 20);
     g.label(g.X(x4) + 58, g.Y(v[1]) + (v[1] < 0 ? -4 : 0), say(C, 1, v, p), 'out');
     g.dim([x3 - 22 / g.s, out], [x3 - 22 / g.s, v[1]], 0, hv(C, 'P', p), 'hot', { k: 'P', flat: 1 });
     g.label(g.X(x1) - 50, g.Y(out / 2), hv(C, 'z', p) + ' deep', 'hot', 'z');

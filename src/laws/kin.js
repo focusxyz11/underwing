@@ -11,8 +11,11 @@ export const TREE = [
         [
           'sponges',
           [
-            ['molluscs', ['spiders', ['crabs', 'insects']]],
-            ['sharks', ['fish', ['mammals', ['reptiles', 'birds']]]],
+            'jellyfish',
+            [
+              ['molluscs', ['spiders', ['crabs', 'insects']]],
+              ['starfish', ['sharks', ['fish', ['frogs', ['mammals', ['reptiles', 'birds']]]]]],
+            ],
           ],
         ],
       ],
@@ -25,6 +28,9 @@ export const NAMES = {
   plants: 'Plants',
   fungi: 'Fungi',
   sponges: 'Sponges',
+  jellyfish: 'Jellyfish and kin',
+  starfish: 'Starfish and kin',
+  frogs: 'Frogs and toads',
   molluscs: 'Molluscs',
   spiders: 'Spiders and kin',
   crabs: 'Crabs and kin',

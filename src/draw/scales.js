@@ -291,3 +291,80 @@ Object.assign(K, {
     src: `vec2 pic(vec2 u){float r=length(u);float a=atan(u.x,u.y)/6.28318;a=a<0.?a+1.:a;float t=P.x*4.;float n=floor(t);float c=.05;for(int i=0;i<5;i++){float k=float(i);float R0=.84-.16*k;float on=k<n?1.:(k<n+1.?step(a,fract(t)):0.);float ring=smoothstep(.052,.045,abs(r-R0));float tick=.8+.2*smoothstep(.1,.0,abs(fract(a*60.)-.5)-.35);c+=ring*(.10+on*.62*tick*(.75+.25*fb(u*9.)));}return vec2(c,0.);}`,
   },
 });
+// springs that are no legs, boxes of gas, and a foot that is glued: the parts of the newest lives
+Object.assign(K, {
+  // boxes of gas. P.x = wall as a share of half the width, P.y = how far it is crushed, P.z = 0 tubes with pointed ends, 1 rooms behind domed walls
+  floats: {
+    cam: [0.52, 0.42, 10.4],
+    src:
+      cap +
+      `float gv(vec3 p,float r,float L,float cr){p.y*=1.+2.6*cr;p.z/=1.+.42*cr;float l=length(p.yz);float e=clamp((L-abs(p.x))/(r*1.5),0.,1.);float d=(l-r*max(e,.03))*.8;d-=.020*sin(p.x*26.);d=max(d,abs(p.x)-L);return d/(1.+1.6*cr);}
+float map(vec3 p){float cr=P.y;if(P.z<.5){float d=9.;for(int i=0;i<7;i++){float f=float(i);vec3 c=i==0?vec3(.1,-.1,-.55):vec3(.55*sin(f*2.3),1.32*sin(f*1.0472),-.55+1.32*cos(f*1.0472));if(i==6)continue;d=min(d,gv(p-c,.62,2.7+.3*sin(f*1.7),cr*(.6+.4*h1(f))));}
+ vec3 q=p-vec3(-.1,-.30,1.55);float w=clamp(P.x,.05,.5);float o=gv(q,.80,3.0,cr);float in0=gv(q,.80*(1.-w),2.75,cr);float f=max(o,-in0);f=max(f,-max(max(-.10-q.x,q.x-1.9),-q.z-.05*sin(q.x*9.)));return min(d,f)*.8;}
+ float l=length(p.yz);float w=.13;float d=abs(l-2.0-.05*sin(p.x*1.4))-w;d-=.012*sin(p.x*24.);float t=.03+1.3*P.x;for(int i=0;i<3;i++){float f=float(i);vec3 c=vec3(3.9-1.95*f,0.,0.);float s=length(p-c)-2.75;float sh=max(abs(s)-t,p.x-c.x+1.2);if(i==2&&cr>0.){vec3 v=vor(p.yz*1.1);sh=max(sh,.10*cr-v.y*.5);sh=max(sh,-(length(p.yz-vec2(.2,.1))-1.5*cr));}d=min(d,max(sh,l-2.05));}
+ for(int i=0;i<3;i++){float x=1.15-1.95*float(i);d=min(d,max(length(p.yz)-.17,abs(p.x-x+.22)-.26));}
+ d=max(d,-max(l-1.95,-9.)*0.-9.);d=max(d,p.z-.02*sin(p.x*5.));d=max(d,abs(p.x)-3.3);return d*.66;}`,
+  },
+  // the same box, let down from the light to where the water crushes it. P.x = 1 a round room, 0 a tube
+  sinking: {
+    cam: [0.12, 0.12, 13.4],
+    src:
+      cap +
+      `float map(vec3 p){float top=abs(p.y-2.75-.07*sin(p.x*2.1+p.z)-.05*sin(p.z*3.-p.x*1.3))-.05;top=max(top,length(p.xz)-4.2);float d=min(top,p.y+3.1+.16*fb(p.xz*1.6));for(int i=0;i<9;i++){float f=float(i);float c=smoothstep(5.6,6.6,f);vec3 q=p-vec3(.55*sin(f*1.1),2.15-.60*f,.2*sin(f*2.));q.xy=R(.5*sin(f*1.7))*q.xy;q.xy=R(.35*c)*q.xy;float e=P.x>.5?length(q)-.24:cp(q,vec3(-.30,0.,0.),vec3(.30,0.,0.),.15,.15);float k=el(q,vec3(P.x>.5?.36:.52,.075,.27))+c*.05*sin(q.x*17.+q.z*9.);d=min(d,mix(e,k,c)*.8);}
+ for(int i=0;i<5;i++){float f=float(i);vec3 b=vec3(-2.6+1.3*f,-3.05,-.9+.8*h1(f));d=min(d,el(p-b,vec3(.30+.3*h1(f+2.),.22,.3))-.05*n3(p*4.));}return d*.6;}`,
+  },
+  // a bag under pressure, cut open. P.x = pressure, P.y = 0 a sac with its spores, 1 a stinging capsule with its thread and dart
+  sac: {
+    cam: [0.42, 0.18, 10.2],
+    src:
+      cap +
+      `float map(vec3 p){float k=P.y;float fat=.88+.22*P.x;vec3 rr=k<.5?vec3(1.05*fat,2.55,1.05*fat):vec3(1.55*fat,2.15,1.55*fat);vec3 q=p+vec3(0.,.15,0.);float o=el(q,rr);float th=k<.5?.12:.20;float i=el(q,rr-vec3(th));float lam=.012*sin(length(q/rr)*90.);float d=max(o,-i)+lam*step(.0,p.z);d=max(d,p.z-.12-.03*sin(q.y*6.));
+ if(k<.5){d=smin(d,max(cp(q,vec3(0.,-2.3,0.),vec3(.1,-3.3,-.1),.34,.18),-9.),.15);for(int j=0;j<8;j++){float f=float(j);vec3 c=vec3(.33*cos(f*2.4),.55+.24*f,.33*sin(f*2.4)-.15);d=min(d,el(q-c,vec3(.33,.40,.33))-.02*sin(q.y*30.));}for(int j=0;j<9;j++){float f=float(j);vec3 c=vec3((h1(f)-.5)*1.2,-1.9+1.9*h1(f+4.),-.3-.4*h1(f+9.));d=min(d,length(q-c)-.05-.05*h1(f+2.));}}
+ else{vec3 n=q-vec3(0.,.65,-.1);float s=cp(n,vec3(0.,-.95,0.),vec3(0.,1.05,0.),.30,.03);for(int j=0;j<3;j++){float a=float(j)*2.09;s=min(s,cp(n,vec3(.16*cos(a),.85,.16*sin(a)),vec3(.42*cos(a),-.05,.42*sin(a)),.03,.10));}d=min(d,s);float y=q.y;float R0=1.02*sqrt(max(0.,1.-pow((y+.35)/1.9,2.)));float a=atan(q.z,q.x);float w=(fract(y*2.6-a/6.28318)-.5)/2.6;float th2=length(vec2(length(q.xz)-R0,w))-.095;th2=max(th2,max(y-1.15,-1.75-y));d=min(d,th2*.8);d=min(d,max(el(q-vec3(0.,2.12,0.),vec3(.62,.22,.62)),-9.));}
+ return d*.62;}`,
+  },
+  // a spore on its perch, with the drop that will throw it. P.x = the size of the drop
+  dropspore: {
+    cam: [0.35, 0.12, 9.8],
+    src:
+      cap +
+      `float map(vec3 p){p.y+=.25;float st=cp(p,vec3(-.2,-3.6,0.),vec3(-.05,-1.35,0.),.62,.10);st-=.03*n3(p*7.);vec3 q=p-vec3(.25,.35,0.);q.xy=R(-.12)*q.xy;q.x+=.10*q.y*q.y*.25;float s=el(q,vec3(.98,1.68,.95));s-=.025*n3(p*12.)+.012*n3(p*30.);float d=min(st,s);float r=.35+.62*P.x;float dr=length(p-vec3(-.72-r*.35,-1.05,.12))-r;d=min(d,dr);
+ // a flat wet patch on its side: when the drop touches it, both run together
+ vec3 w=p-vec3(-.60,.35,.30);d=smin(d,el(w,vec3(.26,.85,.55)),.05);float g=p.y+3.3+.25*fb(p.xz*1.5);return min(d,g)*.75;}`,
+  },
+  // what is thrown. P.x = 0 a black hat with sap behind it, 1 eight spores in one lump, 2 a single spore; P.y = speed
+  spore: {
+    cam: [0.62, 0.2, 10],
+    src:
+      cap +
+      `float map(vec3 p){p.xy=R(-.5)*p.xy;float k=P.x;float d;if(k<.5){vec3 q=p-vec3(-1.1,0.,0.);d=el(q,vec3(.92,1.25,1.25));d=max(d,q.x-.18);d-=.05*n3(p*8.);float j=9.;for(int i=0;i<9;i++){float f=float(i);vec3 c=vec3(-.7+f*.42,.18*sin(f*1.9),.18*cos(f*2.3));j=smin(j,length(p-c)-.42*exp(-f*.16)*(.75+.35*sin(f*3.)),.22);}d=smin(d,j,.08);}
+ else if(k<1.5){d=9.;for(int i=0;i<8;i++){float f=float(i);vec3 c=vec3(-1.6+.42*f,.62*sin(f*2.4),.62*cos(f*2.4));vec3 q=p-c;float e=el(q,vec3(.82,.56,.56))-.025*abs(sin(atan(q.y,q.z)*6.));d=min(d,e);}d=smin(d,length(p-vec3(1.9,0.,0.))-.55,.35);d=min(d,length(p-vec3(2.75,.1,0.))-.22);d=min(d,length(p-vec3(3.25,-.05,.1))-.13);}
+ else{vec3 q=p;q.y+=.12*q.x*q.x;d=el(q,vec3(1.75,.92,.92))-.02*n3(p*13.);d=smin(d,el(p-vec3(.35,.86,.1),vec3(.85,.32,.62)),.12);d=min(d,cp(p,vec3(1.7,-.35,0.),vec3(2.05,-.55,0.),.16,.07));}
+ for(int i=0;i<5;i++){float f=float(i);vec3 a=vec3(2.6+.5*h1(f),1.5-.75*f,-.6+.5*h1(f+3.));d=min(d,cp(p,a,a+vec3(.5+2.2*P.y,0.,0.),.020,.012));}return d*.6;}`,
+  },
+  // the dart of a stinging cell. P.x = how far through the shell it is, P.y = how blunt
+  needle: {
+    cam: [0.55, 0.12, 9.8],
+    src:
+      cap +
+      `float map(vec3 p){float x=-1.9*P.x;vec3 q=p-vec3(x,0.,0.);float a=atan(q.z,q.y);float r=length(q.yz);float w=(.02+.10*P.y)+.135*clamp(q.x+1.9,0.,4.4);float s=max(r-w-.03*sin(a*3.),-(q.x+1.9))*.85;s=max(s,q.x-3.);for(int i=0;i<4;i++){float f=float(i);for(int j=0;j<3;j++){float b=float(j)*2.094+f*.5;vec3 u=vec3(0.,cos(b),sin(b));vec3 A=vec3(-.5+f*.80,0.,0.)+u*(.16+.10*f),B=A+vec3(.72,0.,0.)+u*.62;s=min(s,cp(q,A,B,.11,.02));}}
+ // the shell of the prey, in plates
+ float wl=abs(p.x+1.75+.12*sin(p.y*1.1))-.40;float ly=.03*sin((p.x+.12*sin(p.y*1.1))*34.);wl+=ly;vec3 v=vor(p.yz*.8+2.);wl+=.10*smoothstep(.06,.0,v.y);float h=length(p.yz)-(.10+.42*P.x);wl=max(wl,-h);wl=max(wl,max(abs(p.y)-2.6,abs(p.z)-2.4));return min(s,wl)*.62;}`,
+  },
+  // muscle, and the tendon it stretches. P.x = how far the tendon is stretched, 0 to 1
+  tendon: {
+    cam: [0.4, 0.3, 10.6],
+    src:
+      cap +
+      `float map(vec3 p){float e=P.x;vec3 q=p-vec3(-1.15-.75*e,0.,0.);float a=atan(q.z,q.y);float R0=1.05*(1.+.32*e);float t=clamp(1.-pow(abs(q.x)/(2.05-.75*e),2.),0.,1.);float r=length(q.yz)-R0*sqrt(t);float fi=.055*abs(sin(a*9.+q.x*.35))+.018*sin(q.x*34.);float d=max(r*.7+fi*.8,abs(q.x)-(2.05-.75*e));float x0=.45-1.35*e;float te=length(p.yz*vec2(1.,.72))-(.42-.20*e);te+=.03*abs(sin(atan(p.z,p.y)*7.))-.012*sin(p.x*mix(30.,17.,e));te=max(te,max(x0-p.x,p.x-3.1));d=smin(d,te*.8,.25);d=smin(d,el(p-vec3(3.25,-.1,0.),vec3(.62,.72,.80))-.03*n3(p*7.),.12);d=smin(d,el(p-vec3(-3.45,.1,0.),vec3(.55,.75,.75))-.03*n3(p*7.),.12);return d*.66;}`,
+  },
+  // a flat foot, glued. P.x = how much of it sticks, P.y = 1 for one broad foot
+  glued: {
+    cam: [0.36, 0.1, 9.6],
+    src:
+      cap +
+      `float map(vec3 p){float gy=p.y+1.75;float g=gy+.05*fb(p.xz*4.);vec3 q=p;float r=length(q.xz);float W=mix(1.75,2.5,P.y);float disc=max(r-W,abs(p.y+1.02)-.26);disc=smin(disc,length(vec2(r-W*.96,p.y+1.02))-.24,.10);float stem=length(q.xz-vec2(.16*sin(p.y*1.3),0.))-mix(.62,1.55,P.y)-.045*abs(sin(atan(q.z,q.x)*9.));stem=max(stem,-(p.y+1.0));stem=max(stem,p.y-2.7);float d=smin(disc,stem,.42);d-=.02*sin(atan(q.z,q.x)*30.)*smoothstep(.5,1.,r/W);
+ // the glue: a net between the foot and the rock
+ vec3 v=vor(p.xz*2.7);float net=smoothstep(.20,.02,v.y);float ge=max(abs(p.y+1.50)-.28,.16-net*.24);ge=max(ge,r-W*1.10);ge=max(ge,r-W*(.30+.85*P.x));d=min(d,ge*.6);d=max(d,q.z-.9-.04*sin(p.y*7.));return min(d,g)*.6;}`,
+  },
+});

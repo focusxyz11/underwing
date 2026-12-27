@@ -95,3 +95,4 @@ export {
 };
 export { credits, faceFor } from '../src/credits.js';
 export { takerPlan, aloneAt, joinable } from '../src/joined.js';
+export { shape } from '../src/cover.js';
