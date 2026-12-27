@@ -1,5 +1,5 @@
 // Every proved statement as a picture, worked out here and not on the page: src/data/claims.json.
-// Lean has checked the statement for every value; this draws it with the page's own sums, and stops if the two disagree.
+// Lean has checked the theorem behind it for every fraction; this draws it with the page's own sums, and stops if the two disagree.
 import fs from 'node:fs';
 import { all, BR, begin, MADE, REACH } from '../../tests/all.mjs';
 import { SHAPE, PULL } from '../../src/laws/claims.js';

@@ -13,6 +13,8 @@ const {
   fitting,
   waysOf,
   mustBe,
+  credits,
+  faceFor,
   REACH,
   reachChain,
   birdField,
@@ -390,6 +392,28 @@ test('nothing comes from a source that may not be used for every purpose, and th
     assert.doesNotMatch(read(f), /fishbase|sealifebase|iucnredlist|birdlife\.org|ebird\.org/i, f);
   for (const f of ['src/page.html', 'src/page.css'])
     assert.doesNotMatch(read(f), /googleapis|gstatic|<script[^>]*src=|<link[^>]*stylesheet/i, f);
+});
+test('the book says whose work it is: every row has a drawing, a source and its terms', () => {
+  const c = credits(readFileSync('CREDITS.md', 'utf8'), 'https://x.y/z');
+  assert.ok(c.rows.length >= 16 && c.notes.length === 6 && c.lead.endsWith('.'));
+  for (const [what, from, terms] of c.rows)
+    assert.ok(faceFor(what) && terms && (from.includes('<a href="https://') || from.startsWith('the sources named')), what);
+  // no sign of Markdown is left on the page, and the text of the licence is really there
+  for (const s of [...c.rows.flat(), ...c.notes.flat(), c.lead]) assert.ok(!/[`|*]|\]\(/.test(s), s);
+  assert.match(readFileSync('licenses/GPL-3.0.txt', 'utf8'), /GNU GENERAL PUBLIC LICENSE\s+Version 3/);
+});
+test('what is said of the proofs is what was proved', () => {
+  const t = readFileSync('README.md', 'utf8');
+  assert.ok(t.includes(`makes ${CL.L.length} statements`) && t.includes(`rest on ${new Set(CL.L.map(o => o.lean)).size} proofs`));
+});
+test('every living trick a thing can take leads to a page', () => {
+  const to = [...readFileSync('src/laws/made.js', 'utf8').matchAll(/\bto: '([^']+)'/g)].map(m => m[1]);
+  assert.ok(to.length > 5);
+  for (const a of to) {
+    const [k, ...r] = a.split('/'),
+      id = r.join('/');
+    assert.ok({ life: ORDER.includes(id), reach: REACH.some(q => q.id === id), law: ['stand', 'carry', 'fly'].includes(id) }[k], a);
+  }
 });
 test('a beetle nobody fitted comes out right, dry and wet', () => {
   const c = chains.find(c => c.id === 'layers/longhorn'),

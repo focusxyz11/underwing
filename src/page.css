@@ -259,6 +259,7 @@ input:focus-visible {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   grid-template-rows: repeat(4, 1fr);
+  row-gap: 4px;
   margin-top: 14px;
 }
 .plate a {
@@ -281,18 +282,34 @@ input:focus-visible {
 }
 .plate a {
   container-type: size;
+  grid-template-rows: minmax(0, 1fr) auto;
+  text-decoration: none;
 }
 .plate .im {
-  width: min(100cqw, 100cqh);
+  width: min(100cqw, 100cqh - 20px);
 }
-.plate a:nth-child(3n + 1) {
-  transform: scale(1.1);
+.plate b {
+  font-weight: 400;
+  font-size: 17px;
+  line-height: 20px;
+  white-space: nowrap;
 }
-.plate a:nth-child(4n + 2) {
-  transform: translateY(6%) scale(0.92);
+.start {
+  font-size: 21px;
+  margin-top: 8px;
 }
-.plate a:nth-child(5n) {
-  transform: translateY(-5%) scale(1.02);
+.start a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.plate a:nth-child(3n + 1) .im {
+  transform: scale(1.04);
+}
+.plate a:nth-child(4n + 2) .im {
+  transform: translateY(2%) scale(0.92);
+}
+.plate a:nth-child(5n) .im {
+  transform: translateY(-2%);
 }
 .pick .plate a:not(.lit) {
   opacity: 0.16;
@@ -576,7 +593,8 @@ pre {
   grid-row: 1;
   grid-column: 2;
 }
-body[data-v='proofs'] #seam {
+body[data-v='proofs'] #seam,
+body[data-v='credits'] #seam {
   display: none;
 }
 input[type='range'] {
@@ -857,7 +875,7 @@ input::-moz-range-thumb {
   left: 18px;
   right: 18px;
   width: auto;
-  bottom: 48%;
+  bottom: 42%;
   padding: 16px 0 6px;
 }
 .ph .lead {
@@ -870,10 +888,25 @@ input::-moz-range-thumb {
   grid-template-rows: repeat(4, 1fr);
   margin-top: 8px;
 }
+.ph .sides {
+  display: none;
+}
+.ph .start {
+  font-size: 17px;
+  line-height: 1.25;
+  margin-top: 4px;
+}
+.ph .plate b {
+  font-size: 14px;
+  line-height: 16px;
+}
+.ph .plate .im {
+  width: min(100cqw, 100cqh - 16px);
+}
 .ph .bk-r {
   left: 18px;
   right: 18px;
-  top: 52%;
+  top: 58%;
   padding: 12px 0 14px;
 }
 .ph .bk-r h2 {
@@ -1798,6 +1831,53 @@ body.ph[data-v='law'] .lw-l:has(+ .tug) {
   all: unset;
   cursor: pointer;
   text-decoration: underline;
+}
+.crd li b {
+  display: block;
+  font-weight: 400;
+  font-size: 20px;
+}
+.crd li i {
+  display: block;
+  font-size: 17px;
+  opacity: 0.8;
+}
+.crd li {
+  display: flex;
+  gap: 14px;
+}
+.crn {
+  position: absolute;
+  left: calc(var(--seam) + 40px);
+  right: 32px;
+  top: 70px;
+  bottom: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding-bottom: 30px;
+}
+.crn div {
+  border-top: 1px solid #ffffff59;
+  padding: 10px 0 12px;
+}
+.crn h3 {
+  font-size: 24px;
+  margin-bottom: 4px;
+}
+.crn p {
+  font-size: 18px;
+  line-height: 1.34;
+}
+.crd a,
+.crn a {
+  text-underline-offset: 3px;
+}
+.ph .crn {
+  left: 18px;
+  right: 18px;
+  top: calc(var(--seam) + 8px);
+  bottom: auto;
+  padding-bottom: 40px;
 }
 .ph .pv4 {
   left: 18px;

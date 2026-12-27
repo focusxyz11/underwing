@@ -10,7 +10,7 @@ const one = async (f, o = {}) =>
       write: false,
       logLevel: 'error',
       external: ['*.webp', '*.woff2'],
-      loader: { '.svg': 'text' },
+      loader: { '.svg': 'text', '.md': 'text' },
       define: { REPO: JSON.stringify('https://github.com/' + JSON.parse(readFileSync('package.json')).repository.replace('github:', '')) },
       ...o,
     })
