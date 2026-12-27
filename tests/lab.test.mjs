@@ -384,6 +384,13 @@ test('every picture of a proof has a theorem behind it, and no limit is crossed'
 test('every one of the first lives says where it is at home', () => {
   for (const id of ORDER) assert.ok(HOMES[id] || REACH.some(r => id.endsWith(r.id)) || !id.includes('/'), id);
 });
+test('nothing comes from a source that may not be used for every purpose, and the page asks nobody else for anything', () => {
+  const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+  for (const f of ['data/homes.json', 'data/make/homes.py', 'src/lives.js', 'src/data/homes.json'])
+    assert.doesNotMatch(read(f), /fishbase|sealifebase|iucnredlist|birdlife\.org|ebird\.org/i, f);
+  for (const f of ['src/page.html', 'src/page.css'])
+    assert.doesNotMatch(read(f), /googleapis|gstatic|<script[^>]*src=|<link[^>]*stylesheet/i, f);
+});
 test('a beetle nobody fitted comes out right, dry and wet', () => {
   const c = chains.find(c => c.id === 'layers/longhorn'),
     at = wet => c.f({ ...begin(c), wet })[2],

@@ -25,6 +25,7 @@ _Same trick, many lives._ A book of laws that many living things share, named af
 | Every drawing, made from numbers                                                                                                                                               | `src/draw/`; the two pens in `press.js`                                                                             |
 | What Lean checks                                                                                                                                                               | `proofs/`; tables of numbers in `proofs/numbers/`                                                                   |
 | How raw data became `trees`, `bones` and `birds.json`                                                                                                                          | `data/make/`                                                                                                        |
+| The letters, the picture for shared links, every licence                                                                                                                       | `assets/`, `licenses/`; whose measurements these are: `CREDITS.md`                                                  |
 
 Never edit by hand: `src/data/` and the tables in `proofs/`. The scripts in `data/make/` write `trees.json`, `bones.json`, `birds.json`, `homes.json` and `kin.json`; `npm run make` writes the rest. `assets/` holds pictures drawn once by the same pens.
 
@@ -37,6 +38,7 @@ Never edit by hand: `src/data/` and the tables in `proofs/`. The scripts in `dat
 - **Each step follows from the one before it,** and every handle sits under the law it changes.
 - **A ✓ needs a theorem in `proofs/`.** Say what it proves and no more. A fitted rule is not a proof.
 - **Unknown is an answer.** Never guess a limit. A guess, a typical value or a choice is marked ≈.
+- **Only what anybody may use for anything goes in.** No source that forbids earning money, and the page asks no other site for anything.
 - **Every number has a paper or a calculation,** and every drawing is made from its numbers.
 - **It must hold for millions.** Nothing is picked by hand that a rule can pick; a new life is data, not a new page.
 - **Two sheets, one system.** Row by row they speak of the same thing at the same height, and one step is chosen for both. Ink is what you would see. Blue is a working drawing, built from the numbers, with its sizes on it: blue for a size you can pull, yellow for what the law gives, dashed for where it was, hatched for a cut. Never a filter over a picture. If something is drawn larger than it is, the drawing says how many times. When two lives are joined, the giver is ink and the taker is blue. On a phone it is the same page: paper above, blueprint beneath, a fold to pull; the words on a narrow drawing are moved apart by a rule (`settle` in `kit.js`), never by hand.

@@ -6,23 +6,20 @@
 RAW holds, as downloaded:
   wcvp_distributions.rda, wcvp_names.rda   github.com/matildabrown/rWCVPdata   Kew's World Checklist of Vascular Plants
   level3.geojson                           github.com/tdwg/wgsrpd              the botanical regions of the world
-  fb.2fcountry.tsv.bz2, fb.2fspecies.tsv.bz2, github.com/ropensci/rfishbase, release fb-19.04   FishBase
-  countries.geojson                        npm world-atlas, countries-110m, made plain with topojson-client
   elton_mammals.rda, pantheria.rda         github.com/RS-eco/traitdata         what mammals eat, how far north and south
 
-A row names a species, and the rest follows: a plant's lands from Kew, a fish's from FishBase, a mammal's food from
-EltonTraits. Only what no list holds is written in the row: regions, a box of coast, or the places where it was caught.
+A row names a species, and the rest follows: a plant's lands from Kew, a mammal's food from EltonTraits. Only
+what no open list holds is written in the row, from the sources it names: regions, boxes of coast, or the places where it
+was caught.
 The land is hatched as an old map would be: lines 3 degrees apart, in the 720 by 360 frame of src/data/land.json."""
-import json, re, sys
-import numpy as np, pandas as pd, pyreadr
+import json, sys
+import numpy as np, pyreadr
 from PIL import Image, ImageDraw
 
 RAW = sys.argv[1].rstrip('/') + '/'
 ROWS = json.load(open('data/homes.json'))
 rda = lambda f: list(pyreadr.read_r(RAW + f).values())[0]
-tsv = lambda f: pd.read_csv(RAW + f, sep='\t', compression='bz2', encoding='latin-1', low_memory=False)
 names, dist = rda('wcvp_names.rda'), rda('wcvp_distributions.rda')
-fish, lands = tsv('fb.2fspecies.tsv.bz2'), tsv('fb.2fcountry.tsv.bz2')
 elton, panth = rda('elton_mammals.rda'), rda('pantheria.rda')
 S = 2  # cells for each half degree on a side
 W, H = 720 * S, 360 * S
@@ -45,7 +42,6 @@ def draw(shapes):
 L3 = {}
 for f in json.load(open(RAW + 'level3.geojson'))['features']:
     L3.setdefault(f['properties']['LEVEL3_COD'], []).append((f['geometry'], str(f['properties']['LEVEL2_COD']), str(f['properties']['LEVEL1_COD'])))
-ISO = {str(f['id']).zfill(3): f['geometry'] for f in json.load(open(RAW + 'countries.geojson'))['features'] if f.get('id')}
 LAND = draw([g for L in L3.values() for g, _, _ in L])
 
 
@@ -121,14 +117,6 @@ for k, r in ROWS.items():
         codes, kinds, grows, climate = plant(r['plant'])
         o.update(n=len(codes), kinds=kinds, grows=grows, climate=climate)
         m |= draw([g for c in codes for g, _, _ in L3[c]])
-    if 'fish' in r:
-        g, s = r['fish'].split()
-        c = fish[(fish.Genus == g) & (fish.Species == s)].SpecCode.iloc[0]
-        q = lands[(lands.SpecCode == c) & lands.Status.str.lower().isin(['native', 'endemic'])].C_Code.astype(str)
-        codes = sorted({re.sub('[A-Z]', '', a).zfill(3) for a in q})
-        o['n'] = len(codes)
-        a = draw([ISO[c] for c in codes if c in ISO])
-        m |= near(a, 2) & ~LAND & ~a & box([*r['salt'], -180, 180]) if r.get('salt') else a
     if 'mammal' in r:
         o['food'], o['when'], lat = mammal(r['mammal'])
         if lat:

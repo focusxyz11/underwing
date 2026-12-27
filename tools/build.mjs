@@ -9,7 +9,7 @@ const one = async (f, o = {}) =>
       minify: true,
       write: false,
       logLevel: 'error',
-      external: ['*.webp'],
+      external: ['*.webp', '*.woff2'],
       loader: { '.svg': 'text' },
       define: { REPO: JSON.stringify('https://github.com/' + JSON.parse(readFileSync('package.json')).repository.replace('github:', '')) },
       ...o,
@@ -20,6 +20,7 @@ const js = (await one('src/app.js', { format: 'iife' })).replaceAll('</script', 
 rmSync('dist', { recursive: true, force: true });
 mkdirSync('dist');
 cpSync('assets', 'dist', { recursive: true });
+cpSync('licenses', 'dist', { recursive: true });
 writeFileSync(
   'dist/index.html',
   readFileSync('src/page.html', 'utf8')
