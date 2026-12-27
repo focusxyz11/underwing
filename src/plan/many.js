@@ -50,6 +50,9 @@ export const copies = (C, i, v, p, w, h, o) => {
   g.label(Math.max(50, g.X(-W / 2) - 52), h - 52, o.size(1), 'hot', o.k);
   g.note(Math.max(50, g.X(-W / 2) - 52), h - 26, 'now');
   g.label(w - 66, h * 0.4, say(C, i, v, p).replace(' its size', ''), 'out');
+  // a line has a width of its own: what is thinner is drawn thicker, and says so
+  const thin = (o.thin * Math.min(1, n) * g.s) / 1.6;
+  if (thin < 0.9) g.note(Math.max(50, g.X(-W / 2) - 52), h - 74, 'drawn ' + +(1 / thin).toPrecision(2) + '× thicker');
   g.note(w - 66, h * 0.4 + 28, o.size(n)).note(w - 66, h * 0.4 + 48, o.then);
   return g;
 };
@@ -147,6 +150,7 @@ export const tree = {
       k: 'Ht',
       ground: 1,
       draw: treeAt(p.Dw, p.Ht),
+      thin: p.Dw,
       size: n => long(p.Ht * n),
       then: 'and it falls',
     }),
@@ -247,6 +251,7 @@ export const animal = {
       w: D * 2,
       k: 'Dw',
       ground: 1,
+      thin: D,
       draw: (g, x, n, c) => {
         const r = Math.max((D * n) / 2, 0.8 / g.s),
           T = H * n,

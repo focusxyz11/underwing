@@ -196,7 +196,8 @@ export function pulls(R, S, k, set) {
     if (!g || !d) return;
     e.preventDefault();
     const id = g.dataset.k;
-    set(id, tOf(k(id), S.p[id]) + d);
+    // of whole things, a press gives one more
+    set(id, tOf(k(id), S.p[id]) + (k(id).int ? Math.sign(d) / (k(id).b - k(id).a) : d));
     R.querySelector(`.pull[data-k="${id}"]`)?.focus();
   };
 }
@@ -239,7 +240,7 @@ export function spread(o) {
   // a number of its own; whole where only whole ones make sense
   const put = (id, x) => {
     S.took = C.was = null;
-    S.p = { ...S.p, [id]: C.made && k(id).int ? Math.round(x) : x };
+    S.p = { ...S.p, [id]: k(id).int ? Math.round(x) : x };
     paint(true);
   };
   const set = (id, t) => {
