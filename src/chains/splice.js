@@ -755,7 +755,7 @@ export const mainOf = (X, i) => {
 const cache = {};
 export const lone = id => cache[id] || (cache[id] = deepOf(...id.split('/')));
 export const nameOf = id => life[id.split('/')[1]][0].replace(', extinct', '');
-export const begin = c => Object.fromEntries(c.k.map(q => [q.id, q.s])),
+export const begin = c => ({ ...Object.fromEntries(c.k.map(q => [q.id, q.s])), ...c.also }),
   stopAt = (c, v, p) => {
     for (const [i, t, w] of c.lim) if (t(v, p)) return [i, w];
     return null;

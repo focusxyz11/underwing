@@ -443,6 +443,97 @@ const sweep = await J(async () => {
   return { n, bad: bad.slice(0, 10) };
 });
 ok(`${sweep.n.toLocaleString('en-US')} views, nothing missing`, !sweep.bad.length, sweep.bad.join(' | '));
+// a bone on paper is as wide and as long as its number says: measured in the picture itself, against its own scale
+const ruler = await J(() => {
+  const e = document.createElement('canvas');
+  e.style.cssText = 'position:fixed;left:0;top:0;width:480px;height:480px';
+  document.body.append(e);
+  // how wide the thing is in every row of the picture, as a share of the frame; of two things, the left one
+  window.__rows = f => {
+    __b.mini(e, f, 1);
+    const n = e.width,
+      d = e.getContext('2d').getImageData(0, 0, n, n).data,
+      seen = new Uint8Array(n * n),
+      on = i => i >= 0 && i < n * n && !seen[i] && d[i * 4 + 3] > 40;
+    // what hangs together is one thing; of the large ones, the one furthest left
+    let best = null;
+    for (let i = 0; i < n * n; i++) {
+      if (!on(i)) continue;
+      const rows = new Map(),
+        todo = [i];
+      seen[i] = 1;
+      while (todo.length) {
+        const k = todo.pop(),
+          x = k % n,
+          y = (k - x) / n,
+          r = rows.get(y);
+        r ? ((r[0] = Math.min(r[0], x)), (r[1] = Math.max(r[1], x))) : rows.set(y, [x, x]);
+        for (const j of [x && k - 1, x < n - 1 ? k + 1 : -1, k - n, k + n]) if (on(j)) ((seen[j] = 1), todo.push(j));
+      }
+      const R = [...rows].sort((a, b) => a[0] - b[0]).map(a => a[1]);
+      if (R.length > n * 0.3 && (!best || R[0][0] < best[0][0])) best = R;
+    }
+    // where the ground fills the picture: the dark lines of what stands on it
+    const dark = [];
+    for (let y = Math.round(n * 0.6); y < n * 0.73; y++) {
+      const X = [];
+      for (let x = Math.round(n * 0.25); x < n * 0.75; x++) if (d[(y * n + x) * 4 + 3] > 128 && d[(y * n + x) * 4] < 110) X.push(x);
+      if (X.length) dark.push((X.at(-1) - X[0] + 0.5) / n);
+    }
+    dark.sort((a, b) => a - b);
+    return { R: best.map(r => (r[1] - r[0] + 0.5) / n), n, dark: dark[dark.length >> 2] };
+  };
+  return typeof __b.mini === 'function';
+});
+ok('the ruler works', ruler);
+// lie: draw as if the scale were wrong by this much. The check must see it
+const inked = (id, by, lie = 1) =>
+  J(
+    ([id, by, lie]) => {
+      const c = __b.view().C,
+        p = { ...Object.fromEntries(c.k.map(q => [q.id, q.s])), ...c.also };
+      p.Dw *= by;
+      const v = c.f(p),
+        got = i => {
+          const { R, n, dark } = __rows(__b.pic(c, i, p, v)),
+            w = c.d[i][3](v, p) * lie,
+            mid = R.slice(Math.floor(R.length * 0.25), Math.ceil(R.length * 0.8));
+          return { w, wide: Math.max(...R) * w, thin: Math.min(...mid) * w, long: (R.length / n) * w, dark: dark * w };
+        },
+        a = got(0),
+        b = got(2),
+        g = got(4);
+      return {
+        id,
+        by,
+        shaft: a.thin / p.Dw,
+        length: a.long / p.Lb,
+        cut: b.wide / p.Dw,
+        under: g.dark / p.Dw / v[4],
+        dot: a.w / p.Dw / 336,
+      };
+    },
+    [id, by, lie],
+  );
+// length and cut to 3%; the shaft to 8%, for a bone is no pipe, and give or take a dot at each edge
+const off = r => ['length', 'cut', 'shaft', 'under'].filter((k, i) => !(Math.abs(r[k] - 1) <= (i < 2 ? 0.03 : 0.08 + r.dot)));
+for (const id of ['loxodonta-africana', 'tyrannosaurus-rex', 'alligator-mississippiensis', 'priodontes-maximus', 'lepus-californicus']) {
+  await go('animal/' + id, 2500);
+  const tell = r =>
+    Object.entries(r)
+      .map(([k, x]) => k + ' ' + (typeof x === 'number' ? +x.toFixed(3) : x))
+      .join(', ');
+  for (const by of [1, 2, 0.5]) {
+    const r = await inked(id, by);
+    ok(`the bone is drawn as large as its number says, at ${by} times its width`, !off(r).length, tell(r));
+  }
+  ok(
+    'and a scale that is a sixth wrong, as it was here, is seen',
+    off(await inked(id, 1, 1.169))
+      .slice(0, 2)
+      .join() === 'length,cut',
+  );
+}
 ok('no errors', !errors.length, errors.join(' | '));
 await close();
 process.exitCode = bad ? 1 : 0;
