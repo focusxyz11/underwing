@@ -777,6 +777,7 @@ test('a copy z times bigger uses z times more of its limit, by the sums on its o
       mast: v => 1 / v[4],
       table: v => 1 / v[4],
       drone: v => 1 / v[4],
+      burn: v => 1 / v[5],
     },
     long = {
       stand: ['Dw', 'Ht'],
@@ -786,21 +787,24 @@ test('a copy z times bigger uses z times more of its limit, by the sums on its o
       table: ['Dw', 'Lg'],
       reach: ['tk', 'bw', 'Lg'],
       drone: ['Rd'],
+      burn: [],
     },
-    heavy = { stand: [], bones: ['Ms'], bird: ['Ms'], mast: [], table: ['Ms'], reach: ['Ms'], drone: ['Ms'] };
+    heavy = { stand: [], bones: ['Ms'], bird: ['Ms'], mast: [], table: ['Ms'], reach: ['Ms'], drone: ['Ms'], burn: ['M'] };
   for (const c of chains.filter(c => share[c.kd]))
     for (const z of [2, 10]) {
       const p = begin(c),
         q = { ...p };
       for (const k of long[c.kd]) q[k] *= z;
       for (const k of heavy[c.kd]) q[k] *= z ** 3;
+      // a copy burns as hard in every gram; the law would have it burn more slowly
+      if (c.kd === 'burn') q.c *= z ** 0.75;
       const r = share[c.kd](c.f(q)) / share[c.kd](c.f(p));
       assert.ok(Math.abs(r / z - 1) < 1e-9, `${c.id}: ${z} times bigger uses ${r} times more`);
     }
 });
 test('how far each group takes back the climb, with relatives counted as relatives', () => {
   const back = { tree: [0.64, 0.42, 0.86], animal: [0.82, 0.59, 0.99], bird: [0.14, 0.03, 0.24] };
-  for (const g of GROUPS) {
+  for (const g of GROUPS.filter(g => g.points)) {
     const P = g.points(),
       k = KIN[g.id],
       [x, y] = [0, 1].map(j => P.map(a => Math.log10(a[j]))),
@@ -812,6 +816,25 @@ test('how far each group takes back the climb, with relatives counted as relativ
     plain.forEach((b, i) => assert.ok(Math.abs(b - k.strangers[i]) < 1e-4, `${g.id}: run data/make/kin.py again`));
     [g.back.reduce((a, b) => a + b.v, 0), ...g.span].forEach((v, i) => assert.ok(Math.abs(v - back[g.id][i]) < 0.006, `${g.id}: ${v}`));
   }
+  // the heat: fire as weight^b over skin as weight^⅔, for the b of data/make/burn.py
+  const heat = GROUPS.find(g => g.id === 'burn'),
+    [lo, hi] = FITS.mammals.kin;
+  [heat.back[0].v, ...heat.span].forEach((v, i) => assert.ok(Math.abs(v - [3 - 1.5 * (lo + hi), 3 - 3 * hi, 3 - 3 * lo][i]) < 1e-12));
+  assert.equal(Math.round(100 * heat.back[0].v), 75);
+  // the share of its limit is the one on its own page
+  heat.U.forEach((u, i) => {
+    const c = burnChain(heat.s(i)),
+      p = begin(c);
+    if (p.Ta === 20) assert.ok(Math.abs(u * c.f(p)[5] - 1) < 1e-9, c.id);
+  });
+  // the three nearest to the line live in cold water, as the page says of the seals
+  assert.deepEqual(
+    [...heat.U.keys()]
+      .sort((a, b) => heat.U[b] - heat.U[a])
+      .slice(0, 3)
+      .map(i => heat.s(i).c),
+    ['Weddell Seal', 'Spotted Seal', 'Sea Otter'],
+  );
   // the rule on the page is the one its own 12 animals give, and the bar stands inside what they allow
   assert.ok(Math.abs(KIN.legs.strangers[0] - LEG) < 0.005 && KIN.legs.sure[0] < LEG && LEG < KIN.legs.sure[1]);
   const run = n => GROUPS[1].U[[...GROUPS[1].U.keys()].find(i => GROUPS[1].s(i).c === n)];
