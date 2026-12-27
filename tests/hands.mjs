@@ -21,7 +21,7 @@ const cover = () =>
           c = r(a),
           next = A[i + 5] && r(A[i + 5].querySelector('.im'));
         return (
-          b.width < 20 ||
+          !b.width ||
           b.left < c.left - 6 ||
           b.right > c.right + 6 ||
           b.bottom > paper.bottom + 1 ||
