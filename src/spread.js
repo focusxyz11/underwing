@@ -5,6 +5,8 @@
 //   the trick, its home | what is proved, the curve, what matters most
 // One step is chosen for both.
 import { planOf, planned } from './plan/index.js';
+import { bodyPlan } from './plan/bodies.js';
+import { len, like } from './bodies.js';
 import { size } from './plan/kit.js';
 import { proofPic } from './proved.js';
 import { drawn, ladder } from './field.js';
@@ -87,10 +89,10 @@ export function sliders(hs, K, p, quick) {
   });
 }
 // how large the picture on paper is drawn, in words and as a bar; before: what to say first
-export function howLarge(L, w, say, before = '', after = '') {
+export function howLarge(L, w, say, before = '', after = '', room = 1) {
   // the picture shows w metres across its middle 93%
   const st = L.querySelector('.stage'),
-    px = Math.min(st.clientHeight, st.clientWidth - 40),
+    px = Math.min(st.clientHeight * room, st.clientWidth - 40),
     a = drawn(px, w),
     bar = L.querySelector('.bar');
   L.querySelector('.cap').textContent = before + (a ? cap(a) + ' ≈' + (after && '.' + after) : '');
@@ -138,23 +140,26 @@ function shapes(e, C, S, draw, quick, was) {
     });
   }
   box.firstChild.style.cssText = `left:${(me - c / 2).toFixed(1)}px;width:${c}px;height:${c}px`;
-  if (was !== JSON.stringify(S.p)) draw(box.firstChild.firstChild, 0, S.p, null, true);
-  return JSON.stringify(S.p);
+  if (was !== JSON.stringify([S.p, S.b])) draw(box.firstChild.firstChild, 0, S.p, null, true);
+  return JSON.stringify([S.p, S.b]);
 }
 // the chosen step on paper, and its parts on one line of sizes; N: how many of the steps
 export function pictures(L, S, draw, was, quick, N = S.C.d.length) {
   const { C, p } = S,
     big = L.querySelector('canvas'),
+    B = S.body,
     v = C.f(p),
     r = big.parentNode.getBoundingClientRect(),
-    z = Math.floor(Math.min(r.height, r.width - 40));
+    // a whole body is wide and low, so it may reach past the row above and below
+    z = Math.floor(Math.min(r.height * (B && S.step === 'b' ? B.room : 1), r.width - 40));
   big.style.width = big.style.height = z + 'px';
-  draw(big, S.step, p, v, quick);
+  B && S.step === 'b' ? S.whole(big, quick) : draw(big, S.step, p, v, quick);
   const e = L.querySelector('.lad'),
     w = e.clientWidth,
-    c = Math.min(66, Math.floor(w / N) - 6),
+    c = Math.min(66, Math.floor(w / (B ? N + 1 : N)) - 6),
     g = ladder(
-      C.d.slice(0, N).map(d => (d[3] ? d[3](v, p) : 0)),
+      // the whole body stands on the line too, once
+      [...C.d.slice(0, N).map((d, i) => (d[3] && !(B && i === S.twin) ? d[3](v, p) : 0)), ...(B ? [B.wide(S.sizes()) / 1.2] : [])],
       w,
       c,
     ),
@@ -164,28 +169,33 @@ export function pictures(L, S, draw, was, quick, N = S.C.d.length) {
   sv.setAttribute('viewBox', `0 0 ${w} 44`);
   sv.innerHTML = g.svg;
   box.style.height = c + 'px';
+  if (B) for (const a of g.at) if (a.i === N) a.i = 'b';
   // a step past its limit has no size, and leaves the line
   const has = g.at.map(a => a.i).join();
   if (box.dataset.has !== has) was = null;
   if (box.dataset.has !== has)
-    box.innerHTML = g.at.map(a => `<button data-i="${a.i}" aria-label="${esc(C.d[a.i][1])}"><canvas></canvas></button>`).join('');
+    box.innerHTML = g.at
+      .map(a => `<button data-i="${a.i}" aria-label="${esc(a.i === 'b' ? 'The whole body' : C.d[a.i][1])}"><canvas></canvas></button>`)
+      .join('');
   box.dataset.has = has;
   g.at.forEach(a => {
     const b = box.querySelector(`[data-i="${a.i}"]`);
     b.style.cssText = `left:${(a.x - c / 2).toFixed(1)}px;width:${c}px;height:${c}px`;
-    b.setAttribute('aria-pressed', a.i === S.step);
-    if (!quick && was !== JSON.stringify(p)) draw(b.firstChild, a.i, p, v, true);
+    b.setAttribute('aria-pressed', a.i === S.step || (a.i === 'b' && S.step === S.twin));
+    if (quick || was === JSON.stringify([p, S.b])) return;
+    a.i === 'b' ? S.whole(b.firstChild, true) : draw(b.firstChild, a.i, p, v, true);
   });
-  return quick ? was : JSON.stringify(p);
+  return quick ? was : JSON.stringify([p, S.b]);
 }
 // a blue size on the drawing is a handle: pull it right or up for more
 export function pulls(R, S, k, set) {
   let pull = null;
+  const at = id => (S.step === 'b' ? S.sizes() : S.p)[id];
   R.onpointerdown = e => {
     const g = e.target.closest('.pull');
     if (!g) return;
     e.preventDefault();
-    pull = { k: g.dataset.k, x: e.clientX - e.clientY, t: tOf(k(g.dataset.k), S.p[g.dataset.k]) };
+    pull = { k: g.dataset.k, x: e.clientX - e.clientY, t: tOf(k(g.dataset.k), at(g.dataset.k)) };
     R.setPointerCapture(e.pointerId);
   };
   R.onpointermove = e => pull && set(pull.k, pull.t + (e.clientX - e.clientY - pull.x) / 320);
@@ -197,7 +207,7 @@ export function pulls(R, S, k, set) {
     e.preventDefault();
     const id = g.dataset.k;
     // of whole things, a press gives one more
-    set(id, tOf(k(id), S.p[id]) + (k(id).int ? Math.sign(d) / (k(id).b - k(id).a) : d));
+    set(id, tOf(k(id), at(id)) + (k(id).int ? Math.sign(d) / (k(id).b - k(id).a) : d));
     R.querySelector(`.pull[data-k="${id}"]`)?.focus();
   };
 }
@@ -219,17 +229,31 @@ export const now = () => open1,
   hold = s => (open1 = s);
 export function spread(o) {
   const { ink, blue, C, start, step } = o;
-  const S = hold({ C, p: { ...(o.begin || start) }, z: 1, open: false, step, sel: C.sel || C.k[0].id });
+  const B = o.body,
+    S = hold({ C, p: { ...(o.begin || start) }, z: 1, open: false, step: B ? 'b' : step, sel: C.sel || C.k[0].id });
+  if (B) {
+    S.body = B;
+    S.b = { ...B.q };
+    S.bs = B.main;
+    // the step of the chain that shows the same body
+    S.twin = o.twin;
+    // where the chain asks how long the animal is, there is one length for both
+    S.sizes = () => (C.k.some(q => q.id === 'L') && B.kind === 'shark' ? { ...S.b, L: S.p.L } : B.times(S.b, S.z));
+    S.whole = (e, fast) => o.whole(e, B.frame(S.sizes(), o.tint ? { tint: o.tint } : {}), fast);
+  }
   ink.innerHTML =
     o.crumbs +
     `<section class="sp l"><header><h1>${esc(o.name)}</h1><p class="tag">${o.latin ? `<em>${esc(o.latin)}</em> ` : ''}${esc(o.tag)}</p></header><div class="stage"><canvas></canvas><div class="bar"><i></i><span></span></div></div><p class="cap"></p><div class="lad"><div class="ru"></div><svg aria-hidden="true"></svg></div>${
       o.low ||
       `<div class="info"><div><h3>The trick</h3><p>${esc(o.trick)}</p><h3>In this one</h3><p>${o.rich ? o.seen : esc(o.seen)}</p><p class="src">${o.src} <a href="${o.wrong}" target="_blank" rel="noopener">Something wrong here?</a></p></div>${o.home}</div>`
     }</section>`;
-  blue.innerHTML = `<nav class="crumb r"><button class="back" hidden>Put it back</button><a href="${o.next[1]}">${esc(o.next[0])}</a></nav><section class="sp r"><header><h1></h1><p></p></header><div class="stage"></div><div class="hs"></div><ol class="st">${C.d.map((d, i) => `<li>${i ? `<button class="eqn" data-l="${i}" title="${esc(C.l[i - 1].w)}"><i>${esc(C.l[i - 1].eq)} </i>✓</button>` : '<span class="eqn"></span>'}<button data-i="${i}"><b></b><span>${esc(d[1])}</span></button></li>`).join('')}</ol><div class="info"><div class="pf"></div><div class="cu"></div><div class="ma"></div></div><div class="info opn" hidden></div><p class="ft">${Object.keys(GROW[C.kd] || {}).length ? `<label title="${esc(NOTE[C.kd] || '')}">Make it bigger <input type="range" class="big" min="0" max="1000" value="0" aria-label="Make it bigger"> <b>life size</b></label>` : ''}<span>${o.foot || ''}${o.gives.length ? 'It can hand on ' + o.gives.map(g => `<a href="${g[2]}">${esc(g[0])} <i>${g[1]}</i></a>`).join(' ') : ''}</span></p></section>`;
+  blue.innerHTML = `<nav class="crumb r"><button class="back" hidden>Put it back</button><a href="${o.next[1]}">${esc(o.next[0])}</a></nav><section class="sp r"><header><h1></h1><p></p></header><div class="stage"></div><div class="hs"></div><ol class="st${B ? ' wb' : ''}">${B ? `<li class="bo"><span class="eqn"></span><button data-i="b"><b></b><span>the whole body</span></button></li>` : ''}${C.d.map((d, i) => `<li>${i ? `<button class="eqn" data-l="${i}" title="${esc(C.l[i - 1].w)}"><i>${esc(C.l[i - 1].eq)} </i>✓</button>` : '<span class="eqn"></span>'}<button data-i="${i}"><b></b><span>${esc(d[1])}</span></button></li>`).join('')}</ol><div class="info"><div class="pf"></div><div class="cu"></div><div class="ma"></div></div><div class="info opn" hidden></div><p class="ft">${Object.keys(GROW[C.kd] || {}).length ? `<label title="${esc(NOTE[C.kd] || '')}">Make it bigger <input type="range" class="big" min="0" max="1000" value="0" aria-label="Make it bigger"> <b>life size</b></label>` : ''}<span>${o.foot || ''}${o.gives.length ? 'It can hand on ' + o.gives.map(g => `<a href="${g[2]}">${esc(g[0])} <i>${g[1]}</i></a>`).join(' ') : ''}</span></p></section>`;
   const L = ink.querySelector('.sp'),
     R = blue.querySelector('.sp'),
-    k = id => C.k.find(q => q.id === id);
+    // on the page of the body, a handle is one of its sizes
+    k = id =>
+      S.step === 'b' ? { ...B.k.find(q => q.id === id), f: v => B.k.find(q => q.id === id).f(v, S.sizes()) } : C.k.find(q => q.id === id),
+    linked = () => B.kind === 'shark' && C.k.some(q => q.id === 'L');
   let raf = 0,
     was = null;
   const near = i => {
@@ -244,14 +268,48 @@ export function spread(o) {
     paint(true);
   };
   const set = (id, t) => {
+    if (S.step === 'b') {
+      const x = xOf(k(id), cl(t));
+      S.bs = id;
+      S.into = null;
+      cancelAnimationFrame(S.go1);
+      // pulled at the size it is shown, kept at life size
+      if (id === 'L' && linked()) S.p = { ...S.p, L: x };
+      else S.b = { ...S.b, [id]: k(id).log && id !== 'E' && !linked() ? x / S.z ** (id === 'M' ? 3 : 1) : x };
+      return paint(true);
+    }
     S.sel = id;
     put(id, xOf(k(id), cl(t)));
   };
   const go = i => {
-    S.step = i;
-    S.sel = near(i)[0].id;
+    S.step = i === 'b' ? i : +i;
+    if (i !== 'b') S.sel = near(S.step)[0].id;
     paint();
   };
+  // the body turns into that of its kin, at the same length: every size goes from its own to the other’s
+  const into = id => {
+    const from = { ...S.b },
+      to = id === 'back' ? { ...B.q } : id === 'also' ? { ...B.q, ...B.also.q } : like(B, id, S.b),
+      l0 = S.p.L,
+      l1 = linked() ? (id === 'also' ? B.also.q.L : id === 'back' ? o.start.L : l0) : 0,
+      t0 = performance.now(),
+      slow = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 1100;
+    S.into = id === 'back' ? null : id;
+    cancelAnimationFrame(S.go1);
+    const run = now => {
+      const u = cl((now - t0) / slow),
+        e = u * u * (3 - 2 * u),
+        q = { ...(u < 0.5 ? from : to) };
+      for (const { id } of B.k) q[id] = from[id] + (to[id] - from[id]) * e;
+      S.b = q;
+      if (l1) S.p = { ...S.p, L: l0 + (l1 - l0) * e };
+      paint(u < 1);
+      if (u < 1 && now1()) S.go1 = requestAnimationFrame(run);
+    };
+    const now1 = () => now() === S;
+    S.go1 = requestAnimationFrame(run);
+  };
+  S.turn = into;
   // the whole of it, z times as long: every size in it grows by its own power
   const bigger = z => {
     S.took = C.was = null;
@@ -269,7 +327,11 @@ export function spread(o) {
   };
   S.show = open;
   S.shut = () => S.open && (open(false), true);
-  S.by = d => S.step + d in C.d && go(S.step + d);
+  S.by = d => {
+    const L = [...(B ? ['b'] : []), ...C.d.keys()],
+      i = L[L.indexOf(S.step) + d];
+    if (i !== undefined) go(i);
+  };
   S.set = set;
   S.put = put;
   S.go = go;
@@ -284,13 +346,24 @@ export function spread(o) {
     return r ? `. ${esc(cap(r[1]))}` : '';
   };
   const back = blue.querySelector('.back');
-  back.onclick = () => ((S.p = { ...o.start }), (S.z = 1), (S.took = C.was = null), o.back?.(), paint());
+  back.onclick = () => (
+    cancelAnimationFrame(S.go1),
+    B && ((S.b = { ...B.q }), (S.into = null)),
+    (S.p = { ...o.start }),
+    (S.z = 1),
+    (S.took = C.was = null),
+    o.back?.(),
+    paint()
+  );
   const paint = quick => {
-    back.hidden = C.k.every(q => S.p[q.id] === o.start[q.id]);
-    const { p, step: i } = S,
+    back.hidden = C.k.every(q => S.p[q.id] === o.start[q.id]) && !(B && B.k.some(q => S.b[q.id] !== B.q[q.id]));
+    const whole = S.step === 'b';
+    const { p } = S,
+      i = whole ? Math.max(0, C.k.find(q => q.id === S.sel)?.l ?? 0) : S.step,
       v = C.f(p),
       d = C.d[i],
       l = C.l[Math.max(0, i - 1)];
+    if (whole) return body(p, v, quick);
     R.querySelector('h1').innerHTML = `${esc(alone(d[1]))}${told(i, v, p) === 'never' ? ':' : ''} <b>${esc(told(i, v, p))}</b>`;
     const no = past(v, p),
       h1 = R.querySelector('h1');
@@ -308,10 +381,19 @@ export function spread(o) {
     const hs = R.querySelector('.hs'),
       K = near(i);
     sliders(hs, K, p, quick);
-    R.querySelectorAll('.st [data-i]').forEach((b, j) => {
-      b.firstChild.textContent = told(j, v, p);
+    rest(i, v, p, quick);
+  };
+  // the row of steps, and everything below it
+  const rest = (i, v, p, quick) => {
+    const whole = S.step === 'b',
+      d = C.d[i],
+      l = C.l[Math.max(0, i - 1)],
+      no = past(v, p);
+    R.querySelectorAll('.st [data-i]').forEach(b => {
+      const j = b.dataset.i;
+      b.firstChild.textContent = j === 'b' ? len(S.sizes()[B.k[0].id]) : told(+j, v, p);
       b.firstChild.className = b.firstChild.textContent.length > 12 ? 'lg' : '';
-      b.setAttribute('aria-pressed', j === i);
+      b.setAttribute('aria-pressed', j === String(S.step));
     });
     if (!quick) center(R.querySelector('.st'));
     const zr = R.querySelector('.big');
@@ -336,7 +418,7 @@ export function spread(o) {
       R.querySelector('.cu').innerHTML = curveOf(S, v);
       R.querySelector('.ma').innerHTML = mostOf(S, v);
     }
-    howLarge(L, d[3] ? d[3](v, p) : 0, o.size, '', C.thick?.(i, p, v));
+    howLarge(L, whole ? B.wide(S.sizes()) : d[3] ? d[3](v, p) : 0, o.size, '', whole ? '' : C.thick?.(i, p, v), whole ? B.room : 1);
     o.live?.(S);
     cancelAnimationFrame(raf);
     if (window.__hold) return;
@@ -344,15 +426,45 @@ export function spread(o) {
     clearTimeout(S.t);
     if (quick) S.t = setTimeout(inks, 200);
   };
+  // the page of the body: its sizes, who measured them, and what it could turn into
+  const body = (p, v, quick) => {
+    const q = S.sizes(),
+      C1 = { b: B, k: B.k },
+      told = B.k.length - B.k.filter(k => k.no).length,
+      h1 = R.querySelector('h1'),
+      hs = R.querySelector('.hs'),
+      pl = R.querySelector('.stage'),
+      r = pl.getBoundingClientRect(),
+      one = B.kind === 'flying' ? 'across its wings' : 'long';
+    h1.innerHTML = `The whole body: <b>${esc(len(q[B.k[0].id]))}</b> ${one}`;
+    h1.style.setProperty('--k', 1);
+    R.querySelector('header p').innerHTML =
+      S.into && S.into !== 'also'
+        ? `The shape of the ${esc(o.kinName(S.into).replace(/^./, c => c.toLowerCase()))}, at the same length. Dashed: as it was.`
+        : `${told ? `<b class="ok">${told} of its ${B.k.length} sizes were measured.</b> ` : ''}${esc(S.into === 'also' ? B.also.say : B.who)}`;
+    pl.innerHTML = bodyPlan(C1, q, Math.round(r.width), Math.round(r.height)).svg();
+    const sel = B.k.find(k => k.id === S.bs);
+    sliders(hs, [{ ...sel, f: v => `${sel.n}: ${sel.f(v, q)}${sel.no ? ' ≈' : ''}` }], q, quick);
+    const kin = [...(B.also ? [['also', B.also.n]] : []), ...B.kin.map(i => [i, o.kinName(i)])].slice(0, 3);
+    if (kin.length && !hs.querySelector('.into'))
+      hs.insertAdjacentHTML(
+        'beforeend',
+        `<div class="into"><span>Turn into</span>${kin.map(([i, n]) => `<button data-t="${i}">${esc(n)}</button>`).join('')}</div>`,
+      );
+    hs.querySelectorAll('.into button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === S.into));
+    rest(Math.max(0, S.last ?? 0), v, p, quick);
+  };
   L.querySelector('.lad').onclick = e => {
     const b = e.target.closest('button');
-    if (b) go(+b.dataset.i);
+    if (b) go(b.dataset.i);
   };
   R.oninput = e =>
     e.target.className === 'big'
       ? bigger(10 ** ((e.target.value / 1000) * 3))
       : e.target.dataset.k && set(e.target.dataset.k, e.target.value / 1000);
   R.onclick = e => {
+    const t = e.target.closest('.into button');
+    if (t) return into(t.getAttribute('aria-pressed') === 'true' ? 'back' : t.dataset.t);
     if (e.target.closest('.pf a')) return (e.preventDefault(), open(true));
     if (e.target.closest('header .eq')) return open(true);
     if (e.target.id === 'cl') return open(false);
@@ -370,10 +482,10 @@ export function spread(o) {
     }
     const a = e.target.closest('.st [data-i]'),
       b = e.target.closest('.ma button');
-    if (a) go(+a.dataset.i);
+    if (a) go(a.dataset.i);
     if (b) {
       S.sel = b.dataset.k;
-      const l = k(S.sel).l;
+      const l = C.k.find(q => q.id === S.sel).l;
       S.step = l == null ? 0 : l + 1;
       paint();
     }

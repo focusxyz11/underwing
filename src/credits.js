@@ -30,6 +30,7 @@ const FACE = {
   Plants: 'bumps/lotus',
   Other: 'hairs/gecko',
   Coastlines: 'suckers/octopus',
+  Bodies: 'bumps/mako',
   Water: 'reach/lily',
   Fig: 'reach/fig',
   Freshwater: 'fish/perca-fluviatilis',

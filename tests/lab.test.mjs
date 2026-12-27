@@ -57,6 +57,11 @@ const {
   ROWS,
   TREE,
   NAMES,
+  BODY,
+  bodyOf,
+  like,
+  bodyPlan,
+  SHAPE,
   WHOLES,
   kinds,
   forms,
@@ -442,6 +447,55 @@ test('on a working drawing no words lie on other words, and none leave the sheet
         tidy(planOf(C, i)(C, i, v, p, w, h).svg(), w, h, `${C.id} ${d[1]}`);
       }
     });
+  }
+});
+const bodies = Object.keys(BODY).map(id => [id, bodyOf(id)]),
+  // how much room an outline takes
+  area = P => Math.abs(P.reduce((s, a, i) => s + a[0] * P[(i + 1) % P.length][1] - P[(i + 1) % P.length][0] * a[1], 0)) / 2;
+test('a whole body is drawn from sizes that somebody measured, and says which ones nobody did', () => {
+  for (const [id, b] of bodies) {
+    assert.ok(b.src.length && b.src.every(s => /^https:/.test(s[1])) && b.who.endsWith('.'), id);
+    for (const k of b.k) assert.ok(Number.isFinite(k.s) && k.a <= k.s && k.s <= k.b && k.a < k.b, `${id} ${k.id}`);
+    for (const n of b.no) assert.ok(b.q[n] != null, `${id}: ${n} is no size of it`);
+    // a guess anywhere is said in words, and stands on the drawing with its sign
+    if (b.no.length) assert.match(b.who, /≈/, id);
+    const s = bodyPlan({ b, k: b.k }, b.q, 644, 342).svg();
+    assert.equal(/≈/.test(s), b.no.length > 0 || b.kind === 'fish', id);
+  }
+});
+test('close kin are told apart by their sizes: each outline differs from every other of its kind', () => {
+  const far = (a, b) => Math.max(...b.k.filter(k => k.id !== 'L').map(k => Math.abs(Math.log(like(b, a.id, b.q)[k.id] / b.q[k.id]))));
+  for (const [, a] of bodies) for (const i of a.kin) assert.ok(far(bodyOf(i), a) > 0.15, `${a.id} and ${i}`);
+});
+test('the wings have the area that was measured on them', () => {
+  const mm2 = P => area(P) * 1e6,
+    c = BODY['bumps/cicada'].q,
+    m = BODY['wings/monarch'].q;
+  // one front wing and one hind wing of the cicada; one front wing of the monarch, in the middle of what was seen
+  assert.ok(Math.abs(mm2(SHAPE.forewing(c)) / 326 - 1) < 0.06, String(mm2(SHAPE.forewing(c))));
+  assert.ok(Math.abs(mm2(SHAPE.hindwing(c)) / 165 - 1) < 0.06, String(mm2(SHAPE.hindwing(c))));
+  assert.ok(Math.abs(mm2(SHAPE.forewing(m)) / 831 - 1) < 0.06, String(mm2(SHAPE.forewing(m))));
+});
+test('every size of a body moves its drawing, as far as it can be pulled, and no words lie on others, also as its kin', () => {
+  for (const [id, b] of bodies) {
+    const at = (q, w = 644, h = 342) => bodyPlan({ b, k: b.k }, q, w, h).svg(),
+      own = at(b.q);
+    for (const k of b.k)
+      for (const x of [k.a, k.b]) {
+        const s = at({ ...b.q, [k.id]: x });
+        assert.doesNotMatch(s, /NaN|undefined|Infinity/, `${id} ${k.id} = ${x}`);
+        if (Math.abs(x / k.s - 1) > 0.02) assert.notEqual(s, own, `${id} ${k.id}`);
+      }
+    const all = [b.q, ...(b.also ? [{ ...b.q, ...b.also.q }] : []), ...b.kin.map(i => like(b, i, b.q))];
+    for (const [j, q] of all.entries())
+      for (const [w, h] of [
+        [644, 342],
+        [560, 230],
+        [514, 226],
+        [374, 232],
+        [344, 208],
+      ])
+        tidy(at(q, w, h), w, h, `${id}, ${j}, ${w} wide`);
   }
 });
 test('a thing that takes a living trick is drawn with it, over how it was, and no words lie on others', () => {

@@ -2119,6 +2119,8 @@ body[data-v='spread'] #seam {
 .sp .stage {
   position: relative;
   display: grid;
+  /* what is larger than the row stays in the middle of it */
+  grid-template: 100% / 100%;
   place-items: center;
   min-height: 0;
   overflow: hidden;
@@ -2262,7 +2264,7 @@ body[data-v='spread'] #seam {
   scrollbar-width: none;
 }
 .sp.r .info {
-  grid-template-columns: 1fr 1.05fr 1.2fr;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr) minmax(max-content, 1.1fr);
 }
 .sp .info h3 {
   font-size: 17px;
@@ -2597,7 +2599,7 @@ body[data-v='spread'] #seam {
 .sp .pf p {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 4;
   overflow: hidden;
 }
 .sp .pla.one {
@@ -2632,6 +2634,45 @@ body[data-v='spread'] #seam {
 /* a thing we build: its name, its typed sizes, and the living tricks it can take */
 .sp h1 #mn {
   width: 100%;
+}
+/* what a body could turn into */
+.into {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  align-items: baseline;
+  font-size: 17px;
+  color: #bfe0ff;
+}
+.into button {
+  all: unset;
+  cursor: pointer;
+  padding: 2px 0;
+  color: #fff;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-color: #ffffff80;
+  text-underline-offset: 4px;
+}
+.into button:hover,
+.into button[aria-pressed='true'] {
+  color: #ffd35c;
+  text-decoration-color: currentColor;
+}
+.into button:focus-visible {
+  outline: 2px solid #ffd35c;
+  outline-offset: 3px;
+}
+.sp.r header p .ok {
+  font-weight: 400;
+  color: #ffd35c;
+}
+.ph .into {
+  gap: 4px 16px;
+  padding: 6px 0;
+}
+.ph .into button {
+  padding: 8px 0;
 }
 .sp .hs .ty {
   cursor: text;
@@ -2704,6 +2745,24 @@ body[data-v='spread'] #seam {
     height: 74px;
   }
 }
+@media (min-width: 820px) and (max-width: 1400px) {
+  .sp .hs:has(.into) {
+    gap: 14px;
+  }
+  .sp .hs:has(.into) label,
+  .into {
+    font-size: 16px;
+    gap: 2px 9px;
+    flex-wrap: nowrap;
+  }
+  .into span {
+    white-space: nowrap;
+  }
+  .sp .wb span {
+    font-size: 14px;
+    line-height: 1.05;
+  }
+}
 @media (max-height: 800px) {
   .sp {
     top: 46px;
@@ -2743,6 +2802,11 @@ body[data-v='spread'] #seam {
   }
   .sp.r .info {
     grid-template-columns: 1fr 1.25fr;
+  }
+  /* what does not fit on a low screen can be scrolled to */
+  .sp .info {
+    overflow: hidden auto;
+    scrollbar-width: thin;
   }
   .sp .cu {
     display: none;

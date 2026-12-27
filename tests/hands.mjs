@@ -1,5 +1,6 @@
 // The page, used by hand in a real browser: npm run build && npm run hands
 import { browser } from '../tools/browser.mjs';
+import { shark, fish, forewing } from '../src/shape.js';
 const { q, at, errors, close } = await browser(1100, 700);
 let bad = 0;
 const ok = (n, c, x = '') => (c || bad++, console.log(c ? 'ok   ' : 'FAIL ', n, x)),
@@ -428,6 +429,11 @@ const sweep = await J(async () => {
           const m = document.body.innerText.match(/.{0,30}(NaN|undefined|Infinity|\bnull\b).{0,20}/);
           if (m) bad.push(`${id} ${t}: ${m[0]}`);
         };
+      // a page that opens on the whole body: its own sizes first, then the handles of its steps
+      if (__b.spread.body) {
+        for (const k of __b.spread.body.k) for (const x of [0, 1]) (__b.spread.set(k.id, x), look('body ' + k.id + x));
+        __b.spread.go(0);
+      }
       for (const k of C.k) for (const x of [0, 1]) (__b.spread.set(k.id, x), look(k.id + x));
       if (C.j) {
         C.d.forEach((_, i) => (__b.spread.go(i), look('step ' + i)));
@@ -642,6 +648,51 @@ for (const id of ['diomedea-exulans', 'cinclodes-olrogi', 'abeillia-abeillei']) 
     id + ' ' + JSON.stringify(r),
   );
 }
+// a whole body: as long, or as wide across its wings, in ink as its working drawing says, seen a little from the front
+await go('life/bumps/mako', 2500);
+const bodies = await J(() =>
+  Object.keys(__b.BODY).map(id => {
+    const b = __b.bodyOf(id);
+    return { id, kind: b.kind, q: b.q, ink: __at(b.frame(), 480).wide() * b.wide(b.q) };
+  }),
+);
+for (const { id, kind, q, ink } of bodies) {
+  const end = kind === 'shark' ? shark(q) : kind === 'fish' ? fish(q) : 0,
+    turned = Math.cos(0.3),
+    says =
+      kind === 'shark'
+        ? Math.max(end.U[0], end.Lo[0]) * q.L * turned
+        : kind === 'fish'
+          ? ((1 + Math.max(1, ...end.tail.map(a => a[0]))) / 2) * q.L * turned
+          : kind === 'winged'
+            ? 2 * (q.W * 0.4 + Math.max(...forewing(q).map(a => a[0])))
+            : 0;
+  // a chin and whiskers reach further than the body; a bird’s wings have a test of their own
+  if (says && !['cells/elephant', 'cells/catfish'].includes(id))
+    ok('a body is as large in ink as its sizes say', Math.abs(ink / says - 1) < 0.05, `${id} ${(ink / says).toFixed(3)}`);
+}
+// it turns into its kin and back, and one pull reaches both sheets
+const inBlue = () =>
+  J(() => [
+    document.querySelector('.sp.r h1').innerText,
+    document.querySelector('.sp.r .wd').innerHTML.length,
+    document.querySelector('.sp.r .wd').innerHTML.replace(/k\d+_\d+/g, 'k'),
+  ]);
+const first = await inBlue();
+await q.click('.into [data-t="bumps/dogfish"]');
+await W(1800);
+const asKin = await inBlue();
+ok('a mako turns into a dogfish, over how it was', asKin[2] !== first[2] && /gh/.test(asKin[2]) && asKin[0] === first[0], asKin[0]);
+await q.click('.crumb .back');
+await W(1800);
+ok('and is put back', (await inBlue())[2] === first[2]);
+await q.evaluate(() => {
+  const e = document.querySelector('.sp.r .hs input');
+  e.value = +e.max;
+  e.dispatchEvent(new Event('input', { bubbles: true }));
+});
+await W(900);
+ok('a fin that is pulled is drawn as pulled', (await inBlue())[2] !== first[2]);
 ok('no errors', !errors.length, errors.join(' | '));
 await close();
 process.exitCode = bad ? 1 : 0;

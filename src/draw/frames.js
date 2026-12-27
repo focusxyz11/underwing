@@ -2,6 +2,7 @@
 import { shape } from '../chains/spec.js';
 import { light } from './light.js';
 import { forms } from '../lives.js';
+import { bodyOf } from '../bodies.js';
 const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)),
   lg = (v, a, b) => cl(Math.log(v / a) / Math.log(b / a)),
   R = Math.PI / 180,
@@ -243,7 +244,14 @@ export const FLAT = new Set([
   'stream',
 ]);
 const WIN = { peacock: 3, tetra: 2, begonia: 1, morpho: 0, glasswing: 0, cicada: 0, longhorn: 2 };
+// where a life has a measured body, every step that shows it whole shows that one
+const WHOLE = { layers: ['wing'], bumps: ['wing', 'glint', 'body'] };
 export function dive(c, i, v, p) {
+  const f = step(c, i, v, p),
+    b = WHOLE[c.k0]?.includes(c.d[i][0]) && bodyOf(c.k0 + '/' + c.l0);
+  return b ? b.frame(undefined, { tint: f.s.tint, zoom: (f.s.zoom || 1) * 1.1 }) : f;
+}
+function step(c, i, v, p) {
   const n = c.d[i][0],
     k = c.k0,
     l = c.l0,
@@ -523,7 +531,7 @@ export function dive(c, i, v, p) {
     case 'slow':
       return S('flow', { P: [cl(0.08 + 0.62 * lg(x, 1, 90), 0.05, 0.8), 0.55, 0, 0] });
     case 'body':
-      return S('body', { P: [1, 1, 0, 0], zoom: cl(Math.pow(p.L / 3, 0.35), 0.45, 1.4) });
+      return bodyOf('bumps/shark').frame(undefined, { zoom: cl(Math.pow(p.L / 3, 0.35), 0.45, 1.4) });
     case 'heap':
       return S('heap', { P: [cl(x, 0.02, 200), 0, 0, 0] });
     case 'section':

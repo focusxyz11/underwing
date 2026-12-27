@@ -299,7 +299,7 @@ export class Sheet {
     return this;
   }
   svg() {
-    return `<svg class="wd" viewBox="0 0 ${this.w} ${this.h}" width="${this.w}" height="${this.h}">${this.w < NARROW ? settle(this.o, this.w, this.h) : this.o}</svg>`;
+    return `<svg class="wd" viewBox="0 0 ${this.w} ${this.h}" width="${this.w}" height="${this.h}">${this.w < NARROW || this.low ? settle(this.o, this.w, this.h) : this.o}</svg>`;
   }
 }
 // a strip bent evenly: where it starts, where it points (degrees), how much it bends, its length and thickness

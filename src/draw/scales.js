@@ -206,16 +206,6 @@ Object.assign(K, {
       cap +
       `float map(vec3 p){float s=P.x;vec3 id=floor(p/s);vec3 f=p-(id+.5)*s;float k=h1(dot(id,vec3(1.,57.,113.)));float a=k*6.3;vec3 o=(vec3(h1(k*91.),h1(k*47.),h1(k*13.))-.5)*max(0.,s-1.15);f-=o;f.xy=R(a)*f.xy;f.yz=R(a*1.7)*f.yz;float d;if(P.y>.5){d=length(f)-.36;d=smin(d,length(f-vec3(.27,.2,0.))-.2,.03);d=smin(d,length(f-vec3(-.27,.2,0.))-.2,.03);}else d=min(length(f-vec3(.2,0.,0.)),length(f+vec3(.2,0.,0.)))-.27;d=min(d,max(.12,s*.5-max(abs(p.x-(id.x+.5)*s),max(abs(p.y-(id.y+.5)*s),abs(p.z-(id.z+.5)*s)))+.12));return max(d,length(p)-3.6)*.8;}`,
   },
-  // the whole shark. P: girth, lower lobe of the tail and second back fin, against the white shark's own; how pointed its nose is
-  body: {
-    cam: [0.42, 0.2, 13.4],
-    src: `float map(vec3 p){p.x+=.3;float x=p.x;p.z-=.25*sin(x*.7+.6)*smoothstep(-1.,4.,x);float t=(x+4.)/8.;float r=.98*P.x*pow(clamp(t*3.2,0.,1.),mix(.62,.98,P.w))*(1.-smoothstep(.32,1.,t)*.93);float d=(length(vec2(p.y/1.02,p.z/.86))-r);d=max(d*.75,abs(x)-4.);d+=.006*sin(p.y*50.)*step(.02,r);
- vec3 q=p;float f=max(abs(q.z)-.07*(1.4-clamp(q.y-.7,0.,1.2)),max(q.y-.7-(1.9-abs(q.x+.35)*0.)*.9,0.));float hi=q.y-.7;float sw=q.x+.1-hi*.55;d=smin(d,max(max(abs(q.z)-.06,abs(hi-.55)-.75),abs(sw+.1)-.62*(1.-clamp(hi/1.35,0.,.93)))*.7,.08);
- float az=abs(p.z);float l=az-.5;float sx=p.x+.9-l*.75;d=smin(d,max(max(abs(p.y+.45+l*.28)-.05,abs(l-.8)-1.),abs(sx+.15)-.55*(1.-clamp(l/1.9,0.,.94)))*.6,.08);
- float ty=p.y;float tx=p.x-3.75-abs(ty)*.72;float tl=ty>0.?1.75-.35*(1.-P.y):1.45*max(P.y,.12);float bk=ty>0.?(1.-P.y)*.62*ty:0.;tx-=bk;d=smin(d,max(max(abs(p.z)-.05,abs(ty)-tl),abs(tx)-.42*(1.-clamp(abs(ty)/tl,0.,.92)))*.6,.06);
- if(P.z>.5){float h2_=p.y-.34*P.x;float s2=p.x-2.05-h2_*.55;d=smin(d,max(max(abs(p.z)-.045,abs(h2_-.35*P.z)-.5*P.z),abs(s2+.05)-.5*P.z*(1.-clamp(h2_/(.95*P.z),0.,.93)))*.7,.06);}
- d+=.03*smoothstep(.045,.0,abs(fract((x+2.3)*4.)-.5)-.0)*step(abs(x+1.95),.5)*step(abs(p.y),.42);d=min(d,length(vec3(x+3.25,p.y-.22,az-.5))-.075);return d*.7;}`,
-  },
   // a heap of one-kilogram balls. P.x = how many
   heap: {
     cam: [0.5, 0.42, 11.5],

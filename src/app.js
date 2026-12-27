@@ -6,6 +6,7 @@ import LEAN from './data/proofs.json';
 import FIT from './data/contracts.json';
 import EV from './data/joins.json';
 import { wholeOf } from './facts.js';
+import { BODY, bodyOf } from './bodies.js';
 import DATA from './data/laws.json';
 import { SP, PT, PICK, STAT, LIM, byTree, treeChain, plant, len } from './laws/trees.js';
 import { AN, BT, BPICK, NL, ND, rule, kg, wid, byAn, boneChain, bone1, runs } from './laws/bones.js';
@@ -498,13 +499,19 @@ function spreadPage(id, c) {
     tag: a.t,
     trick: trickOf(id),
     seen: a.s,
-    src: `${esc(cap(a.b))}. ${a.u.map(href).join(', ')}`,
+    src: `${esc(cap(a.b))}. ${a.u.map(href).join(', ')}${BODY[id] ? `. Its body: ${BODY[id].src.map(href).join(', ')}${['shark', 'fish'].includes(BODY[id].kind) ? '; how thick from side to side, a guess ≈' : ''}` : ''}`,
     gives: Object.entries(GIVE[id] || {}).map(([w, l]) => [w, l.length, '#join/' + l[0].id]),
     wrong: wrong(a.n),
     home: homeField(HOMES[id], WILD[id], href, BD),
     size: sizeOf,
     law: i => lawText(c, i),
     draw: (e, i, q, v, fast) => P && mini2(e, dive(c, i, v, q), 1, fast),
+    body: bodyOf(id),
+    // the step that shows the same body, and the colour that its chain gives it
+    twin: BODY[id] && c.d.findIndex(d => (id.startsWith('layers') || id === 'bumps/cicada' ? d[0] === 'wing' : d[0] === 'body')),
+    tint: id.startsWith('layers') && BODY[id] && dive(c, wholeOf(c, kd(id)), c.f(begin(c)), begin(c)).s.tint,
+    whole: (e, f, fast) => P && P.has(f.k) && mini2(e, f, 1, fast),
+    kinName: i => nameOf(i),
   });
 }
 const sizeOf = n => {
@@ -2059,7 +2066,10 @@ function startPage() {
 // one of the first lives, whole: a portrait, or the step of its chain that shows the living thing
 const wholeFrame = i => {
   const [k, l] = i.split('/'),
-    b = forms[k].l[l].body;
+    b = forms[k].l[l].body,
+    m = bodyOf(i);
+  // a body that somebody measured, before any other
+  if (m && k !== 'layers') return m.frame();
   // one that sends back a colour, or swims, is shown by its chain
   if (b && k !== 'layers' && k !== 'bumps')
     return { k: b[0], s: { P: [...b.slice(1), 0, 0, 0, 0].slice(0, 4), Q: [0, 0, 0, 0], seed: 4, zoom: 1.12 } };
@@ -2306,6 +2316,8 @@ window.__b = {
   pic: (c, i, q, v) => (c.frame ? c.frame(i, q, v) : dive(c, i, v, q)),
   view: () => view,
   whole: i => wholeFrame(i),
+  BODY,
+  bodyOf,
   ORDER,
   EV,
   LAWS,
