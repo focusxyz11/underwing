@@ -156,7 +156,9 @@ const AV = ['AVONET 2022', 'https://doi.org/10.1111/ele.13898'],
   AL = ['Alerstam 2007', 'https://doi.org/10.1371/journal.pbio.0050197'],
   kq = v => (v >= 9.95 ? (v > 1e4 ? (+v.toPrecision(2)).toLocaleString('en-US') : +v.toPrecision(3)) : +v.toPrecision(2)) + ' kg';
 export function birdChain(s) {
-  const like = p => ({ ...s, M: p.Ms, WS: p.b, WL: p.L, S1: p.c, T: (s.T * p.L) / s.WL }),
+  // z: how many times larger the whole bird was made. Its beak and legs grow with that, and not with its weight alone
+  const like = p => ({ ...s, M: p.Ms, WS: p.b, WL: p.L, S1: p.c, T: (s.T * p.L) / s.WL, BL: s.BL * p.z, BD: s.BD * p.z, TA: s.TA * p.z }),
+    still = p => 8.46 / 1.12 / stand(like(p)).q,
     ar = p => area(p.b, Math.min(p.L, p.b / 2), p.c);
   const c = {
     kd: 'bird',
@@ -166,6 +168,7 @@ export function birdChain(s) {
     soft: 1,
     stopAt: null,
     area: ar,
+    also: { z: 1 },
     k: [
       { id: 'Ms', n: 'weight', a: s.M / 12, b: s.M * 30, s: s.M, log: 1, l: null, f: kg },
       { id: 'b', n: 'span', a: s.WS / 4, b: s.WS * 4, s: s.WS, log: 1, l: 0, f: v => 'span ' + len(v) + (s.src ? ' ≈' : '') },
@@ -191,10 +194,10 @@ export function birdChain(s) {
       { id: 'cl', n: 'lift of the wing', a: 0.4, b: 3, s: CL, log: 1, l: 1, f: v => 'lift ' + v.toFixed(2) + ' ≈' },
     ],
     d: [
-      ['self', 'it weighs', kg, (v, p) => (8.46 / 1.12 / stand(s).q) * Math.cbrt(p.Ms / s.M), 'Ms'],
-      ['wing', 'each m² of wing holds up', v => kq(v) + ' ≈', (v, p) => 8.46 / 1.1 / wings(like(p)).q],
+      ['self', 'it weighs', kg, (v, p) => still(p), 'Ms'],
+      ['wing', 'each m² of wing holds up', v => kq(v) + ' ≈', (v, p) => (s.stub ? still(p) : 8.46 / 1.1 / wings(like(p)).q)],
       ['slow', 'the slowest it can fly', v => ms(v) + ' ≈', () => NaN],
-      ['grown', 'too heavy to fly at', v => times(v) + ' ≈', (v, p) => (8.46 / 1.1 / wings(like(p)).q) * v[3]],
+      ['grown', 'too heavy to fly at', v => times(v) + ' ≈', (v, p) => (s.stub ? still(p) : 8.46 / 1.1 / wings(like(p)).q) * v[3]],
     ],
     l: [
       {
@@ -240,8 +243,8 @@ export function birdChain(s) {
     },
     frame(i, p, v) {
       const n = c.d[i][0];
-      if (n === 'self') return stand(s);
-      if (s.stub) return stand(s, { cam: [-0.8, 0.3, 11] });
+      if (n === 'self') return stand(like(p));
+      if (s.stub) return stand(like(p), { cam: [-0.8, 0.3, 11] });
       const w = like(p);
       if (n === 'wing') return wings(w, { cam: [-1.571, 1.45, 11], lift: 0.03 });
       if (n === 'slow') return wings(w, { pitch: v[2] > VFLY ? 0.75 : -0.38, lift: v[2] > VFLY ? 0.55 : 0.3, cam: [-0.62, 0.42, 11] });

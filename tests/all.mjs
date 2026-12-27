@@ -3,6 +3,7 @@ import { IDS, lone, open, begin, stopAt, BR } from '../src/chains/splice.js';
 import { SP, treeChain } from '../src/laws/trees.js';
 import { AN, boneChain } from '../src/laws/bones.js';
 import { BD, birdChain } from '../src/laws/birds.js';
+import { grown } from '../src/facts.js';
 import { FI, fishChain, within, BEST, cost } from '../src/laws/fish.js';
 import { SM, smallChain } from '../src/laws/small.js';
 import { GROUPS, LEG, WALKERS, middle } from '../src/laws/bigger.js';
@@ -38,6 +39,7 @@ export function* all() {
 export const LAWS = D.laws,
   ORDER = LAWS.flatMap(q => q.L.map(a => a.i));
 export {
+  grown,
   forms,
   K,
   planOf,

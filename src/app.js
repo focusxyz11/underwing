@@ -1395,6 +1395,8 @@ const mini2 = (e, f, pen, fast) => {
     d = Math.min(2, Math.max(1.4, devicePixelRatio || 1)),
     m = getMini();
   if (w < 8) return;
+  // a tree the size of a thumb keeps a trunk that can be seen; only the large one is true to size
+  if (f?.k === 'stand' && w < 120) f = { ...f, s: { ...f.s, X: undefined } };
   m.f = f || m.f;
   if (f) m.p.shoot(0, m.f.k, m.f.s, Math.round(w * d * (fast ? 0.8 : 1.25)));
   m.p.S[0].A[0] = m.p.S[0].A[1] = 1;
