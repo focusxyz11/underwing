@@ -104,7 +104,8 @@ export function howLarge(L, w, say, before = '', after = '') {
   bar.lastChild.textContent = say(n);
 }
 // for a life with no known size: where it stands on a line of shapes, with others that anybody knows
-function shapes(e, C, S, draw, quick, was) {
+function shapes(e, C, S, pen, quick, was) {
+  const draw = (to, i, p, ...o) => pen(to, i, { ...p, ...C.line.side }, ...o);
   const w = e.clientWidth,
     c = Math.min(66, w / 7),
     Z = C.line,
@@ -138,7 +139,7 @@ function shapes(e, C, S, draw, quick, was) {
     });
   }
   box.firstChild.style.cssText = `left:${(me - c / 2).toFixed(1)}px;width:${c}px;height:${c}px`;
-  if (was !== JSON.stringify(S.p)) draw(box.firstChild.firstChild, 0, { ...S.p, ...Z.side }, null, true);
+  if (was !== JSON.stringify(S.p)) draw(box.firstChild.firstChild, 0, S.p, null, true);
   return JSON.stringify(S.p);
 }
 // the chosen step on paper, and its parts on one line of sizes; N: how many of the steps
