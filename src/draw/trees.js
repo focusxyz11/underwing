@@ -1,7 +1,7 @@
 // Trees drawn from their own numbers. True proportions: height, trunk width, crown width, crown base.
 import { K } from './sem.js';
 const cap = `float cp(vec3 p,vec3 a,vec3 b,float r1,float r2){vec3 q=p-a,h=b-a;float t=clamp(dot(q,h)/dot(h,h),0.,1.);return length(q-h*t)-mix(r1,r2,t);}float el(vec3 p,vec3 r){float k=length(p/r);return(k-1.)*min(r.x,min(r.y,r.z))*max(.55,min(1.,k));}`;
-// P = [form 0 broad 1 cone 2 palm 3 seedling 4 climber, trunk width ÷ height, crown width ÷ height, crown base ÷ height], Q = [bend, height drawn in the frame, 1 = bare pole, 1.2 = one that is even all the way up, pole beside it]
+// P = [form 0 broad 1 cone 2 palm 3 seedling 4 climber, trunk width ÷ height, crown width ÷ height, crown base ÷ height], Q = [bend, height drawn in the frame, 1 = bare pole, 1.2 = one that is even all the way up, pole beside it, as far from the eye as the tree], X = [1 = as thin a trunk as the pen can draw]
 K.stand = {
   cam: [-0.35, 0.1, 11],
   src:
@@ -17,13 +17,13 @@ float map(vec3 p){float F=P.x,H=Q.y,G=-3.05;float gr=p.y-G+.02*fb(p.xz*2.5);vec3
  float r0=.5*P.y*H;float Rc=.5*P.z*H,b=P.w;float d;
  float rt=r0*mix(1.,.16,pow(s,.8))*(1.+.55*exp(-s*H/(r0*2.2+.02)));if(Q.z>.5&&Q.z<1.5)rt=r0*mix(1.,Q.z>1.1?1.:.55,s);
  vec3 w=q;if(F<.5||F>2.5){w.x+=.012*H*sin(s*5.+seed)*s;w.z+=.010*H*sin(s*4.+seed*2.)*s;}
- float a=atan(w.z,w.x);d=max(length(w.xz)-max(rt,.012)+.05*rt*sin(a*9.+w.y*2.)*step(.05,r0),max(-q.y-.2,q.y-H*.985));
+ float a=atan(w.z,w.x);d=max(length(w.xz)-max(rt,tint.x>.5?.004:.012)+.05*rt*sin(a*9.+w.y*2.)*step(.05,r0),max(-q.y-.2,q.y-H*.985));
  if(Q.z<.5||Q.z>1.5){if(F<.5){for(int i=0;i<7;i++){float f=float(i);float y0=mix(b*.82,.80,f/6.6)*H;float an=f*2.399+seed;float L=Rc*.80*sin(3.14159*clamp((y0/H-b*.8)/(1.02-b*.8),.18,.8));vec3 A=vec3(0.,y0,0.);d=min(d,cp(w,A,A+vec3(cos(an)*L,L*.55+.05*H,sin(an)*L),r0*.42*(1.-.5*f/7.),.012));}d=min(d,bro(q,H,Rc,b));}
  else if(F<1.5)d=min(d,con(q,H,Rc,b));
  else if(F<2.5){vec3 o=q-vec3(0.,H*.94,0.);float an=atan(o.z,o.x),n=11.;float id=floor(an/6.28318*n);float aa=(id+.5)/n*6.28318;o.xz=vec2(cos(aa)*o.x+sin(aa)*o.z,cos(aa)*o.z-sin(aa)*o.x);float L=Rc*1.02;float x=clamp(o.x/L,0.,1.);float y=o.y-(.42*x-1.05*x*x)*L*(.7+.6*h1(id+9.));float lf=max(abs(y)-.012-.05*L*step(.5,fract(o.x/L*22.))*.4,max(abs(o.z)-.15*L*sin(3.14*pow(x,.6)),max(-o.x,o.x-L)));d=min(d,lf*.6);}
  else{float n=F>3.5?26.:clamp(4.+P.z*8.,5.,10.);for(int i=0;i<26;i++){float f=float(i);if(f>=n)break;float y=mix(F>3.5?.12:max(b,.30),.98,(f+.5)/n)*H;float an=f*2.399+seed;float L=(F>3.5?.055*H+.10:max(.16,Rc*mix(1.,.62,(f+.5)/n)));vec3 c=vec3(0.,y,0.);if(F>3.5){float g=y*2.1+1.;c.xz=vec2(cos(g),sin(g))*.17;}vec3 o=w-c;o.xz=vec2(cos(an)*o.x+sin(an)*o.z,cos(an)*o.z-sin(an)*o.x);o.xy=R(-.35)*o.xy;float x=o.x/L;float wd=.27*L*sin(3.14159*pow(clamp(x-.12,0.,1.)/.88,.7));o.y+=.22*L*x*x;float lf=max(abs(o.y)-.010-.02*L*(1.-abs(o.z)/max(.01,wd)),max(abs(o.z)-wd,max(-o.x,o.x-L)));d=min(d,min(lf*.7,cp(o,vec3(0.),vec3(L*.16,0.,0.),.014,.010)));}}}
- if(F>3.5){float g=q.y*2.1+1.;vec3 h=q;h.xz-=vec2(cos(g),sin(g))*.17;float vine=max(length(h.xz)-max(r0,.022),q.y-H);float host=max(length(q.xz)-.13+.012*n2(vec2(a*3.,q.y*5.)),-q.y-.2);d=min(d<9.?max(d,-9.):d,9.);float lv=d;d=min(lv,min(vine*.6,host));}
- if(Q.w>.01){vec3 o=p-vec3(-2.05,G,0.);float pl=max(length(o.xz)-max(.5*P.y*H,.014),max(-o.y,o.y-Q.w));pl=min(pl,max(abs(o.y-Q.w)-.018,length(o.xz)-.34));d=min(d,pl);}
+ if(F>3.5){float g=q.y*2.1+1.;vec3 h=q;h.xz-=vec2(cos(g),sin(g))*.17;float vine=max(length(h.xz)-max(r0,tint.x>.5?.008:.022),q.y-H);float host=max(length(q.xz)-.13+.012*n2(vec2(a*3.,q.y*5.)),-q.y-.2);d=min(d<9.?max(d,-9.):d,9.);float lv=d;d=min(lv,min(vine*.6,host));}
+ if(Q.w>.01){vec3 o=p-vec3(-1.93,G,-.70);float pl=max(length(o.xz)-max(.5*P.y*H,.014),max(-o.y,o.y-Q.w+.05));pl=min(pl,max(abs(o.y-Q.w+.05)-.018,length(o.xz)-.34));d=min(d,pl);}
  if(Q.z>1.5)return d*.75;return min(d*.75,gr);}`,
 };
 // the foot of a trunk. P = [form, roughness]

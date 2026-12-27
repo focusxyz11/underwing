@@ -26,7 +26,7 @@ export const GROW = {
   bricks: { Lt: 1, h: 1, Ar: 2, Ms: 3 },
   stand: { Dw: 1, Ht: 1 },
   bones: { Dw: 1, Lb: 1, Ms: 3 },
-  bird: { Ms: 3, b: 1, L: 1, c: 1 },
+  bird: { Ms: 3, b: 1, L: 1, c: 1, z: 1 },
   mast: { Dw: 1, Ht: 1 },
   table: { Dw: 1, Lg: 1, Ms: 3 },
   lily: { V: 3, R: 1, H: 1, W: 3 },

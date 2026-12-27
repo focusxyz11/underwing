@@ -185,6 +185,19 @@ const McM = ['McMahon 1973', 'https://doi.org/10.1126/science.179.4079.1201'],
   BA = ['BAAD 2015', 'https://doi.org/10.1890/14-1889.1'],
   pc = x => (x < 9.95 ? +x.toPrecision(2) + '%' : Math.round(x) + '%'),
   km = x => (+(x / 1e3).toPrecision(3)).toLocaleString('en-US') + ' km';
+// The ink pen puts a rim round everything. A trunk is thin, so the rim is taken off first; what is thinner than rim and line together is
+// drawn thicker, and the page says how much (fat). r: width ÷ height, hu: how tall it is drawn, y: how far up its width was measured
+const RIM = 0.013,
+  LEAST = 0.004;
+export function stout(r, hu, y, vine) {
+  const real = 0.5 * r * hu,
+    rim = vine ? 0.022 : RIM,
+    least = vine ? 0.008 : LEAST,
+    at = q => (vine ? 1 : (1 - 0.84 * y ** 0.8) * (1 + 0.55 * Math.exp((-y * hu) / (q * 2.2 + 0.02)))); // the trunk narrows upward, and has a foot
+  let q = Math.max(1e-4, real - rim);
+  for (let i = 0; i < 12; i++) q = Math.max(1e-4, real - rim) / at(q);
+  return { y: (2 * q) / hu, fat: (Math.max(least, q * at(q)) + rim) / real };
+}
 export function treeChain(s) {
   const h = len,
     by = s.doi ? [s.au + ' ' + s.yr, 'https://doi.org/' + s.doi] : BA;
@@ -203,7 +216,7 @@ export function treeChain(s) {
     ],
     d: [
       ['wood', 'green wood, this stiff', v => +(v / 1e9).toPrecision(3) + ' GPa ≈', () => 300e-6, 'E'],
-      ['foot', 'stiffness for its weight', v => km(v) + ' ≈', (v, p) => p.Dw * 2.4],
+      ['foot', 'stiffness for its weight', v => km(v) + ' ≈', (v, p) => p.Dw * 2.12],
       ['could', 'its trunk could stand up to', v => h(v) + ' ≈', v => (FR * v[2]) / 5.6],
       ['share', 'share of that in use', v => pc(v) + ' ≈', (v, p) => (FR * Math.max(v[2], p.Ht)) / 5.6],
       ['grown', 'it would fall at', v => times(v) + ' ≈', (v, p) => (FR * p.Ht * v[4]) / 5.6],
@@ -259,12 +272,23 @@ export function treeChain(s) {
         q = p.Ht / H;
       return [p.E, x, H, q * 100, q ** -3];
     },
+    // how many times thicker than its number the trunk is on paper
+    fat(i, p, v) {
+      const n = c.d[i][0],
+        H = n === 'could' ? v[2] : p.Ht,
+        hu = n === 'share' ? 5.6 * Math.min(1, v[3] / 100) : 5.6;
+      return n === 'wood' || n === 'foot' ? null : stout(p.Dw / H, hu, s.base ? 0.03 : Math.min(0.1, 1.3 / H), s.F === 4 && n !== 'could');
+    },
+    thick: (i, p, v) => {
+      const q = c.fat(i, p, v)?.fat;
+      return q > 1.15 ? ` Its ${s.F === 4 ? 'stem' : 'trunk'} is drawn ${+q.toPrecision(2)} times thicker.` : '';
+    },
     frame(i, p, v) {
       const n = c.d[i][0],
         F = s.F,
         [cw, hc] = crown(s),
         f = v[3] / 100,
-        ar = p.Dw / p.Ht;
+        ar = c.fat(i, p, v)?.y;
       if (n === 'wood') return { k: 'wood', s: { P: [F === 1 ? 1 : 0, 0, 0, 0], Q: [0, 0, 0, 0] } };
       if (n === 'foot')
         return {
@@ -274,12 +298,18 @@ export function treeChain(s) {
       if (n === 'could')
         return {
           k: 'stand',
-          s: { P: [F === 4 ? 0 : F, p.Dw / v[2], Math.min(cw, 0.5), Math.max(hc, 0.55)], Q: [0.07, 5.6, 0, 0], zoom: ZM, seed: s.seed },
+          s: {
+            P: [F === 4 ? 0 : F, ar, Math.min(cw, 0.5), Math.max(hc, 0.55)],
+            Q: [0.07, 5.6, 0, 0],
+            X: [1, 0, 0, 0],
+            zoom: ZM,
+            seed: s.seed,
+          },
         };
-      if (n === 'grown') return { k: 'stand', s: { P: [F, ar, cw, hc], Q: [0.42, 5.6, 0, 0], zoom: ZM, seed: s.seed } };
+      if (n === 'grown') return { k: 'stand', s: { P: [F, ar, cw, hc], Q: [0.42, 5.6, 0, 0], X: [1, 0, 0, 0], zoom: ZM, seed: s.seed } };
       const bend = F === 4 || f <= 1 ? 0 : cl(0.28 + (f - 1) * 0.9, 0.28, 1.05),
         h1 = 5.6 * Math.min(1, f);
-      return { k: 'stand', s: { P: [F, ar, cw, hc], Q: [bend, h1, 0, h1 / f], zoom: ZM, seed: s.seed } };
+      return { k: 'stand', s: { P: [F, ar, cw, hc], Q: [bend, h1, 0, h1 / f], X: [1, 0, 0, 0], zoom: ZM, seed: s.seed } };
     },
   };
   return c;

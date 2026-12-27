@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { load } from '../tools/run.mjs';
 const {
+  grown,
   MADE,
   KINDS,
   built,
@@ -376,6 +377,24 @@ test('a blue bone is drawn to size: as wide and as hollow as its numbers, on as 
           thin = p.Dw * Math.min(1, v[4]) * g.s;
         assert.equal(/thicker</.test(g.svg()), thin < 1.6 * 0.9, `${c.id}: a line ${thin} dots wide`);
       }
+});
+test('pulling a bird’s weight leaves its wings, beak and legs as long as they were, and all of it grows with the whole bird', () => {
+  for (const c of chains.filter(c => c.kd === 'bird')) {
+    const s = c.bird,
+      size = p => {
+        const v = c.f(p),
+          f = c.frame(0, p, v).s,
+          m = c.d[0][3](v, p) / (8.46 / 1.12);
+        return s.stub ? [f.Q[0] * m] : [f.Q[0] * m, f.Q[1] * m, f.P[2] * m];
+      },
+      p = begin(c),
+      real = s.stub ? [s.TA] : [s.TA, s.WL, s.BL],
+      near = (got, z, how) =>
+        got.forEach((x, i) => assert.ok(Math.abs(x / real[i] / z - 1) < 1e-6, `${c.id} ${how}: ${x} m, not ${real[i] * z}`));
+    near(size(p), 1, 'as it is');
+    near(size({ ...p, Ms: p.Ms * 8 }), 1, 'eight times as heavy');
+    near(size(grown(begin(c), 'bird', 3)), 3, 'three times as large');
+  }
 });
 // about how much room each word takes, wherever it was moved to
 const room = s => {

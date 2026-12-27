@@ -87,13 +87,13 @@ export function sliders(hs, K, p, quick) {
   });
 }
 // how large the picture on paper is drawn, in words and as a bar; before: what to say first
-export function howLarge(L, w, say, before = '') {
+export function howLarge(L, w, say, before = '', after = '') {
   // the picture shows w metres across its middle 93%
   const st = L.querySelector('.stage'),
     px = Math.min(st.clientHeight, st.clientWidth - 40),
     a = drawn(px, w),
     bar = L.querySelector('.bar');
-  L.querySelector('.cap').textContent = before + (a ? cap(a) + ' ≈' : '');
+  L.querySelector('.cap').textContent = before + (a ? cap(a) + ' ≈' + (after && '.' + after) : '');
   bar.hidden = !(w > 0);
   if (!(w > 0)) return;
   const n = [1, 2, 5]
@@ -336,7 +336,7 @@ export function spread(o) {
       R.querySelector('.cu').innerHTML = curveOf(S, v);
       R.querySelector('.ma').innerHTML = mostOf(S, v);
     }
-    howLarge(L, d[3] ? d[3](v, p) : 0, o.size);
+    howLarge(L, d[3] ? d[3](v, p) : 0, o.size, '', C.thick?.(i, p, v));
     o.live?.(S);
     cancelAnimationFrame(raf);
     if (window.__hold) return;

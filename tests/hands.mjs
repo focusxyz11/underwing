@@ -534,6 +534,114 @@ for (const id of ['loxodonta-africana', 'tyrannosaurus-rex', 'alligator-mississi
       .join() === 'length,cut',
   );
 }
+// a tree and a bird, against the same ruler. The ground is left out, and a thin trunk is measured on a large sheet
+await J(() => {
+  const e = document.createElement('canvas');
+  document.body.append(e);
+  window.__at = (f, size) => {
+    e.style.cssText = `position:fixed;left:0;top:0;width:${size}px;height:${size}px`;
+    __b.mini(e, f, 1);
+    const n = e.width,
+      d = e.getContext('2d').getImageData(0, 0, n, n).data,
+      // from the first dot to the last in a row, between two edges
+      row = (y, l, r) => {
+        let a = -1,
+          b = -1;
+        for (let x = Math.round(n * l); x < n * r; x++) if (d[(y * n + x) * 4 + 3] > 40) ((b = x), a < 0 && (a = x));
+        return a < 0 ? 0 : (b - a + 1) / n;
+      },
+      tall = (l, r) => {
+        let a = -1,
+          b = -1;
+        for (let y = 0; y < n; y++) if (row(y, l, r)) ((b = y), a < 0 && (a = y));
+        return { h: a < 0 ? 0 : (b - a + 1) / n, foot: b / n };
+      };
+    // where the ground fills the picture: from the first dark line to the last
+    const dark = (from, to) => {
+      const R = [];
+      for (let y = Math.round(n * from); y < n * to; y++) {
+        const X = [];
+        for (let x = Math.round(n * 0.12); x < n * 0.88; x++) if (d[(y * n + x) * 4 + 3] > 128 && d[(y * n + x) * 4] < 120) X.push(x);
+        if (X.length) R.push((X.at(-1) - X[0] + 1) / n);
+      }
+      return R.sort((a, b) => a - b)[R.length >> 1];
+    };
+    // the whole of it, from the dot furthest left to the one furthest right
+    const wide = () => {
+      let a = n,
+        b = -1;
+      for (let i = 0; i < n * n; i++) if (d[i * 4 + 3] > 40) ((a = Math.min(a, i % n)), (b = Math.max(b, i % n)));
+      return (b - a + 1) / n;
+    };
+    return { n, row, tall, dark, wide };
+  };
+});
+const treeAt = lie =>
+  J(lie => {
+    const c = __b.view().C,
+      s = c.tree,
+      p = { ...Object.fromEntries(c.k.map(q => [q.id, q.s])), ...c.also },
+      v = c.f(p),
+      deep = 0.2 / (22 / 2.6 / 1.14), // the trunk goes this far below the ground
+      bare = i => {
+        const f = c.frame(i, p, v);
+        return { ...f, s: { ...f.s, Q: f.s.Q.map((x, j) => (j === 2 ? 2 : x)) } };
+      },
+      w = c.d[2][3](v, p) * lie,
+      m = __at(bare(2), 1400),
+      t = m.tall(0.2, 0.8),
+      up = s.base ? 0.03 * v[2] : Math.min(1.3, 0.1 * v[2]),
+      y = Math.round((t.foot - deep - up / w) * m.n),
+      near = [-4, -3, -2, -1, 0, 1, 2, 3, 4].map(j => m.row(y + j, 0.35, 0.65)).sort((a, b) => a - b)[4],
+      share = __at(bare(3), 480),
+      foot = __at(c.frame(1, p, v), 480).dark(0.2, 0.4);
+    return {
+      id: s.id,
+      tall: ((t.h - deep) * w) / v[2],
+      pole: (share.tall(0.05, 0.3).h * c.d[3][3](v, p) * lie) / v[2],
+      trunk: (near * w) / p.Dw,
+      foot: (foot * c.d[1][3](v, p) * lie) / p.Dw,
+      says: c.fat(2, p, v).fat,
+      dot: w / m.n / p.Dw,
+    };
+  }, lie);
+for (const id of [
+  'pinus-sylvestris',
+  'quercus-rubra',
+  'fraxinus-americana',
+  'vouacapoua-americana',
+  'abies-balsamea',
+  'euterpe-precatoria',
+]) {
+  await go('tree/' + id, 2500);
+  const r = await treeAt(1),
+    fine = r =>
+      Math.abs(r.tall - 1) < 0.05 &&
+      Math.abs(r.pole - 1) < 0.03 &&
+      Math.abs(r.foot - 1) < 0.06 &&
+      Math.abs(r.trunk / Math.max(1, r.says) - 1) < 0.12 + r.dot * 2;
+  ok(
+    'a tree stands as tall as its number says, and its trunk is as thick, or says how much thicker it is drawn',
+    fine(r),
+    JSON.stringify(r),
+  );
+  if (id === 'pinus-sylvestris') ok('and a scale that is a sixth wrong is seen', !fine(await treeAt(1.169)));
+}
+for (const id of ['diomedea-exulans', 'cinclodes-olrogi', 'abeillia-abeillei']) {
+  await go('bird/' + id, 2500);
+  const r = await J(() => {
+    const c = __b.view().C,
+      p = { ...Object.fromEntries(c.k.map(q => [q.id, q.s])), ...c.also },
+      v = c.f(p),
+      wide = i => __at(c.frame(i, p, v), 480).wide() * c.d[i][3](v, p);
+    return { above: wide(1) / p.b, copy: wide(3) / p.b / v[3] };
+  });
+  ok(
+    'a bird’s wings are as wide on paper as its number says',
+    Math.abs(r.above - 1) < 0.06 && Math.abs(r.copy - 1) < 0.06,
+    id + ' ' + JSON.stringify(r),
+  );
+}
 ok('no errors', !errors.length, errors.join(' | '));
 await close();
 process.exitCode = bad ? 1 : 0;
