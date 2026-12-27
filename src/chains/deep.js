@@ -551,7 +551,7 @@ const DEEP = {
         lotus: [22.6, 6.55, 300, 3],
         pansy: [24.9, 4.42, 1000, 4],
         rose: [31.1, 12.2, 1500, 44],
-        springtail: [0.4, 0.25, 100, 20],
+        springtail: [0.8, 0.25, 100, 20],
         taro: [20.8, 5.03, 300, 9.5],
         earleaf: [24, 8.87, 1000, 26],
       }[l],
@@ -613,7 +613,7 @@ const DEEP = {
           'half_tops_quarter',
           'Tops half as wide, just as far apart, touch exactly a quarter as much.',
           l === 'springtail'
-            ? 'Its grains are 200 to 300 nm across. Their spacing is our guess, and no angle has been measured.'
+            ? 'Its grains are 200 to 300 nm across. We chose their spacing to give an angle just over the 160° seen.'
             : 'Flat round tops. We chose their width to give the measured angle.',
           own,
         ),
@@ -672,7 +672,7 @@ const DEEP = {
             [3, 'measured 155.6°', 155.6],
             [4, 'measured 44°', 44],
           ],
-          springtail: [],
+          springtail: [[3, 'measured over 160°', [160, 180]]],
           taro: [[3, 'measured 165°', 165]],
           earleaf: [[3, 'measured 157°', 157]],
         }[l],
@@ -758,7 +758,7 @@ const DEEP = {
       k: [
         K('T', 'sea', v => 'sea at ' + N0(v) + ' °C', 0, 30, 20, 0),
         K('U', 'speed', v => 'swims ' + N0(v, 1) + ' m/s', 0.4, 14, 2.3, 0, 1),
-        K('r', 'rib width', v => 'ribs ' + N0(v) + ' µm', 10, 400, 150, 1, 1, G),
+        K('r', 'rib width', v => 'ribs ' + N0(v) + ' µm', 10, 400, 180, 1, 1),
         K('L', 'body length', v => N0(v, 1) + ' m shark', 0.3, 7, 3, 3, 1, G),
         K('P0', 'body at rest', v => 'body burns ' + N0(v) + ' W', 10, 600, 150, 4, 1, G),
         K('ef', 'muscle and tail', v => N0(100 * v) + '% becomes push', 0.08, 0.3, 0.175, 4, 0, G),
@@ -787,7 +787,7 @@ const DEEP = {
           (v, p) => `${N0(p.r)} ÷ ${N0(v[1], 1)} = ${N0(v[2], 1)}`,
           'twice',
           'Ribs twice as wide count exactly twice as much.',
-          'The rib width was worked back from its speed.',
+          'The ribs were measured. Its speed was worked out from them, not timed.',
           forms.bumps.l.shark.u,
         ),
         L(
@@ -997,7 +997,7 @@ const DEEP = {
   },
   cells(l) {
     const c = forms.cells.l[l],
-      [sg, kg] = { eel: [200, 17.2], catfish: [200, 17.2], ray: [5e4, 5.5], elephant: [200, 17.2] }[l],
+      [sg, kg] = { eel: [200, 17.2], catfish: [200, 17.2], ray: [5e4, 15], elephant: [200, 17.2] }[l],
       n = c.x === 6825 ? 6826 : c.x;
     return {
       k: [
@@ -1065,7 +1065,9 @@ const DEEP = {
           (v, p) => `${pre(v[2], 'V')} ÷ ${N0(kg / (p.sg * 1e-4), kg / (p.sg * 1e-4) < 10 ? 1 : 0)} Ω = ${pre(v[3], 'A')}`,
           'twice',
           'Water twice as salty carries exactly twice the flow.',
-          'How the body’s shape spreads the current is one fitted number.',
+          l === 'ray'
+            ? 'How the body’s shape spreads the current is one number. Here it is our guess ≈, set so that volts times amps come to about the 1 kW reported at best.'
+            : 'How the body’s shape spreads the current is one fitted number.',
           S.spread,
         ),
         L(
@@ -1094,10 +1096,7 @@ const DEEP = {
           [3, 'reported up to 1 A', [0, 1]],
         ],
         catfish: [[2, 'reported 350 V', 350]],
-        ray: [
-          [2, 'reported 50 to 60 V', [50, 60]],
-          [3, 'reported 50 A', 50],
-        ],
+        ray: [[2, 'reported 50 to 60 V', [50, 60]]],
         elephant: [[2, 'reported about 1 V ≈', 1]],
       }[l],
       sel: 'n',
@@ -1106,7 +1105,16 @@ const DEEP = {
   wings(l) {
     const c = forms.wings.l[l],
       ma = l === 'maple',
-      R = { maple: 4, humming: 5, monarch: 5, skimmer: 4, moth: 5, hoverfly: 1, mahogany: 8.6, buddha: 7.7 }[l],
+      R = { maple: 4, humming: 4.5, monarch: 3.9, skimmer: 3.6, moth: 4.3, hoverfly: 0.85, mahogany: 8.6, buddha: 7.7 }[l],
+      // how fast the tip runs for each metre of fall, and how often it turns: timed for five wings, five times for a seed
+      [J, turns] = {
+        maple: [5, 18],
+        humming: [2.0 / 1.2, 7],
+        monarch: [1.7 / 0.5, 7],
+        skimmer: [0.9 / 0.6, 4],
+        moth: [3.5 / 0.6, 13],
+        hoverfly: [1.6 / 1.5, 30],
+      }[l] || [5],
       C0 = 2 / (1.225 * (1.1 / Math.sqrt(2.09)) ** 2);
     return {
       k: [
@@ -1114,7 +1122,7 @@ const DEEP = {
         K('q', 'load', v => N0(v, 2) + ' N on each m²', 0.07, 45, c.x, 0, 1),
         K('C', 'grip on the air', v => 'air grip ' + N0(v, 1), 0.5, 6, C0, 1, 0, G),
         K('R', 'wing length', v => N0(v, 1) + ' cm wing', 0.5, 15, R, 2, 1, G),
-        K('J', 'tip speed', v => 'tip ' + N0(v, 1) + '× as fast', 1, 9, 5, 2, 0, G),
+        K('J', 'tip speed', v => 'tip ' + N0(v, 1) + '× as fast', 1, 9, J, 2, 0, turns && !ma ? 0 : G),
         K('H', 'height', v => 'from ' + N0(v) + ' m up', 2, 60, ma ? 15 : 10, 3, 1, G),
         K('W', 'wind', v => N0(v, 1) + ' m/s wind', 0, 12, 3, 3, 0, G),
         ...(ma ? [K('Y', 'years to seed', v => N0(v) + ' years to make seed', 5, 80, 25, 4, 0, G)] : []),
@@ -1135,7 +1143,7 @@ const DEEP = {
           'twice_as_big_presses',
           'Grow twice in every direction, and each bit of wing carries exactly twice as much.',
           'Its own wing, as weighed.',
-          S.wingst,
+          c.u,
         ),
         L(
           '√(2 × load ÷ (air × grip))',
@@ -1145,11 +1153,11 @@ const DEEP = {
           'Four times the load falls exactly twice as fast.',
           ma
             ? 'The grip was set from this very seed.'
-            : c.nt
-              ? 'The grip comes from the maple seed. Nobody we read has timed this seed’s fall, so this is no test.'
+            : c.rough
+              ? 'The grip comes from the maple seed. This seed was timed, but we could only read its speed by eye from a graph ≈.'
               : 'The grip comes from the maple seed. This wing is a real test.',
           S.lent,
-          S.wingst,
+          c.u,
         ),
         L(
           'tip speed ÷ circle',
@@ -1157,8 +1165,11 @@ const DEEP = {
           (v, p) => `${N0(p.J, 1)} × ${N0(v[2], 2)} ÷ (2π × ${N0(p.R, 1)} cm) = ${N0(v[3])} a second`,
           'half_below',
           'A wing half as long turns exactly twice as fast.',
-          'That the tip runs about five times as fast as it falls.',
-          S.lent,
+          turns && !ma
+            ? `In the test its tip ran ${N0(J, 1)} times as fast as it fell, so that is used here. The wing’s length is worked back from its turns.`
+            : 'That the tip runs about five times as fast as it falls ≈.' +
+                (ma ? ' A maple seed was timed at 18 turns a second.' : ' Borrowed from the maple seed.'),
+          turns ? S.wingst : S.lent,
         ),
         L(
           'time in the air × wind',
@@ -1191,14 +1202,18 @@ const DEEP = {
         return ma ? [ro, p.q, v, r, x, x / p.Y] : [ro, p.q, v, r, x];
       },
       lim: [],
-      real: c.nt
-        ? []
-        : ma
-          ? [
-              [2, 'measured 1.10 m/s: it set the rule', 1.1],
-              [5, 'after the ice: 100 to 1,000 m a year', [100, 1000]],
-            ]
-          : [[2, `measured ${N0(c.y, 2)} m/s`, c.y]],
+      real: ma
+        ? [
+            [2, 'measured 1.10 m/s: it set the rule', 1.1],
+            [3, 'measured 18 a second', 18],
+            [5, 'after the ice: 100 to 1,000 m a year', [100, 1000]],
+          ]
+        : c.rough
+          ? [[2, `measured about ${N0(c.rough[0], 1)} to ${N0(c.rough[1], 1)} m/s ≈`, c.rough]]
+          : [
+              [2, `measured ${N0(c.y, 2)} m/s`, c.y],
+              [3, `measured ${turns} a second`, turns],
+            ],
       sel: 'q',
     };
   },
@@ -1259,10 +1274,10 @@ const DEEP = {
           'two share one',
           (v, p) => `2^(−1 ÷ ${N0(p.n, 2)}) = ${N0(v[1])}%`,
           'cubes_add',
-          'If pumping and upkeep are balanced, the cubes of the widths add: n is exactly 3.',
+          'If each pipe’s flow grows as the cube of its width, the cubes of the widths add at a split. That is n = 3.',
           l === 'person'
-            ? 'Your heart measures 2.39, not 3. So something besides pumping and upkeep matters there.'
-            : 'The branching number is the paper’s.',
+            ? 'Flow goes as the cube when pumping and upkeep are balanced. Hearts of people measure 2.42, not 3, so something else matters there.'
+            : 'Flow goes as the cube when pumping and upkeep are balanced. The branching number is the paper’s.',
           l === 'person' ? S.coro : forms.branches.l[l].u,
           S.murray,
         ),
@@ -1343,8 +1358,8 @@ const DEEP = {
           'veins split and split',
           (v, p) => `${N0(p.rt)} µm × 2^(−${N0(p.N)} ÷ ${N0(p.n, 2)}) = ${N0(v[2], 1)} µm`,
           'cubes_add',
-          'If pumping and upkeep are balanced, n is exactly 3. Leaves measure 2.0 to 2.5.',
-          'Even splits.',
+          'If each pipe’s flow grows as the cube of its width, the cubes of the widths add at a split. That is n = 3.',
+          'Even splits. Flow goes as the cube when pumping and upkeep are balanced. Leaves measure 2.0 to 2.5, so more matters there.',
           forms.branches.l.oak.u,
         ),
         L(
@@ -1838,7 +1853,7 @@ Object.assign(DEEP, {
   },
   suckers(l) {
     const [P, A, n, sh, M, Cd, real, rim] = {
-        octopus: [121e3, 20, 240, 1, 1, 1, [[0, 'measured 121, at best 165 kPa', 121e3]]],
+        octopus: [121e3, 20, 240, 1, 1, 1, [[0, 'measured 121, at best 271 kPa', 121e3]]],
         clingfish: [
           35e3,
           800,
@@ -1913,7 +1928,7 @@ Object.assign(DEEP, {
           (v, p) =>
             `101 kPa of air + ${N0(9.98 * p.z)} of water − ${pre(p.P, 'Pa')} = ${v[1] < 0 ? '−' : ''}${pre(Math.abs(v[1]), 'Pa')}${v[1] < 0 ? ': the water is stretched' : ''}`,
           'deeper_more',
-          'Each metre down adds the same to what a sucker can use.',
+          'The water above only adds to the air: deeper down, a sucker never has less to use.',
           'Sea water, 998 kg/m³ or a little more. Stretched water holds together, for a while.',
           S.smithS,
         ),

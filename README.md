@@ -53,14 +53,14 @@
 
 ## What is proved, and what is not
 
-Lean checks the reasoning: what follows from a law, for any size, and the numbers of every tree, animal and bird, worked out again with nothing rounded. It has read 141 statements about the laws, and they have only four shapes:
+Lean checks the reasoning: what follows from a law, for every fraction one could put in, and the numbers of every tree, animal and bird, worked out again with nothing rounded. The book makes 140 statements about its laws. They rest on 89 proofs, and have only four shapes:
 
 | Shape                    | How many | The picture                                                                             |
 | ------------------------ | -------- | --------------------------------------------------------------------------------------- |
 | So many times more       | 84       | a straight line. There are only 12 slopes in the whole book                             |
 | Never past this          | 34       | a curve that comes near a line and does not cross it                                    |
 | It holds until here      | 12       | real trees, animals, birds and built things, each copied bigger until it meets one line |
-| The parts make the whole | 11       | a bar, cut up                                                                           |
+| The parts make the whole | 10       | a bar, cut up                                                                           |
 
 Nobody draws these by hand. After Lean, `npm run make` works out every line with the page's own sums, and stops if the page and the proof disagree. Lean cannot say that a law is true of nature, or that a measurement is right. Those come from papers, and every page names them.
 
@@ -80,4 +80,4 @@ After a change to a law, a proof or one of the first 67 lives, `npm run make` wo
 
 Where everything lives is in [CLAUDE.md](CLAUDE.md), for people as well as for Claude. Whose measurements these are is in [CREDITS.md](CREDITS.md).
 
-The code is under the MIT licence. The data keep their own terms, and the built page is under the GPL, version 3: see [CREDITS.md](CREDITS.md).
+The code is under the [MIT licence](LICENSE). The data keep their own terms, and the built page is under the [GPL, version 3](licenses/GPL-3.0.txt): see [CREDITS.md](CREDITS.md), which is also a page of the book.

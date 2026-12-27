@@ -1,5 +1,5 @@
 // What is proved, as four pictures. Every line was worked out by tools/make/claims.mjs with the page's own sums,
-// after Lean had checked the statement for every value. The page only draws them.
+// after Lean had checked the theorem behind it for every fraction. The page only draws them.
 import D from './data/claims.json';
 import LEAN from './data/proofs.json';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]),
@@ -14,6 +14,7 @@ const times = e => {
 };
 export const SLOPES = [...new Set(of('x').map(o => o.e))].sort((a, b) => b - a);
 const n = L.length,
+  proofs = new Set(L.map(o => o.lean)).size, // one theorem can stand behind many statements
   S = 380,
   T = 480;
 /* 1. so many times more: every law is a straight line through "as it is now" */
@@ -38,7 +39,7 @@ function fan() {
         Math.abs(e) > 1
           ? [cx + dx + (Math.abs(e) > 3 ? -12 : Math.abs(e) > 2 ? 6 : 16), e > 0 ? cy - Ry - 7 : cy + Ry + 16, 'middle']
           : [cx + dx + 8, cy - dy + 5, 'start'];
-    g += `<g class="hit" data-e="${e}" tabindex="0" role="button" aria-label="${esc('Twice as much in, ' + times(e) + ' out: ' + k + ' laws')}"><path class="wide" d="${d}"/><path class="ln" style="stroke-width:${(0.9 + Math.sqrt(k) * 0.8).toFixed(2)}" d="${d}"/><text class="en" x="${f1(at[0])}" y="${f1(at[1])}" text-anchor="${at[2]}">${t}</text></g>`;
+    g += `<g class="hit" data-e="${e}" tabindex="0" role="button" aria-label="${esc('Twice as much in, ' + times(e) + ' out: ' + k + ' statements')}"><path class="wide" d="${d}"/><path class="ln" style="stroke-width:${(0.9 + Math.sqrt(k) * 0.8).toFixed(2)}" d="${d}"/><text class="en" x="${f1(at[0])}" y="${f1(at[1])}" text-anchor="${at[2]}">${t}</text></g>`;
   }
   return (
     g +
@@ -136,7 +137,7 @@ const PICS = [
 export function provedPage({ ink, blue, crumbs, face, pics, trees }) {
   let pick = { s: 'x', e: 3 },
     code = false;
-  blue.innerHTML = `<section class="pv4">${PICS.map(([s, t, f], i) => `<figure data-s="${s}"><figcaption><b>${t}</b><span>${of(s).length} laws${s === 'x' ? `, only ${SLOPES.length} slopes` : s === 'lim' ? ', and none crosses' : ''}</span></figcaption><svg viewBox="0 0 ${T} ${S}" preserveAspectRatio="xMidYMin meet">${f(i)}</svg></figure>`).join('')}</section>`;
+  blue.innerHTML = `<section class="pv4">${PICS.map(([s, t, f], i) => `<figure data-s="${s}"><figcaption><b>${t}</b><span>${of(s).length} statements${s === 'x' ? `, only ${SLOPES.length} slopes` : s === 'lim' ? ', and none crosses' : ''}</span></figcaption><svg viewBox="0 0 ${T} ${S}" preserveAspectRatio="xMidYMin meet">${f(i)}</svg></figure>`).join('')}</section>`;
   const list = () =>
     pick.s === 'x'
       ? of('x').filter(o => o.e === pick.e)
@@ -155,7 +156,7 @@ export function provedPage({ ink, blue, crumbs, face, pics, trees }) {
     pick.s === 'x'
       ? pick.e === 0
         ? ['Twice as much in, and nothing changes.', 'It makes no difference, at any size.']
-        : [`Twice as much in, ${times(pick.e).replace(/^([+−].*)$/, '$1')} out.`, 'Not nearly: exactly, for every size there is.']
+        : [`Twice as much in, ${times(pick.e).replace(/^([+−].*)$/, '$1')} out.`, 'Not nearly: exactly, whatever number you start from.']
       : pick.s === 'lim'
         ? ['A line that is never crossed.', 'Pull as hard as you like. Each comes as near as it can, and stops.']
         : pick.s === 'until'
@@ -169,7 +170,7 @@ export function provedPage({ ink, blue, crumbs, face, pics, trees }) {
       [h, p] = head();
     ink.innerHTML =
       crumbs(['The book', '#'], ['What is proved']) +
-      `<section class="pvl"><p class="cnt"><b>${n}</b> statements, each proved for every value</p><h1>${h}</h1><p class="lead">${p}</p><ol>${A.map(
+      `<section class="pvl"><p class="cnt"><b>${n}</b> statements about the laws, from <b>${proofs}</b> proofs that hold for every fraction</p><h1>${h}</h1><p class="lead">${p}</p><ol>${A.map(
         o =>
           `<li><span class="fc">${face(o.who)}</span><p>${esc(o.say)}${code && LEAN[o.lean] ? `<code>${esc(LEAN[o.lean])}</code>` : ''}</p></li>`,
       ).join(
@@ -240,5 +241,5 @@ export function proofPic(l) {
       [0, 1, 2, 3].map(i => `<rect class="pa" x="${5 + i * 58}" y="54" width="56" height="34"/>`).join('') +
       '<path class="edge" d="M4 48V94M236 48V94"/>';
   else g = '<path class="edge" d="M4 34H236"/><path class="me w" d="M4 124L190 34"/><circle class="pt" cx="190" cy="34" r="4"/>';
-  return `<h3>✓ Proved, for every value</h3><a href="#proofs"><svg viewBox="0 0 240 150">${g}</svg></a><p>${esc(o.say)} <a href="#proofs">See the proof</a></p>`;
+  return `<h3>✓ Proved, for every fraction</h3><a href="#proofs"><svg viewBox="0 0 240 150">${g}</svg></a><p>${esc(o.say)} <a href="#proofs">See the proof</a></p>`;
 }

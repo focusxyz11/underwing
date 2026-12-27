@@ -17,6 +17,8 @@ import { joined } from './joined.js';
 import HOMES from '../data/homes.json';
 import WILD from './data/homes.json';
 import { provedPage } from './proved.js';
+import { creditsPage } from './credits.js';
+import CREDITS from '../CREDITS.md';
 import { GROUPS, WALKERS, middle } from './laws/bigger.js';
 import { MADE, KINDS, built as builtOf, madeChain, codeOf, readCode, typed, fitting, mustBe, HALF, HARD } from './laws/made.js';
 /* global REPO: the address of the project, from package.json */
@@ -211,6 +213,19 @@ const FACE = {
   light: 'tubes/bamboo',
   slide: 'bricks/abalone',
 };
+// what stands under a drawing on the cover, where the name of the life is too long or there are thousands
+const CALL = {
+  colour: 'Butterfly',
+  glare: 'Glasswing',
+  slip: 'Shark',
+  shake: 'Dog',
+  flow: 'Your heart',
+  slide: 'Abalone',
+  span: 'Water lily',
+  stand: 'Pine tree',
+  carry: 'Leg bone',
+  fly: 'Bird',
+};
 const numS = (x, u) => {
   const a = Math.abs(x);
   const s =
@@ -231,8 +246,8 @@ const numS = (x, u) => {
 };
 function book() {
   document.title = 'Underwing: same trick, many lives';
-  ink.innerHTML = `<div class="bk-l"><div class="hd"><div><h1>Underwing</h1><p class="lead">Same trick, many lives. On this side, living things as you would meet them. On the other side, how they do it, measured.</p></div><figure class="moth">${MOTH}<figcaption>The blue underwing: a moth with wings like bark, and blue beneath.</figcaption></figure></div><div class="plate">${LAWS.map(q => `<a href="#law/${q.id}" data-l="${q.id}" aria-label="${esc(q.n)}">${q.reach ? '<span class="im"><canvas data-m="reach/lily"></canvas></span>' : q.trees ? pk(PICK.findIndex(p => p.w === 'measured most')) : q.bones ? bk(0) : q.birds ? dk(5) : im(FACE[q.id])}</a>`).join('')}</div></div>`;
-  blue.innerHTML = `<div class="bk-r"><h2>${LAWS.length} laws, ${LIVES + REACH.length} lives, ${SP.length} trees, ${AN.length} animals, ${BD.length.toLocaleString('en-US')} birds</h2><p class="sm bj">${EV.length} ways to join them, <a href="#proofs">what is proved</a>, <a href="${REPO}/blob/main/CREDITS.md">who measured it</a>, and one question: what if <a href="#bigger">lives</a>, or <a href="#bigger/made">things we build</a>, get bigger?</p><ol>${LAWS.map(q => `<li><a href="#law/${q.id}" data-l="${q.id}"><b>${esc(q.n)}</b><span>${q.reach ? REACH.length + ' lives' : q.trees ? SP.length + ' trees' : q.bones ? AN.length + ' animals' : q.birds ? BD.length.toLocaleString('en-US') + ' birds' : q.L.length === 1 ? '1 life' : q.L.length + ' lives'}</span></a></li>`).join('')}</ol></div>`;
+  ink.innerHTML = `<div class="bk-l"><div class="hd"><div><h1>Underwing</h1><p class="lead">Same trick, many lives.<span class="sides"> On this side, living things as you would meet them. On the other side, how they do it, worked out from measurements.</span></p><p class="start"><a href="#life/hairs/gecko">Start with the gecko</a>: how does it hang from a ceiling?</p></div><figure class="moth">${MOTH}<figcaption>The blue underwing: a moth with wings like bark, and blue beneath.</figcaption></figure></div><div class="plate">${LAWS.map(q => `<a href="#law/${q.id}" data-l="${q.id}" aria-label="${esc(q.n)}">${q.reach ? '<span class="im"><canvas data-m="reach/lily"></canvas></span>' : q.trees ? pk(PICK.findIndex(p => p.w === 'measured most')) : q.bones ? bk(0) : q.birds ? dk(5) : im(FACE[q.id])}<b>${esc(CALL[q.id] || fact[FACE[q.id]].n)}</b></a>`).join('')}</div></div>`;
+  blue.innerHTML = `<div class="bk-r"><h2>${LAWS.length} laws, ${LIVES + REACH.length} lives, ${SP.length} trees, ${AN.length} animals, ${BD.length.toLocaleString('en-US')} birds</h2><p class="sm bj">${EV.length} ways to join them, and one question: what if <a href="#bigger">lives</a>, or <a href="#bigger/made">things we build</a>, get bigger? ✓ is <a href="#proofs">proved by Lean</a>, a proof checker. ≈ is a guess or our own choice. <a href="#credits">Whose work is this?</a></p><ol>${LAWS.map(q => `<li><a href="#law/${q.id}" data-l="${q.id}"><b>${esc(q.n)}</b><span>${q.reach ? REACH.length + ' lives' : q.trees ? SP.length + ' trees' : q.bones ? AN.length + ' animals' : q.birds ? BD.length.toLocaleString('en-US') + ' birds' : q.L.length === 1 ? '1 life' : q.L.length + ' lives'}</span></a></li>`).join('')}</ol></div>`;
   setTimeout(startPics, still ? 0 : 60);
   setTimeout(() => document.querySelector('.moth')?.classList.add('open'), still ? 0 : 900);
 }
@@ -378,7 +393,7 @@ function lawText(C, i) {
       .map(href)
       .join(', ') || 'Plain geometry.'
   }</p></div>
- <div class="p2"><h3>${l.lean ? '✓ Proved by Lean, for every value' : '≈ Not proved'}</h3><p class="cl">${esc(l.proves || '')}</p>${l.k === 2 ? `<p><b>Do the values fit?</b> ${esc(fitSay(C.id))}</p>` : ''}${nb ? `<p>${nb}</p>` : ''}${t ? `<pre tabindex="0">${esc(t)}${tw ? '\n\n' + esc(tw) : ''}${l.k === 2 ? '\n\n' + esc(LEAN.every_value_fits || '') : ''}</pre>` : ''}<p class="fo"><button id="cl">Back to the curve</button><a class="ln" href="#proofs">Everything Lean has checked</a></p></div>`;
+ <div class="p2"><h3>${l.lean ? '✓ Proved by Lean, for every fraction' : '≈ Not proved'}</h3><p class="cl">${esc(l.proves || '')}</p>${l.k === 2 ? `<p><b>Do the values fit?</b> ${esc(fitSay(C.id))}</p>` : ''}${nb ? `<p>${nb}</p>` : ''}${t ? `<pre tabindex="0">${esc(t)}${tw ? '\n\n' + esc(tw) : ''}${l.k === 2 ? '\n\n' + esc(LEAN.every_value_fits || '') : ''}</pre>` : ''}<p class="fo"><button id="cl">Back to the curve</button><a class="ln" href="#proofs">Everything Lean has checked</a></p></div>`;
 }
 // what the number is as printed, and what Lean found when it worked it out from the measurements
 function band(C, i) {
@@ -429,6 +444,11 @@ function proofsPage() {
     pics: () => setTimeout(startPics, 30),
     trees: (2 * (SP.length + AN.length + BD.length)).toLocaleString('en-US'),
   });
+}
+function creditPage() {
+  document.title = 'Whose work this is';
+  creditsPage({ ink, blue, crumbs, face: faceOf, md: CREDITS, repo: REPO });
+  setTimeout(startPics, 30);
 }
 // a life whose steps all have a working drawing: one spread, two sheets
 function spreadPage(id, c) {
@@ -556,7 +576,7 @@ function go() {
   else if ((v === 'reach' && byReach[id]) || h === 'law/span') view = { v: 'spread', id: h, reach: byReach[id] || REACH[0] };
   else if (v === 'made' && (own = readCode(id))) view = { v: 'spread', id: h, made: own.m, own };
   else if (v === 'made') view = { v: 'book', start: 1 };
-  else if (v === 'proofs') view = { v: 'proofs' };
+  else if (v === 'proofs' || v === 'credits') view = { v };
   else if (v === 'bigger') view = { v: 'law', id: v, big: 1, built: /^made/.test(id), pick: id.slice(5), q: { cloud: 1 } };
   else if (v === 'law' && LAWS.some(q => q.id === id)) view = { v, q: LAWS.find(q => q.id === id) };
   else if (v === 'life' && lawOf[id]) view = { v: 'spread', id };
@@ -578,7 +598,9 @@ function go() {
                 : lone(id);
   document.body.dataset.v = view.v;
   lay();
-  const home = view.v === 'spread' ? L.home : view.v === 'book' ? (ph ? 0.52 : 0.5) : view.v === 'proofs' ? (ph ? 0.5 : 0.38) : L.home;
+  // where the fold lies: beside the drawings on a computer, beneath them on a phone
+  const [wide, tall] = { book: [0.5, 0.58], credits: [0.5, 0.6], proofs: [0.38, 0.5] }[view.v] || [L.home, L.home],
+    home = ph ? tall : wide;
   document.documentElement.style.setProperty('--seam', home * 100 + '%');
   if (was !== view.v || !go.n) {
     seam = still ? home : view.v === 'book' ? home : cl(home + (ph ? 0.3 : 0.32));
@@ -589,6 +611,7 @@ function go() {
   if (view.start) startPage();
   else if (view.v === 'book') book();
   else if (view.v === 'proofs') proofsPage();
+  else if (view.v === 'credits') creditPage();
   else if (view.big) {
     biggerPage();
     seamT = cloud.at;
@@ -643,7 +666,7 @@ for (const l of [ink, blue])
 /* the edge between drawing and plan, and the thing itself */
 let g = null;
 const near = e => {
-  if (view.v === 'book' || view.v === 'proofs' || view.v === 'spread') return 0;
+  if (['book', 'proofs', 'credits', 'spread'].includes(view.v)) return 0;
   const at = seam * (L.ax ? H : W);
   return Math.abs((L.ax ? e.clientY : e.clientX) - at) < 16;
 };

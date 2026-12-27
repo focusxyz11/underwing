@@ -75,7 +75,7 @@ const more = c => (c < 9.95 ? +c.toFixed(1) : Math.round(c)) + '×',
   hollowed = (n, ids) => ({
     n,
     as: 'like bamboo',
-    to: 'life/bamboo',
+    to: 'life/tubes/bamboo',
     max: p => Math.max(1, gain(THIN) / gain(p.hl)),
     no: 'the wall would be too thin ≈',
     set: (p, c) => {

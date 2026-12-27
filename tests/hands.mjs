@@ -9,6 +9,65 @@ const ok = (n, c, x = '') => (c || bad++, console.log(c ? 'ok   ' : 'FAIL ', n, 
 const go = async (h, ms = 1800) => (await J(h => void (location.hash = h), h), await W(ms));
 await q.goto(at);
 await W(1500);
+// the cover: where to begin, and a name under every drawing, with room for both on a computer and on a phone
+const cover = () =>
+  J(() => {
+    const r = e => e.getBoundingClientRect(),
+      A = [...document.querySelectorAll('.plate a')],
+      paper = r(document.querySelector('#ink')),
+      bad = A.filter((a, i) => {
+        const b = r(a.querySelector('b')),
+          m = r(a.querySelector('.im')),
+          c = r(a),
+          next = A[i + 5] && r(A[i + 5].querySelector('.im'));
+        return (
+          !b.width ||
+          b.left < c.left - 6 ||
+          b.right > c.right + 6 ||
+          b.bottom > paper.bottom + 1 ||
+          m.width < 34 ||
+          b.top < m.top + m.height * 0.8 ||
+          (next && b.bottom > next.top + next.height * 0.15)
+        );
+      }).map(a => a.innerText),
+      s = r(document.querySelector('.start')),
+      p = r(document.querySelector('.plate'));
+    return {
+      n: A.length,
+      bad,
+      start: s.height > 0 && s.bottom <= p.top + 1,
+      im: Math.round(r(A[0].querySelector('.im')).width),
+      list: Math.round(r(document.querySelector('.bk-r ol')).top - r(document.querySelector('.bk-r .bj')).bottom),
+    };
+  });
+for (const [width, height] of [
+  [1440, 900],
+  [1100, 700],
+  [390, 844],
+  [390, 664],
+]) {
+  await q.setViewportSize({ width, height });
+  await W(900);
+  const c = await cover();
+  ok(
+    `the cover says where to begin and names its drawings at ${width} by ${height}`,
+    c.n === 19 && !c.bad.length && c.start && c.list >= 0,
+    JSON.stringify(c),
+  );
+}
+await q.setViewportSize({ width: 1100, height: 700 });
+await W(600);
+await q.click('.start a');
+await W(2500);
+ok('it begins with the gecko', (await T('.sp.l h1')) === 'Gecko');
+await go('credits');
+ok(
+  'the book says whose work it is',
+  (await T('.crd h1')) === 'Whose work this is' &&
+    (await J(() => document.querySelectorAll('.crd li').length)) >= 16 &&
+    /GPL/.test(await T('.crn')),
+);
+await go('');
 await q.click('.bk-r li:nth-child(8) a');
 await W(900);
 ok('a law opens', (await T('.lw-l h1')) === 'Bend with damp');
