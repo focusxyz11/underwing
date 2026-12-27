@@ -27,6 +27,16 @@ function fan() {
   let g = '';
   for (let i = -3; i <= 3; i++)
     g += `<path class="gd" d="M${f1(cx + (i / X) * Rx)} ${cy - Ry}V${cy + Ry}M${cx - Rx} ${f1(cy + (i / X) * Ry)}H${cx + Rx}"/>`;
+  // the numbers at the right edge keep a line of writing between them: from the middle outwards, each side by itself
+  const row = {};
+  for (const side of [1, -1]) {
+    let y = side > 0 ? cy - 2 : cy + 16;
+    for (const e of SLOPES.filter(e => Math.abs(e) <= 1 && (side > 0 ? e >= 0 : e < 0)).sort((a, b) => Math.abs(a) - Math.abs(b))) {
+      y = side > 0 ? Math.min(cy - e * Ry + 5, y - (e ? 15 : -7)) : Math.max(cy - e * Ry + 5, y + 0);
+      row[e] = y;
+      if (side < 0) y += 15;
+    }
+  }
   for (const e of SLOPES) {
     const k = of('x').filter(o => o.e === e).length,
       u = Math.min(1, 1 / Math.max(1e-9, Math.abs(e))),
@@ -38,7 +48,7 @@ function fan() {
       at =
         Math.abs(e) > 1
           ? [cx + dx + (Math.abs(e) > 3 ? -12 : Math.abs(e) > 2 ? 6 : 16), e > 0 ? cy - Ry - 7 : cy + Ry + 16, 'middle']
-          : [cx + dx + 8, cy - dy + 5, 'start'];
+          : [cx + dx + 8, row[e], 'start'];
     g += `<g class="hit" data-e="${e}" tabindex="0" role="button" aria-label="${esc('Twice as much in, ' + times(e) + ' out: ' + k + ' statements')}"><path class="wide" d="${d}"/><path class="ln" style="stroke-width:${(0.9 + Math.sqrt(k) * 0.8).toFixed(2)}" d="${d}"/><text class="en" x="${f1(at[0])}" y="${f1(at[1])}" text-anchor="${at[2]}">${t}</text></g>`;
   }
   return (

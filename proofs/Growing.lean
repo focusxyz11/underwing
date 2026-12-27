@@ -1,4 +1,4 @@
-/-  Trees, legs, wings, fish and the smallest lives: what is proved behind their numbers.
+/-  Trees, legs, wings, fish, the smallest lives and the fire in all of them: what is proved behind their numbers.
     Lean 4.37, no library. Each law comes from a paper. Lean shows what follows from it, for every size, with nothing rounded.
     Lean does not check that a law is true of nature, nor the measurements. -/
 namespace Growing
@@ -292,6 +292,39 @@ theorem starves_at (r D m C z : Rat) (hC : 0 < C) (hD : 0 < D) (h : 0 < r*r*m) :
     rw [e]; exact p
   rw [most_div a]
   have e : ((z*r)*(z*r)/(6*D))*m/C = z*z*((r*r/(6*D))*m/C) := by grind
+  rw [e]
+
+/-! ## A fire that grows more slowly than the body. The fire is c × weight^¾: with s⁴ for the weight it is c × s³ -/
+
+/-- sixteen times the weight burns exactly eight times as much -/
+theorem eight_for_sixteen (c s : Rat) :
+    (2*s)*(2*s)*(2*s)*(2*s) = 16*(s*s*s*s) ∧ c*((2*s)*(2*s)*(2*s)) = 8*(c*(s*s*s)) := by
+  constructor <;> grind
+
+/-- and each part of it burns exactly half as much -/
+theorem half_for_each (c s : Rat) (hs : s ≠ 0) :
+    c*((2*s)*(2*s)*(2*s)) / ((2*s)*(2*s)*(2*s)*(2*s)) = 1/2 * (c*(s*s*s) / (s*s*s*s)) := by grind
+
+/-- the same share f of fat, of which a kilogram holds E, lasts twice as long where each part burns half as much -/
+theorem lasts_twice (f E b : Rat) (hb : b ≠ 0) : f*E/(1/2*b) = 2*(f*E/b) := by grind
+
+/-- weight t¹² has a fire of c t⁹ and a skin of k t⁸, so with t twice as large it is 4,096 times heavier, burns 512 times as
+    much through 256 times the skin, and is only twice as much warmer than the air -/
+theorem hardly_warmer (c k h t : Rat) (hk : k ≠ 0) (hh : h ≠ 0) (ht : t ≠ 0) :
+    (2*t)^12 = 4096*t^12 ∧ c*(2*t)^9 = 512*(c*t^9) ∧ k*(2*t)^8 = 256*(k*t^8)
+    ∧ c*(2*t)^9/(k*(2*t)^8*h) = 2*(c*t^9/(k*t^8*h)) := by
+  refine ⟨by grind, by grind, by grind, by grind⟩
+
+/-- a copy z times longer that burns b in every part is z times as much warmer, so it stays within the room it has exactly up to
+    room ÷ (how much warmer it is now) -/
+theorem too_hot_at (b k h L z room : Rat) (hb : 0 < b) (hk : 0 < k) (hh : 0 < h) (hL : 0 < L) (hz : z ≠ 0) :
+    b*((z*L)*(z*L)*(z*L))/(k*((z*L)*(z*L))*h) ≤ room ↔ z ≤ room/(b*(L*L*L)/(k*(L*L)*h)) := by
+  have hkh : 0 < k*h := Rat.mul_pos hk hh
+  have e0 : b*(L*L*L)/(k*(L*L)*h) = b*L*(k*h)⁻¹ := by grind
+  have a : 0 < b*(L*L*L)/(k*(L*L)*h) := by
+    rw [e0]; exact Rat.mul_pos (Rat.mul_pos hb hL) (Rat.inv_pos.mpr hkh)
+  rw [most_div a]
+  have e : b*((z*L)*(z*L)*(z*L))/(k*((z*L)*(z*L))*h) = z*(b*(L*L*L)/(k*(L*L)*h)) := by grind
   rw [e]
 
 end Growing

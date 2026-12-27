@@ -7,9 +7,10 @@ import { tubes, bamboo, bricks, wings, jumpers } from './frame.js';
 import { lily, fig } from './wide.js';
 import { tree, animal, bird, fish, small } from './many.js';
 import { floats, shots, stings, frogs, glued } from './float.js';
+import { burn } from './heat.js';
 import * as built from './built.js';
 import { forms } from '../lives.js';
-const of = { floats, movers, layers, twist, hairs, suckers, cells, shakers, bricks, wings, jumpers, tree, animal, bird, fish, small },
+const of = { floats, movers, layers, twist, hairs, suckers, cells, shakers, bricks, wings, jumpers, tree, animal, bird, fish, small, burn },
   own = {
     'branches/oak': sap,
     'tubes/bamboo': bamboo,

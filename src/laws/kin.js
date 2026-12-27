@@ -48,6 +48,9 @@ export const kinds = {
   animal: s => ('rdb'.includes(s.g) ? 'reptiles' : 'mammals'),
   bird: () => 'birds',
   fish: () => 'fish',
+  burn: s =>
+    ({ mammal: 'mammals', bird: 'birds', reptile: 'reptiles', insect: 'insects', spider: 'spiders' })[s.g] ||
+    (s.ord === 'Isopoda' ? 'crabs' : 'insects'),
   small: s => (s.g === 'spore' ? 'fungi' : s.g === 'egg' ? 'insects' : s.kind === 'an archaeon' ? 'archaea' : 'bacteria'),
 };
 // the first lives that have a drawing of the whole living thing: these are drawn whole by their own chain, the rest say so themselves

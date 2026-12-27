@@ -49,6 +49,14 @@ const {
   LEG,
   FI,
   SM,
+  BU,
+  BUPICK,
+  burnChain,
+  FITS,
+  MAMMAL,
+  COLD,
+  burnField,
+  look,
   within,
   BEST,
   cost,
@@ -123,7 +131,8 @@ test('every life is on a branch, and every branch has a law, a life drawn whole,
     on = new Set(Object.values(ROWS).map(r => r.kin));
   assert.equal(new Set(B).size, B.length);
   for (const [id, r] of Object.entries(ROWS)) assert.ok(B.includes(r.kin), id);
-  for (const [k, L] of Object.entries({ tree: SP, animal: AN, bird: BD, fish: FI, small: SM })) for (const s of L) on.add(kinds[k](s));
+  for (const [k, L] of Object.entries({ tree: SP, animal: AN, bird: BD, fish: FI, small: SM, burn: BU }))
+    for (const s of L) on.add(kinds[k](s));
   for (const b of B) assert.ok(NAMES[b] && on.has(b), b);
   assert.deepEqual([...on].sort(), [...B].sort());
   for (const i of WHOLES) assert.ok(ORDER.includes(i), i);
@@ -189,6 +198,43 @@ test('one germ of all is too wide to breathe through its skin, and it is mostly 
     ['Thiomargarita namibiensis'],
   );
 });
+test('sixteen times the weight, about eight times the fire: what the page says of it is in the measurements', () => {
+  assert.equal(BU.length, 1086);
+  // a straight line by hand, through the logarithms, each kind counted as a stranger
+  const slope = L => {
+    const x = L.map(s => Math.log(s.M)),
+      y = L.map(s => Math.log(s.B)),
+      m = a => a.reduce((p, q) => p + q, 0) / a.length,
+      [mx, my] = [m(x), m(y)];
+    return x.reduce((t, a, i) => t + (a - mx) * (y[i] - my), 0) / x.reduce((t, a) => t + (a - mx) ** 2, 0);
+  };
+  for (const [g, n] of [
+    ['mammal', 'mammals'],
+    ['bird', 'birds'],
+  ]) {
+    assert.ok(Math.abs(slope(BU.filter(s => s.g === g)) - FITS[n].strangers) < 0.002, n);
+    assert.ok(FITS[n].kin[0] < 0.75 && FITS[n].kin[1] > 0.75, n);
+  }
+  assert.ok(Math.round(MAMMAL / COLD) === 12);
+  assert.ok(BUPICK.length >= 8 && BUPICK.every(p => p.s && BU.includes(p.s)));
+  // what a second hand works out for the mouse: fire ÷ (0.1 M^⅔ × 8), a tenth of it fat at 39 MJ/kg, and 20 degrees of room
+  const c = burnChain(BU.find(s => s.id === 'mus-musculus')),
+    v = c.f(begin(c)),
+    [M, B] = v;
+  const near = (a, b) => assert.ok(Math.abs(a / b - 1) < 1e-9, `${a}, not ${b}`);
+  near(v[2], B / M);
+  near(v[3], (3.9e6 * M) / B / 86400);
+  near(v[4], B / (0.8 * Math.cbrt(M * M)));
+  near(v[5], 20 / v[4]);
+});
+test('every animal at rest has a drawing, at any weight it can be given', () => {
+  for (const s of BU)
+    for (const M of [s.M, s.M / 1e3, s.M * 1e6]) {
+      const o = look(s, M);
+      assert.ok(K[o.k], `${s.id}: ${o.k}`);
+      assert.ok(o.q > 0 && [...(o.s.P || []), ...(o.s.Q || [])].every(Number.isFinite), s.id);
+    }
+});
 test('a rod that is drawn thicker than it is says so, and no other does', () => {
   const says = SM.filter(s => /times thicker/.test(smallChain(s).thick()));
   assert.deepEqual(
@@ -199,7 +245,7 @@ test('a rod that is drawn thicker than it is says so, and no other does', () => 
   assert.ok(says.length && says.length < 100 && says.every(s => s.l / s.w > 30), String(says.length));
 });
 test('addresses are not shared', () => {
-  for (const L of [SP, AN, BD, FI, SM]) assert.equal(new Set(L.map(s => s.id)).size, L.length);
+  for (const L of [SP, AN, BD, FI, SM, BU]) assert.equal(new Set(L.map(s => s.id)).size, L.length);
 });
 test('a law is judged the same way on its page as in a second sum, written apart', () => {
   const near = (a, b, m, e = 1e-9) => assert.ok(Math.abs(a / b - 1) < e, m);
@@ -324,6 +370,7 @@ test('every one of the thousands has something to say for itself on the left', (
   for (const s of AN) assert.doesNotMatch(words(animalField(s, AN, String, String)), /undefined|NaN/, s.id);
   for (const s of FI) assert.doesNotMatch(words(fishField(s, FI.slice(0, 9))), /undefined|NaN|null/, s.id);
   for (const s of SM) assert.doesNotMatch(words(smallField(s, SM.slice(0, 9), String)), /undefined|NaN|null/, s.id);
+  for (const s of BU) assert.doesNotMatch(words(burnField(s, String, String)), /undefined|NaN|null/, s.id);
   assert.ok(BD.filter(s => s.life[2]).length > 10900 && SP.filter(s => s.at[0].length).length > 400);
   const j = BD.find(s => s.n === 'Jacana jacana');
   assert.match(birdField(j, BD), /wetland/);

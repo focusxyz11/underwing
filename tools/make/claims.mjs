@@ -62,7 +62,7 @@ let n = 0;
 for (const c of all()) {
   if (c.j) continue;
   const g = c.id.split('/')[0],
-    many = { tree: 'trees', animal: 'animals', bird: 'birds', fish: 'fish', small: 'the smallest lives' }[g];
+    many = { tree: 'trees', animal: 'animals', bird: 'birds', fish: 'fish', small: 'the smallest lives', burn: 'the fires' }[g];
   if (many && c.k === undefined) continue;
   c.l.forEach((l, i) => l.lean && put(l, many || c.id, S => (S.s === 'lim' ? curve(c, i, S) : {}), c));
   n++;

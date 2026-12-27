@@ -13,8 +13,26 @@ import { AN, BT, BPICK, NL, ND, rule, kg, wid, byAn, boneChain, bone1, runs } fr
 import { BD, BPT, DPICK, byBird, birdChain, going, stand, need, kg as bkg, m2, ms, near as alike, VFLY } from './laws/birds.js';
 import { FI, PILE, FPICK, BEST, byFish, fishChain, swimmer, fishLike, floor, within, dear } from './laws/fish.js';
 import { SM, SPT, SPICK, WAY, bySmall, smallChain, rod, smallLike, wide, time, used, FROM } from './laws/small.js';
+import {
+  BU,
+  BUPT,
+  BUPICK,
+  byBurn,
+  burnChain,
+  burnLike,
+  among,
+  wt,
+  watt,
+  days,
+  size,
+  MAMMAL,
+  COLD,
+  FITS,
+  FROM as FIRE,
+} from './laws/burn.js';
+import { look } from './looks.js';
 import { REACH, byReach, reachChain } from './laws/reach.js';
-import { trickOf, birdField, treeField, animalField, fishField, smallField, homeField } from './field.js';
+import { trickOf, birdField, treeField, animalField, fishField, smallField, burnField, homeField } from './field.js';
 import { spread, now as spreadNow } from './spread.js';
 import { joined } from './joined.js';
 import HOMES from '../data/homes.json';
@@ -41,6 +59,7 @@ const LAWS = [
     { id: 'fly', n: 'Stay up', eq: 'v = √(2 M g ÷ (ρ S 1.6))', L: [], many: 'bird' },
     { id: 'swim', n: 'Shaped to swim', eq: 'cost = ∛f (1 + 1.5 ÷ f^1.5 + 7 ÷ f³)', L: [], many: 'fish' },
     { id: 'breathe', n: 'Breathe through the skin', eq: 't = r² ÷ 6 D', L: [], many: 'small' },
+    { id: 'burn', n: 'Burn slowly', eq: 'fire ∝ weight^¾', L: [], many: 'burn' },
   ],
   lawOf = {},
   fact = {};
@@ -452,7 +471,7 @@ const faceOf = who => {
     const g = Object.values(MANY).find(m => m.whole === w);
     if (g) return `<a href="#law/${g.A.id}" title="${g.S.length.toLocaleString('en-US')} ${g.n}">${g.face()}</a>`;
     if (lawOf[w]) return `<a href="#life/${w}" title="${esc(fact[w].n)}">${im(w)}</a>`;
-    if (/^(reach|made|fish|small)\//.test(w)) return `<a href="#${w}"><span class="im"><canvas data-m="${w}"></canvas></span></a>`;
+    if (/^(reach|made|fish|small|burn)\//.test(w)) return `<a href="#${w}"><span class="im"><canvas data-m="${w}"></canvas></span></a>`;
     // a law that joins two lives: the first two that it joins
     const e = EV.find(e => e[0].includes('>' + w.slice(5) + '.'));
     return ((e && String(e[0]).match(/[a-z]+\/[a-z]+/g)) || [])
@@ -471,7 +490,9 @@ function proofsPage() {
     crumbs,
     face: faceOf,
     pics: () => setTimeout(startPics, 30),
-    trees: (2 * Object.values(MANY).reduce((a, m) => a + m.S.length, 0)).toLocaleString('en-US'),
+    trees: Object.values(MANY)
+      .reduce((a, m) => a + (m === MANY.burn ? 3 : 2) * m.S.length, 0)
+      .toLocaleString('en-US'),
   });
 }
 function creditPage() {
@@ -1017,6 +1038,57 @@ const SMALL = {
   ring: null,
   z: 2,
 };
+const FIRES = {
+  id: 'burn',
+  h: 'Burn slowly',
+  pre: 'burn/',
+  P: BUPT,
+  S: BU,
+  pick: BUPICK,
+  cell: (j, pl) => spot('burn/' + BUPICK[j].s.id, pl),
+  first: 0,
+  xr: [1.5e-9, 3e3],
+  yr: [1e-9, 2e3],
+  top: 1.2e3,
+  fit: x => x ** 0.75,
+  // the middle mammal, and the middle cold-blooded one
+  lines: [
+    [MAMMAL, 'cv'],
+    [COLD, 'hf'],
+  ],
+  // where it would be if a bigger body burned as hard as a mouse in every part
+  path: (sx, sy) => {
+    const m = byBurn['mus-musculus'],
+      b = Math.min(3e3, (1.2e3 * m.M) / m.B);
+    return `<path class="hf" d="M${sx(m.M).toFixed(1)} ${sy(m.B).toFixed(1)}L${sx(b).toFixed(1)} ${sy((m.B / m.M) * b).toFixed(1)}"/>`;
+  },
+  words: () =>
+    ph
+      ? [
+          [1.1e-3, 0.4, 'warm-blooded', 'end'],
+          [0.85, 1.9e-4, 'cold-blooded', 'start'],
+        ]
+      : [
+          [1.6e-9, 2e-5, 'the middle mammal', 'start'],
+          [1.6e-9, 5e-9, 'cold-blooded', 'start'],
+          [25, 800, 'if all burned as hard as a mouse', 'end'],
+        ],
+  sub: () =>
+    `${BU.length.toLocaleString('en-US')} animals at rest, from a mite to a camel. ${ph ? 'How hard does each burn? Touch a dot.' : `Sixteen times the weight burns only about eight times as much. A cold-blooded one burns ${Math.round(MAMMAL / COLD)} times less.`}`,
+  find: 'Find an animal',
+  eg: 'camel, mouse, python',
+  ax: 'Across: weight. Up: what it burns at rest.',
+  foot: `Measured slopes, with relatives counted as relatives: ${FITS.mammals.kin.map(x => x.toFixed(2)).join(' to ')} for mammals, ${FITS.birds.kin.map(x => x.toFixed(2)).join(' to ')} for birds. The rule says 0.75.`,
+  pl: s => watt(s.B),
+  of: s => [s.M, s.B],
+  live: s => look(s, s.M),
+  say: s => [`${s.what}, weighs ${wt(s.M)}`, `burns ${watt(s.B)} at rest`, `each kilogram: ${watt(s.B / s.M)}`],
+  one: () => 'Press Enter for its page.',
+  big: s => s.M,
+  unit: 'animals',
+  ring: null,
+  z: 3,
+};
 // two places, or whole: the number, and half a unit of its last place
 const two = x => [+x.toPrecision(2), 0.5 * 10 ** (Math.floor(Math.log10(x) + 1e-12) - 1)],
   whole2 = x => (x < 9.95 ? two(x) : [Math.round(x), 0.5]);
@@ -1099,6 +1171,28 @@ const MANY = {
                 ? [1e-3, 'ms']
                 : [1e-6, 'µs'];
       return [...two(v[1] / u), ' ' + n];
+    },
+  },
+  burn: {
+    A: FIRES,
+    S: BU,
+    by: byBurn,
+    chain: burnChain,
+    page: s => burnPage(s),
+    whole: 'the fires',
+    n: 'animals',
+    its: 'this animal',
+    face: () => spot('burn/mus-musculus'),
+    num: (i, v) => {
+      if (i === 1) {
+        const [u, n] = v[2] >= 0.995 ? [1, ' W'] : v[2] >= 0.995e-3 ? [1e-3, ' mW'] : [1e-6, ' µW'];
+        return [...two(v[2] / u), n];
+      }
+      if (i === 2) {
+        const [u, n] = v[3] >= 730 ? [365, ' years'] : v[3] >= 1.95 ? [1, ' days'] : [1 / 24, ' hours'];
+        return [...two(v[3] / u), n];
+      }
+      return i === 4 ? [...two(v[5]), '× its size'] : null;
     },
   },
 };
@@ -2280,6 +2374,47 @@ function smallPage(s) {
     home: smallField(s, SM, wide),
   });
 }
+function burnPage(s) {
+  document.title = s.c;
+  const nx = BU[(s.i + 1) % BU.length],
+    v = burnChain(s).f(begin(burnChain(s))),
+    r = s.fire / MAMMAL,
+    [less, all] = among(s),
+    share = less / all,
+    group = { mammal: 'mammals', bird: 'birds', reptile: 'reptiles', insect: 'insects', spider: 'spiders and their kin' }[s.g],
+    m = byAn[s.id],
+    b = s.bird;
+  widePage({
+    step: 1,
+    crumbs: crumbs(['The book', '#'], ['Burn slowly', '#law/burn'], [s.c]),
+    next: ['Next: ' + nx.c, '#burn/' + nx.id],
+    name: s.c,
+    latin: s.c !== s.n ? s.n + '.' : '',
+    tag: `${cap(s.what)}. ${
+      s.warm
+        ? r > 1.6
+          ? 'Its fire burns hot for its weight.'
+          : r < 0.6
+            ? 'Its fire burns low for its weight.'
+            : 'It burns about what an animal of its weight does.'
+        : `It burns ${r < 0.095 ? 'less than a tenth' : 'about ' + Math.round(r * 100) + '%'} of what a mammal this heavy would.`
+    }`,
+    trick:
+      'All that a body burns turns to heat, and heat can only leave through the skin. A big body has little skin for its weight. So it burns more slowly in every part, and its food lasts longer.',
+    seen: `Each kilogram of it burns ${watt(v[2])}. A tenth of its weight in fat would last it ${days(v[3])} at rest ≈.${group ? ` Of ${(all + 1).toLocaleString('en-US')} ${group} here, ${share > 0.5 ? `${less.toLocaleString('en-US')} burn less for their weight` : `${(all - less).toLocaleString('en-US')} burn more for their weight`}.` : ''}`,
+    src: `Weight and fire were measured on live animals at rest${s.ref === 'PanTHERIA' ? '' : `, by ${esc(s.ref)}`} (${href(FIRE(s))}).${
+      s.warm
+        ? s.t == null
+          ? ''
+          : ` The air was at ${+s.t.toPrecision(2)} °C${s.t < 28 && s.M < 0.1 ? ', cool for one so small, so it also burned to stay warm' : ''}.`
+        : ` It was brought to what it would be at 25 °C ≈.`
+    } How it is built is ${b ? 'measured, in museums' : `a guess from its ${s.L ? 'weight, its length' : 'weight'} and its family ≈`}.</p>${m || b ? `<p class="src">The same animal: <a href="#${b ? 'bird/' + b.id : 'animal/' + m.id}">${b ? 'how it stays up' : 'how it carries its weight'}</a></p>` : ''}${kinTo(
+      'The same weight, built another way',
+      burnLike(s, 4).map(b => ['burn/' + b.id, b.c]),
+    )}<p>`,
+    home: burnField(s, wt, watt),
+  });
+}
 lay();
 try {
   P = press(cv);
@@ -2290,6 +2425,7 @@ try {
 go();
 requestAnimationFrame(tick);
 window.__b = {
+  BU,
   picks: () => [PICK, BPICK, DPICK].map(L => L.map(q => q.s.id)),
   trees: SP,
   animals: AN,

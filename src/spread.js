@@ -67,7 +67,18 @@ export const mostOf = (S, v, mark = () => '') => {
       .slice(0, 6),
     m = Math.max(10, ...a.filter(a => !a.q.try).map(a => Math.abs(a.d))),
     far = d => Math.min(1, Math.abs(d) / m) * 50;
-  return `<h3>10% more of each moves it by</h3>${a.map(({ q, t, d }) => `<button data-k="${q.id}" class="${q.id === S.sel ? 'on' : ''}"><span>${mark(q)}${esc(cap(t))}</span><i><u style="${d < 0 ? 'right:50%' : 'left:50%'};width:${far(d).toFixed(1)}%"></u></i><b>${d > 200 ? '× ' + +(1 + d / 100).toPrecision(2) : `${d > 0 ? '+' : '−'}${Math.abs(d) < 9.95 ? Math.abs(d).toFixed(1) : Math.round(Math.abs(d))}%`}</b></button>`).join('')}`;
+  return `<h3>10% more of each moves it by</h3>${a
+    .map(
+      ({ q, t, d }) =>
+        `<button data-k="${q.id}" class="${q.id === S.sel ? 'on' : ''}"><span>${mark(q)}${esc(cap(t))}</span><i><u style="${d < 0 ? 'right:50%' : 'left:50%'};width:${far(d).toFixed(1)}%"></u></i><b>${
+          d > 200
+            ? '× ' + +(1 + d / 100).toPrecision(2)
+            : Math.abs(d) < 0.05
+              ? '0%'
+              : `${d > 0 ? '+' : '−'}${Math.abs(d) < 9.95 ? Math.abs(d).toFixed(1) : Math.round(Math.abs(d))}%`
+        }</b></button>`,
+    )
+    .join('')}`;
 };
 // one slider for each handle, with what it says now
 export function sliders(hs, K, p, quick) {

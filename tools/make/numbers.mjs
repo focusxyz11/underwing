@@ -5,6 +5,7 @@ import { AN, boneChain } from '../../src/laws/bones.js';
 import { BD, birdChain } from '../../src/laws/birds.js';
 import { FI, fishChain, BEST, cost } from '../../src/laws/fish.js';
 import { SM, smallChain } from '../../src/laws/small.js';
+import { BU, burnChain } from '../../src/laws/burn.js';
 const beg = C => Object.fromEntries(C.k.map(q => [q.id, q.s])),
   U = 1e9;
 // the number as printed, and half a unit of its last place either side, in billionths
@@ -201,4 +202,41 @@ def Row.ok (r : Row) : Bool :=
     'Small',
   );
 }
-console.log('numbers', SP.length, AN.length, BD.length, FI.length, SM.length);
+{
+  // what each kilogram burns and how long its fat lasts are printed in the unit that fits, with two places; the size with two, or whole tens
+  const E = 1e15,
+    span = (x, u, k) => {
+      const [n, e] = two(x / u);
+      return [Math.ceil((n - e) * u * k - 1e-6), Math.floor((n + e) * u * k + 1e-6)].map(q => BigInt(q));
+    },
+    R = BU.map(s => {
+      const C = burnChain(s),
+        v = C.f(beg(C));
+      return [
+        BigInt(Math.round(s.M * E)),
+        BigInt(Math.round(s.B * E)),
+        s.warm ? 20 : 15,
+        ...span(v[2], v[2] >= 0.995 ? 1 : v[2] >= 0.995e-3 ? 1e-3 : 1e-6, 1e9),
+        ...span(v[3], v[3] >= 730 ? 365 : v[3] >= 1.95 ? 1 : 1 / 24, 1e9),
+        ...span(v[5], 1, 1e9),
+      ];
+    });
+  out(
+    'proofs/numbers/Burn.lean',
+    `/- ${BU.length} animals at rest. Weight and fire in 10⁻¹⁵ kg and W; the room it has, in degrees; then what each kilogram burns, how many days its fat lasts, and the size at which it is too hot, each as printed, from lo to hi in billionths.
+   The law: each = fire ÷ weight; days = 0.1 × 39 000 000 × weight ÷ (fire × 86400); size³ = (room × 0.1 × 8)³ × weight² ÷ fire³. Everything is multiplied out, so nothing is rounded. -/
+namespace Burn
+structure Row where
+  (M B room eLo eHi dLo dHi zLo zHi : Nat)
+def U : Nat := 1000000000
+def E : Nat := 1000000000000000
+def Row.ok (r : Row) : Bool :=
+  decide (r.eLo * r.M ≤ U * r.B) && decide (U * r.B ≤ r.eHi * r.M)
+  && decide (r.dLo * r.B * 86400 ≤ U * 3900000 * r.M) && decide (U * 3900000 * r.M ≤ r.dHi * r.B * 86400)
+  && decide (r.zLo^3 * r.B^3 * 1000 ≤ U^3 * (8 * r.room)^3 * r.M^2 * E) && decide (U^3 * (8 * r.room)^3 * r.M^2 * E ≤ r.zHi^3 * r.B^3 * 1000)
+`,
+    R,
+    'Burn',
+  );
+}
+console.log('numbers', SP.length, AN.length, BD.length, FI.length, SM.length, BU.length);

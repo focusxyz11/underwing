@@ -8,6 +8,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 let USE = null;
 function uses({ LAWS, MANY, REACH, HOMES, im, ti, bi, spot, kinds }) {
   const U = {},
+    named = new Set(),
     add = (b, l, o) => ((U[b] = U[b] || {})[l] = U[b][l] || []).push(o);
   for (const q of LAWS) {
     for (const a of q.L)
@@ -31,7 +32,10 @@ function uses({ LAWS, MANY, REACH, HOMES, im, ti, bi, spot, kinds }) {
         });
     if (!q.many) continue;
     const M = MANY[q.many],
-      by = {};
+      by = {},
+      // a kind that another law has counted already is not counted again
+      fresh = new Set(M.S.filter(s => !named.has(s.n)).map(s => s.n));
+    for (const s of M.S) named.add(s.n);
     for (const s of M.S) (by[kinds[q.many](s)] = by[kinds[q.many](s)] || []).push(s);
     for (const [b, L] of Object.entries(by)) {
       const known = L.filter(s => s.c !== s.n && !s.cl && !s.no),
@@ -47,6 +51,7 @@ function uses({ LAWS, MANY, REACH, HOMES, im, ti, bi, spot, kinds }) {
         // a bone or an egg is not the animal
         whole: q.many !== 'animal' && !(q.many === 'small' && b === 'insects') && pic,
         k: L.length,
+        fresh: new Set(L.filter(s => fresh.has(s.n)).map(s => s.n)).size,
         all: `${num(L.length)} ${L.length === 1 ? 'kind' : 'kinds'}`,
         law: '#law/' + q.id,
       });
@@ -204,7 +209,8 @@ export function cover(o) {
     ph = o.ph();
   USE = USE || uses(o);
   const all = b => Object.values(USE[b]).flat(),
-    count = b => new Set(all(b).map(a => a.id)).size - all(b).filter(a => a.all).length + all(b).reduce((t, a) => t + (a.all ? a.k : 0), 0),
+    count = b =>
+      new Set(all(b).map(a => a.id)).size - all(b).filter(a => a.all).length + all(b).reduce((t, a) => t + (a.all ? a.fresh : 0), 0),
     B = TREE.flat(Infinity),
     total = B.reduce((t, b) => t + count(b), 0),
     // another day, another life from every branch

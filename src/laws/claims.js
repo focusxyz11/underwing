@@ -82,6 +82,11 @@ export const PULL = {
   'r² ÷ 6 D': [p => ({ w: 2 * p.w }), 4],
   'time × use ÷ air': [p => ({ m: 2 * p.m }), 2],
   '√(100% ÷ used)': [p => ({ w: p.w / 2 }), 2],
+  'fire × weight^¾': [p => ({ M: 16 * p.M }), 8],
+  'fire ÷ weight': [p => ({ M: 16 * p.M }), 1 / 2],
+  'fat ÷ each': [p => ({ M: 16 * p.M }), 2],
+  'fire ÷ skin': [p => ({ M: 4096 * p.M }), 2],
+  'room ÷ warmer': [p => ({ c: 2 * p.c }), 1 / 2],
   'E ÷ (ρ g)': [p => ({ ro: p.ro / 2 }), 2],
 };
 /* The four shapes a proved statement can have. The page draws them; tools/make/claims.mjs works out every line.
@@ -183,6 +188,11 @@ export const SHAPE = {
   soak_time: X(2, 4),
   used_on_the_way: X(2, 2),
   starves_at: { s: 'until', z: 1 / 2 },
+  eight_for_sixteen: X(16, 8),
+  half_for_each: X(16, 1 / 2),
+  lasts_twice: X(16, 2),
+  hardly_warmer: X(4096, 2),
+  too_hot_at: { s: 'until', z: 1 },
   holds_when: { s: 'until', z: 1 },
   holds_until: { s: 'until', z: 1 },
   crushed_at: { s: 'until', z: 1 },
