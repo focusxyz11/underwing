@@ -58,6 +58,8 @@ const {
   NAMES,
   WHOLES,
   kinds,
+  forms,
+  K,
 } = await load('tests/all.mjs');
 const chains = [...all()];
 const src = ['src', 'src/laws', 'src/chains', 'src/draw', 'src/plan'].flatMap(d =>
@@ -116,6 +118,46 @@ test('every life is on a branch, and every branch has a law, a life drawn whole,
   for (const b of B) assert.ok(NAMES[b] && on.has(b), b);
   assert.deepEqual([...on].sort(), [...B].sort());
   for (const i of WHOLES) assert.ok(ORDER.includes(i), i);
+});
+test('no branch of animals is thin: each has three kinds or more, and a life that says it has a drawing has one', () => {
+  const n = {};
+  for (const r of Object.values(ROWS)) n[r.kin] = (n[r.kin] || 0) + 1;
+  for (const b of ['sponges', 'molluscs', 'spiders', 'crabs', 'insects', 'sharks']) assert.ok(n[b] >= 3, `${b}: ${n[b]}`);
+  for (const f of Object.values(forms)) for (const [l, a] of Object.entries(f.l)) if (a.body) assert.ok(K[a.body[0]], l);
+});
+test('layers that were measured give the colour that was seen, and the page says where they do not', () => {
+  for (const [l, a] of Object.entries(forms.layers.l)) {
+    if (!a.test) continue;
+    const c = chains.find(c => c.id === 'layers/' + l),
+      off = Math.abs(c.f(begin(c))[2] / a.y - 1);
+    assert.ok(off < 0.1 || (a.t.includes('misses') && off < 0.3), `${l}: ${off}`);
+  }
+});
+test('the speed that suits a shark’s ribs is near the one another team worked out', () => {
+  // Sayama 2024: 10.5 m/s for the mako and 5.9 for the megalodon. Their sum used none of ours
+  for (const [l, m] of [
+    ['mako', 10.5],
+    ['megalodon', 5.9],
+  ]) {
+    const c = chains.find(c => c.id === 'bumps/' + l),
+      p = begin(c);
+    let best = 0,
+      at = 0;
+    for (let U = 0.5; U < 14; U += 0.05) {
+      const s = c.f({ ...p, U })[3];
+      if (s > best) ((best = s), (at = U));
+    }
+    assert.ok(Math.abs(at / m - 1) < 0.2, `${l}: ${at.toFixed(1)} against ${m} m/s`);
+    // at its cruising speed the ribs do little
+    assert.ok(c.f(p)[3] < 4, l);
+  }
+});
+test('the jumping spider breaks the rule of hairs, and its own numbers give its grip', () => {
+  const c = chains.find(c => c.id === 'hairs/jumpspider'),
+    v = c.f(begin(c)),
+    a = forms.hairs.l.jumpspider;
+  assert.ok(a.q[0] / forms.hairs.f(a.x) > 70);
+  assert.ok(v[2] > 38.1 / 2 && v[2] < 38.1 * 2 && v[4] > 0.0238 / 2 && v[4] < 0.0238 * 2);
 });
 test('what is said of the fish is what the sums give', () => {
   const x = Array.from({ length: 40001 }, (_, i) => 1 + i / 1000),
@@ -451,6 +493,20 @@ test('the book says whose work it is: every row has a drawing, a source and its 
 test('what is said of the proofs is what was proved', () => {
   const t = readFileSync('README.md', 'utf8');
   assert.ok(t.includes(`makes ${CL.L.length} statements`) && t.includes(`rest on ${new Set(CL.L.map(o => o.lean)).size} proofs`));
+});
+test('the lives and joins are as many as the first lines say', () => {
+  const t = readFileSync('README.md', 'utf8'),
+    n = x => x.toLocaleString('en-US'),
+    ends = EV.filter(([id]) => {
+      const c = chains.find(c => c.id === id),
+        p = begin(c);
+      return stopAt(c, c.f(p), p);
+    }).length;
+  assert.ok(
+    t.includes(`${ORDER.length} lives followed step by step, and ${n(EV.length)} ways to join them`),
+    `${ORDER.length} ${EV.length}`,
+  );
+  assert.ok(t.includes(`All ${n(EV.length)} are calculated, none is built, and ${ends} of them stop`), String(ends));
 });
 test('every living trick a thing can take leads to a page', () => {
   const to = [...readFileSync('src/laws/made.js', 'utf8').matchAll(/\bto: '([^']+)'/g)].map(m => m[1]);

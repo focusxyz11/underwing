@@ -103,7 +103,11 @@ export const tubes = {
     g.note(a + z / 2, h - 18, 'solid').note(b + z / 2, h - 18, 'this one');
     if (wall * k > 22) g.note(b - 10, h - 40 - (wall * k) / 2 + 5, 'wall', 'end');
     if (fill * k > 14) g.note(b - 10, h - 40 - wall * k - (fill * k) / 2 + 5, 'filling', 'end');
-    g.label(w * 0.15, h * 0.5, 'inside ' + hv(C, 'k', p), 'hot', 'k').note(w * 0.15, h * 0.5 + 30, 'as heavy as the wall');
+    g.label(w * 0.15, h * 0.5, (p.k < 0.05 ? '' : 'inside ') + hv(C, 'k', p), 'hot', 'k').note(
+      w * 0.15,
+      h * 0.5 + 30,
+      'as heavy as the wall',
+    );
     return g;
   },
   // the whole length, with a piece cut away
@@ -121,14 +125,19 @@ export const tubes = {
         [50, 40, 50, 70],
       ),
       R = D / 2,
-      e = R * 1.55,
+      // a bone has ends; a tower of glass threads is the same all the way
+      e = C.net ? R : R * 1.55,
       P = [];
     for (let j = 0; j <= 60; j++) {
       const x = (j / 60) * L,
         u = Math.min(x, L - x) / (R * 3);
       P.push([
         x,
-        u < 1 ? (u < 0.12 ? e * Math.sqrt(u / 0.12) : R + (e - R) * (0.5 + 0.5 * Math.cos(Math.PI * cl((u - 0.12) / 0.88, 0, 1)))) : R,
+        u < 1 && !C.net
+          ? u < 0.12
+            ? e * Math.sqrt(u / 0.12)
+            : R + (e - R) * (0.5 + 0.5 * Math.cos(Math.PI * cl((u - 0.12) / 0.88, 0, 1)))
+          : R,
       ]);
     }
     const all = [
@@ -140,6 +149,19 @@ export const tubes = {
       a = L * 0.36,
       b = L * 0.64;
     g.path(all, 'ob', true);
+    if (C.net)
+      for (let j = 0, m = C.net; j * m < L + 2 * R; j++) {
+        // squares, and every other one crossed
+        if (j * m < L) g.line([j * m, -R], [j * m, R], 'th');
+        for (const s of [1, -1]) {
+          const x0 = j * 2 * m - 2 * R;
+          if (x0 > L) continue;
+          const t0 = Math.max(0, -x0),
+            t1 = Math.min(2 * R, L - x0);
+          if (t1 > t0) g.line([x0 + t0, s * (t0 - R)], [x0 + t1, s * (t1 - R)], 'th');
+        }
+        if (j * m < R) for (const s of j ? [1, -1] : [1]) g.line([0, s * j * m], [L, s * j * m], 'th');
+      }
     g.box(a, -R, b - a, 2 * R, 'fi')
       .box(a, R * q, b - a, R * (1 - q), 'ob', 45, 5)
       .box(a, -R, b - a, R * (1 - q), 'ob', 45, 5);

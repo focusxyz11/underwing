@@ -16,7 +16,8 @@ const sweep = (id, h, xs, fx, fy) =>
     return [fx(v, p), fy(v, p)];
   });
 const F = forms,
-  L = [];
+  L = [],
+  bumps = as => all('bumps').filter(i => F.bumps.l[i.slice(6)].as === as);
 const law = (o, ids, at) => {
   o.L = ids.map(i => {
     const [v, p] = V(i),
@@ -77,7 +78,7 @@ law(
       v => v[2],
     ),
   },
-  ['twist/scorpion', 'twist/mantis', 'twist/arapaima'],
+  all('twist').filter(i => F.twist.l[i.slice(6)].x > 1),
   v => [v[1] / 1000, v[2], 0, v[2]],
 );
 law(
@@ -94,7 +95,7 @@ law(
     xl: 1,
     c: span(1, 60, 1).map(x => [x, (Math.acos((x / 100) * (Math.cos((105 * Math.PI) / 180) + 1) - 1) * 180) / Math.PI]),
   },
-  ['springtail', 'lotus', 'pansy', 'rose', 'taro', 'earleaf'].map(l => 'bumps/' + l),
+  bumps(),
   v => [v[2], v[3], 0, v[3]],
 );
 law(
@@ -107,7 +108,7 @@ law(
     xu: 'nm',
     yu: '%',
     xr: [60, 600],
-    yr: [0.02, 5],
+    yr: [0.005, 5],
     xl: 1,
     yl: 1,
     c: sweep(
@@ -118,7 +119,7 @@ law(
       v => Math.max(0.004, v[2]),
     ),
   },
-  ['bumps/moth', 'bumps/glasswing', 'bumps/cicada'],
+  bumps('glare'),
   (v, p) => [p.h, v[2], 0, v[2]],
 );
 law(
@@ -130,17 +131,17 @@ law(
     yn: 'drag saved',
     xu: '',
     yu: '%',
-    xr: [3, 34],
+    xr: [0, 34],
     yr: [0, 11.5],
     c: sweep(
       'bumps/shark',
       'r',
-      span(38, 400),
+      span(4, 400),
       v => v[2],
       v => v[3],
     ),
   },
-  ['bumps/shark'],
+  bumps('shark'),
   v => [v[2], v[3], 0, v[3]],
 );
 law(
@@ -159,7 +160,7 @@ law(
     c: span(1e-6, 0.2, 1).map(x => [x, F.hairs.f(x)]),
   },
   all('hairs'),
-  (v, p, a) => [a.x, F.hairs.f(a.x), 0, F.hairs.f(a.x)],
+  (v, p, a) => (a.q ? [a.x, a.q[0], 1, F.hairs.f(a.x)] : [a.x, F.hairs.f(a.x), 0, F.hairs.f(a.x)]),
 );
 law(
   {

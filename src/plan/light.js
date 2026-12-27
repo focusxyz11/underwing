@@ -313,7 +313,7 @@ export const twist = {
       .box(-q / 2, H0, q, q, 'gh');
     g.label(g.X(0), g.Y(H + q / 2), '100 g', '');
     g.dim([-0.02, 0], [-0.02, H], -20, (H * 1000).toFixed(H < 0.01 ? 1 : 0) + ' mm', 'out', { flat: 1, dx: -40 });
-    g.note(g.X(q / 2) + 12, g.Y(H0) + 4, 'if straight', 'start');
+    g.note(g.X(q / 2) + 12, Math.min(g.Y(H0) + 4, g.Y(0.002) - 22), 'if straight', 'start');
     g.label(g.X(0.03) + 66, g.Y(0.002), hv(C, 'G0', p), 'hot', 'G0');
     return g;
   },

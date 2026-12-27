@@ -8,9 +8,13 @@
 
 ![The first page: the tree of life on paper, its laws on blueprint, and threads between them](.github/assets/book.webp)
 
-**21 laws and 30,818 kinds of life, on 14 branches: 11,009 birds, 10,679 germs, spores and eggs, 8,270 fish, 418 trees, 371 animals, 69 lives followed step by step, and 914 ways to join them.**
+**21 laws and 30,835 kinds of life, on 14 branches: 11,009 birds, 10,679 germs, spores and eggs, 8,270 fish, 418 trees, 371 animals, 86 lives followed step by step, and 1,443 ways to join them.**
 
 - **The first page is the tree of life.** Every branch ends in one of its lives, another one each day. Touch a law, and each branch that uses it shows how: hairs under a gecko, a spider and a fly. Touch a branch, and its laws answer with its lives. The order of the branches is real; their lengths mean nothing.
+- **No branch of animals is thin.** Spiders, crabs, sharks, shellfish and sponges each have three lives or more that are followed from molecule to body, with sizes from papers. Some fit their law: three blue tarantulas were measured, and the law comes within a tenth of their blue. Some do not, and the page says so: a giant clam's yellow is 590 nm and the law says 443, and a jumping spider has eighty times more hair tips than the rule asks for. The bodies are portraits ≈.
+
+![Seventeen lives: tarantulas, a jumping spider, a lobster, a crab, a see-through amphipod, sharks, limpets, a giant clam, a cuttlefish and two glass sponges](.github/assets/branches.webp)
+
 - **Fish lie in a valley.** A long body has more skin for the water to rub, a stout one leaves a wake that pulls it back, and in between lies the cheapest shape: 4.8 times as long as deep. Of 8,270 kinds of freshwater fish, 76 in 100 cost less than a tenth more than that. If shapes were spread evenly from the stoutest to the longest, 36 in 100 would. The bodies are taken as round ≈, because nobody measured how wide they are. In the copy of the data used here the first number had lost its decimal point; for 1,971 fish we put it back ≈.
 
 ![Eight thousand fish lying like sand in the valley of what each shape costs](.github/assets/fish.webp)
@@ -33,7 +37,7 @@
 ![Trees, running mammals and birds under one line. A cedar, a raccoon dog and a kestrel, each three times as big and changed as real ones are](.github/assets/bigger.webp)
 
 - **Two sheets, one system.** Both sheets speak of the same thing at the same height, and one step is chosen for both. On paper, what a naturalist would note: the thing as you would see it, how many times larger or smaller it is drawn, its parts on one line of sizes, where it lives and what it eats. On blueprint, what an engineer would draw: the same step as a working drawing, made from its numbers, with its sizes on it. Blue is a size you can pull. Yellow is what the law gives. Touch a law or its proof, and it opens: today’s sum, what is taken on trust, the papers, and what Lean read. Every life, every join and every thing we build has these pages. On a phone, paper lies above and blueprint beneath, and the fold between them can be pulled: down for all paper, up for all blueprint.
-- **Two lives joined.** The one that gives is on paper, as you would see it. The one that takes is on blueprint, drawn with its new sizes, and beside every number is what it does alone. What passes between them lies across the fold: its number, the law, today’s sum, and the handles of the join. A size that comes from the other life is yellow, and cannot be pulled there. All 914 are calculated, none is built, and 135 of them stop at nature’s own numbers and say why.
+- **Two lives joined.** The one that gives is on paper, as you would see it. The one that takes is on blueprint, drawn with its new sizes, and beside every number is what it does alone. What passes between them lies across the fold: its number, the law, today’s sum, and the handles of the join. A size that comes from the other life is yellow, and cannot be pulled there. All 1,443 are calculated, none is built, and 291 of them stop at nature’s own numbers and say why.
 
 | The same row | On paper                                                                           | On blueprint                                 |
 | ------------ | ---------------------------------------------------------------------------------- | -------------------------------------------- |

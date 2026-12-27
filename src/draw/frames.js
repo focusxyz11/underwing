@@ -12,14 +12,7 @@ const surf = (k, x, kk, l) => {
   if (!s.cam) delete s.cam;
   return { k, s };
 };
-const SHINE = {
-  peacock: ['wings', 2, 1.35],
-  morpho: ['wings', 1, 1.35, [0.12, 0.95, 7.4]],
-  tetra: ['wings', 1, 0.8, [0.12, 0.95, 7.4]],
-  begonia: ['branches', 2, 1, [0.4, 1, 7.6]],
-  pollia: ['bumps', 0, 0.8],
-  jewel: ['bumps', 3, 0.8],
-};
+const PLAIN = ['wings', 1, 1.35, [0.12, 0.95, 7.4]];
 // c = the chain, i = which step, v = its numbers, p = its handles
 export function frame(c, i, v, p) {
   const n = c.d[i][0],
@@ -69,7 +62,7 @@ export function frame(c, i, v, p) {
       });
     case 'shine': {
       const L = x < 20 ? x * 1000 : x,
-        q = SHINE[l] || (c.j && c.j.includes('twist') ? SHINE.jewel : SHINE.morpho);
+        q = forms[k]?.l[l]?.skin || (c.j && c.j.includes('twist') ? ['bumps', 3, 0.8] : PLAIN);
       return S(q[0], {
         ...(q[0] === 'bumps' ? shape.bumps(q[1] === 0 ? 22 : 0.4) : { Q: [q[1], 0, 0, 0] }),
         zoom: q[2],
@@ -259,9 +252,29 @@ export function dive(c, i, v, p) {
     lam = k === 'layers' || (k === 'twist' && !('c' in p)) ? v[2] : 0;
   // the creature's own colour: what the rule says, moved to what was measured at the start
   const real = k === 'layers' && c.real.find(r => r[0] === 2 && r[2]),
-    anch = { peacock: 530, begonia: 470 }[l] || (k === 'layers' && real ? real[2] : 0);
+    anch = k === 'layers' && l ? (typeof real?.[2] === 'number' ? real[2] : forms.layers.l[l].y) : 0;
   if (anch && !c.at0) c.at0 = c.f(Object.fromEntries(c.k.map(q => [q.id, q.s])))[2];
   const own = lam ? ink(lam * (anch ? anch / c.at0 : 1)) : Q4;
+  // the steps that show the whole living thing, where it has a drawing of its own
+  const its = forms[k]?.l[l],
+    all = {
+      layers: ['wing'],
+      bumps: ['wing', 'glint', 'body'],
+      suckers: its?.arm ? [] : ['arm'],
+      tubes: its?.fill ? ['bonew'] : [],
+      branches: ['pump'],
+    }[k];
+  if (its?.body && all?.includes(n)) {
+    const [q, ...P] = its.body,
+      z = { wing: [p.sp, 'sp'], glint: [100 / p.far], body: [p.L, 'L'], arm: [p.M, 'M', 0.12], bonew: [v[2], 0, 0.5], pump: [1] }[n],
+      z0 = z[1] ? c.k.find(a => a.id === z[1])?.s : n === 'bonew' ? 47 : 1,
+      g = n === 'glint' ? cl(0.12 + 1.1 * Math.sqrt(cl((v[2] / 100) * 400, 0, 1)), 0.12, 1.2) : 0;
+    return S(q, {
+      P: [...P, 0, 0, 0, 0].slice(0, 4),
+      zoom: (n === 'body' ? 0.96 : 1.12) * (z[0] && z0 ? cl(Math.pow(z[0] / z0, z[2] || 0.35), 0.4, 1.5) : 1),
+      tint: k === 'layers' ? own : k === 'bumps' && n !== 'body' ? (n === 'glint' ? [g, g, g * 0.97, 1] : [0.8, 0.86, 0.9, 0.9]) : Q4,
+    });
+  }
   switch (n) {
     case 'self': {
       let q;
@@ -349,8 +362,8 @@ export function dive(c, i, v, p) {
       return S('seal', { P: [cl(1 - x / 1.02e5, 0, 1.4), cl(-x / 1e5), 0, 0] });
     case 'arm':
       return S('arm', {
-        P: [{ octopus: 0, clingfish: 1, remora: 2, midge: 3 }[l], cl(0.55 - 0.1 * lg(x, 0.001, 3000)), 0, 0],
-        zoom: l === 'octopus' ? 1 : 1.02,
+        P: [{ clingfish: 1, remora: 2, midge: 3 }[l] || 0, cl(0.55 - 0.1 * lg(x, 0.001, 3000)), 0, 0],
+        zoom: its.arm ? 1 : 1.02,
       });
     case 'stream':
       return S('flow', { P: [0.5, 0.02, 0, cl(14 * Math.pow(Math.max(x, 0.05) / 3, -0.7), 0.5, 30)] });
@@ -461,7 +474,7 @@ export function dive(c, i, v, p) {
     case 'slow':
       return S('flow', { P: [cl(0.08 + 0.62 * lg(x, 1, 90), 0.05, 0.8), 0.55, 0, 0] });
     case 'body':
-      return S('body', { zoom: cl(Math.pow(p.L / 3, 0.35), 0.45, 1.4) });
+      return S('body', { P: [1, 1, 0, 0], zoom: cl(Math.pow(p.L / 3, 0.35), 0.45, 1.4) });
     case 'heap':
       return S('heap', { P: [cl(x, 0.02, 200), 0, 0, 0] });
     case 'section':
@@ -516,7 +529,7 @@ export function dive(c, i, v, p) {
     case 'pump':
       return l === 'person' || l === 'pig'
         ? S('pump', { P: [cl(0.78 + 0.16 * Math.log10(1 + (x * 1000) / 26), 0.7, 1.12), 0, 0, 0] })
-        : S('branches', { P: [2 ** (-1 / p.n), 0.5, 0, 0], Q: [l === 'sponge' ? 3 : 1, 0, 0, 0], zoom: 1.1 });
+        : S('branches', { P: [2 ** (-1 / p.n), 0.5, 0, 0], Q: [1, 0, 0, 0], zoom: 1.1 });
     case 'speed':
       return S('flow', {
         P: [
@@ -557,7 +570,7 @@ export function dive(c, i, v, p) {
         cam: [0.4, 1.2, cl(((9.8 * 80) / p.D) * 0.35 + 6.3, 7.4, 13)],
       });
     case 'shine': {
-      const q = SHINE[l] || SHINE.morpho;
+      const q = forms[k].l[l].skin || PLAIN;
       const t = [...own];
       const f = cl(Math.pow(v[3] / (k === 'twist' ? 50 : 100), 0.6), 0.12, 1);
       return S(q[0], {
