@@ -39,6 +39,8 @@ const S = {
   reys: A('Reyssat 2009', P + '2838359'),
   wings: A('animal wings study', 'https://escholarship.org/uc/item/17h2f1f7'),
   curr: A('Currey & Alexander 1985', D + '10.1111/j.1469-7998.1985.tb03551.x'),
+  gas: A('Dutka 2023', P + '10185304'),
+  sept: A('Lemanis 2016', P + '5028744'),
 };
 const cl = (v, a, b) => Math.max(a, Math.min(b, v)),
   len = m => metres(m),
@@ -88,7 +90,15 @@ export const kindOf = (k, l) =>
             ? ['stork', 'pod'].includes(l)
               ? 'turner'
               : 'opener'
-            : k;
+            : k === 'floats'
+              ? forms.floats.l[l]?.as === 'dome'
+                ? 'gasdome'
+                : 'gastube'
+              : ['glue', 'shot', 'sting'].includes(forms[k]?.l[l]?.as)
+                ? forms[k].l[l].as
+                : k;
+// these do another job than the rest of their kind, so a join for the rest is not for them
+const APART = new Set(['glue', 'shot', 'sting']);
 /* each joining law: g gives (kind, which number), t takes (kind: handle, the first number it changes, the last one it reaches) */
 const LEN = { layers: ['d', 1], stair: ['t', 0], plywood: ['t', 0], dry: ['s', 2], glare: ['s', 1], shark: ['r', 2] },
   SOFT = { layers: ['d', 1], stair: ['t', 0] };
@@ -299,7 +309,7 @@ export const BR = [
     id: 'load',
     eq: 'force × arm',
     w: 'a pull bends what holds it',
-    g: { hairs: 4, shark: 4, suckers: 3 },
+    g: { hairs: 4, shark: 4, suckers: 3, glue: 3 },
     t: { bone: ['M', 2] },
     rep: 1,
     k: (B, X) => [K('arm', 'arm', v => N0(v, v < 10 ? 1 : 0) + ' mm arm', 1, 2000, X.k0 === 'bumps' ? 500 : 50)],
@@ -316,7 +326,7 @@ export const BR = [
     id: 'push',
     eq: 'push = force',
     w: 'the pull leans on the tube',
-    g: { hairs: 4, shark: 4, suckers: 3 },
+    g: { hairs: 4, shark: 4, suckers: 3, glue: 3 },
     t: { bamboo: ['F', 4, 4] },
     rep: 1,
     k: () => [],
@@ -334,13 +344,13 @@ export const BR = [
     eq: 'weight ÷ g',
     w: 'now it must hold this',
     g: { shark: 4, bone: 4 },
-    t: { hairs: ['M', 5], suckers: ['M', 4, 4] },
+    t: { hairs: ['M', 5], suckers: ['M', 4, 4], glue: ['M', 4, 4] },
     rep: 1,
     end: [v => v < 1, 'too much: it lets go'],
     k: () => [],
     f: (a, b, q, B, pb, vb, X) => Math.max(1e-9, X.k0 === 'tubes' ? a / 1000 : a / 9.81),
     now: (a, b, n, q, x) => `as heavy as ${x < 1 ? N0(x * 1000, x < 0.01 ? 1 : 0) + ' g' : N0(x, 1) + ' kg'}`,
-    head: { hairs: 'Will the pads hold it?', suckers: 'Will the suckers hold it?' },
+    head: { hairs: 'Will the pads hold it?', suckers: 'Will the suckers hold it?', glue: 'Will its feet hold it?' },
     say: 'What sticks has to carry the other’s load.',
     lean: 'twice_below',
     proves: 'Twice the load leaves exactly half the safety.',
@@ -523,12 +533,12 @@ export const BR = [
     eq: 'weight × whip',
     w: 'it must hold on through a shake',
     g: { shakers: 2 },
-    t: { hairs: ['M', 5], suckers: ['M', 4, 4] },
+    t: { hairs: ['M', 5], suckers: ['M', 4, 4], glue: ['M', 4, 4] },
     end: [v => v < 1, 'thrown off'],
     k: () => [],
     f: (a, b) => b * Math.max(1e-6, a),
     now: (a, b, n, q, x) => `${n.base(b)} feels like ${x < 1 ? N0(x * 1000, x < 0.01 ? 1 : 0) + ' g' : N0(x, 1) + ' kg'}`,
-    head: { hairs: 'Could it ride a wet dog?', suckers: 'Could it cling to a wet dog?' },
+    head: { hairs: 'Could it ride a wet dog?', suckers: 'Could it cling to a wet dog?', glue: 'Could it cling to a wet dog?' },
     say: 'Whatever clings to a shaking animal suddenly weighs many times more.',
     lean: 'twice',
     proves: 'Twice the whip makes it weigh exactly twice as much.',
@@ -557,17 +567,17 @@ export const BR = [
     eq: 'weight × kick',
     w: 'it must hold on through a jump',
     g: { jumpers: 3 },
-    t: { hairs: ['M', 5], suckers: ['M', 4, 4] },
+    t: { hairs: ['M', 5], suckers: ['M', 4, 4], glue: ['M', 4, 4] },
     end: [v => v < 1, 'left behind'],
     k: () => [],
     f: (a, b) => b * Math.max(1e-6, a),
     now: (a, b, n, q, x) =>
       `${n.base(b)} feels like ${x < 1e-3 ? N0(x * 1e6, 1) + ' mg' : x < 1 ? N0(x * 1000, x < 0.01 ? 1 : 0) + ' g' : N0(x, 1) + ' kg'}`,
-    head: { hairs: 'Could it ride a jumping bug?', suckers: 'Could it ride a jumping bug?' },
+    head: { hairs: 'Could it ride a jumper?', suckers: 'Could it ride a jumper?', glue: 'Could it ride a jumper?' },
     say: 'Whatever sits on the back of a jumper is pressed down, or left behind.',
     lean: 'twice',
     proves: 'Twice the kick makes it weigh exactly twice as much.',
-    assume: 'That the pull is straight off the back. Size is left out: some of these riders are far bigger than the bug.',
+    assume: 'That the pull is straight off the back. Size is left out: some of these riders are far bigger than what they ride.',
     src: [S.bur],
   },
   {
@@ -673,6 +683,56 @@ export const BR = [
     assume: 'That the two tricks multiply. A plate must be smaller than a sheet, which these are not yet.',
     src: [S.barE],
   },
+  {
+    id: 'crush',
+    eq: 'push + pressure',
+    w: 'the pipes press on the box',
+    g: { vessels: 3 },
+    t: { gastube: ['Tu', 2], gasdome: ['Tu', 2] },
+    k: () => [],
+    f: (a, b) => b + Math.max(0, a),
+    now: (a, b, n, q, x) => `${pre(b, 'Pa')} already there + ${pre(a, 'Pa')} from the pipes = ${pre(x, 'Pa')}`,
+    head: { floats: 'A float that a pump can sink.' },
+    say: 'Pump water into the room round the box. It gives way sooner, and the thing goes down.',
+    lean: 'push_costs_depth',
+    proves: 'Whatever the pipes press comes off the depth. It never adds any.',
+    assume: 'That the pressure reaches all sides of the box at once.',
+    src: [S.gas],
+  },
+  {
+    id: 'lighten',
+    eq: 'filling = weight of the boxes',
+    w: 'boxes of air fill the hole',
+    g: { gastube: 3, gasdome: 3 },
+    t: { bone: ['k', 3] },
+    rep: 1,
+    k: () => [],
+    f: (a, b, q, B) => a / 1000 / (forms.tubes.l[B.l0].q?.[2] || 2),
+    now: (a, b, n, q, x) => `${N0(a)} kg/m³ inside: ${N0(100 * x)}% as heavy as the wall`,
+    head: { bone: 'A bone that never fills with water.' },
+    say: 'Pack the hollow with stiff boxes of air. Nothing can soak in, and it stays nearly as light as an empty one.',
+    lean: 'only_adds',
+    proves: 'A filling can only add weight. So the lighter the boxes, the nearer to an empty bone.',
+    assume: 'That the boxes fill the hole with no gaps, and carry none of the load.',
+    src: [S.gas, S.curr],
+  },
+  {
+    id: 'line',
+    eq: 'strength = strength',
+    w: 'the dome is built of bricks',
+    g: { bricks: 2 },
+    t: { gasdome: ['E', 1] },
+    rep: 1,
+    k: () => [],
+    f: a => Math.max(1e-3, a),
+    now: a => `the wall bears ${N0(a)} MPa`,
+    head: { gasdome: 'A deeper float.' },
+    say: 'The nautilus does this itself: its walls are mother of pearl. Now use another shell’s bricks.',
+    lean: 'twice',
+    proves: 'A wall twice as strong bears exactly twice the sea.',
+    assume: 'That the plates follow the curve of the dome.',
+    src: [S.barE, S.sept],
+  },
 ];
 const HAND = {
   shrink: ['shrinking', 'a width'],
@@ -706,6 +766,9 @@ const HAND = {
   mortar: ['damp', 'a glue to soften'],
   mould: ['a strong wall', 'a strength'],
   weave: ['a tough wall', 'a toughness'],
+  crush: ['a pressure', 'a push from outside'],
+  lighten: ['boxes of air', 'a hollow to fill'],
+  line: ['a strong wall', 'a strength'],
 };
 const uq = L => [...new Set(L)];
 /* why two do not join: what one can hand on, what the other can take */
@@ -720,7 +783,7 @@ export const hands = id => {
     return uq(BR.filter(b => pat(b.t, kd, X.k0) && !(b.only && !b.only(X))).map(b => HAND[b.id][1]));
   };
 export const byId = Object.fromEntries(BR.map(b => [b.id, b]));
-const pat = (o, kd, k) => o[kd] ?? o[k];
+const pat = (o, kd, k) => o[kd] ?? (APART.has(kd) ? undefined : o[k]);
 export const specOf = Object.fromEntries(specimens.map(s => [s.k + '/' + s.l, s])),
   IDS = Object.keys(specOf);
 const V0 = (X, i) => X.f(begin(X))[i];

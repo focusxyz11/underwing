@@ -17,7 +17,12 @@ export const GROW = {
   bamboo: { D: 1, w: 1, L: 1, F: 3 },
   shakers: { R: 1, M: 3 },
   jumpers: { m: 3, t: 1, Ar: 2, Ln: 1 },
+  shot: { m: 3, t: 1, Ln: 1 },
+  sting: { m: 3, t: 1, Ln: 1 },
   suckers: { A: 2, M: 3 },
+  glue: { A: 2, M: 3 },
+  gastube: { d: 1, t: 1, Lg: 1 },
+  gasdome: { d: 1, t: 1 },
   bricks: { Lt: 1, h: 1, Ar: 2, Ms: 3 },
   stand: { Dw: 1, Ht: 1 },
   bones: { Dw: 1, Lb: 1, Ms: 3 },
@@ -44,6 +49,9 @@ export const NOTE = {
   turner: 'The drying rule was fitted to pine cones, so here it is a guess.',
   cells: 'Volts come from the number of cells, not from their size.',
   dry: 'The drop and the rain stay as they are.',
+  shot: 'The drag rule holds only while it is small and slow.',
+  gastube: 'A copy keeps its shape, so it bears the same pressure at every size.',
+  gasdome: 'A copy keeps its shape, so it bears the same pressure at every size.',
 };
 // the step that shows the living thing whole
 export const WHOLE = {
@@ -65,6 +73,11 @@ export const WHOLE = {
   shakers: 'beast',
   jumpers: 'self',
   suckers: 'arm',
+  glue: 'arm',
+  shot: 'self',
+  sting: 'self',
+  gastube: 'afloat',
+  gasdome: 'afloat',
   bricks: 'shell',
 };
 export const wholeOf = (c, kd) => {

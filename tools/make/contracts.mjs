@@ -130,6 +130,13 @@ export const JOIN = {
   },
   mortar: { take: 'damp from 0 to 100%', b: 'C', fails: [own('a share', 'C', c => Math.min(c.v, 100 - c.v))] },
   mould: { take: 'any strength above zero', b: 'C', fails: [own('strength above zero', 'C', c => c.x)] },
+  crush: { take: 'a pressure until the box gives way', b: 'C', fails: [] },
+  lighten: {
+    take: 'boxes that weigh less than the wall',
+    b: 'C',
+    fails: [own('it is no heavier than the wall itself', 'C', c => 1 - c.x)],
+  },
+  line: { take: 'any strength above zero', b: 'C', fails: [own('strength above zero', 'C', c => c.x)] },
   weave: { take: 'any toughness above zero', b: 'C', fails: [own('toughness above zero', 'C', c => c.x)] },
 };
 /* the stops the page already has, by kind of life: words -> basis */
@@ -145,6 +152,9 @@ export const STOP = {
   'too damp or too stiff: it never gets that far': ['it bends far enough to do its job', 'C'],
   'the water itself tears: bubbles break the hold': ['the water in the cup is not torn', 'M'],
   'the plates snap before they slide ≈': ['the plates slide before they snap', 'G'],
+  'the air alone would break it': ['the wall bears more than what presses on it', 'C'],
+  'its own cell crushes it': ['the wall bears more than what presses on it', 'C'],
+  'the box itself is heavier than water': ['the box is lighter than water', 'C'],
   'the leaf alone uses up all the pull': ['some pull is left for the trunk', 'C'],
 };
 /* one join as a function of the handed value and the giver's settings */

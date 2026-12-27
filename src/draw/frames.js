@@ -263,14 +263,27 @@ export function dive(c, i, v, p) {
       suckers: its?.arm ? [] : ['arm'],
       tubes: its?.fill ? ['bonew'] : [],
       branches: ['pump'],
+      floats: ['afloat'],
+      jumpers: ['self', ...(its?.as === 'frog' ? ['whipg'] : [])],
     }[k];
   if (its?.body && all?.includes(n)) {
     const [q, ...P] = its.body,
-      z = { wing: [p.sp, 'sp'], glint: [100 / p.far], body: [p.L, 'L'], arm: [p.M, 'M', 0.12], bonew: [v[2], 0, 0.5], pump: [1] }[n],
+      z = {
+        wing: [p.sp, 'sp'],
+        glint: [100 / p.far],
+        body: [p.L, 'L'],
+        arm: [p.M, 'M', 0.12],
+        bonew: [v[2], 0, 0.5],
+        pump: [1],
+        afloat: [1],
+        self: [p.m, 'm', 0.12],
+        whipg: [1],
+      }[n],
       z0 = z[1] ? c.k.find(a => a.id === z[1])?.s : n === 'bonew' ? 47 : 1,
       g = n === 'glint' ? cl(0.12 + 1.1 * Math.sqrt(cl((v[2] / 100) * 400, 0, 1)), 0.12, 1.2) : 0;
     return S(q, {
       P: [...P, 0, 0, 0, 0].slice(0, 4),
+      cam: n === 'whipg' ? [-1.25, 0.16, 9.8] : undefined,
       zoom: (n === 'body' ? 0.96 : 1.12) * (z[0] && z0 ? cl(Math.pow(z[0] / z0, z[2] || 0.35), 0.4, 1.5) : 1),
       tint: k === 'layers' ? own : k === 'bumps' && n !== 'body' ? (n === 'glint' ? [g, g, g * 0.97, 1] : [0.8, 0.86, 0.9, 0.9]) : Q4,
     });
@@ -310,6 +323,10 @@ export function dive(c, i, v, p) {
       } else if (k === 'branches') {
         q = surf('branches', p.n, 0, l);
         if (l === 'oak') q.s.zoom = (q.s.zoom || 1) * cl(1.3 - 0.05 * p.N, 0.7, 1.3);
+      } else if (k === 'floats') {
+        q = surf('floats', v[0], 0, l);
+        q.s.P = [cl(2 / v[0], 0.01, 0.6), 0, q.s.P[2], 0];
+        q.s.zoom = cl(Math.pow(p.d / c.k.find(a => a.id === 'd').s, 0.2), 0.75, 1.3);
       } else if (k === 'jumpers')
         return S('jumpers', {
           P: [
@@ -318,6 +335,12 @@ export function dive(c, i, v, p) {
             cl(0.15 + 0.55 * lg(x, 0.6, 8)),
             { lantern: 1, planthopper: 2 }[l] || 0,
           ],
+        });
+      else if (its?.as === 'glue')
+        return S('glued', {
+          P: [p.sh, its.one ? 1 : 0, 0, 0],
+          cam: [0.5, 0.62, 9.8],
+          zoom: cl(Math.pow(p.A / c.k.find(a => a.id === 'A').s, 0.22), 0.6, 1.4),
         });
       else if (k === 'suckers') {
         q = surf('suckers', 0, 0, l);
@@ -329,16 +352,33 @@ export function dive(c, i, v, p) {
       } else q = surf('tubes', p.x, 0, l);
       return q;
     }
+    case 'giveway':
+      return S('floats', {
+        P: [cl(2 / v[0], 0.01, 0.6), cl(1.15 - 0.16 * Math.log10(Math.max(1, x / 1e3)), 0.25, 1), its.as === 'dome' ? 1 : 0, 0],
+      });
+    case 'airy':
+      return S('ball', { P: [cl(2.1 * Math.cbrt(x / 1000), 0.3, 2.3), 0, 0, 0] });
+    case 'gap':
+      return S('needle', { P: [0.3, cl(p.Ln / 60), 0, 0] });
+    case 'prick':
+      return S('needle', { P: [1, cl(p.Ln / 60), 0, 0] });
     case 'arch':
+      if (its?.as === 'shot')
+        return l === 'jellyear'
+          ? S('dropspore', { P: [cl(0.55 * Math.pow(x / 0.78, 0.4), 0.05, 1), 0, 0, 0] })
+          : S('sac', { P: [cl(0.5 * Math.pow(x / c.k[0].s, 0.4), 0, 1.2), 0, 0, 0], seed: l === 'hatthrower' ? 4 : 9 });
+      if (its?.as) return S('strand', { zoom: cl(1 + 0.1 * Math.log10(x / c.k[0].s), 0.8, 1.3) });
       return S('arch', { P: [cl(0.5 * Math.pow(x / 11, 0.4), 0.04, 0.98), 0, 0, 0] });
     case 'spring': {
-      const w = {
-          froghopper: [0.62, 0.55, 0],
-          planthopper: [0.72, 0.5, 0.25],
-          lantern: [0.55, 0.8, 0.7],
-          leaproach: [0.4, 0.6, 1],
-          stickhopper: [0.45, 0.42, 1.3],
-        }[l],
+      const now = cl(0.5 * Math.pow(p.e / c.k[0].s, 0.4), 0, 1.2);
+      if (its?.as === 'shot')
+        return S('spore', {
+          P: [{ hatthrower: 0, dungcannon: 1, jellyear: 2 }[l], 0, 0, 0],
+          zoom: cl(Math.pow(p.m / c.k[1].s, 0.12), 0.7, 1.4),
+        });
+      if (its?.as === 'sting') return S('sac', { P: [now, 1, 0, 0] });
+      if (its?.as === 'frog') return S('tendon', { P: [l === 'canetoad' ? now * 0.3 : now * 1.5, 0, 0, 0] });
+      const w = its.bow,
         s0 = i => c.k.find(a => a.id === i).s;
       return S('spring', {
         P: [cl(w[0] * Math.pow(p.e / s0('e'), 0.4), 0.05, 1.25), cl(w[1] * Math.pow(p.m / s0('m'), 0.18), 0.2, 1.3), 0, 0],
@@ -346,10 +386,18 @@ export function dive(c, i, v, p) {
       });
     }
     case 'whipg':
+      if (its?.as === 'shot')
+        return S('spore', {
+          P: [{ hatthrower: 0, dungcannon: 1, jellyear: 2 }[l], cl(0.25 + 0.7 * lg(x, 100, 1e6)), 0, 0],
+          cam: [0.2, 0.32, 10.6],
+        });
+      if (its?.as === 'sting') return S('needle', { P: [0, cl(p.Ln / 60), 0, 0], cam: [0.9, 0.3, 10.2] });
       return S('jumpers', {
         P: [{ leaproach: 1, stickhopper: 2 }[l] || 0, cl(0.75 - 0.75 * lg(x, 3, 3000)), 0, { lantern: 1, planthopper: 2 }[l] || 0],
         cam: [-0.95, 0.16, 9.6],
       });
+    case 'deep':
+      return S('sinking', { P: [l === 'nautilus' || l === 'ramshorn' ? 1 : 0, 0, 0, 0] });
     case 'leap':
       return S('leap', { P: [cl(lg(x, 0.01, 3)), 0, 0, 0] });
     case 'bodies':
@@ -359,6 +407,7 @@ export function dive(c, i, v, p) {
         cam: [0.4, 0.16, 13.2],
       });
     case 'seal':
+      if (its?.as === 'glue') return S('glued', { P: [p.sh, its.one ? 1 : 0, 0, 0] });
       return S('seal', { P: [cl(1 - x / 1.02e5, 0, 1.4), cl(-x / 1e5), 0, 0] });
     case 'arm':
       return S('arm', {

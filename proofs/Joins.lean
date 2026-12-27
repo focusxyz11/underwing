@@ -32,12 +32,13 @@ end Joining
 
 /-! ## Counting: which joins do the laws allow? -/
 /-- kinds of creature here, split where a law makes a difference (wetLayers: the gaps hold more than plain air) -/
-inductive C | airLayers | wetLayers | stair | plywood | dry | glare | shark | hairs | opener | turner | shaker | cells | wings | waterPipes | airPipes | tree | bamboo | bone | jumper | sucker | bricks
+inductive C | airLayers | wetLayers | stair | plywood | dry | glare | shark | hairs | opener | turner | shaker | cells | wings | waterPipes | airPipes | tree | bamboo | bone | jumper | sucker | bricks | glue | shot | sting | gasTube | gasDome
 deriving DecidableEq
 open C in
 def many : C → Nat
-  | airLayers => 2 | wetLayers => 3 | stair => 2 | plywood => 3 | dry => 6 | glare => 3 | shark => 1 | hairs => 4 | opener => 3 | turner => 2 | shaker => 4
-  | cells => 4 | wings => 8 | waterPipes => 3 | airPipes => 2 | tree => 1 | bamboo => 1 | bone => 5 | jumper => 5 | sucker => 4 | bricks => 3
+  | airLayers => 2 | wetLayers => 9 | stair => 2 | plywood => 5 | glare => 4 | dry => 6 | shark => 4 | hairs => 5 | opener => 3
+  | turner => 2 | cells => 4 | wings => 8 | waterPipes => 4 | airPipes => 2 | tree => 1 | bone => 6 | bamboo => 1 | shaker => 4
+  | jumper => 8 | shot => 3 | sting => 1 | sucker => 6 | glue => 5 | gasTube => 4 | gasDome => 2 | bricks => 3
 open C in
 /-- every joining law: who can give, who can take -/
 def laws : List (List C × List C) :=
@@ -51,9 +52,9 @@ def laws : List (List C × List C) :=
   , ([cells], [dry])                                                                  -- wet
   , ([cells], [hairs])                                                                -- grip
   , ([cells], [waterPipes, tree])                                                     -- pump
-  , ([hairs, shark, sucker], [bone])                                                          -- load
-  , ([hairs, shark, sucker], [bamboo])                                                        -- push
-  , ([shark, bone], [hairs, sucker])                                                          -- hold
+  , ([hairs, shark, sucker, glue], [bone])                                                          -- load
+  , ([hairs, shark, sucker, glue], [bamboo])                                                        -- push
+  , ([shark, bone], [hairs, sucker, glue])                                                          -- hold
   , ([bone], [wings])                                                                 -- carry
   , ([waterPipes, airPipes, tree, hairs, sucker], [airLayers, wetLayers, stair])              -- press
   , ([waterPipes, airPipes, tree, sucker], [hairs])                                           -- suck
@@ -63,21 +64,25 @@ def laws : List (List C × List C) :=
   , ([airLayers, wetLayers, stair, glare], [opener, turner])                          -- sun
   , ([dry], [waterPipes])                                                             -- repel
   , ([shaker], [dry])                                                                 -- whip
-  , ([shaker], [hairs, sucker])                                                       -- ride
+  , ([shaker], [hairs, sucker, glue])                                                       -- ride
   , ([jumper], [dry])                                                                 -- toss
-  , ([jumper], [hairs, sucker])                                                       -- cling
+  , ([jumper], [hairs, sucker, glue])                                                       -- cling
   , ([opener, turner], [jumper])                                                      -- wind
   , ([waterPipes, airPipes, tree], [sucker])                                          -- draw
   , ([cells], [sucker])                                                               -- zap
   , ([opener, turner], [bricks])                                                      -- mortar
   , ([bricks], [bone])                                                                -- mould
-  , ([bricks], [plywood]) ]                                                           -- weave
+  , ([bricks], [plywood])                                                             -- weave
+  , ([waterPipes, airPipes], [gasTube, gasDome])                                      -- crush
+  , ([gasTube, gasDome], [bone])                                                      -- lighten
+  , ([bricks], [gasDome]) ]                                                           -- line
 def total (l : List C) : Nat := (l.map many).foldr (· + ·) 0
-theorem sixty_nine : total [.shaker, .airLayers, .wetLayers, .stair, .plywood, .dry, .glare, .shark, .hairs, .opener, .turner, .cells, .wings, .waterPipes, .airPipes, .tree, .bamboo, .bone, .jumper, .sucker, .bricks] = 69 := by decide
+def everyone : List C := [.shaker, .airLayers, .wetLayers, .stair, .plywood, .dry, .glare, .shark, .hairs, .opener, .turner, .cells, .wings, .waterPipes, .airPipes, .tree, .bamboo, .bone, .jumper, .sucker, .bricks, .glue, .shot, .sting, .gasTube, .gasDome]
+theorem every_life : total everyone = 104 := by decide
 /-- no law ever joins a creature to its own kind, so nothing is counted against itself -/
 theorem never_itself : laws.all (fun l => l.1.all fun g => !l.2.contains g) = true := by decide
-/-- the laws allow exactly 914 joins, no more and no fewer -/
-theorem every_join : (laws.map fun l => total l.1 * total l.2).foldr (· + ·) 0 = 914 := by decide
+/-- the laws allow exactly this many joins, no more and no fewer (tools/make/fits.mjs writes the numbers) -/
+theorem every_join : (laws.map fun l => total l.1 * total l.2).foldr (· + ·) 0 = 1732 := by decide
 
 /-! ## Squeezing -/
 /-- Why a soft sheet snaps. Squeezed to a fraction b/(a+b) of its thickness, the push it can resist is

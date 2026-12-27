@@ -300,7 +300,7 @@ export function spread(o) {
       ? `<span class="no">${esc(cap(no[2]))}.</span>`
       : i
         ? `${esc(cap(l.w))}: <span class="eq">${esc(l.eq)}</span>${real(i)}`
-        : 'The first number. Everything after it follows.' + real(i);
+        : 'The first number. Everything after it follows' + (real(i) || '.');
     const pl = R.querySelector('.stage'),
       r = pl.getBoundingClientRect();
     pl.innerHTML = planOf(C, i)(C, i, v, p, Math.round(r.width), Math.round(r.height)).svg();

@@ -365,3 +365,27 @@ end
 #print axioms bend_limit
 #print axioms units_cells
 #print axioms friction_costs
+
+/-! ## Floating on air, and small shots -/
+/-- floats: p² L² d³ = c for a short, thin tube of one wall. A tube a quarter as wide, just as long, bears eight times the pressure -/
+theorem quarter_wide_eight (p q d c : Rat) (hd : d ≠ 0) (hp : 0 ≤ p) (hq : 0 ≤ q)
+    (h1 : p*p*(d*d*d) = c) (h2 : q*q*((d/4)*(d/4)*(d/4)) = c) : q = 8*p := by
+  have h3 : (q - 8*p)*(q + 8*p)*(d*d*d) = 0 := by grind
+  have hd3 : d*d*d ≠ 0 := by
+    intro h; rcases Rat.mul_eq_zero.mp h with h | h
+    · rcases Rat.mul_eq_zero.mp h with h | h <;> exact hd h
+    · exact hd h
+  rcases Rat.mul_eq_zero.mp h3 with h | h
+  · rcases Rat.mul_eq_zero.mp h with h | h <;> grind
+  · exact absurd h hd3
+/-- floats: the box bears P, and T presses already. What is left is never more than all of it (w is the weight of water, a depth is a pressure times 1/w) -/
+theorem push_costs_depth (P T w : Rat) (hT : 0 ≤ T) (hw : 0 ≤ w) : (P - T)*w ≤ P*w := by
+  have := mul_nn hT hw; grind
+/-- floats: with the share s = (b - w)/(b - g) of gas boxes g in a body b, the whole weighs just what water w does -/
+theorem floats_even (b w g s : Rat) (h : s*(b - g) = b - w) : s*g + (1 - s)*b = w := by grind
+/-- shots: in slow drag the way is k r². Twice as wide (and eight times as heavy) flies four times as far -/
+theorem small_stops_soon (k r : Rat) : k*((2*r)*(2*r)) = 4*(k*(r*r)) := by grind
+/-- stings: the same speed in half the time takes half the way -/
+theorem half_run_half_time (v t : Rat) : (v*(t/2))/2 = ((v*t)/2)/2 := by grind
+/-- stings: a tip half as wide presses four times as hard -/
+theorem half_tip_four (F r : Rat) (hr : r ≠ 0) : F/((r/2)*(r/2)) = 4*(F/(r*r)) := by grind

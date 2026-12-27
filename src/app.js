@@ -109,6 +109,9 @@ const WORD = {
   cling: 'a kick',
   mould: 'strength',
   weave: 'toughness',
+  crush: 'pressure',
+  lighten: 'lightness',
+  line: 'strength',
 };
 const GIVE = {};
 EV.forEach(([id, kind, r]) => {
@@ -267,11 +270,18 @@ function lawPage(q) {
     h = H - pad.t - pad.b,
     sx = x => pad.l + w * (q.xl ? Math.log(x / q.xr[0]) / Math.log(q.xr[1] / q.xr[0]) : (x - q.xr[0]) / (q.xr[1] - q.xr[0])),
     sy = y => pad.t + h * (1 - (q.yl ? Math.log(y / q.yr[0]) / Math.log(q.yr[1] / q.yr[0]) : (y - q.yr[0]) / (q.yr[1] - q.yr[0])));
-  const D = q.c
-      .filter(c => c[0] >= q.xr[0] * 0.999 && c[0] <= q.xr[1] * 1.001)
-      .map(c => [sx(c[0]), sy(c[1])])
-      .filter(c => c[1] > pad.t - 30 && c[1] < H - pad.b + 30),
-    path = 'M' + D.map(c => c.map(a => a.toFixed(1)).join(' ')).join('L'),
+  const seen = c =>
+      c
+        .filter(c => c[0] >= q.xr[0] * 0.999 && c[0] <= q.xr[1] * 1.001)
+        .map(c => [sx(c[0]), sy(c[1])])
+        .filter(c => c[1] > pad.t - 30 && c[1] < H - pad.b + 30),
+    D = seen(q.c),
+    // some laws have a second line, for another way to make the same thing
+    D2 = q.c2 ? seen(q.c2) : [],
+    path = [D, D2]
+      .filter(D => D.length)
+      .map(D => 'M' + D.map(c => c.map(a => a.toFixed(1)).join(' ')).join('L'))
+      .join(''),
     s = ph ? (q.L.length > 10 ? 60 : 74) : q.L.length > 10 ? 104 : q.L.length > 6 ? 124 : 146;
   const hb = ph ? 46 : 46,
     N = q.L.map((a, i) => ({ a, x: sx(a.x), y: sy(a.y) })).sort((a, b) => a.x - b.x);
@@ -283,7 +293,8 @@ function lawPage(q) {
       l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
     n.nx = (b[1] - a[1]) / l;
     n.ny = -(b[0] - a[0]) / l;
-    n.sd = i % 2 ? -sd : sd;
+    // between two lines, each life hangs beneath its own
+    n.sd = D2.length ? (n.ny > 0 ? 1 : -1) : i % 2 ? -sd : sd;
     n.px = n.x + n.nx * n.sd * s * 0.95;
     n.py = n.y + n.ny * n.sd * s * 0.95;
   });
@@ -304,7 +315,18 @@ function lawPage(q) {
           }
         }
       }
-      for (const c of D) {
+      // off the dots of the others, and off the lines
+      for (const m of N) {
+        const dx = n.px - m.x,
+          dy = n.py + hb * 0.5 - m.y,
+          ox = s * 0.6 - Math.abs(dx),
+          oy = (s + hb) * 0.52 - Math.abs(dy);
+        if (ox > 0 && oy > 0) {
+          if (ox < oy) n.px += (Math.sign(dx) || 1) * ox * 0.12;
+          else n.py += (Math.sign(dy) || 1) * oy * 0.12;
+        }
+      }
+      for (const c of D2.length ? [...D, ...D2] : D) {
         const dx = n.px - c[0],
           dy = n.py + hb * 0.3 - c[1],
           ex = s * 0.56 - Math.abs(dx),
@@ -354,7 +376,7 @@ function lawPage(q) {
     `<nav class="crumb r"><a href="#law/${nx.id}">Next law: ${esc(nx.n)}</a></nav>` +
     svg(1) +
     pics(1) +
-    `<div class="lw-r"><p class="eq">${esc(q.eq)}</p><p>Across: ${esc(q.xn)}${q.xu ? ' (' + esc(q.xu) + ')' : ''}. Up: ${esc(q.yn)}${q.yu ? ' (' + esc(q.yu) + ')' : ''}.</p><p class="sm">A full dot was measured. A ring was calculated.</p></div>`;
+    `<div class="lw-r"><p class="eq">${esc(q.eq)}</p><p>Across: ${esc(q.xn)}${q.xu ? ' (' + esc(q.xu) + ')' : ''}. Up: ${esc(q.yn)}${q.yu ? ' (' + esc(q.yu) + ')' : ''}.</p>${q.say ? `<p>${esc(q.say)}</p>` : ''}<p class="sm">A full dot was measured. A ring was calculated.</p></div>`;
 }
 /* ================= one law, opened ================= */
 const cap = s => s[0].toUpperCase() + s.slice(1),
@@ -474,7 +496,7 @@ function spreadPage(id, c) {
     name: a.n,
     latin: cap((HOMES[id]?.kind || '').split(/[,;]/)[0].replace(/ ≈$/, '')) + '.',
     tag: a.t,
-    trick: trickOf(id).p,
+    trick: trickOf(id),
     seen: a.s,
     src: `${esc(cap(a.b))}. ${a.u.map(href).join(', ')}`,
     gives: Object.entries(GIVE[id] || {}).map(([w, l]) => [w, l.length, '#join/' + l[0].id]),

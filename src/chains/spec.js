@@ -94,6 +94,8 @@ export const shape = {
     P: [{ octopus: 0, clingfish: 1, remora: 2, midge: 3, platelimpet: 1 }[l] || 0, 0.5, 0, 0],
     zoom: l === 'midge' ? 1.05 : 1,
   }),
+  // P: wall as a share of half the width, how far it is crushed, kind: 0 tubes, 1 a domed wall
+  floats: (x, k, l) => ({ P: [2 / x, 0, forms.floats.l[l]?.as === 'dome' ? 1 : 0, 0], zoom: 1 }),
   bricks: (x, k, l) => ({
     P: [0.34, 0.1, 0, { abalone: 0, oyster: 0.45, topshell: 0.8 }[l] || 0],
     zoom: { abalone: 1, oyster: 1.12, topshell: 0.92 }[l] || 1,

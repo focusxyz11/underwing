@@ -59,7 +59,7 @@ for (const [width, height] of [
   const c = await cover();
   ok(
     `the cover says where to begin and names its drawings at ${width} by ${height}`,
-    c.n === 14 && c.drawn && !c.bad.length && c.start && c.last && c.list >= 0,
+    c.n === 17 && c.drawn && !c.bad.length && c.start && c.last && c.list >= 0,
     JSON.stringify(c),
   );
 }

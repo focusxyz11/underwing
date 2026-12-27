@@ -8,12 +8,16 @@
 
 ![The first page: the tree of life on paper, its laws on blueprint, and threads between them](.github/assets/book.webp)
 
-**21 laws and 30,835 kinds of life, on 14 branches: 11,009 birds, 10,679 germs, spores and eggs, 8,270 fish, 418 trees, 371 animals, 86 lives followed step by step, and 1,443 ways to join them.**
+**22 laws and 30,853 kinds of life, on 17 branches: 11,009 birds, 10,679 germs, spores and eggs, 8,270 fish, 418 trees, 371 animals, 104 lives followed step by step, and 1,732 ways to join them.**
 
 - **The first page is the tree of life.** Every branch ends in one of its lives, another one each day. Touch a law, and each branch that uses it shows how: hairs under a gecko, a spider and a fly. Touch a branch, and its laws answer with its lives. The order of the branches is real; their lengths mean nothing.
 - **No branch of animals is thin.** Spiders, crabs, sharks, shellfish and sponges each have three lives or more that are followed from molecule to body, with sizes from papers. Some fit their law: three blue tarantulas were measured, and the law comes within a tenth of their blue. Some do not, and the page says so: a giant clam's yellow is 590 nm and the law says 443, and a jumping spider has eighty times more hair tips than the rule asks for. The bodies are portraits ≈.
 
 ![Seventeen lives: tarantulas, a jumping spider, a lobster, a crab, a see-through amphipod, sharks, limpets, a giant clam, a cuttlefish and two glass sponges](.github/assets/branches.webp)
+
+- **Whole kinds of life that were missing.** Bacteria, archaea and fungi filled thousands of rows, and none could be followed step by step. Now they can: germs that float on tubes of air, and fungi that shoot. Jellyfish and their kin, starfish and their kin, and frogs are new on the tree. A germ’s float and a nautilus shell share a law of their own, _Float on air_: a stiff box holds until it gives way at once. One of them misses: the law gives a salt-loving archaeon’s tubes 141 kPa, and 59 was measured. Some lives are there because they do _not_ use the trick: a starfish’s foot holds harder than any suction near the surface, so it must be glue, and a cane toad hops with muscle alone.
+
+![Eighteen lives: chains and tubes of germs, a square archaeon, a nautilus, a ram’s horn squid, three fungi that shoot, a hydra, sea anemones, a starfish, sea urchins, two frogs and a toad](.github/assets/kinds.webp)
 
 - **Fish lie in a valley.** A long body has more skin for the water to rub, a stout one leaves a wake that pulls it back, and in between lies the cheapest shape: 4.8 times as long as deep. Of 8,270 kinds of freshwater fish, 76 in 100 cost less than a tenth more than that. If shapes were spread evenly from the stoutest to the longest, 36 in 100 would. The bodies are taken as round ≈, because nobody measured how wide they are. In the copy of the data used here the first number had lost its decimal point; for 1,971 fish we put it back ≈.
 
@@ -37,7 +41,7 @@
 ![Trees, running mammals and birds under one line. A cedar, a raccoon dog and a kestrel, each three times as big and changed as real ones are](.github/assets/bigger.webp)
 
 - **Two sheets, one system.** Both sheets speak of the same thing at the same height, and one step is chosen for both. On paper, what a naturalist would note: the thing as you would see it, how many times larger or smaller it is drawn, its parts on one line of sizes, where it lives and what it eats. On blueprint, what an engineer would draw: the same step as a working drawing, made from its numbers, with its sizes on it. Blue is a size you can pull. Yellow is what the law gives. Touch a law or its proof, and it opens: today’s sum, what is taken on trust, the papers, and what Lean read. Every life, every join and every thing we build has these pages. On a phone, paper lies above and blueprint beneath, and the fold between them can be pulled: down for all paper, up for all blueprint.
-- **Two lives joined.** The one that gives is on paper, as you would see it. The one that takes is on blueprint, drawn with its new sizes, and beside every number is what it does alone. What passes between them lies across the fold: its number, the law, today’s sum, and the handles of the join. A size that comes from the other life is yellow, and cannot be pulled there. All 1,443 are calculated, none is built, and 291 of them stop at nature’s own numbers and say why.
+- **Two lives joined.** The one that gives is on paper, as you would see it. The one that takes is on blueprint, drawn with its new sizes, and beside every number is what it does alone. What passes between them lies across the fold: its number, the law, today’s sum, and the handles of the join. A size that comes from the other life is yellow, and cannot be pulled there. All 1,732 are calculated, none is built, and 330 of them stop at nature’s own numbers and say why.
 
 | The same row | On paper                                                                           | On blueprint                                 |
 | ------------ | ---------------------------------------------------------------------------------- | -------------------------------------------- |
@@ -64,14 +68,14 @@
 
 ## What is proved, and what is not
 
-Lean checks the reasoning: what follows from a law, for every fraction one could put in, and the numbers of every tree, animal, bird, fish and small life, worked out again with nothing rounded. The book makes 146 statements about its laws. They rest on 95 proofs, and have only four shapes:
+Lean checks the reasoning: what follows from a law, for every fraction one could put in, and the numbers of every tree, animal, bird, fish and small life, worked out again with nothing rounded. The book makes 162 statements about its laws. They rest on 101 proofs, and have only four shapes:
 
 | Shape                    | How many | The picture                                                                             |
 | ------------------------ | -------- | --------------------------------------------------------------------------------------- |
-| So many times more       | 87       | a straight line. There are only 12 slopes in the whole book                             |
-| Never past this          | 36       | a curve that comes near a line and does not cross it                                    |
-| It holds until here      | 13       | real trees, animals, birds and built things, each copied bigger until it meets one line |
-| The parts make the whole | 10       | a bar, cut up                                                                           |
+| So many times more       | 95       | a straight line. There are only 13 slopes in the whole book                             |
+| Never past this          | 42       | a curve that comes near a line and does not cross it                                    |
+| It holds until here      | 14       | real trees, animals, birds and built things, each copied bigger until it meets one line |
+| The parts make the whole | 11       | a bar, cut up                                                                           |
 
 Nobody draws these by hand. After Lean, `npm run make` works out every line with the page's own sums, and stops if the page and the proof disagree. Lean cannot say that a law is true of nature, or that a measurement is right. Those come from papers, and every page names them.
 
@@ -85,7 +89,7 @@ npm run hands    # the page, used in a real browser (first: npx playwright insta
 npm run prove    # Lean reads every proof (needs Lean 4.37.1, no library)
 ```
 
-After a change to a law, a proof or one of the first 67 lives, `npm run make` works out the joins, the law pages, the limits and the tables for Lean. The trees, animals and birds are read from their raw databases by the scripts in `data/make/`, and the drawings in `assets/` are not redrawn.
+After a change to a law, a proof or one of the first 104 lives, `npm run make` works out the joins, the law pages, the limits and the tables for Lean. The trees, animals and birds are read from their raw databases by the scripts in `data/make/`, and the drawings in `assets/` are not redrawn.
 
 **Add a life:** its numbers and paper in `src/lives.js`, and where it lives in `data/homes.json`. **Add a law:** its chain in `src/chains/` or `src/laws/`, and a theorem in `proofs/`. The tests say what is missing. **Found something wrong?** [Open an issue](../../issues/new/choose): a number, a paper or a drawing.
 
