@@ -10,13 +10,18 @@ import DATA from './data/laws.json';
 import { SP, PT, PICK, STAT, LIM, byTree, treeChain, plant, len } from './laws/trees.js';
 import { AN, BT, BPICK, NL, ND, rule, kg, wid, byAn, boneChain, bone1, runs } from './laws/bones.js';
 import { BD, BPT, DPICK, byBird, birdChain, going, stand, need, kg as bkg, m2, ms, near as alike, VFLY } from './laws/birds.js';
+import { FI, PILE, FPICK, BEST, byFish, fishChain, swimmer, fishLike, floor, within, dear } from './laws/fish.js';
+import { SM, SPT, SPICK, WAY, bySmall, smallChain, rod, smallLike, wide, time, used, FROM } from './laws/small.js';
 import { REACH, byReach, reachChain } from './laws/reach.js';
-import { trickOf, birdField, treeField, animalField, homeField } from './field.js';
+import { trickOf, birdField, treeField, animalField, fishField, smallField, homeField } from './field.js';
 import { spread, now as spreadNow } from './spread.js';
 import { joined } from './joined.js';
 import HOMES from '../data/homes.json';
 import WILD from './data/homes.json';
 import { provedPage } from './proved.js';
+import { cover } from './cover.js';
+import { kinds } from './laws/kin.js';
+import { PORTRAIT } from './draw/kin.js';
 import { creditsPage } from './credits.js';
 import CREDITS from '../CREDITS.md';
 import { GROUPS, WALKERS, middle } from './laws/bigger.js';
@@ -29,9 +34,11 @@ const $ = s => document.querySelector(s),
 const LAWS = [
     ...DATA.laws.filter(q => q.id !== 'stand'),
     { id: 'span', n: 'Reach wide', eq: 'sag ∝ W L³ ÷ (E w t³)', L: [], reach: 1 },
-    { id: 'stand', n: 'Stand tall', eq: 'H = 0.79 (E ÷ ρ)^⅓ D^⅔', L: [], trees: 1 },
-    { id: 'carry', n: 'Carry weight', eq: 'width = 5.2 mm × M^0.35', L: [], bones: 1 },
-    { id: 'fly', n: 'Stay up', eq: 'v = √(2 M g ÷ (ρ S 1.6))', L: [], birds: 1 },
+    { id: 'stand', n: 'Stand tall', eq: 'H = 0.79 (E ÷ ρ)^⅓ D^⅔', L: [], many: 'tree' },
+    { id: 'carry', n: 'Carry weight', eq: 'width = 5.2 mm × M^0.35', L: [], many: 'animal' },
+    { id: 'fly', n: 'Stay up', eq: 'v = √(2 M g ÷ (ρ S 1.6))', L: [], many: 'bird' },
+    { id: 'swim', n: 'Shaped to swim', eq: 'cost = ∛f (1 + 1.5 ÷ f^1.5 + 7 ÷ f³)', L: [], many: 'fish' },
+    { id: 'breathe', n: 'Breathe through the skin', eq: 't = r² ÷ 6 D', L: [], many: 'small' },
   ],
   lawOf = {},
   fact = {};
@@ -196,36 +203,6 @@ const range = (id, t, lab, txt) =>
   `<label class="rg"><span>${esc(lab)}</span><input type="range" min="0" max="1000" step="1" id="${id}" value="${Math.round(cl(t) * 1000)}" aria-valuetext="${esc(txt || '')}"><output>${esc(txt || '')}</output></label>`;
 const crumbs = (...a) =>
   `<nav class="crumb">${a.map(([t, h], i) => (h ? `<a href="${h}">${esc(t)}</a>` : `<span>${esc(t)}</span>`)).join('<i>/</i>')}</nav>`;
-const FACE = {
-  colour: 'layers/morpho',
-  crack: 'twist/scorpion',
-  dry: 'bumps/lotus',
-  glare: 'bumps/glasswing',
-  slip: 'bumps/shark',
-  hairs: 'hairs/gecko',
-  suck: 'suckers/octopus',
-  damp: 'movers/cone',
-  jump: 'jumpers/froghopper',
-  shake: 'shakers/dog',
-  volts: 'cells/eel',
-  fall: 'wings/maple',
-  flow: 'branches/person',
-  light: 'tubes/bamboo',
-  slide: 'bricks/abalone',
-};
-// what stands under a drawing on the cover, where the name of the life is too long or there are thousands
-const CALL = {
-  colour: 'Butterfly',
-  glare: 'Glasswing',
-  slip: 'Shark',
-  shake: 'Dog',
-  flow: 'Your heart',
-  slide: 'Abalone',
-  span: 'Water lily',
-  stand: 'Pine tree',
-  carry: 'Leg bone',
-  fly: 'Bird',
-};
 const numS = (x, u) => {
   const a = Math.abs(x);
   const s =
@@ -246,10 +223,24 @@ const numS = (x, u) => {
 };
 function book() {
   document.title = 'Underwing: same trick, many lives';
-  ink.innerHTML = `<div class="bk-l"><div class="hd"><div><h1>Underwing</h1><p class="lead">Same trick, many lives.<span class="sides"> On this side, living things as you would meet them. On the other side, how they do it, worked out from measurements.</span></p><p class="start"><a href="#life/hairs/gecko">Start with the gecko</a>: how does it hang from a ceiling?</p></div><figure class="moth">${MOTH}<figcaption>The blue underwing: a moth with wings like bark, and blue beneath.</figcaption></figure></div><div class="plate">${LAWS.map(q => `<a href="#law/${q.id}" data-l="${q.id}" aria-label="${esc(q.n)}">${q.reach ? '<span class="im"><canvas data-m="reach/lily"></canvas></span>' : q.trees ? pk(PICK.findIndex(p => p.w === 'measured most')) : q.bones ? bk(0) : q.birds ? dk(5) : im(FACE[q.id])}<b>${esc(CALL[q.id] || fact[FACE[q.id]].n)}</b></a>`).join('')}</div></div>`;
-  blue.innerHTML = `<div class="bk-r"><h2>${LAWS.length} laws, ${LIVES + REACH.length} lives, ${SP.length} trees, ${AN.length} animals, ${BD.length.toLocaleString('en-US')} birds</h2><p class="sm bj">${EV.length} ways to join them, and one question: what if <a href="#bigger">lives</a>, or <a href="#bigger/made">things we build</a>, get bigger? ✓ is <a href="#proofs">proved by Lean</a>, a proof checker. ≈ is a guess or our own choice. <a href="#credits">Whose work is this?</a></p><ol>${LAWS.map(q => `<li><a href="#law/${q.id}" data-l="${q.id}"><b>${esc(q.n)}</b><span>${q.reach ? REACH.length + ' lives' : q.trees ? SP.length + ' trees' : q.bones ? AN.length + ' animals' : q.birds ? BD.length.toLocaleString('en-US') + ' birds' : q.L.length === 1 ? '1 life' : q.L.length + ' lives'}</span></a></li>`).join('')}</ol></div>`;
-  setTimeout(startPics, still ? 0 : 60);
-  setTimeout(() => document.querySelector('.moth')?.classList.add('open'), still ? 0 : 900);
+  cover({
+    ink,
+    blue,
+    MOTH,
+    LAWS,
+    MANY,
+    REACH,
+    HOMES,
+    EV,
+    im,
+    ti,
+    bi,
+    spot,
+    kinds,
+    still,
+    ph: () => ph,
+    thumbs: () => setTimeout(startPics, 0),
+  });
 }
 function lawPage(q) {
   document.title = q.n;
@@ -386,8 +377,7 @@ function lawText(C, i) {
     take = l.take || (q ? q[0] : c ? c[0] : ''),
     lm = q ? [q[1], q[2]] : c && c[1].length ? c[1][0] : null,
     op = (q && q[3]) || (c && c[3]) || '',
-    num = C.soft && !C.made && !C.reach && (C.tree ? ['num_Trees', i > 1] : C.one ? ['num_Bones', i > 1] : ['num_Birds', i > 0]);
-  const nb = num && num[1] ? band(C, i) : null;
+    nb = band(C, i);
   return `<div class="p1"><p class="big eq">${esc(l.eq)}</p><p id="ln" class="eq"></p><h3>Taken on trust ≈</h3><p>${esc(l.assume || 'Nothing more.')}</p>${take ? `<h3>It can take</h3><p>${esc(cap(take.replace(/^unknown: /, 'an unknown range: ')))}.${lm ? ` Limit: ${esc(lm[0])} (${BAS[lm[1]]}).` : ''}${op ? ` Not known: ${esc(op.replace(/^only/, 'whether it holds elsewhere; only'))}.` : ''}</p>` : ''}<h3>From</h3><p>${
     uniqBy((l.src || []).filter(Boolean), u => u[1])
       .map(href)
@@ -397,15 +387,13 @@ function lawText(C, i) {
 }
 // what the number is as printed, and what Lean found when it worked it out from the measurements
 function band(C, i) {
-  const v = C.f(begin(C)),
-    n = C.d.length - 1,
-    j = i + 1,
-    two = x => [+x.toPrecision(2), 0.5 * 10 ** (Math.floor(Math.log10(x) + 1e-12) - 1)],
-    [x, e] = j === n || v[j] < 9.95 ? two(v[j]) : [Math.round(v[j]), 0.5],
-    u = j === n ? ' times its size' : C.bird ? ' m/s' : '%',
+  const M = MANY[C.id.split('/')[0]],
+    r = M && M.num(i, C.f(begin(C)));
+  if (!r) return null;
+  const [x, e, u] = r,
     d = Math.max(0, -Math.floor(Math.log10(e) + 1e-9)),
-    f = y => (y >= 1e4 ? Math.round(y).toLocaleString('en-US') : y.toFixed(d));
-  return `Lean also worked out this ${C.tree ? 'tree' : C.one ? 'animal' : 'bird'}’s own number, with nothing rounded: between <span class="mo">${f(x - e)}</span> and <span class="mo">${f(x + e)}</span>${u}. ${C.tree ? 'It did so for all 418 trees.' : C.one ? 'It did so for all 371 animals.' : 'It did so for all 11,009 birds.'}`;
+    f = y => (y >= 1e4 ? Math.round(y).toLocaleString('en-US') : Math.max(0, y).toFixed(d));
+  return `Lean also worked out ${M.its}’s own number, with nothing rounded: between <span class="mo">${f(x - e)}</span> and <span class="mo">${f(x + e)}</span>${u}. It did so for all ${M.S.length.toLocaleString('en-US')} ${M.n}.`;
 }
 /* the small pictures are drawn on the spot, one at a time */
 let mini = null;
@@ -420,10 +408,10 @@ const getMini = () => {
 // small drawings of all that a statement is about: the lives that share it, each a way in
 const faceOf = who => {
   const one = w => {
-    const g = { trees: ['stand', pk, 1, '418 trees'], animals: ['carry', bk, 0, '371 animals'], birds: ['fly', dk, 5, '11,009 birds'] }[w];
-    if (g) return `<a href="#law/${g[0]}" title="${g[3]}">${g[1](g[2])}</a>`;
+    const g = Object.values(MANY).find(m => m.whole === w);
+    if (g) return `<a href="#law/${g.A.id}" title="${g.S.length.toLocaleString('en-US')} ${g.n}">${g.face()}</a>`;
     if (lawOf[w]) return `<a href="#life/${w}" title="${esc(fact[w].n)}">${im(w)}</a>`;
-    if (/^(reach|made)\//.test(w)) return `<a href="#${w}"><span class="im"><canvas data-m="${w}"></canvas></span></a>`;
+    if (/^(reach|made|fish|small)\//.test(w)) return `<a href="#${w}"><span class="im"><canvas data-m="${w}"></canvas></span></a>`;
     // a law that joins two lives: the first two that it joins
     const e = EV.find(e => e[0].includes('>' + w.slice(5) + '.'));
     return ((e && String(e[0]).match(/[a-z]+\/[a-z]+/g)) || [])
@@ -442,7 +430,7 @@ function proofsPage() {
     crumbs,
     face: faceOf,
     pics: () => setTimeout(startPics, 30),
-    trees: (2 * (SP.length + AN.length + BD.length)).toLocaleString('en-US'),
+    trees: (2 * Object.values(MANY).reduce((a, m) => a + m.S.length, 0)).toLocaleString('en-US'),
   });
 }
 function creditPage() {
@@ -570,9 +558,7 @@ function go() {
     was = view.v;
   let own;
   hov = null;
-  if (v === 'tree' && byTree[id]) view = { v: 'spread', id: 'tree/' + id, tree: byTree[id] };
-  else if (v === 'animal' && byAn[id]) view = { v: 'spread', id: 'animal/' + id, one: byAn[id] };
-  else if (v === 'bird' && byBird[id]) view = { v: 'spread', id: 'bird/' + id, bird: byBird[id] };
+  if (Object.hasOwn(MANY, v) && MANY[v].by[id]) view = { v: 'spread', id: h, one: MANY[v].by[id], many: MANY[v] };
   else if ((v === 'reach' && byReach[id]) || h === 'law/span') view = { v: 'spread', id: h, reach: byReach[id] || REACH[0] };
   else if (v === 'made' && (own = readCode(id))) view = { v: 'spread', id: h, made: own.m, own };
   else if (v === 'made') view = { v: 'book', start: 1 };
@@ -587,19 +573,15 @@ function go() {
       ? open(id)
       : view.reach
         ? reachChain(view.reach)
-        : view.bird
-          ? birdChain(view.bird)
-          : view.one
-            ? boneChain(view.one)
-            : view.tree
-              ? treeChain(view.tree)
-              : view.made
-                ? madeChain(view.made)
-                : lone(id);
+        : view.many
+          ? view.many.chain(view.one)
+          : view.made
+            ? madeChain(view.made)
+            : lone(id);
   document.body.dataset.v = view.v;
   lay();
   // where the fold lies: beside the drawings on a computer, beneath them on a phone
-  const [wide, tall] = { book: [0.5, 0.58], credits: [0.5, 0.6], proofs: [0.38, 0.5] }[view.v] || [L.home, L.home],
+  const [wide, tall] = { book: [0.5, 0.51], credits: [0.5, 0.6], proofs: [0.38, 0.5] }[view.v] || [L.home, L.home],
     home = ph ? tall : wide;
   document.documentElement.style.setProperty('--seam', home * 100 + '%');
   if (was !== view.v || !go.n) {
@@ -616,17 +598,15 @@ function go() {
     biggerPage();
     seamT = cloud.at;
     if (still) seam = seamT;
-  } else if (view.v === 'law' && (view.q.trees || view.q.bones || view.q.birds)) {
-    cloudPage(view.q.trees ? TREES : view.q.bones ? BONES : BIRDS);
+  } else if (view.v === 'law' && view.q.many) {
+    cloudPage(MANY[view.q.many].A);
     seamT = cloud.at;
     if (still) seam = seamT;
   } else if (view.made) {
     for (const k of view.C.k) widen(k, view.own.p[k.id]);
     madePage(view.made);
   } else if (view.reach) reachPage(view.reach);
-  else if (view.bird) birdPage(view.bird);
-  else if (view.one) bonePage(view.one);
-  else if (view.tree) treePage(view.tree);
+  else if (view.many) view.many.page(view.one);
   else if (view.v === 'law') {
     lawPage(view.q);
     seamT = lawPage.at;
@@ -650,19 +630,6 @@ document.addEventListener('input', e => {
     grow(trio.z, 1);
   }
 });
-for (const l of [ink, blue])
-  for (const [ev, on] of [
-    ['pointerover', 1],
-    ['pointerout', 0],
-    ['focusin', 1],
-    ['focusout', 0],
-  ])
-    l.addEventListener(ev, e => {
-      const a = e.target.closest && e.target.closest('[data-l]');
-      if (view.v !== 'book' || !a) return;
-      document.body.classList.toggle('pick', !!on);
-      document.querySelectorAll('[data-l]').forEach(x => x.classList.toggle('lit', !!on && x.dataset.l === a.dataset.l));
-    });
 /* the edge between drawing and plan, and the thing itself */
 let g = null;
 const near = e => {
@@ -725,34 +692,27 @@ const beside = d => {
     ? next('made/', MADE, view.made)
     : view.reach
       ? next('reach/', REACH, view.reach)
-      : view.bird
-        ? next('bird/', BD, view.bird)
-        : view.one
-          ? next('animal/', AN, view.one)
-          : view.tree
-            ? next('tree/', SP, view.tree)
-            : view.join
-              ? null
-              : next('life/', ORDER, view.id);
+      : view.many
+        ? next(view.many.A.pre, view.many.S, view.one)
+        : view.join
+          ? null
+          : next('life/', ORDER, view.id);
 };
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' && e.key !== 'Escape') return;
   const S = view.v === 'spread' && spreadNow();
   if (e.key === 'Escape') {
     if (S && S.shut()) return;
+    if (view.v === 'book' && !view.start && cover.shut()) return;
     location.hash = view.join
       ? 'life/' + view.id.split('>')[0]
       : view.made
         ? 'bigger/made'
-        : view.bird
-          ? 'law/fly'
-          : view.one
-            ? 'law/carry'
-            : view.tree
-              ? 'law/stand'
-              : S && !view.reach
-                ? 'law/' + lawOf[view.id].id
-                : '';
+        : view.many
+          ? 'law/' + view.many.A.id
+          : S && !view.reach
+            ? 'law/' + lawOf[view.id].id
+            : '';
   } else if (S && !e.defaultPrevented && !e.target.closest('.pull,pre,#seam')) {
     const d = { ArrowUp: -1, ArrowDown: 1 }[e.key],
       b = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
@@ -918,6 +878,182 @@ const BIRDS = {
   ring: i => BD[i].no,
   z: 2,
 };
+const spot = (id, pl) => `<span class="im"><canvas data-m="${id}"${pl ? ' data-p="1"' : ''}></canvas></span>`;
+const FISH = {
+  id: 'swim',
+  h: 'Shaped to swim',
+  pre: 'fish/',
+  P: PILE,
+  S: FI,
+  pick: FPICK,
+  cell: (j, pl) => spot('fish/' + FPICK[j].s.id, pl),
+  first: 0,
+  xr: [0.97, 28],
+  yr: [0.36, 15],
+  top: 15,
+  at: [0.33, 0.175],
+  lift: 26,
+  fit: x => 10 ** floor(x),
+  lines: [],
+  // what each shape costs is the floor, and the fish lie on it like sand
+  path: (sx, sy) =>
+    `<path class="cv" d="M${Array.from({ length: 121 }, (_, i) => 1 * 26 ** (i / 120))
+      .map(x => sx(x).toFixed(1) + ' ' + sy(10 ** floor(x)).toFixed(1))
+      .join('L')}"/><path class="hf" d="M${sx(BEST).toFixed(1)} ${sy(10 ** 0.06).toFixed(1)}V${sy(10 ** 0.69).toFixed(1)}"/>`,
+  words: () => [
+    [ph ? 1.55 : 1.42, 10 ** 0.72, ph ? 'stout' : 'Stout: the wake pulls it back', 'start'],
+    [ph ? BEST : BEST * 0.95, 10 ** 0.655, `cheapest: ${BEST.toFixed(1)} times as long as deep`, ph ? 'middle' : 'end'],
+    [25, 10 ** 0.42, ph ? 'long' : 'Long: the skin rubs', 'end'],
+  ],
+  sub: () =>
+    `${FI.length.toLocaleString('en-US')} kinds of freshwater fish. The curve is what each shape costs to push through water, and the fish lie in it like sand in a valley: ${Math.round(within(10) * 100)} in 100 cost less than a tenth more than the cheapest.${ph ? ' Touch a dot.' : ''}`,
+  find: 'Find a fish',
+  eg: 'pike, discus, eel',
+  ax: 'Across: length for its depth. Curve: cost ≈.',
+  foot: 'Fish of one shape lie on top of each other.',
+  pl: s => dear(s.x) + ' ≈',
+  of: s => [s.px, s.py],
+  live: s => swimmer(s),
+  say: s => [`${+s.E.toPrecision(2)} times as long as deep`, s.kin || s.fam, dear(s.x) + ' ≈'],
+  one: () => 'Press Enter for its page.',
+  big: s => -s.x,
+  unit: 'fish',
+  ring: null,
+  z: 2.4,
+};
+const LEVELS = [1e-3, 1, 60].map(t => [Math.sqrt(24 * WAY * t), t === 60 ? '1 minute' : time(t)]);
+const SMALL = {
+  id: 'breathe',
+  h: 'Breathe through the skin',
+  pre: 'small/',
+  P: SPT,
+  S: SM,
+  pick: SPICK,
+  cell: (j, pl) => spot('small/' + SPICK[j].s.id, pl),
+  first: 0,
+  xr: [5e-8, 3e-2],
+  yr: [4e-8, 1.6e-2],
+  top: 1.2e-2,
+  fit: x => x,
+  lines: [[1, 'cv']],
+  a0: 7e-6,
+  a1: 7e-6,
+  off: () => 12,
+  t0: 'As wide as long: a ball',
+  tp: 'a ball',
+  t1: 'As wide as long: a ball',
+  path: (sx, sy) =>
+    LEVELS.map(
+      ([w]) =>
+        `<path class="hf" d="M${Math.max(24, sx(w) - W * 0.23).toFixed(1)} ${sy(w).toFixed(1)}L${(W - 24).toFixed(1)} ${sy(w).toFixed(1)}"/>`,
+    ).join(''),
+  words: () => LEVELS.map(([w, t], i) => [w * 0.62, w * 1.14, ph ? t : i ? `in ${t}` : `a breath reaches the middle in ${t}`, 'end']),
+  sub: () =>
+    `${SM.length.toLocaleString('en-US')} lives with no lungs and no blood: germs, spores, and the eggs of insects. ${ph ? 'How long does a breath take to soak in?' : 'Air can only wander in. Ten times wider, and it takes a hundred times as long.'}`,
+  find: 'Find a small life',
+  eg: 'E. coli, beetle, yeast',
+  lift: 26,
+  ax: 'Across: length. Up: width.',
+  foot: 'Dashed: how long a breath takes to its middle ≈.',
+  pl: s => time(s.t) + ' ≈',
+  of: s => [s.l, s.w],
+  live: s => rod(s),
+  say: s => [
+    wide(s.w) + ' wide',
+    s.g === 'germ' ? s.kind : `${s.g === 'egg' ? 'egg' : 'spore'} of ${s.kind}`,
+    `a breath takes ${time(s.t)} ≈`,
+  ],
+  one: () => 'Press Enter for its page.',
+  big: s => s.w,
+  unit: 'small lives',
+  ring: null,
+  z: 2,
+};
+// two places, or whole: the number, and half a unit of its last place
+const two = x => [+x.toPrecision(2), 0.5 * 10 ** (Math.floor(Math.log10(x) + 1e-12) - 1)],
+  whole2 = x => (x < 9.95 ? two(x) : [Math.round(x), 0.5]);
+// every large group: its lives, its law, its chain, its page, and which of its numbers Lean worked out again
+const MANY = {
+  tree: {
+    A: TREES,
+    S: SP,
+    by: byTree,
+    chain: treeChain,
+    page: s => treePage(s),
+    whole: 'trees',
+    n: 'trees',
+    its: 'this tree',
+    face: () => pk(1),
+    num: (i, v) => (i === 2 ? [...whole2(v[3]), '%'] : i === 3 ? [...two(v[4]), ' times its size'] : null),
+  },
+  animal: {
+    A: BONES,
+    S: AN,
+    by: byAn,
+    chain: boneChain,
+    page: s => bonePage(s),
+    whole: 'animals',
+    n: 'animals',
+    its: 'this animal',
+    face: () => bk(0),
+    num: (i, v) => (i === 2 ? [...whole2(v[3]), '%'] : i === 3 ? [...two(v[4]), ' times its size'] : null),
+  },
+  bird: {
+    A: BIRDS,
+    S: BD,
+    by: byBird,
+    chain: birdChain,
+    page: s => birdPage(s),
+    whole: 'birds',
+    n: 'birds',
+    its: 'this bird',
+    face: () => dk(5),
+    num: (i, v) => (i === 1 ? [...whole2(v[2]), ' m/s'] : i === 2 ? [...two(v[3]), ' times its size'] : null),
+  },
+  fish: {
+    A: FISH,
+    S: FI,
+    by: byFish,
+    chain: fishChain,
+    page: s => fishPage(s),
+    whole: 'fish',
+    n: 'fish',
+    its: 'this fish',
+    face: () => spot('fish/' + FPICK[0].s.id),
+    num: (i, v) => {
+      const x = i === 1 ? v[2] : i === 2 ? v[3] - 100 : null;
+      return x == null
+        ? null
+        : [...(x < 0.095 ? [0.05, 0.05] : x < 9.95 ? [+x.toFixed(1), 0.05] : [Math.round(x), 0.5]), i === 1 ? '%' : '% extra'];
+    },
+  },
+  small: {
+    A: SMALL,
+    S: SM,
+    by: bySmall,
+    chain: smallChain,
+    page: s => smallPage(s),
+    whole: 'the smallest lives',
+    n: 'of the smallest lives',
+    its: 'this one',
+    face: () => spot('small/escherichia-coli'),
+    num: (i, v) => {
+      if (i === 1) return [...whole2(v[2]), '%'];
+      if (i) return null;
+      const [u, n] =
+        v[1] >= 5400
+          ? [3600, 'hours']
+          : v[1] >= 90
+            ? [60, 'minutes']
+            : v[1] >= 0.995
+              ? [1, 's']
+              : v[1] >= 0.995e-3
+                ? [1e-3, 'ms']
+                : [1e-6, 'µs'];
+      return [...two(v[1] / u), ' ' + n];
+    },
+  },
+};
 // small pictures made on the spot, one at a time: no store of drawings, so there can be any number
 const made = new Map();
 function thumbs() {
@@ -1041,16 +1177,23 @@ function cloudPage(A) {
   N.forEach(q => {
     q.py = ph
       ? H * 0.665
-      : cl(low(q.px) + s * 0.5 + 14, pad.t + s, H - pad.b * 0.86 - s * 0.5 - hb + (q.px > W * 0.5 ? -10 : W < 1250 ? -16 : 16));
+      : cl(
+          low(q.px) + s * 0.5 + 14,
+          pad.t + s,
+          H - pad.b * 0.86 - s * 0.5 - hb - (A.lift || 0) + (q.px > W * 0.5 ? -10 : W < 1250 ? -16 : 16),
+        );
   });
   const tie = q =>
       `<path class="tie" d="M${q.x.toFixed(1)} ${q.y.toFixed(1)}L${q.px.toFixed(1)} ${(q.py - s * 0.46).toFixed(1)}"/><circle ${A.ring && A.ring(q.s.i) ? 'class="cal"' : ''} cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="4.5"/>`,
     lab = (x, t) =>
       `<g transform="translate(${sx(x).toFixed(1)} ${(sy(A.fit(x)) - (A.off ? A.off(x) : A === TREES ? 12 : ph ? 26 : x === A.a1 ? 74 : 40)).toFixed(1)}) rotate(${ang.toFixed(2)})"><text>${t}</text></g>`;
   const svg = pl =>
-    `<svg class="plot" width="${W}" height="${H}" aria-hidden="true">${A.lines.map(([f, c]) => `<path class="${c}" d="${ln(f)}"/>`).join('')}${pl ? (ph ? '' : lab(A.a1, A.t1)) : lab(A.a0, ph ? A.tp : A.t0)}${(
-      A.tags || []
+    `<svg class="plot" width="${W}" height="${H}" aria-hidden="true">${A.lines.map(([f, c]) => `<path class="${c}" d="${ln(f)}"/>`).join('')}${A.path ? A.path(sx, sy) : ''}${(A.words
+      ? A.words()
+      : []
     )
+      .map(([x, y, t, a]) => `<text class="wo" x="${sx(x).toFixed(1)}" y="${sy(y).toFixed(1)}" text-anchor="${a}">${esc(t)}</text>`)
+      .join('')}${!A.a0 ? '' : pl ? (ph ? '' : lab(A.a1, A.t1)) : lab(A.a0, ph ? A.tp : A.t0)}${(A.tags || [])
       .map(([f, t]) => {
         const x = cutx(f, A.top);
         return `<text class="sp" x="${(sx(x) + (ph ? 2 : 6)).toFixed(1)}" y="${(sy(f * A.fit(x)) - 8).toFixed(1)}">${t}</text>`;
@@ -1087,8 +1230,8 @@ function cloudPage(A) {
     sx,
     sy,
     r: rr,
-    cx: ph ? W * 0.25 : 32 + rr,
-    cy: ph ? H * 0.165 + rr : H * 0.115 + rr,
+    cx: ph ? W * 0.25 : A.at ? W * A.at[0] : 32 + rr,
+    cy: ph ? H * 0.165 + rr : A.at ? H * A.at[1] : H * 0.115 + rr,
     kind: i => T[i * 3 + 2],
     ring: A.ring,
     z: A.z,
@@ -1096,6 +1239,7 @@ function cloudPage(A) {
   paint();
   const t = A.pick[A.first || 0].s;
   touchDot(-1, t, ...A.of(t));
+  setTimeout(startPics, 30);
 }
 function paint(set) {
   const D = cloud;
@@ -1174,11 +1318,7 @@ const nearDot = e => {
     if (D.on) return D.on(i);
     touchDot(i, D.A.S[D.A.P[i * 3 + 2]], D.A.P[i * 3], D.A.P[i * 3 + 1]);
   };
-const free = e =>
-  view.v === 'law' &&
-  (view.big || view.q.trees || view.q.bones || view.q.birds) &&
-  !g &&
-  !(e.target.closest && e.target.closest('a,input,label,#seam'));
+const free = e => view.v === 'law' && (view.big || view.q.many) && !g && !(e.target.closest && e.target.closest('a,input,label,#seam'));
 addEventListener('pointermove', e => {
   if (!free(e) || near(e) || (e.pointerType !== 'mouse' && !e.buttons)) return;
   if (square(e)) return;
@@ -1873,18 +2013,38 @@ function startPage() {
     .join('')}</ol></div>`;
   setTimeout(startPics, still ? 0 : 60);
 }
+// one of the first lives, whole: a portrait, or the step of its chain that shows the living thing
+const wholeFrame = i => {
+  if (PORTRAIT[i]) return { k: PORTRAIT[i], s: { P: [0, 0, 0, 0], Q: [0, 0, 0, 0], seed: 4, zoom: 1.12 } };
+  const c = lone(i),
+    p = begin(c);
+  return dive(c, wholeOf(c, kd(i)), c.f(p), p);
+};
 function startPics() {
   const e = document.querySelector('canvas[data-m]:not([data-ok])');
   if (!e) return;
   if (!P) return setTimeout(startPics, 60);
   e.dataset.ok = 1;
   const t = e.dataset.m,
+    [g, id] = t.split('/'),
     w = byReach[t.replace('reach/', '')],
-    o = w ? null : readCode(t.replace('made/', '')),
-    c = w ? reachChain(w) : madeChain(o.m),
-    q = w ? begin(c) : o.p;
+    o = w || MANY[g] || g === 'whole' ? null : readCode(t.replace('made/', '')),
+    c = MANY[g] || g === 'whole' ? null : w ? reachChain(w) : madeChain(o.m),
+    q = w ? begin(c) : o?.p,
+    s = MANY[g]?.by[id];
   try {
-    mini2(e, c.frame(3, q, c.f(q)), 1, 0);
+    mini2(
+      e,
+      g === 'whole'
+        ? wholeFrame(t.slice(6))
+        : g === 'bird'
+          ? stand(s, { air: 1, zoom: 1.12 })
+          : s
+            ? MANY[g].A.live(s, ...MANY[g].A.of(s))
+            : c.frame(3, q, c.f(q)),
+      e.dataset.p ? 2 : 1,
+      0,
+    );
   } catch (x) {}
   setTimeout(startPics, 12);
 }
@@ -2007,6 +2167,62 @@ function birdPage(s) {
     among: BD.filter(b => !b.no && b !== s).map(b => b.v),
   });
 }
+function fishPage(s) {
+  document.title = s.c;
+  const nx = FI[(s.i + 1) % FI.length],
+    stout = s.E < BEST,
+    x = s.x - 100;
+  widePage({
+    step: 3,
+    crumbs: crumbs(['The book', '#'], ['Shaped to swim', '#law/swim'], [s.c]),
+    next: ['Next fish: ' + nx.c, '#fish/' + nx.id],
+    name: s.c,
+    latin: s.c !== s.n ? s.n + '.' : '',
+    tag:
+      x < 1
+        ? 'Its shape is about the cheapest there is to push through water.'
+        : x < 10
+          ? `A little ${stout ? 'stouter' : 'longer'} than the cheapest shape, and it hardly pays for it.`
+          : `Far too ${stout ? 'stout' : 'long'} to swim cheaply. It must live by something else.`,
+    trick:
+      'A long body has more skin for the water to rub. A stout one leaves a wake that pulls it back. In between lies the cheapest shape.',
+    seen: `It is ${+s.E.toPrecision(2)} times as long as deep, the cheapest ${BEST.toFixed(1)}. ${stout ? 'Its wake' : 'Its skin'} costs it ${dear(s.x)} ≈.`,
+    src: `Its shape was measured on pictures of real fish (${doi('Brosse 2021', '10.1111/geb.13395')}). For a quarter of all, a lost decimal point was put back ≈. Its width, scales and upper fins are a guess ≈, and its size is not known here.</p>${kinTo(
+      'Same build, another family',
+      fishLike(s, 4).map(b => ['fish/' + b.id, b.c]),
+    )}<p>`,
+    home: fishField(s, FI),
+    among: FI.filter(b => b !== s).map(b => b.E),
+  });
+}
+function smallPage(s) {
+  document.title = s.c;
+  const nx = SM[(s.i + 1) % SM.length],
+    egg = s.g === 'egg',
+    what = { germ: s.kind, egg: `The egg of ${s.kind}`, spore: `The spore of ${s.kind}` }[s.g];
+  widePage({
+    step: 1,
+    crumbs: crumbs(['The book', '#'], ['Breathe through the skin', '#law/breathe'], [s.c]),
+    next: ['Next: ' + nx.c, '#small/' + nx.id],
+    name: s.c,
+    latin: s.c !== s.n ? s.n + '.' : '',
+    tag: `${cap(what)}. ${s.u > 100 ? 'By this law it is too wide to breathe.' : s.u > 25 ? 'It is near the size where the skin is not enough.' : 'So small that air is never far away.'}`,
+    trick:
+      'With no lungs and no blood, air can only wander in from the skin. Twice as wide takes four times as long. So life like this stays small.',
+    seen: `A breath takes ${time(s.t)} to reach its middle ≈. ${
+      s.n === 'Thiomargarita namibiensis'
+        ? 'This giant gets round the law: nearly all of it is a bubble of liquid, and only a thin skin is alive.'
+        : egg && s.u > 100
+          ? 'Eggs this wide breathe more slowly than a warm moth’s, or let the air in through fine pipes in the shell.'
+          : `By then it has used ${used(s.u)} of it ≈.`
+    }`,
+    src: `Its size was measured (${href(FROM[s.g])}). How hard it breathes is taken from ${s.g === 'germ' ? 'E. coli, growing fast' : 'a hawkmoth’s egg, kept warm'} ≈. Its skin${s.g === 'germ' && /tails|swims/.test(s.go || '') ? ' and tails are' : ' is'} a guess ≈.</p>${kinTo(
+      'The same size, of another kind',
+      smallLike(s, 4).map(b => ['small/' + b.id, b.c]),
+    )}<p>`,
+    home: smallField(s, SM, wide),
+  });
+}
 lay();
 try {
   P = press(cv);
@@ -2021,6 +2237,7 @@ window.__b = {
   trees: SP,
   animals: AN,
   birds: BD,
+  MANY,
   thumbs,
   get trio() {
     return trio;
@@ -2041,6 +2258,7 @@ window.__b = {
   mini: (...a) => mini2(...a),
   pic: (c, i, q, v) => (c.frame ? c.frame(i, q, v) : dive(c, i, v, q)),
   view: () => view,
+  whole: i => wholeFrame(i),
   ORDER,
   EV,
   LAWS,

@@ -1,0 +1,71 @@
+// The branches of life in this book, and how they fork: the nearest kin share the last fork. Only the order is real, not the lengths.
+export const TREE = [
+  'bacteria',
+  [
+    'archaea',
+    [
+      'plants',
+      [
+        'fungi',
+        [
+          'sponges',
+          [
+            ['molluscs', ['spiders', ['crabs', 'insects']]],
+            ['sharks', ['fish', ['mammals', ['reptiles', 'birds']]]],
+          ],
+        ],
+      ],
+    ],
+  ],
+];
+export const NAMES = {
+  bacteria: 'Bacteria',
+  archaea: 'Archaea',
+  plants: 'Plants',
+  fungi: 'Fungi',
+  sponges: 'Sponges',
+  molluscs: 'Molluscs',
+  spiders: 'Spiders and kin',
+  crabs: 'Crabs and kin',
+  insects: 'Insects and kin',
+  sharks: 'Sharks and kin',
+  fish: 'Fish',
+  mammals: 'Mammals',
+  reptiles: 'Reptiles',
+  birds: 'Birds',
+};
+// the branch of each life in the large groups; the first lives have theirs in data/homes.json
+export const kinds = {
+  tree: () => 'plants',
+  animal: s => ('rdb'.includes(s.g) ? 'reptiles' : 'mammals'),
+  bird: () => 'birds',
+  fish: () => 'fish',
+  small: s => (s.g === 'spore' ? 'fungi' : s.g === 'egg' ? 'insects' : s.kind === 'an archaeon' ? 'archaea' : 'bacteria'),
+};
+// the first lives that have a drawing of the whole living thing
+export const WHOLES = [
+  'layers/tetra',
+  'layers/morpho',
+  'layers/longhorn',
+  'twist/pollia',
+  'twist/jewel',
+  'bumps/glasswing',
+  'bumps/cicada',
+  'bumps/shark',
+  'hairs/gecko',
+  'hairs/spider',
+  'movers/cone',
+  'jumpers/froghopper',
+  'jumpers/lantern',
+  'jumpers/leaproach',
+  'jumpers/stickhopper',
+  'shakers/mouse',
+  'shakers/rat',
+  'shakers/dog',
+  'shakers/bear',
+  'tubes/bluecrab',
+  'branches/sponge',
+  'bricks/abalone',
+  'bricks/oyster',
+  'bricks/topshell',
+];

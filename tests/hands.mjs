@@ -12,31 +12,39 @@ await W(1500);
 // the cover: where to begin, and a name under every drawing, with room for both on a computer and on a phone
 const cover = () =>
   J(() => {
-    const r = e => e.getBoundingClientRect(),
-      A = [...document.querySelectorAll('.plate a')],
+    const ph = innerWidth < 820,
+      r = e => e.getBoundingClientRect(),
+      A = [...document.querySelectorAll('.br[data-b]')],
       paper = r(document.querySelector('#ink')),
       bad = A.filter((a, i) => {
-        const b = r(a.querySelector('b')),
-          m = r(a.querySelector('.im')),
-          c = r(a),
-          next = A[i + 5] && r(A[i + 5].querySelector('.im'));
+        const b = r(a.querySelector('.nm')),
+          m = r(a.querySelector('.pc'));
         return (
           !b.width ||
-          b.left < c.left - 6 ||
-          b.right > c.right + 6 ||
+          b.left < 0 ||
+          b.right > paper.right + 1 ||
           b.bottom > paper.bottom + 1 ||
           m.width < 34 ||
           b.top < m.top + m.height * 0.8 ||
-          (next && b.bottom > next.top + next.height * 0.15)
+          // no name lies on another
+          A.some(
+            (o, j) =>
+              j > i &&
+              (o => o.left < b.right - 4 && o.right > b.left + 4 && o.top < b.bottom - 4 && o.bottom > b.top + 4)(
+                r(o.querySelector('.nm')),
+              ),
+          )
         );
       }).map(a => a.innerText),
       s = r(document.querySelector('.start')),
-      p = r(document.querySelector('.plate'));
+      p = r(document.querySelector('.tol'));
     return {
       n: A.length,
       bad,
       start: s.height > 0 && s.bottom <= p.top + 1,
-      im: Math.round(r(A[0].querySelector('.im')).width),
+      im: Math.round(r(A[0].querySelector('.pc')).width),
+      drawn: A.every(a => a.querySelector('.pc').firstChild),
+      last: ph || r([...document.querySelectorAll('.bk-r li')].pop()).bottom <= innerHeight,
       list: Math.round(r(document.querySelector('.bk-r ol')).top - r(document.querySelector('.bk-r .bj')).bottom),
     };
   });
@@ -51,12 +59,42 @@ for (const [width, height] of [
   const c = await cover();
   ok(
     `the cover says where to begin and names its drawings at ${width} by ${height}`,
-    c.n === 19 && !c.bad.length && c.start && c.list >= 0,
+    c.n === 14 && c.drawn && !c.bad.length && c.start && c.last && c.list >= 0,
     JSON.stringify(c),
   );
 }
 await q.setViewportSize({ width: 1100, height: 700 });
 await W(600);
+// the tree: a law lights its branches and shows the trick in each; a branch lights its laws, and they name its lives
+await q.hover('li[data-l="hairs"] a');
+await W(900);
+ok(
+  'a law lights the branches that use it, and a thread runs to each',
+  await J(() => {
+    const lit = [...document.querySelectorAll('.br.lit')].map(b => b.dataset.b).sort();
+    return (
+      lit.join() === 'insects,reptiles,spiders' &&
+      document.querySelectorAll('#ink .ths path').length === 3 &&
+      document.querySelector('.br[data-b="reptiles"] .nm').innerText === 'Gecko'
+    );
+  }),
+);
+await q.click('.br[data-b="insects"] .nm');
+await W(500);
+await q.hover('li[data-l="shake"]');
+await W(100);
+await q.hover('li[data-l="jump"] .who a');
+await W(500);
+ok(
+  'a branch keeps its laws lit on the way to them',
+  await J(
+    () => document.querySelector('.br[data-b="insects"]').classList.contains('lit') && document.querySelectorAll('.bk-r li.lit').length > 6,
+  ),
+);
+await q.click('li[data-l="jump"] .who a');
+await W(1500);
+ok('from a branch, through a law, to a life', /#life\/jumpers\//.test(q.url()), q.url());
+await go('');
 await q.click('.start a');
 await W(2500);
 ok('it begins with the gecko', (await T('.sp.l h1')) === 'Gecko');
@@ -378,6 +416,8 @@ const sweep = await J(async () => {
     ['tree/', some(__b.trees, 5)],
     ['animal/', some(__b.animals, 5)],
     ['bird/', some(__b.birds, 111)],
+    ['fish/', some(__b.MANY.fish.S, 111)],
+    ['small/', some(__b.MANY.small.S, 131)],
   ])
     for (const id of L) {
       location.hash = pre + id;

@@ -3,14 +3,18 @@ import { IDS, lone, open, begin, stopAt, BR } from '../src/chains/splice.js';
 import { SP, treeChain } from '../src/laws/trees.js';
 import { AN, boneChain } from '../src/laws/bones.js';
 import { BD, birdChain } from '../src/laws/birds.js';
+import { FI, fishChain, within, BEST, cost } from '../src/laws/fish.js';
+import { SM, smallChain } from '../src/laws/small.js';
 import { GROUPS, LEG, WALKERS, middle } from '../src/laws/bigger.js';
 import { MADE, KINDS, STUFF, built, madeChain, codeOf, readCode, typed, fitting, waysOf, mustBe } from '../src/laws/made.js';
 import { REACH, reachChain } from '../src/laws/reach.js';
-import { birdField, treeField, animalField, ladder } from '../src/field.js';
+import { birdField, treeField, animalField, fishField, smallField, ladder } from '../src/field.js';
 import { PULL, near } from '../src/laws/claims.js';
 import { planOf, planned } from '../src/plan/index.js';
 import CL from '../src/data/claims.json';
 import HOMES from '../src/data/homes.json';
+import ROWS from '../data/homes.json';
+import { TREE, NAMES, WHOLES, kinds } from '../src/laws/kin.js';
 import KIN from '../src/data/kin.json';
 import LEAN from '../src/data/proofs.json';
 import FIT from '../src/data/contracts.json';
@@ -22,6 +26,8 @@ export function* all() {
   for (const s of SP) yield treeChain(s);
   for (const s of AN) yield boneChain(s);
   for (const s of BD) yield birdChain(s);
+  for (const s of FI) yield fishChain(s);
+  for (const s of SM) yield smallChain(s);
   for (const m of MADE) yield madeChain(m);
   for (const r of REACH) yield reachChain(r);
 }
@@ -39,6 +45,13 @@ export {
   birdField,
   treeField,
   animalField,
+  fishField,
+  smallField,
+  ROWS,
+  TREE,
+  NAMES,
+  WHOLES,
+  kinds,
   ladder,
   mustBe,
   MADE,
@@ -60,6 +73,13 @@ export {
   SP,
   AN,
   BD,
+  FI,
+  SM,
+  fishChain,
+  smallChain,
+  within,
+  BEST,
+  cost,
   BR,
   LEAN,
   FIT,

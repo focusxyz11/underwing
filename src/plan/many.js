@@ -328,3 +328,287 @@ export const bird = {
       then: 'and it cannot fly',
     }),
 };
+
+/* a fish, as the law counts it: a smooth body, so many times as long as it is thick */
+const body = (E, x0 = 0, y0 = 0, k = 1) => {
+  const up = [],
+    n = 40;
+  for (let i = 0; i <= n; i++) {
+    const s = i / n,
+      h = 0.5 * Math.min(1, 1.9 * Math.sqrt(s) * (1 - s) ** 0.75 * 1.12);
+    up.push([x0 + E * k * s, y0 + h * k]);
+  }
+  return [...up, ...up.map(([x, y]) => [x, 2 * y0 - y]).reverse()];
+};
+// the same amount of body in every shape: this thick, and f times as long
+const thick = f => Math.cbrt(1 / f);
+export const fish = {
+  self(C, i, v, p, w, h) {
+    const E = p.E,
+      r = p.r,
+      gapx = Math.max(E * 0.12, 0.5),
+      g = new Sheet(
+        w,
+        h,
+        [
+          [0, -0.5],
+          [E + gapx + r, 0.5],
+        ],
+        [64, 40, 40, 58],
+      ),
+      B = body(E);
+    g.hatch(B, 45, 8)
+      .path(B, 'ob', true)
+      .line([-0.04 * E, 0], [E * 1.04, 0], 'ce');
+    g.dim([0, -0.5], [E, -0.5], 24, hv(C, 'E', p), 'hot', { k: 'E' });
+    g.dim([0, -0.5], [0, 0.5], -20, '1×', '', { flat: 1, dx: -12 });
+    const x = E + gapx + r / 2,
+      O = Array.from({ length: 40 }, (_, q) => [x + (r / 2) * Math.cos((q / 20) * Math.PI), 0.5 * Math.sin((q / 20) * Math.PI)]);
+    g.hatch(O, 45, 8).path(O, 'ob', true);
+    g.label(cl(g.X(x), 40, w - 46), h - 14, hv(C, 'r', p) + ' wide', 'hot', 'r');
+    g.note(cl(g.X(x), 40, w - 46), 16, 'cut across');
+    g.label(g.X(E / 2), 18, say(C, i, v, p), 'out');
+    return g;
+  },
+  // the skin of this shape and of the best, rolled out: the same body in both
+  skin(C, i, v, p, w, h) {
+    const f = v[0],
+      F = 4.812,
+      a = thick(f),
+      b = thick(F),
+      m = Math.max(a * f, b * F),
+      g = new Sheet(
+        w,
+        h,
+        [
+          [0, 0],
+          [m, m * 0.37 + a],
+        ],
+        [96, 22, 96, 20],
+      ),
+      top = m * 0.37 + a / 2,
+      low = m * 0.16;
+    g.hatch(body(f, 0, top, a), 45, 8).path(body(f, 0, top, a), 'ob', true);
+    g.path(body(F, 0, low, b), 'gh', true);
+    const bar = (y, s, c, t, d) => {
+      g.box(0, y, (m * s) / 1.6 / Math.max(1, v[1] / 160), m * 0.045, c, c === 'ob' ? 45 : null, 6);
+      g.label(w - 52, g.Y(y + m * 0.022), t, d);
+    };
+    bar(m * 0.29, v[1] / 100, 'ob', Math.round(v[1]) + '%', 'out');
+    bar(0, 1, 'gh', '100%', '');
+    g.note(w - 52, g.Y(m * 0.29) + 26, 'its skin').note(w - 52, g.Y(0) - 26, 'the best');
+    g.label(g.X(0) + 70, g.Y(top + a / 2) - 12 < 14 ? 14 : g.Y(top + a / 2) - 12, hv(C, 'E', p) + ' long', 'hot', 'E');
+    return g;
+  },
+  wake(C, i, v, p, w, h) {
+    const f = v[0],
+      k = Math.min(2.2, 0.25 + v[2] / 40),
+      g = new Sheet(
+        w,
+        h,
+        [
+          [-0.35 * f, -0.75],
+          [f * 1.1 + 2.6, 0.75],
+        ],
+        [20, 34, 20, 40],
+      ),
+      B = body(f);
+    for (const y of [-0.66, -0.42, 0.42, 0.66])
+      g.path(
+        Array.from({ length: 40 }, (_, q) => {
+          const x = -0.35 * f + (q / 39) * (f * 1.1 + 0.35 * f),
+            s = cl(x / f, 0, 1);
+          return [x, y + Math.sign(y) * 0.28 * Math.sin(Math.PI * s) * (0.7 - Math.abs(y) * 0.6)];
+        }),
+        'th',
+      );
+    g.hatch(B, 45, 8).path(B, 'ob', true);
+    // eddies, as large as what they cost
+    for (let q = 0; q < 3; q++) {
+      const R = 0.085 * (1 + q * 0.55) * Math.sqrt(k),
+        x = f * 1.04 + 0.22 + q * 0.62,
+        y = (q % 2 ? -1 : 1) * 0.13;
+      g.path(
+        Array.from({ length: 46 }, (_, n) => {
+          const a = (n / 45) * Math.PI * 4.2 * (q % 2 ? -1 : 1),
+            r = R * (1 - n / 52);
+          return [x + r * Math.cos(a), y + r * Math.sin(a)];
+        }),
+        'th out',
+      );
+    }
+    g.label(cl(g.X(f * 1.1 + 1.3), 60, w - 74), 18, say(C, i, v, p) + ' more', 'out');
+    g.note(cl(g.X(f * 1.1 + 1.3), 60, w - 74), h - 10, 'the wake pulls');
+    g.label(g.X(f / 2), h - 14, hv(C, 'E', p), 'hot', 'E');
+    return g;
+  },
+  // the valley: what every shape costs, and where all the others stand in it
+  extra(C, i, v, p, w, h) {
+    const g = page(w, h),
+      a = 54,
+      b = w - 30,
+      X = f => a + cl(Math.log(f) / Math.log(26), 0, 1.03) * (b - a),
+      Y = c => 58 + (Math.min(c - 100, 100) / 100) * (h - 100),
+      at = f => (100 * Math.cbrt(f) * (1 + 1.5 / f ** 1.5 + 7 / f ** 3)) / 2.03424,
+      P = [];
+    for (let q = 0; q <= 90; q++) {
+      const f = 26 ** (q / 90),
+        c = at(f);
+      if (c <= 200) P.push([X(f), Y(c)]);
+    }
+    const L = C.among || [],
+      st = Math.max(1, Math.ceil(L.length / 1200));
+    let d = '';
+    for (let q = 0; q < L.length; q += st) d += `M${X(L[q]).toFixed(1)} ${(h - Y(at(L[q])) - 4 - ((q * 0.618) % 1) * 26).toFixed(1)}v1.8`;
+    g.o += `<path class="ob" style="stroke-width:1.6" d="${d}"/>`;
+    g.path(P, 'ob').line([a, 58], [b, 58], 'di');
+    for (const f of [1, 2, 5, 10, 20]) g.line([X(f), 58], [X(f), 51], 'di').note(X(f), h - 36, f + '×');
+    for (const c of [50, 100]) g.note(a - 8, h - Y(100 + c) + 5, '+' + c + '%', 'end').line([a, Y(100 + c)], [a + 8, Y(100 + c)], 'di');
+    const x = X(v[0]),
+      y = Y(Math.min(v[3], 200));
+    g.line([x, 58], [x, y], 'ob out').dot(x, y);
+    g.label(cl(x, 90, w - 100), cl(h - y - 26, 14, h - 90), say(C, i, v, p), 'out');
+    if (L.length) g.note(b, 16, 'each mark: another kind of fish', 'end');
+    g.label(cl(x, 60, w - 70), h - 13, hv(C, 'E', p), 'hot', 'E');
+    return g;
+  },
+};
+/* a rod with round ends, and the way to its middle */
+const pill = (w, l, x = 0, y = 0) => {
+    const r = w / 2,
+      e = Math.max(0, l / 2 - r),
+      P = [];
+    for (let q = 0; q <= 24; q++) P.push([x + e + r * Math.sin((q / 24) * Math.PI), y + r * Math.cos((q / 24) * Math.PI)]);
+    for (let q = 0; q <= 24; q++) P.push([x - e - r * Math.sin((q / 24) * Math.PI), y - r * Math.cos((q / 24) * Math.PI)]);
+    return P;
+  },
+  disc = (R, x = 0, y = 0) => pill(2 * R, 2 * R, x, y),
+  tiny = m =>
+    m >= 0.0995
+      ? long(m)
+      : m >= 0.995e-2
+        ? +(m * 100).toPrecision(2) + ' cm'
+        : m >= 0.995e-3
+          ? +(m * 1e3).toPrecision(3) + ' mm'
+          : m >= 0.995e-6
+            ? +(m * 1e6).toPrecision(3) + ' µm'
+            : Math.round(m * 1e9) + ' nm',
+  KNOWN = [
+    [1e-7, 'a virus'],
+    [1e-6, '1 µm'],
+    [7e-5, 'a hair'],
+    [1e-3, '1 mm'],
+    [1e-2, '1 cm'],
+    [0.1, '10 cm'],
+  ];
+export const small = {
+  self(C, i, v, p, w, h) {
+    const s = C.small,
+      l = Math.max(p.w, (s.l * p.w) / s.w),
+      [R, t] = KNOWN.reduce((a, b) => (Math.abs(Math.log(b[0] / l / 0.45)) < Math.abs(Math.log(a[0] / l / 0.45)) ? b : a)),
+      q = Math.min(R, l * 1.6),
+      g = new Sheet(
+        w,
+        h,
+        [
+          [-l / 2, -p.w / 2],
+          [l / 2 + l * 0.18 + q, Math.max(p.w / 2, -p.w / 2 + q)],
+        ],
+        [84, 30, 40, 52],
+      ),
+      P = pill(p.w, l);
+    g.hatch(P, 45, 8)
+      .path(P, 'ob', true)
+      .line([-l * 0.55, 0], [l * 0.55, 0], 'ce');
+    g.dim([-l / 2, -p.w / 2], [l / 2, -p.w / 2], 24, tiny(l), '');
+    g.dim([-l / 2, -p.w / 2], [-l / 2, p.w / 2], -22, hv(C, 'w', p), 'hot', { k: 'w', flat: 1, dx: -14 });
+    const x = l / 2 + l * 0.18;
+    g.dim([x, -p.w / 2], [x + q, -p.w / 2], 0, t, '', {});
+    return g;
+  },
+  soak(C, i, v, p, w, h) {
+    const R = p.w / 2,
+      g = new Sheet(
+        w,
+        h,
+        [
+          [-R, -R],
+          [R, R],
+        ],
+        [110, 16, 170, 34],
+      ),
+      P = disc(R);
+    g.hatch(P, 45, 11)
+      .path(P, 'ob', true)
+      .line([-R * 1.12, 0], [R * 1.12, 0], 'ce')
+      .line([0, -R * 1.12], [0, R * 1.12], 'ce');
+    // one way in, taken at random and always the same: small steps, that end in the middle
+    let a = 7,
+      x = 0,
+      y = 0;
+    const rnd = () => ((a = (a * 16807) % 2147483647) / 2147483647) * 2 - 1,
+      W = [[0, 0]];
+    while (Math.hypot(x, y) < R && W.length < 900) {
+      x += rnd() * R * 0.13;
+      y += rnd() * R * 0.13;
+      W.push([x, y]);
+    }
+    g.path(W, 'th out');
+    g.dim([-R, 0], [0, 0], 0, tiny(R), 'hot', { k: 'w' });
+    g.label(g.X(R) + 84, h * 0.32, say(C, i, v, p).replace(' ≈', '') + ' ≈', 'out');
+    g.note(g.X(R) + 84, h * 0.32 + 28, 'at random');
+    g.label(g.X(R) + 84, h * 0.7, size1(p.D), 'hot', 'D');
+    g.note(g.X(R) + 84, h * 0.7 + 28, 'as fast as in water');
+    return g;
+  },
+  // how much air is left, from the skin to the middle and out again
+  used(C, i, v, p, w, h) {
+    const g = page(w, h),
+      R = Math.min(h * 0.36, w * 0.17),
+      cx = w * 0.2,
+      cy = h * 0.52,
+      u = v[2] / 100,
+      a = w * 0.44,
+      b = w - 96,
+      Y = q => 46 + q * (h - 96);
+    for (let q = 6; q >= 1; q--) {
+      const r = (R * q) / 6,
+        left = Math.max(0, 1 - u * (1 - (q / 6) ** 2));
+      if (left > 0.02) g.hatch(disc(r, cx, cy), 45, cl(3.4 / Math.max(0.12, left), 3.6, 26));
+    }
+    g.path(disc(R, cx, cy), 'ob', true).note(cx, h - 10, 'closer lines: more air');
+    const L = [];
+    for (let q = 0; q <= 60; q++) {
+      const s = q / 30 - 1;
+      L.push([a + ((s + 1) / 2) * (b - a), Y(Math.max(0, 1 - u * (1 - s * s)))]);
+    }
+    g.line([a, Y(0)], [b, Y(0)], 'di')
+      .line([a, Y(1)], [b, Y(1)], 'gh')
+      .path(L, 'ob');
+    const m = (a + b) / 2,
+      mid = Y(Math.max(0, 1 - u));
+    g.line([m, Y(1)], [m, mid], 'ob out').dot(m, mid);
+    g.label(cl(m, a + 60, b - 40), cl(h - (Y(1) + mid) / 2, 40, h - 70), say(C, i, v, p) + '', 'out');
+    g.note(a, h - Y(0) + 20, 'skin', 'start')
+      .note(m, h - Y(0) + 20, 'middle')
+      .note(b, h - Y(0) + 20, 'skin', 'end');
+    g.label(b + 48, h - Y(1), size1(p.C), 'hot', 'C').note(b + 48, h - Y(1) + 26, 'air outside');
+    g.label(b + 48, h * 0.62, hv(C, 'm', p), 'hot', 'm').note(b + 48, h * 0.62 + 26, 'empties it');
+    return g;
+  },
+  grown: (C, i, v, p, w, h) =>
+    copies(C, i, v, p, w, h, {
+      h: p.w,
+      w: p.w,
+      k: 'w',
+      draw: (g, x, n, c) => {
+        const R = Math.max((p.w * n) / 2, 1.2 / g.s),
+          P = disc(R, x, (p.w * n) / 2);
+        if (c === 'ob' && R * g.s > 6) g.hatch(P, 45, 6);
+        g.path(P, c, true);
+      },
+      size: n => tiny(p.w * n),
+      then: 'no air in its middle',
+    }),
+};
+const size1 = x => (x < 0.0995 ? +(x * 100).toPrecision(2) : Math.round(x * 100)) + '%';

@@ -1,8 +1,10 @@
-// every starting number on the pages of trees, animals and birds, written out for Lean to work out again
+// every starting number on the pages of the large groups, written out for Lean to work out again
 import fs from 'node:fs';
 import { SP, treeChain } from '../../src/laws/trees.js';
 import { AN, boneChain } from '../../src/laws/bones.js';
 import { BD, birdChain } from '../../src/laws/birds.js';
+import { FI, fishChain, BEST, cost } from '../../src/laws/fish.js';
+import { SM, smallChain } from '../../src/laws/small.js';
 const beg = C => Object.fromEntries(C.k.map(q => [q.id, q.s])),
   U = 1e9;
 // the number as printed, and half a unit of its last place either side, in billionths
@@ -126,4 +128,77 @@ def Row.ok (r : Row) : Bool :=
     'Birds',
   );
 }
-console.log('numbers', SP.length, AN.length, BD.length);
+{
+  // as printed: nothing extra, under 0.1, one place, or whole
+  const near = x =>
+      (x < 0.05
+        ? [0, 0.05]
+        : x < 0.095
+          ? [0, 0.1]
+          : x < 9.95
+            ? [+x.toFixed(1) - 0.05, +x.toFixed(1) + 0.05]
+            : [Math.round(x) - 0.5, Math.round(x) + 0.5]
+      ).map(q => Math.round(q * U)),
+    R = FI.map(s => {
+      const C = fishChain(s),
+        v = C.f(beg(C)),
+        w = Math.floor(s.E ** (1 / 6) * U);
+      return [Math.round(s.E * U), w - 2, w + 3, ...near(v[2]), ...near(v[3] - 100)];
+    });
+  out(
+    'proofs/numbers/Fish.lean',
+    `/- ${FI.length} kinds of fish. Length for its depth in billionths; the sixth root w of it, from below and from above; then the wake and the extra cost as printed (in %), each from lo to hi.
+   The law: wake = 1.5 ÷ w⁹ + 7 ÷ w¹⁸, and cost = w² (1 + wake) = (w¹⁸ + 1.5 w⁹ + 7) ÷ w¹⁶, against ${cost(BEST).toFixed(9)}, the cost at ${BEST.toFixed(4)}. No shape costs 1% less than that: best_shape in Growing. -/
+namespace Fish
+structure Row where
+  (f wLo wHi kLo kHi xLo xHi : Nat)
+def U : Nat := 1000000000
+def best : Nat := ${Math.round(cost(BEST) * U)}
+/-- 2 (w¹⁸ + 1.5 w⁹ + 7) and 2 (1.5 w⁹ + 7), over U¹⁸ -/
+def all (w : Nat) : Nat := 2 * w^18 + 3 * w^9 * U^9 + 14 * U^18
+def pull (w : Nat) : Nat := 3 * w^9 * U^9 + 14 * U^18
+def Row.ok (r : Row) : Bool :=
+  decide (r.wLo^6 ≤ r.f * U^5) && decide (r.f * U^5 ≤ r.wHi^6)
+  && decide (r.kLo * (2 * r.wLo^18) ≤ 100 * U * pull r.wLo) && decide (100 * U * pull r.wHi ≤ r.kHi * (2 * r.wHi^18))
+  && decide ((100 * U + r.xLo) * best * (2 * r.wLo^16) * U ≤ 100 * U * all r.wHi + 2 * best * (2 * r.wLo^16) * U) && decide (100 * U * all r.wLo ≤ (100 * U + r.xHi) * (best + 1) * (2 * r.wHi^16) * U)
+`,
+    R,
+    'Fish',
+  );
+}
+{
+  // a time is printed in the unit that fits it, with two places; a share with two, or whole
+  const span = (x, u) => {
+      const [n, e] = two(x / u);
+      return [(n - e) * u, (n + e) * u].map(q => BigInt(Math.round(q * 1e18)));
+    },
+    unit = t => (t >= 5400 ? 3600 : t >= 90 ? 60 : t >= 0.995 ? 1 : t >= 0.995e-3 ? 1e-3 : 1e-6),
+    R = SM.map(s => {
+      const C = smallChain(s),
+        v = C.f(beg(C)),
+        [n, e] = pc(v[2]);
+      return [
+        Math.round(s.w * 1e15),
+        s.g === 'germ' ? 4500 : 29,
+        ...span(v[1], unit(v[1])),
+        Math.round((n - e) * 1e12),
+        Math.round((n + e) * 1e12),
+      ];
+    });
+  out(
+    'proofs/numbers/Small.lean',
+    `/- ${SM.length} of the smallest lives. Width in millionths of a nanometre; its breath m in 1/3600 mol for each m³ and second; then the time to its middle as printed, from lo to hi in 10⁻¹⁸ s, and the share used on the way, from lo to hi in 10⁻¹² %.
+   The law: time = w² ÷ (24 × 2 × 10⁻⁹), used = time × m ÷ 0.258. -/
+namespace Small
+structure Row where
+  (w m tLo tHi uLo uHi : Nat)
+/-- time × 48 × 10²¹ = w², and used % × 48 × 0.258 × 3600 × 10¹⁶ = w² m, in the units above -/
+def Row.ok (r : Row) : Bool :=
+  decide (r.tLo * 48000 ≤ r.w * r.w) && decide (r.w * r.w ≤ r.tHi * 48000)
+  && decide (r.uLo * 445824000000 ≤ r.w * r.w * r.m) && decide (r.w * r.w * r.m ≤ r.uHi * 445824000000)
+`,
+    R,
+    'Small',
+  );
+}
+console.log('numbers', SP.length, AN.length, BD.length, FI.length, SM.length);

@@ -28,6 +28,8 @@ export const GROW = {
   fig: { D: 1, L: 1 },
   reach: { bw: 1, tk: 1, Lg: 1, Ms: 3 },
   drone: { Ms: 3, Rd: 1 },
+  small: { w: 1 },
+  fish: {},
 };
 export const NOTE = {
   bird: '',

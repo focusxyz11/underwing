@@ -253,24 +253,6 @@ input:focus-visible {
   margin-top: 8px;
   max-width: 500px;
 }
-.plate {
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  grid-template-rows: repeat(4, 1fr);
-  row-gap: 4px;
-  margin-top: 14px;
-}
-.plate a {
-  min-width: 0;
-  min-height: 0;
-  display: grid;
-  place-items: center;
-  transition:
-    opacity 0.25s,
-    transform 0.35s;
-}
 .im {
   display: block;
   width: 100%;
@@ -280,20 +262,6 @@ input:focus-visible {
 .im.p {
   background-image: url(plan.webp);
 }
-.plate a {
-  container-type: size;
-  grid-template-rows: minmax(0, 1fr) auto;
-  text-decoration: none;
-}
-.plate .im {
-  width: min(100cqw, 100cqh - 20px);
-}
-.plate b {
-  font-weight: 400;
-  font-size: 17px;
-  line-height: 20px;
-  white-space: nowrap;
-}
 .start {
   font-size: 21px;
   margin-top: 8px;
@@ -301,21 +269,6 @@ input:focus-visible {
 .start a {
   text-decoration: underline;
   text-underline-offset: 3px;
-}
-.plate a:nth-child(3n + 1) .im {
-  transform: scale(1.04);
-}
-.plate a:nth-child(4n + 2) .im {
-  transform: translateY(2%) scale(0.92);
-}
-.plate a:nth-child(5n) .im {
-  transform: translateY(-2%);
-}
-.pick .plate a:not(.lit) {
-  opacity: 0.16;
-}
-.pick .plate a.lit {
-  transform: scale(1.22);
 }
 .bk-r {
   position: absolute;
@@ -343,27 +296,189 @@ input:focus-visible {
 .bk-r li:last-child {
   border-bottom: 1px solid #ffffff59;
 }
-.bk-r li a {
+.bk-r li a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* the tree of life on paper, its laws on the blueprint, and the threads between them */
+.tol {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin-top: 6px;
+}
+.trk {
+  position: absolute;
+  inset: 0;
+  width: 100%;
   height: 100%;
+  fill: none;
+  stroke: #3b281b;
+  stroke-linecap: round;
+}
+.tol.new .trk {
+  animation: rise 1.5s cubic-bezier(0.3, 0.1, 0.3, 1) both;
+}
+.tol.new .br {
+  animation: come 0.7s 0.8s both;
+}
+@keyframes rise {
+  from {
+    clip-path: circle(0 at 50% 100%);
+  }
+  to {
+    clip-path: circle(130% at 50% 100%);
+  }
+}
+@keyframes come {
+  from {
+    opacity: 0;
+  }
+}
+.trk g,
+.br {
+  transition: opacity 0.3s;
+}
+.br {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.br .pc {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+}
+/* on paper, a word keeps the wood behind it away */
+.br .nm {
+  text-shadow:
+    0 0 3px #ded3bc,
+    0 0 3px #ded3bc,
+    0 0 5px #ded3bc,
+    0 0 7px #ded3bc;
+  position: relative;
+  margin-top: -5px;
+  padding: 0 4px;
+  white-space: nowrap;
+  font:
+    19px/20px 'Instrument Serif',
+    Georgia,
+    serif;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.br .nm s {
+  text-decoration: none;
+}
+.br .nm i {
+  font:
+    13px 'IBM Plex Mono',
+    monospace;
+  opacity: 0.8;
+}
+.br .nm em {
+  font-style: normal;
+  color: #a5360f;
+}
+.br .nm[aria-pressed='true'] {
+  color: #a5360f;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pick .br:not(.lit) {
+  opacity: 0.2;
+}
+.pick .trk g:not(.lit) {
+  opacity: 0.22;
+}
+.ths {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  fill: none;
+  stroke-width: 2;
+}
+#ink .ths {
+  stroke: #be3a14;
+}
+#blue .ths {
+  stroke: #ffd666;
+}
+.ths circle {
+  stroke: none;
+}
+#ink .ths circle {
+  fill: #be3a14;
+}
+#blue .ths circle {
+  fill: #ffd666;
+}
+.ths path {
+  stroke-dasharray: 1;
+  animation: pull 0.5s ease-out both;
+}
+@keyframes pull {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ths path {
+    animation: none;
+  }
+}
+.bk-r li {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  text-decoration: none;
+  gap: 18px;
   padding: 0 8px;
+  transition: opacity 0.25s;
+}
+@media (max-height: 760px) and (min-width: 820px) {
+  .bk-r {
+    padding: 26px 0 12px;
+  }
+}
+.bk-r li > a {
+  text-decoration: none;
+  white-space: nowrap;
 }
 .bk-r li b {
   font-weight: 400;
-  font-size: clamp(19px, 2.7vh, 25px);
+  font-size: clamp(18px, 2.5vh, 24px);
+  line-height: 1.12;
 }
-.bk-r li span {
+.bk-r .who {
+  flex: 1;
+  min-width: 0;
+  text-align: right;
+  font-size: 18px;
+  line-height: 1.12;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #ffd666;
+}
+.bk-r .who a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.bk-r .who i {
   font:
     15px 'IBM Plex Mono',
     monospace;
   color: #d3e2ff;
 }
-.bk-r a:hover,
-.bk-r a.lit {
-  background: #ffffff1f;
+.pick .bk-r li:not(.lit) {
+  opacity: 0.36;
+}
+.bk-r li.lit b {
+  color: #ffd666;
 }
 /* a law */
 .plot {
@@ -822,6 +937,12 @@ input::-moz-range-thumb {
   background-image: none;
   background-size: 100% 100%;
 }
+.plot .wo {
+  font-size: 19px;
+}
+.ph .plot .wo {
+  font-size: 15px;
+}
 .plot .sp {
   font-size: 18px;
 }
@@ -875,18 +996,13 @@ input::-moz-range-thumb {
   left: 18px;
   right: 18px;
   width: auto;
-  bottom: 42%;
+  bottom: 49%;
   padding: 16px 0 6px;
 }
 .ph .lead {
   font-size: 17px;
   line-height: 1.25;
   margin-top: 4px;
-}
-.ph .plate {
-  grid-template-columns: repeat(5, 1fr);
-  grid-template-rows: repeat(4, 1fr);
-  margin-top: 8px;
 }
 .ph .sides {
   display: none;
@@ -896,18 +1012,12 @@ input::-moz-range-thumb {
   line-height: 1.25;
   margin-top: 4px;
 }
-.ph .plate b {
-  font-size: 14px;
-  line-height: 16px;
-}
-.ph .plate .im {
-  width: min(100cqw, 100cqh - 16px);
-}
 .ph .bk-r {
   left: 18px;
   right: 18px;
-  top: 58%;
+  top: 51%;
   padding: 12px 0 14px;
+  overflow-y: auto;
 }
 .ph .bk-r h2 {
   font-size: 20px;
@@ -918,11 +1028,70 @@ input::-moz-range-thumb {
   column-gap: 16px;
   margin-top: 8px;
 }
+.ph .tol {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 2px 4px;
+  margin-top: 6px;
+}
+.ph .trk,
+.ph .ths {
+  display: none;
+}
+.ph .br {
+  position: static;
+  container-type: size;
+}
+.ph .br .pc {
+  width: min(100cqw, 100cqh - 18px);
+  margin: 0 auto;
+}
+.ph /* on paper, a word keeps the wood behind it away */
+.br .nm {
+  text-shadow:
+    0 0 3px #ded3bc,
+    0 0 3px #ded3bc,
+    0 0 5px #ded3bc,
+    0 0 7px #ded3bc;
+  font-size: 15px;
+  line-height: 17px;
+  margin-top: 0;
+}
+/* one more place in the grid, for what people make */
+.br.mk {
+  display: none;
+  text-decoration: none;
+}
+.ph .br.mk {
+  display: flex;
+}
+.pick .br.mk {
+  opacity: 0.2;
+}
+.ph .br .nm i,
+.ph .br .nm s {
+  display: none;
+}
+.ph .bk-r li {
+  gap: 8px;
+  padding: 0;
+}
 .ph .bk-r li b {
   font-size: 18px;
 }
-.ph .bk-r li span {
+.ph .bk-r .who i {
   font-size: 0;
+}
+.ph.bybranch .bk-r ol {
+  grid-template-columns: 1fr;
+  align-content: start;
+}
+.ph.bybranch .bk-r li {
+  min-height: 40px;
+}
+.ph.bybranch .bk-r li:not(.lit) {
+  display: none;
 }
 .ph .bk-r li:last-child {
   border-bottom: 0;
@@ -1486,7 +1655,8 @@ body.ph[data-v='law'] .lw-l:has(+ .tug) {
 .lad .ru {
   position: relative;
 }
-.lad button {
+.lad button,
+.lad .ru a {
   position: absolute;
   top: 0;
   background: none;

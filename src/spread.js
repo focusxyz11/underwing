@@ -103,6 +103,44 @@ export function howLarge(L, w, say, before = '') {
   bar.firstChild.style.width = ((n / w) * px).toFixed(0) + 'px';
   bar.lastChild.textContent = say(n);
 }
+// for a life with no known size: where it stands on a line of shapes, with others that anybody knows
+function shapes(e, C, S, draw, quick, was) {
+  const w = e.clientWidth,
+    c = Math.min(66, w / 7),
+    Z = C.line,
+    X = x => c / 2 + (Math.log(x / Z.ends[0]) / Math.log(Z.ends[1] / Z.ends[0])) * (w - c),
+    me = X(cl(Z.at(S.p), ...Z.ends)),
+    box = e.querySelector('.ru'),
+    on = [me],
+    L = Z.of().filter(a => {
+      const x = X(Z.x(a)),
+        free = on.every(y => Math.abs(y - x) > c * 0.98);
+      if (free) on.push(x);
+      return free;
+    });
+  e.querySelector('svg').setAttribute('viewBox', `0 0 ${w} 44`);
+  e.querySelector('svg').innerHTML =
+    Z.ticks
+      .map(t => `<path d="M${X(t).toFixed(1)} 14v9"/><text x="${X(t).toFixed(1)}" y="38" text-anchor="middle">${Z.say(t)}</text>`)
+      .join('') +
+    `<text x="${w - 2}" y="38" text-anchor="end">${Z.what}</text><path d="M2 14H${w - 2}"/>` +
+    [me, ...L.map(a => X(Z.x(a)))].map(x => `<path class="to" d="M${x.toFixed(1)} 0V14"/>`).join('');
+  box.style.height = c + 'px';
+  const has = L.map(a => a.id).join();
+  if (box.dataset.has !== has) {
+    box.dataset.has = has;
+    box.innerHTML =
+      `<button data-i="0" aria-pressed="true" aria-label="This one"><canvas></canvas></button>` +
+      L.map(a => `<a href="#${C.kd}/${a.id}" title="${esc(a.c)}" aria-label="${esc(a.c)}"><canvas></canvas></a>`).join('');
+    [...box.children].slice(1).forEach((b, i) => {
+      b.style.cssText = `left:${(X(Z.x(L[i])) - c / 2).toFixed(1)}px;width:${c}px;height:${c}px`;
+      draw(b.firstChild, L[i], S.p, null, true);
+    });
+  }
+  box.firstChild.style.cssText = `left:${(me - c / 2).toFixed(1)}px;width:${c}px;height:${c}px`;
+  if (was !== JSON.stringify(S.p)) draw(box.firstChild.firstChild, 0, S.p, null, true);
+  return JSON.stringify(S.p);
+}
 // the chosen step on paper, and its parts on one line of sizes; N: how many of the steps
 export function pictures(L, S, draw, was, quick, N = S.C.d.length) {
   const { C, p } = S,
@@ -122,7 +160,7 @@ export function pictures(L, S, draw, was, quick, N = S.C.d.length) {
     ),
     box = e.querySelector('.ru'),
     sv = e.querySelector('svg');
-  if (!g) return was;
+  if (!g) return C.line ? shapes(e, C, S, draw, quick, was) : was;
   sv.setAttribute('viewBox', `0 0 ${w} 44`);
   sv.innerHTML = g.svg;
   box.style.height = c + 'px';

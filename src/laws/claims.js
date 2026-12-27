@@ -64,6 +64,15 @@ export const PULL = {
   'E J ÷ π σ²': [p => ({ o: 2 * p.o }), 1],
   'energy to break ÷': [p => ({ Ms: 2 * p.Ms }), 1 / 2],
   'g v ÷ e': [p => ({ ef: p.ef / 2 }), 2],
+  'skin ∝ ∛f': [p => ({ E: 8 * p.E }), 2],
+  '1.5/f^1.5 + 7/f³': [p => ({ E: 2 * p.E }), (v, w) => v[2] <= w[2]],
+  'skin × (1 + wake)': [
+    p => ({ E: 2 * p.E }),
+    (v, w) => v[3] >= 100 - 1e-9 && w[3] >= 100 - 1e-9 && near(v[3] / w[3], (v[1] * (100 + v[2])) / (w[1] * (100 + w[2]))),
+  ],
+  'r² ÷ 6 D': [p => ({ w: 2 * p.w }), 4],
+  'time × use ÷ air': [p => ({ m: 2 * p.m }), 2],
+  '√(100% ÷ used)': [p => ({ w: p.w / 2 }), 2],
   'E ÷ (ρ g)': [p => ({ ro: p.ro / 2 }), 2],
 };
 /* The four shapes a proved statement can have. The page draws them; tools/make/claims.mjs works out every line.
@@ -159,6 +168,12 @@ export const SHAPE = {
   ),
   slip_helps: G(-1, 0, 60, x => 1 / (1 + x / 11), 'slip'),
   share_of_all: G(-1, 0, 1, x => x, 'the share that works'),
+  longer_more_skin: X(8, 2),
+  longer_less_wake: LIM(-1, 'E', (p, f, i, k) => f({ ...p, E: k.a })[i]),
+  best_shape: LIM(1, 'E', () => 100),
+  soak_time: X(2, 4),
+  used_on_the_way: X(2, 2),
+  starves_at: { s: 'until', z: 1 / 2 },
   holds_when: { s: 'until', z: 1 },
   holds_until: { s: 'until', z: 1 },
   crushed_at: { s: 'until', z: 1 },

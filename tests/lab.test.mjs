@@ -46,6 +46,18 @@ const {
   HOMES,
   KIN,
   LEG,
+  FI,
+  SM,
+  within,
+  BEST,
+  cost,
+  fishField,
+  smallField,
+  ROWS,
+  TREE,
+  NAMES,
+  WHOLES,
+  kinds,
 } = await load('tests/all.mjs');
 const chains = [...all()];
 const src = ['src', 'src/laws', 'src/chains', 'src/draw', 'src/plan'].flatMap(d =>
@@ -95,16 +107,48 @@ test('every life stands on one law, and every join has its two ranges', () => {
   );
   for (const [id] of EV) assert.ok(FIT.E[id], id);
 });
+test('every life is on a branch, and every branch has a law, a life drawn whole, and a name', () => {
+  const B = TREE.flat(Infinity),
+    on = new Set(Object.values(ROWS).map(r => r.kin));
+  assert.equal(new Set(B).size, B.length);
+  for (const [id, r] of Object.entries(ROWS)) assert.ok(B.includes(r.kin), id);
+  for (const [k, L] of Object.entries({ tree: SP, animal: AN, bird: BD, fish: FI, small: SM })) for (const s of L) on.add(kinds[k](s));
+  for (const b of B) assert.ok(NAMES[b] && on.has(b), b);
+  assert.deepEqual([...on].sort(), [...B].sort());
+  for (const i of WHOLES) assert.ok(ORDER.includes(i), i);
+});
+test('what is said of the fish is what the sums give', () => {
+  const x = Array.from({ length: 40001 }, (_, i) => 1 + i / 1000),
+    low = Math.min(...x.map(cost));
+  // no shape between a ball and 41 times as long is cheaper than the one that is called the best
+  assert.ok(Math.abs(low / cost(BEST) - 1) < 1e-6 && BEST > 4.8 && BEST < 4.82);
+  const t = readFileSync('README.md', 'utf8');
+  assert.ok(t.includes(`${Math.round(within(10) * 100)} in 100 cost less than a tenth more`));
+  // the same share, if shapes were spread evenly (by ratio) from the stoutest to the longest
+  const E = FI.map(s => s.E),
+    [a, b] = [Math.min(...E), Math.max(...E)],
+    n = 20000,
+    even = Array.from({ length: n }, (_, i) => a * (b / a) ** ((i + 0.5) / n)).filter(f => cost(f) < 1.1 * cost(BEST)).length / n;
+  assert.ok(t.includes(`${Math.round(even * 100)} in 100 would`), String(even));
+});
+test('one germ of all is too wide to breathe through its skin, and it is mostly a bubble', () => {
+  assert.deepEqual(
+    SM.filter(s => s.g === 'germ' && s.u > 100).map(s => s.n),
+    ['Thiomargarita namibiensis'],
+  );
+});
 test('addresses are not shared', () => {
-  for (const L of [SP, AN, BD]) assert.equal(new Set(L.map(s => s.id)).size, L.length);
+  for (const L of [SP, AN, BD, FI, SM]) assert.equal(new Set(L.map(s => s.id)).size, L.length);
 });
 test('a law is judged the same way on its page as in a second sum, written apart', () => {
-  const near = (a, b, m) => assert.ok(Math.abs(a / b - 1) < 1e-9, m);
+  const near = (a, b, m, e = 1e-9) => assert.ok(Math.abs(a / b - 1) < e, m);
   const at = c => c.f(begin(c));
   for (const c of chains) {
     const v = c.soft && at(c);
     if (c.tree) near(v[4], (0.792 ** 3 * (1.05e5 / 6.18e-4 / 100) * c.tree.D ** 2) / c.tree.H ** 3, c.id);
     if (c.one) near(v[3], ((c.one.M * 9.81) / c.one.legs / (Math.PI * 0.16 * c.one.D ** 2) / 205e6) * 100, c.id);
+    if (c.fish) near(v[3], (100 * Math.cbrt(c.fish.E) * (1 + 1.5 * c.fish.E ** -1.5 + 7 * c.fish.E ** -3)) / 2.03424, c.id, 1e-5);
+    if (c.small) near(v[1], c.small.w ** 2 / 4 / 6 / 2e-9, c.id);
     if (c.bird) near(v[2] ** 2, (2 * c.bird.M * 9.81) / (1.96 * c.bird.S1 * ((Math.PI / 2 - 2) * c.bird.WL + c.bird.WS)), c.id);
   }
 });
@@ -212,11 +256,13 @@ test('a water lily pushes back as hard as it was measured to', () => {
   assert.ok(Math.abs(v[3] / 690.8 - 1) < 0.03, `${v[3]} N/m`);
   assert.ok(Math.abs(v[1] - 0.0047) < 5e-5, `${v[1]} m`);
 });
-test('every bird, tree and animal has something to say for itself on the left', () => {
+test('every one of the thousands has something to say for itself on the left', () => {
   const words = h => h.replace(/<[^>]*>/g, ' ');
   for (const s of BD) assert.doesNotMatch(words(birdField(s, BD.slice(0, 9))), /undefined|NaN/, s.id);
   for (const s of SP) assert.doesNotMatch(words(treeField(s, String)), /undefined|NaN/, s.id);
   for (const s of AN) assert.doesNotMatch(words(animalField(s, AN, String, String)), /undefined|NaN/, s.id);
+  for (const s of FI) assert.doesNotMatch(words(fishField(s, FI.slice(0, 9))), /undefined|NaN|null/, s.id);
+  for (const s of SM) assert.doesNotMatch(words(smallField(s, SM.slice(0, 9), String)), /undefined|NaN|null/, s.id);
   assert.ok(BD.filter(s => s.life[2]).length > 10900 && SP.filter(s => s.at[0].length).length > 400);
   const j = BD.find(s => s.n === 'Jacana jacana');
   assert.match(birdField(j, BD), /wetland/);
@@ -233,7 +279,7 @@ const drawnOnes = () => {
   return chains.filter(c => {
     if (c.j || !planned(c)) return false;
     const g = c.id.split('/')[0],
-      k = { tree: 20, animal: 20, bird: 400 }[g];
+      k = { tree: 20, animal: 20, bird: 400, fish: 400, small: 400 }[g];
     n[g] = (n[g] || 0) + 1;
     return !k || n[g] % k === 1;
   });
