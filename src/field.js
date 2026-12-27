@@ -131,7 +131,7 @@ export function birdField(s, all) {
     [
       ['Home', HOME[l[0] >> 4]],
       ['Eats', FOOD[l[0] & 15]],
-      ['Spends its day', WAYS[l[1] >> 4]],
+      ['By day', WAYS[l[1] >> 4]],
       ['Seasons', GO[l[1] & 15]],
       [
         'Weight',
@@ -239,15 +239,11 @@ export function homeField(r, w, href, birds) {
               r.say ||
               (plant
                 ? 'Hatched: where it grows wild'
-                : r.fish && r.salt
-                  ? 'Hatched: the coasts it is native to ≈'
-                  : r.fish
-                    ? 'Hatched: the countries it is native to'
-                    : r.sea
-                      ? 'Hatched: its coasts ≈'
-                      : w.lat
-                        ? 'It lives between the dashed lines ≈'
-                        : 'Hatched: its range ≈'),
+                : r.sea
+                  ? 'Hatched: its coasts ≈'
+                  : w.lat
+                    ? 'It lives between the dashed lines ≈'
+                    : 'Hatched: its range ≈'),
           }
         : null;
   const L = [

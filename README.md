@@ -2,6 +2,8 @@
 
 # Underwing
 
+**[Open the book](https://focusxyz11.github.io/underwing/)**
+
 **Same trick, many lives.** Living things that never met solve the same problem with the same law. This is a book of those laws, named after a moth with wings like bark and colour beneath: the living thing as you would meet it on one side; how it works, drawn to size from its numbers, on the other, with every handle to pull and the reasoning checked by [Lean](https://lean-lang.org), a proof checker.
 
 ![The book: drawings of 19 tricks on paper, and the list of laws on blueprint](.github/assets/book.webp)
@@ -78,4 +80,4 @@ After a change to a law, a proof or one of the first 67 lives, `npm run make` wo
 
 Where everything lives is in [CLAUDE.md](CLAUDE.md), for people as well as for Claude. Whose measurements these are is in [CREDITS.md](CREDITS.md).
 
-The code is under the MIT licence. The data keep their own terms, and so does the built page: see [CREDITS.md](CREDITS.md).
+The code is under the MIT licence. The data keep their own terms, and the built page is under the GPL, version 3: see [CREDITS.md](CREDITS.md).
