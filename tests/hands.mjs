@@ -627,22 +627,8 @@ for (const id of [
   );
   if (id === 'pinus-sylvestris') ok('and a scale that is a sixth wrong is seen', !fine(await treeAt(1.169)));
 }
-for (const id of ['diomedea-exulans', 'cinclodes-olrogi', 'abeillia-abeillei']) {
-  await go('bird/' + id, 2500);
-  const r = await J(() => {
-    const c = __b.view().C,
-      p = { ...Object.fromEntries(c.k.map(q => [q.id, q.s])), ...c.also },
-      v = c.f(p),
-      wide = i => __at(c.frame(i, p, v), 480).wide() * c.d[i][3](v, p);
-    return { above: wide(1) / p.b, copy: wide(3) / p.b / v[3] };
-  });
-  ok(
-    'a bird’s wings are as wide on paper as its number says',
-    Math.abs(r.above - 1) < 0.06 && Math.abs(r.copy - 1) < 0.06,
-    id + ' ' + JSON.stringify(r),
-  );
-}
-// a fish from the front, without its side fins: as wide as the width is pulled, and as deep as before
+// a fish without its side fins, from above: its body is as wide as the width is pulled. From the side it is as deep as before.
+// Not from the front: there the bend of its swimming makes it look wider
 for (const id of ['perca-fluviatilis', 'esox-lucius', 'cyprinus-carpio']) {
   await go('fish/' + id, 2500);
   const r = await J(() => {
@@ -652,15 +638,16 @@ for (const id of ['perca-fluviatilis', 'esox-lucius', 'cyprinus-carpio']) {
         const f = c.frame(0, { ...p, r }, c.f({ ...p, r })),
           X = [...f.s.X];
         X[1] = 0;
-        const m = __at({ ...f, s: { ...f.s, X, zoom: 2.4, cam: [-Math.PI / 2, 0, 11] } }, 700);
-        return [m.wide(), m.tall(0, 1).h];
+        const at = cam => __at({ ...f, s: { ...f.s, X, zoom: 1.2, cam } }, 900).tall(0.42, 0.44).h;
+        return [at([0, 1.5, 11]), at([0, 0, 11])];
       },
       [one, half, more] = [1, 0.5, 1.5].map(see);
     return { half: half[0] / one[0], more: more[0] / one[0], deep: half[1] / one[1], shape: one[0] / one[1] };
   });
   ok(
     'a fish gets as much wider or narrower on paper as its width is pulled',
-    Math.abs(r.half / 0.5 - 1) < 0.12 && Math.abs(r.more / 1.5 - 1) < 0.06 && Math.abs(r.deep - 1) < 0.03,
+    // the rim of the pen stays as it is, and counts for more on a thin fish
+    Math.abs(r.half - 0.5) < 0.09 && Math.abs(r.more - 1.5) < 0.09 && Math.abs(r.deep - 1) < 0.03,
     id + ' ' + JSON.stringify(r),
   );
 }
@@ -683,6 +670,21 @@ for (const id of ['aquimarina-longa', 'escherichia-coli']) {
   ok(
     'a germ is as thick on paper as its number says, or the page says how much thicker it is drawn',
     Math.abs(r.drawn / r.says - 1) < 0.15 + r.dot * 2 && r.page.includes('thicker') === r.says > 1,
+    id + ' ' + JSON.stringify(r),
+  );
+}
+for (const id of ['diomedea-exulans', 'cinclodes-olrogi', 'abeillia-abeillei']) {
+  await go('bird/' + id, 2500);
+  const r = await J(() => {
+    const c = __b.view().C,
+      p = { ...Object.fromEntries(c.k.map(q => [q.id, q.s])), ...c.also },
+      v = c.f(p),
+      wide = i => __at(c.frame(i, p, v), 480).wide() * c.d[i][3](v, p);
+    return { above: wide(1) / p.b, copy: wide(3) / p.b / v[3] };
+  });
+  ok(
+    'a bird’s wings are as wide on paper as its number says',
+    Math.abs(r.above - 1) < 0.06 && Math.abs(r.copy - 1) < 0.06,
     id + ' ' + JSON.stringify(r),
   );
 }
