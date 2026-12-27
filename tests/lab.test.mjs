@@ -54,6 +54,8 @@ const {
   cost,
   fishField,
   smallField,
+  smallChain,
+  fat,
   ROWS,
   TREE,
   NAMES,
@@ -181,6 +183,15 @@ test('one germ of all is too wide to breathe through its skin, and it is mostly 
     SM.filter(s => s.g === 'germ' && s.u > 100).map(s => s.n),
     ['Thiomargarita namibiensis'],
   );
+});
+test('a rod that is drawn thicker than it is says so, and no other does', () => {
+  const says = SM.filter(s => /times thicker/.test(smallChain(s).thick()));
+  assert.deepEqual(
+    says,
+    SM.filter(s => fat(s) > 1.15),
+  );
+  // these are the long thin ones, few among thousands
+  assert.ok(says.length && says.length < 100 && says.every(s => s.l / s.w > 30), String(says.length));
 });
 test('addresses are not shared', () => {
   for (const L of [SP, AN, BD, FI, SM]) assert.equal(new Set(L.map(s => s.id)).size, L.length);

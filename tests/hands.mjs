@@ -642,6 +642,50 @@ for (const id of ['diomedea-exulans', 'cinclodes-olrogi', 'abeillia-abeillei']) 
     id + ' ' + JSON.stringify(r),
   );
 }
+// a fish from the front, without its side fins: as wide as the width is pulled, and as deep as before
+for (const id of ['perca-fluviatilis', 'esox-lucius', 'cyprinus-carpio']) {
+  await go('fish/' + id, 2500);
+  const r = await J(() => {
+    const c = __b.view().C,
+      p = { ...Object.fromEntries(c.k.map(q => [q.id, q.s])), ...c.also },
+      see = r => {
+        const f = c.frame(0, { ...p, r }, c.f({ ...p, r })),
+          X = [...f.s.X];
+        X[1] = 0;
+        const m = __at({ ...f, s: { ...f.s, X, zoom: 2.4, cam: [-Math.PI / 2, 0, 11] } }, 700);
+        return [m.wide(), m.tall(0, 1).h];
+      },
+      [one, half, more] = [1, 0.5, 1.5].map(see);
+    return { half: half[0] / one[0], more: more[0] / one[0], deep: half[1] / one[1], shape: one[0] / one[1] };
+  });
+  ok(
+    'a fish gets as much wider or narrower on paper as its width is pulled',
+    Math.abs(r.half / 0.5 - 1) < 0.12 && Math.abs(r.more / 1.5 - 1) < 0.06 && Math.abs(r.deep - 1) < 0.03,
+    id + ' ' + JSON.stringify(r),
+  );
+}
+// a germ from the side, without its tails: as thick as its number, or the page says how much thicker it is drawn
+for (const id of ['aquimarina-longa', 'escherichia-coli']) {
+  await go('small/' + id, 2500);
+  const r = await J(() => {
+    const c = __b.view().C,
+      p = { ...Object.fromEntries(c.k.map(q => [q.id, q.s])), ...c.also },
+      v = c.f(p),
+      f = c.frame(0, p, v),
+      m = __at({ ...f, s: { ...f.s, Q: [f.s.Q[0], 0, 0, 0], cam: [0, 0, 11] } }, 1400);
+    return {
+      drawn: (m.tall(0.46, 0.54).h * c.d[0][3](v, p)) / p.w,
+      dot: c.d[0][3](v, p) / m.n / p.w,
+      says: +(c.thick().match(/([\d.]+) times/)?.[1] || 1),
+      page: document.querySelector('.cap').textContent,
+    };
+  });
+  ok(
+    'a germ is as thick on paper as its number says, or the page says how much thicker it is drawn',
+    Math.abs(r.drawn / r.says - 1) < 0.15 + r.dot * 2 && r.page.includes('thicker') === r.says > 1,
+    id + ' ' + JSON.stringify(r),
+  );
+}
 ok('no errors', !errors.length, errors.join(' | '));
 await close();
 process.exitCode = bad ? 1 : 0;

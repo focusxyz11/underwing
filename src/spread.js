@@ -138,7 +138,7 @@ function shapes(e, C, S, draw, quick, was) {
     });
   }
   box.firstChild.style.cssText = `left:${(me - c / 2).toFixed(1)}px;width:${c}px;height:${c}px`;
-  if (was !== JSON.stringify(S.p)) draw(box.firstChild.firstChild, 0, S.p, null, true);
+  if (was !== JSON.stringify(S.p)) draw(box.firstChild.firstChild, 0, { ...S.p, ...Z.side }, null, true);
   return JSON.stringify(S.p);
 }
 // the chosen step on paper, and its parts on one line of sizes; N: how many of the steps
