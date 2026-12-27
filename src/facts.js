@@ -20,7 +20,7 @@ export const GROW = {
   suckers: { A: 2, M: 3 },
   bricks: { Lt: 1, h: 1, Ar: 2, Ms: 3 },
   stand: { Dw: 1, Ht: 1 },
-  bones: { Dw: 1, Ms: 3 },
+  bones: { Dw: 1, Lb: 1, Ms: 3 },
   bird: { Ms: 3, b: 1, L: 1, c: 1 },
   mast: { Dw: 1, Ht: 1 },
   table: { Dw: 1, Lg: 1, Ms: 3 },

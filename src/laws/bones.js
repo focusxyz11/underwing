@@ -94,6 +94,20 @@ const CE = ['Campione & Evans 2012', 'https://doi.org/10.1186/1741-7007-10-60'],
   CB = ['Campione & Evans 2020', 'https://doi.org/10.1111/brv.12638'],
   BW = ['Biewener 1990', 'https://doi.org/10.1126/science.2251499'],
   LK = ['Lakes, strength of bone', 'https://lakeslab.ep.wisc.edu/BoneAniso.html'];
+// How a bone lies in its picture, measured there (tests/hands.mjs): the ink pen draws in depth, so what is near looks larger.
+// lies: how stout to ask for it, so that its shaft comes out as wide as the number says, and what share of the frame its length takes
+const CUT = 0.7217, // the cut bone fills this much of the frame
+  lies = (s, p) => {
+    const X = p.Dw / p.Lb,
+      x = X / (1 + (s.F ? 1.35 : 0.85) * X ** 1.5),
+      own = Math.abs((p.Dw * s.Lf) / (p.Lb * s.D * 1000) - 1) < 1e-6 && s.HC; // the arm bone goes with the leg bone it was measured with
+    return {
+      x,
+      arm: own ? [s.Lh / s.Lf, s.HC / Math.PI / s.Lf] : [0, 0],
+      zoom: 1.12 / Math.max(1, 0.72 + 2 * x),
+      long: X > 0.5 ? NaN : (0.653 + [0.42, 0.29, 0.195][s.F] * x) * (own ? 1.033 : 1), // stouter than this it is no longer true to size
+    };
+  };
 export function boneChain(s) {
   const a = s.dn ? ' ≈' : '';
   const c = {
@@ -103,6 +117,7 @@ export function boneChain(s) {
     sel: 'Ms',
     soft: 1,
     stopAt: null,
+    also: { Lb: s.Lf / 1000 }, // its length: it grows with the whole animal, and stays when only the width is pulled
     k: [
       { id: 'Ms', n: 'weight', a: s.M / 60, b: s.M * 400, s: s.M, log: 1, l: null, f: v => kg(v) + a },
       {
@@ -112,21 +127,20 @@ export function boneChain(s) {
         b: 8,
         s: s.legs,
         l: 0,
-        f: v => {
-          const n = +v.toFixed(1);
-          return n + (n === 1 ? ' leg' : ' legs');
-        },
+        int: 1,
+        try: v => [v + 1, 'one more leg'],
+        f: v => Math.round(v) + (Math.round(v) === 1 ? ' leg' : ' legs'),
       },
       { id: 'Dw', n: 'bone width', a: s.D / 6, b: s.D * 6, s: s.D, log: 1, l: 1, f: v => 'bone ' + wid(v) + ' wide' },
       { id: 'kv', n: 'hollow inside', a: 0, b: 0.95, s: 0.6, l: 1, f: v => 'hollow for ' + Math.round(v * 100) + '% ≈' },
       { id: 'st', n: 'strength of bone', a: 2e7, b: 2e9, s: STR, log: 1, l: 2, f: v => 'bone bears ' + mpa(v) + ' ≈' },
     ],
     d: [
-      ['self', s.dn ? 'it weighed' : 'it weighs', v => kg(v) + a, (v, p) => (((s.Lf / 1000) * 8.46) / 5.5 / ZM) * (p.Dw / s.D), 'Ms'],
+      ['self', s.dn ? 'it weighed' : 'it weighs', v => kg(v) + a, (v, p) => p.Lb / lies(s, p).long / lies(s, p).zoom, 'Ms'],
       ['limb', 'each leg pushes with', v => nwt(v) + a, () => NaN],
-      ['cut', 'each bit of bone feels', v => mpa(v) + ' ≈', (v, p) => p.Dw * 1.62],
-      ['share', 'share of its strength', v => pc(v) + ' ≈', (v, p) => p.Dw * 1.62],
-      ['grown', 'standing would crush it at', v => times(v) + ' ≈', (v, p) => (((s.Lf / 1000) * 8.46) / 5.5 / ZM) * (p.Dw / s.D) * v[4]],
+      ['cut', 'each bit of bone feels', v => mpa(v) + ' ≈', (v, p) => p.Dw / CUT],
+      ['share', 'share of its strength', v => pc(v) + ' ≈', (v, p) => p.Dw / CUT],
+      ['grown', 'standing would crush it at', v => times(v) + ' ≈', (v, p) => ((p.Lb * 5.5) / 3.6 / lies({ ...s, HC: 0 }, p).long) * v[4]],
     ],
     l: [
       {
@@ -190,17 +204,14 @@ export function boneChain(s) {
       const n = c.d[i][0];
       if (n === 'cut') return { k: 'ring', s: { P: [cl(p.kv, 0.02, 0.95), 0, 0, 0], Q: [0, 0, 0, 0] } };
       if (n === 'share') return { k: 'ring', s: { P: [cl(p.kv, 0.02, 0.95), cl(v[3] / 100, 0.0004, 0.98), 0, 0], Q: [0, 0, 0, 0] } };
-      if (n === 'limb') return { k: 'limb', s: { P: [s.g === 'r' ? 0.95 : crouch(p.Ms), (s.D * 1000) / s.Lf, s.F, 0], Q: [0, 0, 0, 0] } };
-      if (n === 'grown') return { k: 'bone2', s: { P: [s.F, (s.D * 1000) / s.Lf, 0, 0], Q: [1, 1, 0, 0] } };
-      return {
-        k: 'bone2',
-        s: { P: [s.F, (s.D * 1000) / s.Lf, s.HC ? s.Lh / s.Lf : 0, s.HC ? s.HC / Math.PI / s.Lf : 0], Q: [0, 0, 0, 0], zoom: ZM },
-      };
+      if (n === 'limb') return { k: 'limb', s: { P: [s.g === 'r' ? 0.95 : crouch(p.Ms), p.Dw / p.Lb, s.F, 0], Q: [0, 0, 0, 0] } };
+      if (n === 'grown') return { k: 'bone2', s: { P: [s.F, lies(s, p).x, 0, 0], Q: [1, 1, 0, 0] } };
+      const b = lies(s, p);
+      return { k: 'bone2', s: { P: [s.F, b.x, ...b.arm], Q: [0, 0, 0, 0], zoom: b.zoom } };
     },
   };
   return c;
 }
-const ZM = 1.12;
 export const BPICK = (() => {
   const L = s => [lg(s.M) / 6.5, lg(s.D) / 2.6],
     o = [],

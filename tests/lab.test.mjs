@@ -259,6 +259,34 @@ test('a working drawing is made from the numbers: it has a size on it, and it ch
     });
   }
 });
+test('a blue bone is drawn to size: as wide and as hollow as its numbers, on as many legs, and too thin a line says so', () => {
+  const C = chains.filter(c => c.kd === 'bones');
+  for (const c of C)
+    for (const k of ['Dw', 'kv', 'lg', 'Ms'])
+      for (const t of [0, 0.3, 0.7, 1]) {
+        const q = c.k.find(q => q.id === k),
+          x = q.log ? q.a * (q.b / q.a) ** t : q.a + (q.b - q.a) * t,
+          p = { ...begin(c), [k]: q.int ? Math.round(x) : x },
+          v = c.f(p),
+          at = i => planOf(c, i)(c, i, v, p, 644, 342),
+          cut = at(2),
+          R = [...cut.svg().matchAll(/<circle class="ob"[^>]* r="([\d.]+)"/g)].map(m => +m[1]);
+        assert.ok(Math.abs((2 * R[0]) / cut.s / p.Dw - 1) < 0.01, `${c.id}: the cut is ${(2 * R[0]) / cut.s} m wide, not ${p.Dw}`);
+        if (p.kv > 0.05) assert.ok(Math.abs(R[1] / R[0] - p.kv) < 0.01, `${c.id}: hollow for ${R[1] / R[0]}, not ${p.kv}`);
+        assert.equal(
+          [
+            ...at(1)
+              .svg()
+              .matchAll(/class="di out"/g),
+          ].length,
+          p.lg,
+          `${c.id}: legs`,
+        );
+        const g = at(4),
+          thin = p.Dw * Math.min(1, v[4]) * g.s;
+        assert.equal(/thicker</.test(g.svg()), thin < 1.6 * 0.9, `${c.id}: a line ${thin} dots wide`);
+      }
+});
 // about how much room each word takes, wherever it was moved to
 const room = s => {
   const B = [],
