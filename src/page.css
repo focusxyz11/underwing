@@ -1255,6 +1255,11 @@ input::-moz-range-thumb {
   stroke: #2f6bff;
   stroke-width: 3.5;
 }
+.grow .ht {
+  stroke: #a52f0d;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
 .grow .hd {
   fill: #2f6bff;
   stroke: #e6dcc5;
@@ -1288,6 +1293,18 @@ input::-moz-range-thumb {
   font-weight: 400;
   font-size: 21px;
   display: block;
+}
+/* words that cross the dots keep a little paper around them */
+#ink .grow text {
+  stroke: rgba(226, 213, 187, 0.8);
+  stroke-width: 4px;
+  paint-order: stroke;
+}
+#ink .life3 {
+  text-shadow:
+    0 0 3px #e2d5bb,
+    0 0 3px #e2d5bb,
+    0 0 5px #e2d5bb;
 }
 .life3 i {
   white-space: pre-line;
@@ -1342,10 +1359,10 @@ body[data-v='law'] .lw-l:has(+ .tug) {
   gap: 8px;
   font-size: 17px;
   line-height: 1.2;
-  margin: 0 0 6px;
+  margin: 0 0 7px;
 }
 .ten .ho u {
-  height: 24px;
+  height: 21px;
   border: 1px solid rgba(225, 236, 255, 0.45);
   text-decoration: none;
   display: flex;
@@ -1364,7 +1381,7 @@ body[data-v='law'] .lw-l:has(+ .tug) {
   color: #12305f;
   text-decoration: none;
   font-size: 15px;
-  line-height: 22px;
+  line-height: 19px;
   padding: 0 0 0 7px;
   box-sizing: border-box;
   white-space: nowrap;
@@ -1373,7 +1390,7 @@ body[data-v='law'] .lw-l:has(+ .tug) {
 .ten .ho em {
   font-style: normal;
   font-size: 15px;
-  line-height: 22px;
+  line-height: 19px;
   padding-left: 7px;
   white-space: nowrap;
 }

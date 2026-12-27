@@ -221,8 +221,8 @@ await q.mouse.move(m[0] + 110, m[1] - 10, { steps: 4 });
 await q.mouse.up();
 await W(700);
 const was0 = await size();
-ok('one is pulled and all three grow', /times bigger/.test(await size()) && (await J(() => __b.trio.z)) > 2, await size());
-ok('to the right, it grows as a plain copy', (await J(() => __b.trio.c.join())) === '1,1,1');
+ok('one is pulled and all four grow', /times bigger/.test(await size()) && (await J(() => __b.trio.z)) > 2, await size());
+ok('to the right, it grows as a plain copy', (await J(() => __b.trio.c.join())) === '1,1,1,1');
 const m2 = await J(() => __b.trio.at[2]);
 await q.mouse.move(m2[0], m2[1]);
 await q.mouse.down();
@@ -241,7 +241,19 @@ ok(
 await q.locator('#zc').fill('0');
 await q.locator('#zb').fill('1000');
 await W(900);
-ok('every copy ends at the line', (await J(() => document.querySelectorAll('#ink .life3.ov').length)) === 3);
+ok('every copy ends at the line', (await J(() => document.querySelectorAll('#ink .life3.ov').length)) === 4);
+ok(
+  'the mouse is too hot, and more heat leaves its skin',
+  /too hot/.test(await T('#ink .life3[data-j="3"] i')) &&
+    (await J(() => {
+      const long = () => document.querySelector('#ink .ht').getTotalLength(),
+        a = long();
+      __b.grow(1);
+      const b = long();
+      __b.grow(1e9);
+      return a > 3 * b;
+    })),
+);
 const dot = await J(() => {
   const p = __b.cloud.px,
     i = [...Array(195).keys()].map(k => k + 11400).sort((a, b) => p[a * 2] - p[b * 2])[3];

@@ -97,7 +97,7 @@ function wall() {
     `<path class="edge" d="M${m} ${y0}H${T - m}"/><text class="ax" x="${m}" y="16">these stay above</text><text class="ax" x="${m}" y="${S - 20}">these stay below</text><text class="ax" x="${T - m}" y="${S - 4}" text-anchor="end">one handle, pulled from end to end →</text>`
   );
 }
-/* 3. holds until here: real trees, legs, wings and built things, copied bigger until they reach the line */
+/* 3. holds until here: real trees, legs, wings, fires and built things, copied bigger until they reach the line */
 function until() {
   const m = 6,
     w = T - 2 * m - 30,
@@ -116,7 +116,7 @@ function until() {
     g += `<path class="gd" d="M${f1(zx(z))} ${y0}V${y1}"/><text class="en" x="${f1(zx(z))}" y="${y1 + 18}" text-anchor="${z === 1 ? 'start' : 'middle'}">×${z}</text>`;
   return (
     g +
-    `<path class="edge" d="M${m} ${y0}H${T - m}"/><text class="ax" x="${T - m - 6}" y="${y0 - 9}" text-anchor="end">here it falls, breaks or drops</text><text class="ax" x="${T - m}" y="${S - 4}" text-anchor="end">a plain copy, bigger and bigger →</text>`
+    `<path class="edge" d="M${m} ${y0}H${T - m}"/><text class="ax" x="${T - m - 6}" y="${y0 - 9}" text-anchor="end">here it falls, breaks, drops or is too hot</text><text class="ax" x="${T - m}" y="${S - 4}" text-anchor="end">a plain copy, bigger and bigger →</text>`
   );
 }
 /* 4. the parts make the whole */
@@ -172,7 +172,7 @@ export function provedPage({ ink, blue, crumbs, face, pics, trees }) {
         : pick.s === 'until'
           ? [
               'It holds up to a line, and not one bit past it.',
-              `${D.U.length} real trees, animals, birds and built things, each copied bigger. Every one meets the same line.`,
+              `${D.U.length} real trees, animals, birds, fires and built things, each copied bigger. Every one meets the same line.`,
             ]
           : ['Cut it however you like.', 'The parts still add up to the whole.'];
   const show = () => {

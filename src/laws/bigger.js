@@ -4,6 +4,8 @@
 import { SP, PT, LIM, len } from './trees.js';
 import { AN, kg } from './bones.js';
 import { BD, VFLY, wings } from './birds.js';
+import { BU, FITS, SKIN, AIR8, HOT } from './burn.js';
+import { look } from '../looks.js';
 import KIN from '../data/kin.json';
 const lg = Math.log10,
   heavy = M =>
@@ -31,11 +33,14 @@ const T = [...Array(PT.length / 3).keys()].filter(i => !SP[PT[i * 3 + 2]].cl),
   mid300 = A.filter(s => s.M >= 0.1 && s.M <= FULL),
   // running hard uses a quarter to a half of a leg bone's strength (Biewener 1990): one number, set so that the middle one uses a third
   HARD = 1 / 3 / middleOf(mid300.map(s => s.f / straight(s.M)));
+// at rest, in still air at 20 °C ≈
+const R = BU.filter(s => s.g === 'mammal'),
+  ROOM = HOT - 20;
 export const WALKERS = BD.filter(s => s.no).map(s => ({ s, x: block(s.M), u: (s.v / VFLY) ** 2 }));
 export const GROUPS = [
   {
     id: 'tree',
-    n: 'trees',
+    n: 'trunks',
     count: `${T.length.toLocaleString('en-US')} trees, by height`,
     ticks: [
       [0.01, '1 cm'],
@@ -71,7 +76,7 @@ export const GROUPS = [
   },
   {
     id: 'animal',
-    n: 'mammals',
+    n: 'legs',
     count: `${A.length} mammals running hard ≈, by weight`,
     ticks: [
       [block(0.1), '100 g'],
@@ -102,7 +107,7 @@ export const GROUPS = [
   },
   {
     id: 'bird',
-    n: 'birds',
+    n: 'wings',
     count: `${B.length.toLocaleString('en-US')} birds that fly, by weight`,
     ticks: [
       [block(0.01), '10 g'],
@@ -125,19 +130,53 @@ export const GROUPS = [
         k = Math.sqrt(c),
         o = { pitch: over ? 0.75 : 0, lift: over ? 0.55 : 0.14, cam: [-0.95, 0.5, 11] },
         w = wings({ ...s, WS: s.WS * k, WL: s.WL * k, S1: s.S1 * k }, o);
-      w.s.zoom = (1.1 * part(u) * wings(s, o).q) / w.q;
+      // never wider than its picture
+      w.s.zoom = Math.min(1.1, (1.1 * part(u) * wings(s, o).q) / w.q);
       return { k: w.k, s: w.s };
+    },
+  },
+  {
+    // the load is the heat, and what carries it is the skin: how much warmer than the air it gets, of the 20 degrees it has
+    id: 'burn',
+    n: 'heat',
+    count: `${R.length} mammals at rest ≈`,
+    ticks: [
+      [block(0.01), '10 g'],
+      [block(1), '1 kg'],
+    ],
+    ...set(R.length, i => [block(R[i].M), R[i].B / (SKIN * AIR8 * R[i].M ** (2 / 3)) / ROOM]),
+    s: i => R[i],
+    is: (i, z) => heavy(R[i].M * z ** 3),
+    ends: 'is too hot',
+    over: 'it is too hot to live',
+    pay: c => `fire ${more(c)} slower`,
+    most: () => 1e4,
+    known: i => R[i].id === 'mus-musculus', // the best known
+    // fire grows as weight^b, skin as weight^⅔: a real one z times longer burns z^(3 − 3 b) times less in each gram than a copy
+    back: [['a slower fire', 3 - 1.5 * (FITS.mammals.kin[0] + FITS.mammals.kin[1])]],
+    sure: FITS.mammals.kin.map(b => 3 - 3 * b).reverse(),
+    draw(i, u, over) {
+      const o = look(R[i], R[i].M, { seed: 7 });
+      // too hot, it lies down flat with its legs out
+      if (over && o.k === 'walk') o.s.P = [o.s.P[0], o.s.P[1], 0.55 * o.s.P[2], 4 + (o.s.P[3] % 1)];
+      o.s.zoom *= 0.8 + 0.35 * part(u);
+      return { k: o.k, s: o.s };
     },
   },
 ];
 for (const g of GROUPS) {
   // the part of the climb that real ones take back: strength grows as width², and a copy's width grows as its size
   // KIN: how width grows with size, by the two usual ways to fit a line, with relatives counted as relatives (data/make/kin.py)
-  const fit = KIN[g.id].fit;
-  g.back = g.back.map(([n, v, short = n]) => ({ n, short, v: v ?? fit[0] + fit[1] - 2 }));
-  // how sure we are: where each way lands on its own or, for the legs, where the 12 animals behind their rule allow it to be
-  const own = fit[0] + fit[1] - 2;
-  g.span = g.rule ? KIN[g.rule]?.sure.map(b => 3 * b + own) : fit.map(b => 2 * b - 2);
+  const fit = KIN[g.id]?.fit;
+  if (fit) {
+    g.back = g.back.map(([n, v, short = n]) => ({ n, short, v: v ?? fit[0] + fit[1] - 2 }));
+    // how sure we are: where each way lands on its own or, for the legs, where the 12 animals behind their rule allow it to be
+    const own = fit[0] + fit[1] - 2;
+    g.span = g.rule ? KIN[g.rule]?.sure.map(b => 3 * b + own) : fit.map(b => 2 * b - 2);
+  } else {
+    g.back = g.back.map(([n, v]) => ({ n, short: n, v }));
+    g.span = g.sure;
+  }
   // the middle one among real lives of about this size; past the biggest, there is none
   const I = [...g.X.keys()].sort((a, b) => g.X[a] - g.X[b]),
     X = I.map(i => g.X[i]);

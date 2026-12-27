@@ -75,13 +75,13 @@ const seen = {};
 for (const c of all()) {
   if (c.j || !c.l) continue;
   const g = c.made ? 'made' : c.id.split('/')[0],
-    every = { tree: 9, animal: 8, bird: 250, made: 1 }[g];
+    every = { tree: 9, animal: 8, bird: 250, burn: 40, made: 1 }[g];
   if (!every) continue;
   seen[g] = (seen[g] || 0) + 1;
   if ((seen[g] - 1) % every) continue;
   const v = c.f(begin(c)),
     zm = v[v.length - 1],
-    e = { tree: 1 / 3, animal: 1, bird: 1 / 2 }[g];
+    e = { tree: 1 / 3, animal: 1, bird: 1 / 2, burn: 1 }[g];
   if (!(zm > 1.02) || !isFinite(zm)) continue;
   const m = MADE.find(m => c.id === 'made/' + m.id || c.id === m.id),
     u = !m ? zm ** -e : v[3] < 101 && !c.d[3][1].includes('hover') ? v[3] / 100 : zm ** -0.5;

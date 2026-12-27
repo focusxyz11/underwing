@@ -1534,30 +1534,34 @@ const zText = z => (z < 1.05 ? 'as they are' : (z < 9.95 ? +z.toFixed(1) : Math.
 function biggerPage() {
   const built = view.built,
     list = built ? builtOf(mine()) : GROUPS,
+    // nothing we build here is too hot: there the heat stays away
+    shown = GROUPS.slice(0, built ? 3 : 4),
     h = built ? 'Can we build it bigger?' : 'What happens when it gets bigger?';
   document.title = h;
   // on a phone, from the bottom up: what real ones do, the two sliders, the three pictures, and the rest is the chart
-  const deep = 158,
-    round = Math.min(W * 0.22, H * 0.1),
-    cards = H - deep - 78 - round - 70,
+  const deep = built ? 158 : 188,
+    round = Math.min(W * (built ? 0.22 : 0.2), H * 0.1),
+    cards = H - deep - 78 - round - (built ? 70 : 84),
     pad = ph
       ? { l: 12, r: 8, t: 130, b: H - cards + 30 }
       : { l: W * 0.035, r: W * 0.025, t: H * 0.125, b: Math.max(H * 0.242, built ? 252 : 204) },
-    // three places side by side, on one scale: a step to the right is the same growth everywhere
+    // three places side by side, on one scale: a step to the right is the same growth everywhere.
+    // The fourth, the heat, stands on paper over the small trees, where that place is empty
     span = [
       [0.009, 62],
       [0.026, 2.3],
       [0.011, 0.62],
+      [0.0152, 0.8],
     ],
     gap = ph ? 0.2 : 0.3,
     dec = span.map(([a, b]) => Math.log10(b / a)),
     one = (W - pad.l - pad.r) / (dec[0] + dec[1] + dec[2] + 2 * gap),
-    left = [0, 1, 2].map(j => pad.l + one * (dec.slice(0, j).reduce((a, b) => a + b, 0) + gap * j)),
+    left = [0, 1, 2, 3].map(j => pad.l + (j > 2 ? (ph ? 26 : 134) : one * (dec.slice(0, j).reduce((a, b) => a + b, 0) + gap * j))),
     sx = (j, x) => left[j] + one * Math.log10(x / span[j][0]),
     [, sy] = grid([1, 10], [8e-6, 6], pad),
     floor = H - pad.b,
     at = ph ? 1 - deep / H : (left[1] - (gap * one) / 2) / W,
-    n = GROUPS.reduce((a, g) => a + g.X.length, 0),
+    n = shown.reduce((a, g) => a + g.X.length, 0),
     px = new Float32Array((n + WALKERS.length) * 2),
     from = [],
     put = (k, j, x, u) => {
@@ -1565,49 +1569,72 @@ function biggerPage() {
       px[k * 2 + 1] = cl(sy(u), pad.t, floor);
     };
   let k = 0;
-  GROUPS.forEach((g, j) => {
+  shown.forEach((g, j) => {
     from.push(k);
     for (let i = 0; i < g.X.length; i++) put(k++, j, g.X[i], g.U[i]);
   });
+  from.push(k);
   for (const w of WALKERS) put(k++, 2, w.x, w.u);
-  const which = i => (i < from[1] ? 0 : i < from[2] ? 1 : 2),
+  const which = i => from.findLastIndex(k => i >= k),
     f1 = x => x.toFixed(1),
     wide = j => one * dec[j],
     txt = ph ? 0 : H < 780 ? 78 : 92,
-    c = [0, 1, 2].map(j => (ph ? round : j ? Math.min(H * (built && H < 780 ? 0.195 : 0.235), wide(j) * 0.82) : H * 0.175)),
-    cw = [0, 1, 2].map(j => (ph ? (W - 20) / 3 : j ? wide(j) + gap * one * 0.8 : 250)),
-    cx = [0, 1, 2].map(j => (ph ? 10 + cw[j] * (j + 0.5) : j ? left[j] + wide(j) / 2 : Math.min(sx(0, 8), left[0] + wide(0) - 118))),
+    c = [0, 1, 2, 3].map(j =>
+      ph ? round : j > 2 ? H * 0.155 : j ? Math.min(H * (built && H < 780 ? 0.195 : 0.235), wide(j) * 0.82) : H * 0.175,
+    ),
+    cw = [0, 1, 2, 3].map(j => (ph ? (W - 20) / list.length : j > 2 ? 152 : j ? wide(j) + gap * one * 0.8 : 250)),
+    cx = [0, 1, 2, 3].map(j =>
+      ph
+        ? 10 + cw[j] * (built ? j + 0.5 : ((j + 1) % 4) + 0.5)
+        : j > 2
+          ? left[0] + 74
+          : j
+            ? left[j] + wide(j) / 2
+            : Math.min(sx(0, 8), left[0] + wide(0) - 118),
+    ),
     end = W - pad.r,
     text = (x, y, t, k = '', a = '') => `<text class="${k}" x="${f1(x)}" y="${f1(y)}"${a ? ` text-anchor="${a}"` : ''}>${t}</text>`,
     rows = [
       [0.1, 'room for 10 times bigger', '10×'],
       [0.01, '100 times', '100×'],
       [0.001, '1,000 times', '1,000×'],
-    ],
+    ].slice(0, built ? 3 : 2),
+    // where the picture of the heat hangs: under its own dots
+    hang = ph ? cards : sy(0.052),
     svg = `<svg class="plot grow" width="${W}" height="${H}" aria-hidden="true">${rows
       .map(
         ([u, a, b], q) =>
-          `<path class="tk" d="M${f1(left[0])} ${f1(sy(u))}H${f1(q ? left[0] + wide(0) * (q > 1 ? 0.55 : 1) : end)}"/>${text(left[0], sy(u) - 5, ph ? b : a, 'tt')}`,
+          `<path class="tk" d="M${f1(q && !built && !ph ? left[0] + 190 : left[0])} ${f1(sy(u))}H${f1(q ? left[0] + wide(0) * (q > 1 ? 0.55 : 1) : end)}"/>${q && !built && !ph ? text(left[0] + wide(0), sy(u) - 5, a, 'tt', 'end') : text(left[0], sy(u) - 5, ph ? b : a, 'tt')}`,
       )
       .join(
         '',
-      )}<path class="cv" d="M${f1(left[0])} ${f1(sy(1))}H${f1(end)}"/>${text(left[0], sy(1) - 9, ph ? 'At this line it breaks' : built ? 'At this line a mast falls, a table folds, a shelf sags, a drone lands too soon' : 'At this line a tree falls, a running leg breaks, a bird drops')}${GROUPS.map(
-      (g, j) =>
-        g.ticks
-          .filter((_, q) => !ph || (j ? q === 1 : q % 2 === 0))
-          .map(
-            ([x, t]) =>
-              `<path class="tk" d="M${f1(sx(j, x))} ${f1(floor)}v7"/>${text(sx(j, x), floor + (ph ? 19 : 23), t, 'tt', 'middle')}`,
-          )
-          .join('') + (ph ? '' : text(left[j] + (j ? 0 : 0), j ? sy(j > 1 ? 0.021 : built ? 0.03 : 0.075) : sy(1) + 24, g.count, 'gt')),
-    ).join(
-      '',
-    )}${text(ph ? end : left[2] + wide(2), pad.t - 8, ph ? 'rings cannot fly' : `rings: ${WALKERS.length} birds that cannot fly`, 'gt', 'end')}<g class="go"></g></svg>`,
+      )}<path class="cv" d="M${f1(left[0])} ${f1(sy(1))}H${f1(end)}"/>${text(left[0], sy(1) - 9, ph ? 'At this line it breaks' : built ? 'At this line a mast falls, a table folds, a shelf sags, a drone lands too soon' : 'At this line a tree falls, a leg breaks, a bird drops, a body is too hot')}${shown
+      .map(
+        (g, j) =>
+          g.ticks
+            .filter((_, q) => !ph || (j ? q === 1 : q % 2 === 0))
+            .map(
+              ([x, t]) =>
+                `<path class="tk" d="M${f1(sx(j, x))} ${f1(j > 2 ? sy(0.045) : floor)}v7"/>${text(sx(j, x), (j > 2 ? sy(0.045) : floor) + (ph ? 19 : 23), t, 'tt', 'middle')}`,
+            )
+            .join('') +
+          (ph
+            ? ''
+            : text(
+                j > 2 ? left[0] : j || built ? left[j] : sx(0, 0.17),
+                j > 2 ? sy(1) + 24 : j ? sy(j > 1 ? 0.021 : built ? 0.03 : 0.075) : built ? sy(1) + 24 : floor - 8,
+                !j && !built && W < 1200 ? g.count.replace(/, by.*/, '') : g.count,
+                'gt',
+              )),
+      )
+      .join(
+        '',
+      )}${text(ph ? end : left[2] + wide(2), pad.t - 8, ph ? 'rings cannot fly' : `rings: ${WALKERS.length} birds that cannot fly`, 'gt', 'end')}${built || W < 1400 ? '' : text(sx(3, 0.76), sy(1) + 18, 'seals, in cold water', 'tt')}<g class="go"></g></svg>`,
     card = pen =>
       list
         .map(
           (g, j) =>
-            `<a class="life3" data-j="${j}" style="left:${f1(cx[j] - cw[j] / 2)}px;top:${f1(ph ? cards : floor - c[j] - txt)}px;width:${f1(cw[j])}px"><canvas data-p="${pen}" style="width:${f1(c[j])}px;height:${f1(c[j])}px"></canvas><b></b><span></span><i></i></a>`,
+            `<a class="life3" data-j="${j}" style="left:${f1(cx[j] - cw[j] / 2)}px;top:${f1(ph ? cards : j > 2 ? hang : floor - c[j] - txt)}px;width:${f1(cw[j])}px"><canvas data-p="${pen}" style="width:${f1(c[j])}px;height:${f1(c[j])}px"></canvas><b></b><span></span><i></i></a>`,
         )
         .join(''),
     ref = (t, d) => `<a class="ln" href="https://doi.org/${d}" target="_blank" rel="noopener">${t}</a>`;
@@ -1617,16 +1644,16 @@ function biggerPage() {
     svg +
     `<nav class="sw"><a href="#bigger"${built ? '' : ' aria-current="page"'}>${ph ? 'Lives' : 'Things that live'}</a><a href="#bigger/made"${built ? ' aria-current="page"' : ''}>Things we build</a></nav>` +
     card(1) +
-    `<div class="hv" aria-live="polite"></div><div class="lw-l"><h1>${h}</h1><p>${built ? 'Each square is a thing people make. Touch one, pull it right to grow it, down to change its shape. <a href="#made">Make your own</a>.' : W < 1280 ? 'Twice as big is 8 times the weight on 4 times the strength. Pull a dot right to grow it, down to change its shape.' : 'Twice as big is 8 times the weight on 4 times the trunk, bone or wing: a copy climbs to the line. Pull a dot right to grow it. Pull it down to change its shape.'}</p></div>` +
-    `<div class="tug">${range('zb', 0, 'Make them bigger', '')}${range('zc', 0, 'Change their shape', '')}</div>`;
+    `<div class="hv" aria-live="polite"></div><div class="lw-l"><h1>${h}</h1><p>${built ? 'Each square is a thing people make. Touch one, pull it right to grow it, down to change its shape. <a href="#made">Make your own</a>.' : W < 1280 ? 'Twice as big is 8 times the weight on 4 times the strength. Pull a dot right to grow it, down to change it.' : 'Twice as big is 8 times the weight and the fire, on 4 times the trunk, bone, wing or skin: a copy climbs to the line. Pull a dot right to grow it, down to change it.'}</p></div>` +
+    `<div class="tug"${ph ? ` style="bottom:${deep + 10}px"` : ''}>${range('zb', 0, 'Make them bigger', '')}${range('zc', 0, built ? 'Change their shape' : 'Let them change', '')}</div>`;
   blue.innerHTML =
-    `<nav class="crumb r"><a href="#law/stand">Stand tall</a><i>/</i><a href="#law/carry">Carry weight</a><i>/</i><a href="#law/fly">Stay up</a></nav><canvas class="dots"></canvas>` +
+    `<nav class="crumb r"><a href="#law/stand">Stand tall</a><i>/</i><a href="#law/carry">Carry weight</a><i>/</i><a href="#law/fly">Stay up</a><i>/</i><a href="#law/burn">Burn slowly</a></nav><canvas class="dots"></canvas>` +
     svg +
     card(2) +
     (built
       ? '<div class="lw-r ways"><h3></h3><div></div><div></div><div></div></div>'
       : `<div class="lw-r ten"><h3>${ph ? 'How much do real ones take back?' : 'How much of the climb do real ones take back?'}</h3><div>${[
-          1, 0, 2,
+          1, 3, 0, 2,
         ]
           .map(j => {
             const g = GROUPS[j];
@@ -1642,7 +1669,8 @@ function biggerPage() {
       0,
       g.T.findIndex(t => t.id === view.pick),
     );
-  trio = { list, built, way: [], on: built ? list.map(first) : GROUPS.map(middle), z: 1, c: [1, 1, 1], t: 0, key: [], sx, sy, one };
+  trio = { list, built, way: [], on: built ? list.map(first) : GROUPS.map(middle), z: 1, c: list.map(() => 1), t: 0, key: [], sx, sy, one };
+  trio.heat = !built && [cx[3], (ph ? cards : hang) + c[3] / 2, c[3] / 2];
   trio.top = () => cl(Math.max(...trio.on.map((i, j) => 1 / list[j].U[i])) * 1.25, 1.6, built ? 40 : 1e9);
   // how far down one step of ten is
   trio.ten = (floor - pad.t) / Math.log10(6 / 8e-6);
@@ -1677,15 +1705,20 @@ function biggerPage() {
   for (const l of [ink, blue]) {
     const g = l.querySelector('.dots').getContext('2d');
     g.fillStyle = l === ink ? 'rgba(46,31,21,.8)' : 'rgba(225,236,255,.9)';
-    for (let i = from[1]; i < from[2]; i++) {
-      g.beginPath();
-      g.arc(px[i * 2], px[i * 2 + 1], ph ? 1.7 : 2.6, 0, 7);
-      g.fill();
-    }
+    // few, so each is larger
+    for (const [j, r] of [
+      [1, ph ? 1.7 : 2.6],
+      [3, ph ? 1.1 : 1.8],
+    ])
+      for (let i = from[j]; i < from[j + 1]; i++) {
+        g.beginPath();
+        g.arc(px[i * 2], px[i * 2 + 1], r, 0, 7);
+        g.fill();
+      }
   }
   grow(1);
 }
-// Pull one right and all three grow. t: how far they change as real ones do, from 0, a plain copy, to 1. Pulled by hand, each has its own c.
+// Pull one right and all grow. t: how far they change as real ones do, from 0, a plain copy, to 1. Pulled by hand, each has its own c.
 // the squares: touch one and it takes its column's place
 function square(e, tap) {
   if (!cloud || !cloud.things) return false;
@@ -1755,6 +1788,19 @@ function grow(z, quick) {
     B.now[j] = q.draw(i, (u * m) / c, over, c, B.use[j]);
     return [sx(x * m), B.sy((u * m) / c)];
   });
+  // the heat that leaves each piece of its skin: twice as long an arrow, twice as much
+  if (B.heat) {
+    const [x, y, r] = B.heat,
+      u = Math.min(1, (B.list[3].U[B.on[3]] * z) / B.c[3]);
+    for (let k = 0; k < 12; k++) {
+      const a = ((k + 0.5) / 12) * 2 * Math.PI,
+        [c, s] = [Math.cos(a), Math.sin(a)],
+        R = (r * (ph ? 0.6 : 0.7)) / Math.hypot(c * 0.8, s * 1.15),
+        at = d => `${(x + c * (R + d)).toFixed(1)} ${(y + s * (R + d)).toFixed(1)}`,
+        l = 2 + r * (ph ? 0.32 : 0.42) * u;
+      g += `<path class="ht" d="M${at(0)}L${at(l)}"/>`;
+    }
+  }
   if (B.built)
     g =
       cloud.things
