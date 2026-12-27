@@ -299,6 +299,7 @@ export function fishField(s, all) {
     ['Mouth', third(s.mouth, ['low, as in fish that feed from the ground', 'in the middle', 'high, as in fish that feed at the surface'])],
     ['Side fins', s.pecL == null ? '' : `${n2(s.pecL * 100)}% as long as the body`],
     ['Tail', s.tail ? `${n2(s.tail)} times as deep as its stalk` : ''],
+    ['Width', 'a guess ≈: round in the sum, drawn narrower here'],
     ['Skin', ['scales ≈', 'bare or armoured, as in all catfish', 'smooth, with a fin all along ≈'][s.sort]],
   ]);
 }

@@ -26,6 +26,7 @@ export const FI = D.n.split('\n').map((t, i) => {
 });
 export const byFish = Object.fromEntries(FI.map(s => [s.id, s]));
 // drawn in the frame: its length with the tail fills it. A number that nobody measured is a middle one ≈
+// r: how many times as wide as it is first drawn, which is narrower than the round fish of the sum
 export function swimmer(s, o = {}) {
   const E = o.E || s.E,
     q = 5.6 / (E < 1.6 ? 1.55 : 1),
@@ -39,7 +40,12 @@ export function swimmer(s, o = {}) {
     s: {
       P: [a, b, s.head, ped],
       Q: [(2 * or(s.eye, 0.55) - 1) * b, Math.min(or(s.eyeR, 0.39), 0.8) * s.head * b, (2 * or(s.mouth, 0.4) - 1) * b, or(s.jaw, 0.37)],
-      X: [(2 * or(s.pec, 0.27) - 1) * b, or(s.pecL, 0.18) * 2 * a, tail, s.sort + (s.arm ? 0.5 : 0) + 0.1],
+      X: [
+        (2 * or(s.pec, 0.27) - 1) * b,
+        or(s.pecL, 0.18) * 2 * a,
+        tail,
+        s.sort + (s.arm ? 0.5 : 0) + 0.1 + 10 * Math.round(100 * (o.r || 1)),
+      ],
       zoom: o.zoom || 1,
       ...(o.cam ? { cam: o.cam } : {}),
     },
@@ -84,7 +90,7 @@ export function fishChain(s) {
         w: 'the same body, drawn out longer, has more skin',
         lean: 'longer_more_skin',
         proves: 'The same body made 8 times longer for its thickness has exactly twice the skin.',
-        assume: 'That the fish is as round as a bottle ≈. Nobody measured how wide these fish are. Pull the width to see what it changes.',
+        assume: 'That the fish is as round as a bottle ≈. Our source does not say how wide it is. Pull the width to see what it changes.',
         src: [BR],
         take: 'a body drawn out evenly',
         now: v => `∛(${n3(v[0])} ÷ ${BEST.toFixed(2)}) = ${Math.round(v[1])}%`,
@@ -118,6 +124,7 @@ export function fishChain(s) {
     },
     // how it stands among others by shape: a fish has no size here, so its line is one of shapes
     line: {
+      side: { r: 1 }, // the small one stays seen from the side, like the others on the line
       at: p => p.E,
       of: () => FPICK.map(q => q.s).filter(a => a !== s),
       x: a => a.E,
@@ -130,8 +137,15 @@ export function fishChain(s) {
     frame(i, p) {
       if (i.E) return swimmer(i);
       const n = c.d[i][0],
-        cam = { self: null, skin: [-0.75, 0.3, 11], wake: [0.62, 0.16, 11], extra: [-0.2, 0.62, 11] }[n];
-      return swimmer(s, { E: p.E, zoom: 1.2, ...(cam ? { cam } : {}) });
+        cam = { self: [-0.3, 0.14, 11], skin: [-0.75, 0.3, 11], wake: [0.62, 0.16, 11], extra: [-0.2, 0.62, 11] }[n],
+        // from the side nobody sees how wide it is: as the width is pulled, it turns to face us
+        t = Math.min(1, Math.abs(Math.log(p.r)) / 0.35);
+      return swimmer(s, {
+        E: p.E,
+        r: p.r,
+        zoom: 1.2,
+        cam: [cam[0] + (Math.sign(cam[0]) * 1.15 - cam[0]) * t * t * (3 - 2 * t), cam[1], 11],
+      });
     },
   };
   return c;

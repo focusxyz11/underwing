@@ -54,12 +54,19 @@ export const wide = x =>
             : n2(t * 1e6) + ' µs',
   used = u => (u >= 99.5 ? 'all of it' : (u >= 9.95 ? Math.round(u) : n2(u)) + '%'),
   times = z => (z >= 99.5 ? (+z.toPrecision(2)).toLocaleString('en-US') : n2(z)) + ' times its size';
+// a rod thinner than LEAST is drawn at LEAST, and the ink pen puts a rim round everything: how many times too thick it ends up
+const LEAST = 0.05,
+  RIM = 0.0145;
+export const fat = s => {
+  const r = (s.w * Math.min(5.9 / s.l, 3.9 / s.w)) / 2;
+  return (Math.max(r, LEAST) + RIM) / r;
+};
 // q: how many units of the frame one metre of it fills
 export function rod(s, o = {}) {
   const w = o.w || s.w,
     l = Math.max(w, (s.l * w) / s.w),
     q = Math.min(5.9 / l, 3.9 / w),
-    r = Math.max((w * q) / 2, 0.05),
+    r = Math.max((w * q) / 2, LEAST),
     tail = s.g === 'germ' && /tails|swims/.test(s.go) ? 1 : 0,
     fit = tail ? 0.86 : 1;
   return {
@@ -179,6 +186,7 @@ export function smallChain(s) {
         u = (100 * t * p.m) / (p.C * AIR);
       return [p.w, t, u, Math.sqrt(100 / u)];
     },
+    thick: () => (fat(s) > 1.15 ? ` It is drawn ${n2(fat(s))} times thicker.` : ''),
     frame(i, p) {
       const n = c.d[i][0];
       return n === 'self'

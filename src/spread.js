@@ -117,7 +117,8 @@ export function howLarge(L, w, say, before = '', after = '', room = 1) {
   bar.lastChild.textContent = say(n);
 }
 // for a life with no known size: where it stands on a line of shapes, with others that anybody knows
-function shapes(e, C, S, draw, quick, was) {
+function shapes(e, C, S, pen, quick, was) {
+  const draw = (to, i, p, ...o) => pen(to, i, { ...p, ...C.line.side }, ...o);
   const w = e.clientWidth,
     c = Math.min(66, w / 7),
     Z = C.line,

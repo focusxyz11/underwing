@@ -2,7 +2,8 @@
 // Its width, the fins above and below, scales and whiskers are guesses.
 import { K } from './sem.js';
 // P=[half length, half depth, head depth ÷ body depth, half of the tail's stalk] Q=[eye height, eye radius, mouth height, jaw ÷ head]
-// X=[side fin height, side fin length, half of the tail fin, sort: 0 scales, 1 catfish, 2 eel-like; + .5 with armour]
+// X=[side fin height, side fin length, half of the tail fin, sort: 0 scales, 1 catfish, 2 eel-like; + .5 with armour; + 10 for each
+// hundredth of the width that is pulled: 1000 is as it is first drawn]
 K.fish = {
   cam: [-0.3, 0.14, 11],
   src: `
@@ -10,14 +11,18 @@ float el(vec3 p,vec3 r){float k=length(p/r);return(k-1.)*min(r.x,min(r.y,r.z))*m
 float cp(vec3 p,vec3 a,vec3 b,float r1,float r2){vec3 q=p-a,h=b-a;float t=clamp(dot(q,h)/max(1e-6,dot(h,h)),0.,1.);return length(q-h*t)-mix(r1,r2,t);}
 float se(){return clamp(.5*P.y*P.z/P.x,.035,.16);}
 float sm(){return max(.36,se()+.17);}
-float eel(){return step(1.5,tint.w);}
+float kin(){return mod(tint.w,10.);}
+float eel(){return step(1.5,kin());}
 float hh(float s){float e=se(),m=sm(),h=P.y*P.z;float ped=mix(P.w,P.w*.35,eel());if(s<e)return h*pow(clamp(s/e,.0,1.),.52);if(s<m)return mix(h,P.y,smoothstep(0.,1.,(s-e)/(m-e)));return mix(P.y,ped,pow(smoothstep(0.,1.,clamp((s-m)/(.97-m),0.,1.)),mix(1.05,1.9,eel())));}
 float cc(float s){return Q.z*.82*(1.-smoothstep(0.,sm(),s));}
-float wd(){return mix(.50,.88,smoothstep(5.5,11.,P.x/P.y));}
+float wr(){return floor(tint.w*.1)*.01;}
+float wd(){return mix(.50,.88,smoothstep(5.5,11.,P.x/P.y))*wr();}
+// how far from an oval: the quick way is good while it is broad; one that is pulled narrow needs the better one, or its rim swells
+float ov(vec2 p,vec2 r){float k=length(p/r);return mix(k*(k-1.)/max(1e-3,length(p/(r*r))),(k-1.)*min(r.x,r.y),smoothstep(.5,1.,wr()));}
 float ray(float u){return smoothstep(.16,.02,abs(fract(u)-.5));}
 float map(vec3 p){float a=P.x,b=P.y;p.x+=.10*a;p.z+=.10*b*sin(p.x/a*2.2+.6)*smoothstep(-.3*a,a,p.x)*2.2;float s=(p.x+a)/(2.*a),c=clamp(s,0.,1.);float h=max(hh(c),.012),y=p.y-cc(c),w=h*mix(wd(),wd()*1.12,smoothstep(.3,.0,c));
- float d=(length(vec2(y/h,p.z/w))-1.)*min(h,w);d=max(d*.62,abs(p.x)-a);float side=smoothstep(.98,.5,abs(y)/h)*step(.002,abs(p.z));
- float so=floor(tint.w),arm=step(.35,fract(tint.w));
+ float d=ov(vec2(y,p.z),vec2(h,w));d=max(d*.62,abs(p.x)-a);float side=smoothstep(.98,.5,abs(y)/h)*step(.002,abs(p.z));
+ float so=floor(kin()),arm=step(.35,fract(kin()));
  // skin: scales in rows, plates, or bare
  float hd=se()*2.5;float bo=smoothstep(hd,hd+.05,c);float r=mix(.19*b+.035,.30*b,arm);vec2 g=vec2(p.x,y*(1.+.25*y*y/(h*h)))/r;g.x+=.5*mod(floor(g.y),2.);vec2 f=vec2(fract(g.x)-.12,fract(g.y)-.5);float ln=length(f*vec2(.92,1.));float sc=smoothstep(.13,.02,abs(ln-.50))*step(.0,f.x)+.0*ln;
  d+=bo*(so<.5||arm>.5?1.:.12)*(.013*b+.004)*sc*side;d+=.014*b*(n3(p*vec3(5.,7.,7.)/b)-.5)*(so>.5?2.:.4);

@@ -5,9 +5,9 @@ import { AN, boneChain } from '../src/laws/bones.js';
 import { BD, birdChain } from '../src/laws/birds.js';
 import { grown } from '../src/facts.js';
 import { FI, fishChain, within, BEST, cost } from '../src/laws/fish.js';
-import { SM, smallChain } from '../src/laws/small.js';
 import { BU, BUPICK, burnChain, FITS, MAMMAL, COLD } from '../src/laws/burn.js';
 import { look } from '../src/looks.js';
+import { SM, smallChain, fat } from '../src/laws/small.js';
 import { GROUPS, LEG, WALKERS, middle } from '../src/laws/bigger.js';
 import { MADE, KINDS, STUFF, built, madeChain, codeOf, readCode, typed, fitting, waysOf, mustBe } from '../src/laws/made.js';
 import { REACH, reachChain } from '../src/laws/reach.js';
@@ -96,6 +96,7 @@ export {
   burnField,
   fishChain,
   smallChain,
+  fat,
   within,
   BEST,
   cost,

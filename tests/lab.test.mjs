@@ -62,6 +62,8 @@ const {
   cost,
   fishField,
   smallField,
+  smallChain,
+  fat,
   ROWS,
   TREE,
   NAMES,
@@ -232,6 +234,15 @@ test('every animal at rest has a drawing, at any weight it can be given', () => 
       assert.ok(K[o.k], `${s.id}: ${o.k}`);
       assert.ok(o.q > 0 && [...(o.s.P || []), ...(o.s.Q || [])].every(Number.isFinite), s.id);
     }
+});
+test('a rod that is drawn thicker than it is says so, and no other does', () => {
+  const says = SM.filter(s => /times thicker/.test(smallChain(s).thick()));
+  assert.deepEqual(
+    says,
+    SM.filter(s => fat(s) > 1.15),
+  );
+  // these are the long thin ones, few among thousands
+  assert.ok(says.length && says.length < 100 && says.every(s => s.l / s.w > 30), String(says.length));
 });
 test('addresses are not shared', () => {
   for (const L of [SP, AN, BD, FI, SM, BU]) assert.equal(new Set(L.map(s => s.id)).size, L.length);
