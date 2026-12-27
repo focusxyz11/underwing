@@ -57,6 +57,8 @@ const {
   COLD,
   burnField,
   look,
+  parts,
+  sizesOf,
   within,
   BEST,
   cost,
@@ -234,6 +236,35 @@ test('every animal at rest has a drawing, at any weight it can be given', () => 
       assert.ok(K[o.k], `${s.id}: ${o.k}`);
       assert.ok(o.q > 0 && [...(o.s.P || []), ...(o.s.Q || [])].every(Number.isFinite), s.id);
     }
+});
+test('where a tail, an ear or an arm was measured, the drawing is as long as it says', () => {
+  const near = (a, b, m) => assert.ok(Math.abs(a / b - 1) < 1e-9, `${m}: ${a}, not ${b}`),
+    has = {};
+  let bound = 0;
+  for (const s of BU)
+    for (const [part, x, kin, who, src] of parts(s)) {
+      const o = look(s, s.M),
+        big = look(s, 8 * s.M),
+        { P, X } = o.s;
+      has[part + kin] = (has[part + kin] || 0) + 1;
+      assert.ok(x > 0 && who && src.length, s.id);
+      if (part === 'Tail') near(Math.abs(X[1]) / o.q, x, s.id);
+      if (part === 'Ears') near((1.12 * Math.abs(X[0])) / o.q, x, s.id);
+      if (part === 'Legs') {
+        // from the shoulder to the ground: the folded arm of one that crouches, the nearly straight arm of one that stands
+        const st = Math.floor(P[3]),
+          pt = [0, 0.06, , 0.2, , , 0.2, 0.5][st],
+          tall = (0.6 * P[0] * Math.sin(pt) - 0.3 * P[1] * Math.cos(pt) + 0.5 * P[1] + P[2]) / o.q,
+          [arm, hand] = sizesOf(s).A,
+          by = [0, 0.12, 0.75, 0.95].map(k => 0.92 * arm + k * hand);
+        // seldom held back by the bounds of its family
+        if (!(st === 1 ? [0.4 * arm] : by).some(h => Math.abs(tall / h - 1) < 1e-9)) bound++;
+      }
+      // twice as long all over, at eight times the weight
+      if (part !== 'Forearm' && s.ord !== 'Chiroptera') near(big.s.P[2] / big.q, (2 * P[2]) / o.q, s.id);
+    }
+  assert.ok(has.Legs0 > 40 && has.Tail0 > 25 && has.Ears0 > 15 && has.Forearm0 === 78, JSON.stringify(has));
+  assert.ok(bound < 0.12 * (has.Legs0 + has.Legs1 + has.Legs2), `${bound} legs are not what was measured`);
 });
 test('a rod that is drawn thicker than it is says so, and no other does', () => {
   const says = SM.filter(s => /times thicker/.test(smallChain(s).thick()));

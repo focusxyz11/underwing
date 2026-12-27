@@ -30,7 +30,7 @@ import {
   FITS,
   FROM as FIRE,
 } from './laws/burn.js';
-import { look } from './looks.js';
+import { look, parts } from './looks.js';
 import { REACH, byReach, reachChain } from './laws/reach.js';
 import { trickOf, birdField, treeField, animalField, fishField, smallField, burnField, homeField } from './field.js';
 import { spread, now as spreadNow } from './spread.js';
@@ -2420,6 +2420,14 @@ function smallPage(s) {
     home: smallField(s, SM, wide),
   });
 }
+// who measured the parts of a body that the drawing goes by
+const MEASURED = {
+  limb: ['Gordon 2025', 'https://doi.org/10.1016/j.cub.2025.10.068'],
+  bone: ['Campione & Evans 2012', 'https://doi.org/10.1186/1741-7007-10-60'],
+  neon: ['NEON', 'https://data.neonscience.org/data-products/DP1.10072.001'],
+  south: ['Gonçalves 2018', 'https://doi.org/10.1002/ecy.2106'],
+  pan: ['PanTHERIA', 'https://doi.org/10.1890/08-1494.1'],
+};
 function burnPage(s) {
   document.title = s.c;
   const nx = BU[(s.i + 1) % BU.length],
@@ -2429,7 +2437,10 @@ function burnPage(s) {
     share = less / all,
     group = { mammal: 'mammals', bird: 'birds', reptile: 'reptiles', insect: 'insects', spider: 'spiders and their kin' }[s.g],
     m = byAn[s.id],
-    b = s.bird;
+    b = s.bird,
+    L = parts(s),
+    from = [...new Set(L.flatMap(q => q[4]))].map(k => href(MEASURED[k])).join(', '),
+    named = n => (BU.find(q => q.n === n) || AN.find(q => q.n === n))?.c || n;
   widePage({
     step: 1,
     crumbs: crumbs(['The book', '#'], ['Burn slowly', '#law/burn'], [s.c]),
@@ -2454,11 +2465,21 @@ function burnPage(s) {
           ? ''
           : ` The air was at ${+s.t.toPrecision(2)} °C${s.t < 28 && s.M < 0.1 ? ', cool for one so small, so it also burned to stay warm' : ''}.`
         : ` It was brought to what it would be at 25 °C ≈.`
-    } How it is built is ${b ? 'measured, in museums' : `a guess from its ${s.L ? 'weight, its length' : 'weight'} and its family ≈`}.</p>${m || b ? `<p class="src">The same animal: <a href="#${b ? 'bird/' + b.id : 'animal/' + m.id}">${b ? 'how it stays up' : 'how it carries its weight'}</a></p>` : ''}${kinTo(
+    } How it is built is ${
+      b
+        ? 'measured, in museums'
+        : `a guess from its ${s.L ? 'weight, its length' : 'weight'} and its family ≈${
+            L.length
+              ? `, but for its ${L.map(q => q[0].toLowerCase())
+                  .join(' and ')
+                  .replace(/ and (?=.* and )/, ', ')} (${from})`
+              : ''
+          }`
+    }.</p>${m || b ? `<p class="src">The same animal: <a href="#${b ? 'bird/' + b.id : 'animal/' + m.id}">${b ? 'how it stays up' : 'how it carries its weight'}</a></p>` : ''}${kinTo(
       'The same weight, built another way',
       burnLike(s, 4).map(b => ['burn/' + b.id, b.c]),
     )}<p>`,
-    home: burnField(s, wt, watt),
+    home: burnField(s, wt, watt, L, named),
   });
 }
 lay();
