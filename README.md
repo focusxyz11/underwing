@@ -8,7 +8,7 @@
 
 ![The first page: the tree of life on paper, its laws on blueprint, and threads between them](.github/assets/book.webp)
 
-**22 laws and 30,853 kinds of life, on 17 branches: 11,009 birds, 10,679 germs, spores and eggs, 8,270 fish, 418 trees, 371 animals, 104 lives followed step by step, and 1,732 ways to join them.**
+**23 laws and 31,644 kinds of life, on 17 branches: 11,009 birds, 10,679 germs, spores and eggs, 8,270 fish, 1,086 animals measured at rest, 418 trees, 371 animals with measured legs, 104 lives followed step by step, and 1,732 ways to join them.**
 
 - **The first page is the tree of life.** Every branch ends in one of its lives, another one each day. Touch a law, and each branch that uses it shows how: hairs under a gecko, a spider and a fly. Touch a branch, and its laws answer with its lives. The order of the branches is real; their lengths mean nothing.
 - **No branch of animals is thin.** Spiders, crabs, sharks, shellfish and sponges each have three lives or more that are followed from molecule to body, with sizes from papers. Some fit their law: three blue tarantulas were measured, and the law comes within a tenth of their blue. Some do not, and the page says so: a giant clam's yellow is 590 nm and the law says 443, and a jumping spider has eighty times more hair tips than the rule asks for. The bodies are portraits ≈.
@@ -28,6 +28,10 @@
 ![Eight thousand fish lying like sand in the valley of what each shape costs](.github/assets/fish.webp)
 
 - **The smallest lives breathe through the skin.** Air can only wander in, and ten times wider takes a hundred times as long: millionths of a second for a germ, half an hour for the widest egg ≈. Of 5,211 germs one is too wide for this law, and it is the one known to be [nearly all bubble](https://doi.org/10.1126/science.284.5413.493).
+
+- **A big body burns slowly.** 1,086 animals were measured at rest, from a mite of five millionths of a gram to a camel. Sixteen times the weight burns only about eight times as much, so each kilogram of a mouse burns 8.9 W and each kilogram of a camel 0.55 W. A cold-blooded one burns about a twelfth of what a mammal of its weight does. Follow any of them from its weight to its fire, how long its fat lasts, how warm its skin gets, and how large a copy could be before it is too hot. The power is argued about: with relatives counted as relatives, these data give 0.72 to 0.78 for mammals and 0.67 to 0.79 for birds, and [others find ⅔](https://doi.org/10.1073/pnas.0436428100). The book takes ¾, and says so. The skin, the still air and how each is built are guesses ≈.
+
+![A thousand animals under one line: what each burns at rest against what it weighs](.github/assets/burn.webp)
 
 - **One law, thousands of lives.** Every dot is one kind of bird. For 868 of the 11,009, some measurements were filled in from close relatives ≈. The wingspan was measured for 1,424; for the other 9,585 it is a guess from the wing ≈. Touch one and it is drawn from its numbers.
 
@@ -72,13 +76,13 @@
 
 ## What is proved, and what is not
 
-Lean checks the reasoning: what follows from a law, for every fraction one could put in, and the numbers of every tree, animal, bird, fish and small life, worked out again with nothing rounded. The book makes 162 statements about its laws. They rest on 101 proofs, and have only four shapes:
+Lean checks the reasoning: what follows from a law, for every fraction one could put in, and the numbers of every tree, animal, bird, fish, small life and fire, worked out again with nothing rounded. The book makes 167 statements about its laws. They rest on 106 proofs, and have only four shapes:
 
 | Shape                    | How many | The picture                                                                             |
 | ------------------------ | -------- | --------------------------------------------------------------------------------------- |
-| So many times more       | 95       | a straight line. There are only 13 slopes in the whole book                             |
+| So many times more       | 99       | a straight line. There are only 18 slopes in the whole book                             |
 | Never past this          | 42       | a curve that comes near a line and does not cross it                                    |
-| It holds until here      | 14       | real trees, animals, birds and built things, each copied bigger until it meets one line |
+| It holds until here      | 15       | real trees, animals, birds and built things, each copied bigger until it meets one line |
 | The parts make the whole | 11       | a bar, cut up                                                                           |
 
 Nobody draws these by hand. After Lean, `npm run make` works out every line with the page's own sums, and stops if the page and the proof disagree. Lean cannot say that a law is true of nature, or that a measurement is right. Those come from papers, and every page names them.

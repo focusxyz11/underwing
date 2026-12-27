@@ -320,3 +320,33 @@ export function smallField(s, all, wide) {
     ],
   ]);
 }
+/* the fires */
+const KG = [
+  [1e-6, 'a grain of sand'],
+  [1e-5, 'a grain of rice'],
+  [1e-3, 'a paper clip'],
+  [0.05, 'an egg'],
+  [1, 'a litre of milk'],
+  [70, 'a person'],
+];
+export function burnField(s, wt, watt) {
+  const [k, t] = KG.reduce((a, b) => (Math.abs(Math.log(b[0] / s.M)) < Math.abs(Math.log(a[0] / s.M)) ? b : a)),
+    r = s.M / k,
+    // sugar: 16 million J in each kilogram
+    food = (s.B * 86400) / 16e6 / s.M;
+  return place(null, [
+    ['Kind', s.what],
+    ['Family', s.fam],
+    [
+      'Weight',
+      `${wt(s.M)}, ${r > 0.8 && r < 1.25 ? 'about' : r > 0.1 ? `${+r.toPrecision(2)} times` : `1/${+(1 / r).toPrecision(2)} of`} ${t} ≈`,
+    ],
+    ['Burns', `${watt(s.B)} at rest`],
+    [
+      'Eats',
+      `for that, ${food >= 0.0095 ? +(food * 100).toPrecision(2) + '%' : +(food * 1000).toPrecision(2) + ' thousandths'} of its weight in sugar a day ≈`,
+    ],
+    ['Length', s.L ? `${s.L >= 1 ? +s.L.toPrecision(3) + ' m' : +(s.L * 100).toPrecision(2) + ' cm'}, without the tail` : ''],
+    ['Blood', s.warm ? 'warm: it heats itself' : 'as warm as the air'],
+  ]);
+}

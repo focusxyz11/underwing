@@ -33,6 +33,8 @@ const FACE = {
   Bodies: 'bumps/mako',
   Water: 'reach/lily',
   Fig: 'reach/fig',
+  Fires: 'burn/mus-musculus',
+  English: 'burn/camelus-dromedarius',
   Freshwater: 'fish/perca-fluviatilis',
   Bacteria: 'small/escherichia-coli',
   Eggs: 'small/schistocerca-gregaria',

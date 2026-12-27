@@ -1,0 +1,291 @@
+// How to draw an animal of which only the weight is known, and sometimes the length: its family says how it is built ≈.
+// Everything is a share of half the depth of its trunk (legs, neck, head …) or of half its length (insects and their kin).
+import './draw/beasts.js';
+import './draw/birds.js';
+import { stand } from './laws/birds.js';
+import { winged } from './bodies.js';
+const PI43 = (4 / 3) * Math.PI;
+// stance (0 on its toes, 1 crouched, 2 upright, 3 long arms, 4 legs out to the side, 5 fins, 6 hanging), length of the trunk, legs, neck, how
+// steep the neck is, head, snout, ears, tail, how thick, coat (0 hair, 0.2 hair and a hump, 1 short, 2 spines, 3 bands, 4 scales), how much larger the hind end
+const MOUSE = [1, 1.35, 0.34, 0.12, 0.15, 0.62, 0.5, 0.5, 2.9, 0.07, 0, 0.5],
+  VOLE = [1, 1.45, 0.3, 0.08, 0.1, 0.64, 0.32, 0.2, 0.9, 0.07, 0, 0.4],
+  DIG = [1, 1.55, 0.2, 0.05, 0.05, 0.74, 0.3, 0, 0.45, 0.1, 0, 0.2],
+  DOG = [0, 1.55, 1.75, 0.75, 0.75, 0.6, 0.72, 0.6, 1.9, 0.17, 0, 0.1],
+  CAT = [0, 1.75, 1.4, 0.5, 0.6, 0.62, 0.26, 0.42, 2.3, 0.17, 0, 0.2],
+  WEASEL = [0, 2.7, 0.75, 0.85, 0.3, 0.62, 0.34, 0.26, 1.7, 0.22, 0, 0.2],
+  CIVET = [0, 2.2, 0.95, 0.6, 0.35, 0.54, 0.5, 0.3, 2.7, 0.2, 0, 0.2],
+  DEER = [0, 1.35, 2.3, 1.25, 1.0, 0.48, 0.75, 0.7, 0.5, 0.1, 1, 0.1],
+  MONKEY = [3, 1.35, 1.3, 0.2, 0.7, 0.72, 0.2, 0.24, 3.2, 0.11, 0, 0.1],
+  LEMUR = [3, 1.35, 1.15, 0.2, 0.6, 0.66, 0.4, 0.42, 3.3, 0.17, 0, 0.3],
+  POSSUM = [1, 1.45, 0.55, 0.15, 0.3, 0.64, 0.42, 0.5, 2.7, 0.18, 0, 0.3],
+  ROO = [2, 1.7, 1.6, 0.5, 1.1, 0.46, 0.55, 0.85, 3.0, 0.27, 0, 0.8],
+  JERBOA = [2, 1.25, 1.1, 0.15, 0.9, 0.62, 0.4, 0.55, 3.8, 0.08, 0, 0.7],
+  LIZARD = [4, 2.0, 0.8, 0.3, 0.15, 0.56, 0.36, 0, 4.4, 0.36, 1, 0.1];
+const by = (row, o) => row.map((x, i) => o[i] ?? x);
+const FAMILY = {
+  Canidae: DOG,
+  Hyaenidae: by(DOG, { 1: 1.45, 6: 0.55, 8: 1.1 }),
+  Felidae: CAT,
+  Ursidae: [0, 1.35, 1.0, 0.45, 0.15, 0.62, 0.5, 0.32, 0.15, 0.1, 0, 0.1],
+  Procyonidae: [0, 1.4, 0.95, 0.3, 0.3, 0.55, 0.42, 0.35, 1.9, 0.28, 0, 0.3],
+  Ailuridae: [0, 1.5, 0.95, 0.3, 0.3, 0.64, 0.25, 0.5, 2.4, 0.32, 0, 0.3],
+  Mephitidae: by(WEASEL, { 1: 1.7, 8: 1.9, 9: 0.4 }),
+  Phocidae: [5, 2.2, 0, 0.3, 0.15, 0.58, 0.2, 0, 0, 0.1, 1, 0],
+  Otariidae: [5, 2.1, 0, 1.0, 0.7, 0.5, 0.26, 0.1, 0, 0.1, 1, 0],
+  Trichechidae: [5, 1.9, 0, 0.1, 0.0, 0.5, 0.3, 0, 0, 0.1, 1, 0],
+  Camelidae: [0, 1.3, 1.95, 1.9, 0.85, 0.4, 0.62, 0.32, 0.8, 0.12, 0, 0],
+  Equidae: [0, 1.4, 1.8, 1.35, 0.85, 0.5, 0.95, 0.75, 1.8, 0.14, 1, 0.1],
+  Tragulidae: by(DEER, { 2: 1.5, 3: 0.5, 7: 0.5, 11: 0.4 }),
+  Cricetidae: by(MOUSE, { 7: 0.42, 8: 2.0 }),
+  Sciuridae: [1, 1.45, 0.45, 0.2, 0.35, 0.58, 0.3, 0.34, 2.4, 0.32, 0, 0.5],
+  Gliridae: by(MOUSE, { 8: 2.1, 9: 0.24 }),
+  Dipodidae: JERBOA,
+  Pedetidae: by(JERBOA, { 7: 0.9, 8: 3.2, 9: 0.26 }),
+  Bathyergidae: DIG,
+  Geomyidae: DIG,
+  Spalacidae: DIG,
+  Ctenomyidae: by(DIG, { 8: 0.8 }),
+  Aplodontiidae: by(DIG, { 7: 0.16, 8: 0.2 }),
+  Talpidae: by(DIG, { 6: 0.75 }),
+  Chrysochloridae: by(DIG, { 8: 0 }),
+  Notoryctidae: by(DIG, { 8: 0.3 }),
+  Caviidae: [1, 1.4, 0.6, 0.2, 0.3, 0.6, 0.45, 0.3, 0, 0.1, 0, 0.3],
+  Cuniculidae: [0, 1.45, 0.75, 0.2, 0.2, 0.52, 0.5, 0.28, 0, 0.1, 1, 0.5],
+  Dasyproctidae: [0, 1.5, 1.05, 0.3, 0.4, 0.46, 0.55, 0.36, 0, 0.1, 1, 0.6],
+  Chinchillidae: by(MOUSE, { 7: 0.75, 8: 1.4, 9: 0.2 }),
+  Erethizontidae: [1, 1.35, 0.5, 0.1, 0.1, 0.5, 0.4, 0.1, 1.3, 0.24, 2, 0.3],
+  Hystricidae: [1, 1.3, 0.55, 0.15, 0.1, 0.52, 0.45, 0.2, 0.4, 0.2, 2, 0.4],
+  Leporidae: [1, 1.4, 0.55, 0.2, 0.7, 0.55, 0.36, 1.6, 0.35, 0.26, 0, 0.7],
+  Ochotonidae: [1, 1.3, 0.3, 0.05, 0.2, 0.62, 0.3, 0.4, 0, 0.1, 0, 0.3],
+  Soricidae: by(MOUSE, { 1: 1.5, 5: 0.5, 6: 0.85, 7: 0.18, 8: 1.8, 11: 0.2 }),
+  Erinaceidae: [1, 1.25, 0.28, 0.1, 0, 0.52, 0.6, 0.28, 0.1, 0.06, 2, 0.1],
+  Tenrecidae: [1, 1.35, 0.3, 0.1, 0, 0.52, 0.72, 0.26, 0.1, 0.06, 2, 0.1],
+  Macroscelididae: by(MOUSE, { 2: 0.75, 5: 0.52, 6: 1.15, 7: 0.62, 8: 2.7 }),
+  Didelphidae: by(POSSUM, { 5: 0.56, 6: 0.85, 9: 0.12 }),
+  Dasyuridae: by(MOUSE, { 6: 0.72, 7: 0.62, 8: 2.1, 9: 0.13, 11: 0.2 }),
+  Myrmecobiidae: by(CIVET, { 6: 0.7, 7: 0.34, 9: 0.3 }),
+  Macropodidae: ROO,
+  Potoroidae: by(ROO, { 1: 1.45, 2: 1.0, 7: 0.42, 8: 2.4, 9: 0.18 }),
+  Phascolarctidae: [3, 1.2, 0.95, 0.1, 0.5, 0.8, 0.22, 0.62, 0, 0.1, 0, 0.1],
+  Vombatidae: [0, 1.35, 0.6, 0.1, 0.1, 0.72, 0.3, 0.26, 0, 0.1, 0, 0.1],
+  Peramelidae: by(MOUSE, { 2: 0.5, 6: 1.05, 7: 0.42, 8: 1.3, 11: 0.6 }),
+  Thylacomyidae: by(MOUSE, { 2: 0.6, 6: 1.0, 7: 1.45, 8: 2.0, 11: 0.6 }),
+  Procaviidae: [1, 1.35, 0.55, 0.2, 0.3, 0.58, 0.4, 0.24, 0, 0.1, 0, 0.2],
+  Dasypodidae: [1, 1.4, 0.45, 0.1, -0.2, 0.44, 0.85, 0.5, 1.5, 0.17, 3, 0.1],
+  Manidae: [0, 1.9, 0.6, 0.35, -0.15, 0.4, 0.8, 0, 3.0, 0.46, 4, 0.1],
+  Bradypodidae: [6, 1.35, 1.35, 0.25, 0.6, 0.52, 0.14, 0, 0, 0.1, 0, 0],
+  Megalonychidae: [6, 1.35, 1.25, 0.25, 0.6, 0.55, 0.26, 0, 0, 0.1, 0, 0],
+  Myrmecophagidae: [0, 1.6, 0.95, 0.5, 0.0, 0.4, 1.7, 0.2, 2.4, 0.3, 0, 0],
+  Cyclopedidae: by(POSSUM, { 6: 0.5, 7: 0.1, 8: 3.0 }),
+  Orycteropodidae: [0, 1.4, 0.9, 0.4, 0.0, 0.42, 1.25, 0.85, 1.8, 0.34, 1, 0.3],
+  Tachyglossidae: [1, 1.3, 0.28, 0.05, -0.1, 0.4, 1.0, 0, 0.1, 0.1, 2, 0.1],
+  Ornithorhynchidae: [1, 1.7, 0.2, 0.1, 0.0, 0.52, 0.85, 0, 1.3, 0.38, 0, 0.1],
+  Hominidae: by(MONKEY, { 1: 1.5, 2: 1.6, 5: 0.6, 6: 0.3, 7: 0.2, 8: 0, 11: 0 }),
+  Lorisidae: by(LEMUR, { 6: 0.3, 7: 0.3, 8: 0.2 }),
+  Galagidae: by(LEMUR, { 6: 0.34, 7: 0.85, 8: 4.0, 11: 0.6 }),
+  Tarsiidae: by(LEMUR, { 5: 0.82, 6: 0.14, 7: 0.6, 8: 4.4, 9: 0.06, 11: 0.6 }),
+  Cercopithecidae: by(MONKEY, { 6: 0.5, 8: 2.0 }),
+  Varanidae: by(LIZARD, { 1: 2.4, 3: 1.0, 4: 0.3, 5: 0.48, 6: 0.62, 8: 5.0 }),
+  Scincidae: by(LIZARD, { 2: 0.55, 5: 0.72, 8: 1.2, 9: 0.6, 10: 4 }),
+  Agamidae: by(LIZARD, { 1: 1.7, 5: 0.66 }),
+  Iguanidae: by(LIZARD, { 1: 1.7, 8: 2.8 }),
+  Dactyloidae: by(LIZARD, { 2: 1.25, 5: 0.68, 6: 0.55, 8: 5.2, 9: 0.2 }),
+};
+for (const f of ['Gekkonidae', 'Eublepharidae', 'Phyllodactylidae', 'Sphaerodactylidae'])
+  FAMILY[f] = by(LIZARD, { 1: 1.8, 5: 0.74, 6: 0.28, 8: 3.0 });
+const ORDER = {
+  Rodentia: MOUSE,
+  Carnivora: CIVET,
+  Primates: LEMUR,
+  Artiodactyla: DEER,
+  Diprotodontia: POSSUM,
+  Scandentia: by(POSSUM, { 6: 0.75, 7: 0.26, 9: 0.26 }),
+  Squamata: LIZARD,
+};
+FAMILY.Mustelidae = WEASEL;
+FAMILY.Cebidae = FAMILY.Atelidae = FAMILY.Aotidae = MONKEY;
+// where one family holds two builds, the genus says which
+const GENUS = {
+  ...Object.fromEntries(
+    'Microtus Myodes Clethrionomys Lemmus Dicrostonyx Synaptomys Phenacomys Arborimus Lagurus Lemmiscus Myopus Arvicola Ellobius Alticola Neofiber Ondatra Alexandromys Stenocranius Chionomys Craseomys'
+      .split(' ')
+      .map(g => [g, VOLE]),
+  ),
+  ...Object.fromEntries('Dipodomys Microdipodops Notomys Jaculus Dipus Salpingotus'.split(' ').map(g => [g, JERBOA])),
+  ...Object.fromEntries(
+    'Marmota Cynomys Spermophilus Urocitellus Ictidomys Xerospermophilus Poliocitellus Otospermophilus Xerus Ammospermophilus Geosciurus'
+      .split(' ')
+      .map(g => [g, by(FAMILY.Sciuridae, { 7: 0.16, 8: 1.1, 9: 0.18 })]),
+  ),
+  Camelus: by(FAMILY.Camelidae, { 10: 0.2 }),
+  Zapus: JERBOA,
+  Napaeozapus: JERBOA,
+  Echinosorex: by(MOUSE, { 6: 0.95, 7: 0.3, 8: 2.0 }),
+  Hylomys: by(MOUSE, { 6: 0.95, 7: 0.3, 8: 0.5 }),
+  Geogale: by(MOUSE, { 6: 0.85, 7: 0.4, 8: 1.4 }),
+  Microgale: by(MOUSE, { 6: 0.85, 7: 0.34, 8: 2.4 }),
+  Limnogale: by(MOUSE, { 6: 0.7, 7: 0.2, 8: 2.2 }),
+  Dolichotis: by(DEER, { 2: 1.5, 3: 0.4, 6: 0.55, 8: 0 }),
+  Hydrochoerus: by(FAMILY.Caviidae, { 6: 0.62, 7: 0.16 }),
+  Enhydra: by(WEASEL, { 1: 2.2, 2: 0.4 }),
+  Taxidea: by(WEASEL, { 1: 1.7, 2: 0.55, 8: 0.7 }),
+  Meles: by(WEASEL, { 1: 1.7, 2: 0.6, 8: 0.7 }),
+  Gulo: by(WEASEL, { 1: 1.6, 2: 0.9 }),
+};
+// insects and their kin: kind, then half the width, half the height, legs, feelers, wings or horn, head, all for half the length
+const BUG = {
+  Coleoptera: [0, 0.46, 0.35, 0.95, 0.55, 0, 0.26],
+  Carabidae: [0, 0.4, 0.27, 1.15, 0.8, 0.12, 0.24],
+  Cerambycidae: [0, 0.34, 0.26, 0.95, 2.2, 0.1, 0.24],
+  Scarabaeidae: [0, 0.58, 0.45, 0.75, 0.2, 0, 0.26],
+  Passalidae: [0, 0.38, 0.26, 0.6, 0.25, 0.1, 0.24],
+  Curculionidae: [0, 0.45, 0.4, 0.8, 0.3, 0.4, 0.16],
+  Hymenoptera: [1, 0.25, 0.24, 1.25, 0.95, 0, 0.2],
+  Rhinotermitidae: [11, 0.26, 0.23, 0.6, 0.45, 0, 0.2],
+  Diptera: [2, 0.32, 0.3, 1.0, 0.12, 1.3, 0.26],
+  Orthoptera: [3, 0.25, 0.3, 0.75, 1.5, 0, 0.22],
+  Acrididae: [3, 0.2, 0.26, 0.75, 0.55, 0, 0.19],
+  Tettigoniidae: [3, 0.21, 0.29, 0.95, 2.2, 0, 0.18],
+  Blattodea: [4, 0.5, 0.2, 1.0, 1.25, 0, 0.24],
+  Hemiptera: [5, 0.42, 0.26, 0.95, 0.6, 0, 0.18],
+  Cicadidae: [5, 0.44, 0.38, 0.6, 0.12, 0, 0.3],
+  Odonata: [9, 0.12, 0.12, 0.5, 0, 1.1, 0.1],
+  Ixodida: [6, 0.76, 0.4, 1.15, 0, 0, 0.1],
+  Mesostigmata: [6, 0.66, 0.42, 1.1, 0, 0, 0.1],
+  Isopoda: [7, 0.52, 0.32, 0.5, 0.6, 0, 0.1],
+  Scolopendromorpha: [8, 0.085, 0.06, 0.17, 0.5, 0, 0.1],
+  Amblypygi: [10, 0.5, 0.25, 1.9, 2.4, 0, 0.1],
+};
+Object.assign(BUG, { Heteroptera: BUG.Hemiptera, Orthoperta: BUG.Orthoptera, Tettigonildae: BUG.Tettigoniidae });
+Object.assign(BUG, {
+  Gryllidae: BUG.Orthoptera,
+  Sarcoptiformes: BUG.Mesostigmata,
+  Trombidiformes: BUG.Mesostigmata,
+  Blattidae: BUG.Blattodea,
+});
+const LEGLESS = { Colubridae: 26, Elapidae: 27, Pythonidae: 19, Acrochordidae: 16, Anguidae: 24, Anniellidae: 22, Trogonophidae: 17 };
+const fit = (w, h) => Math.min(5.75 / w, 5.2 / h),
+  // a drawing of the whole: q says how many units of it one metre fills
+  done = (k, q, P, Q, X, o, zoom = 1.12) => ({
+    k,
+    q,
+    s: {
+      P,
+      Q: Q || [0, 0, 0, 0],
+      X: X || [0, 0, 0, 0],
+      zoom: zoom * (o.zoom || 1),
+      seed: (o.seed || 3) % 97,
+      ...(o.cam ? { cam: o.cam } : {}),
+    },
+  });
+// s: a kind (n, fam, ord, g, L where its length is known, bird where its sizes are); M: what it weighs now, in kg
+export function look(s, M, o = {}) {
+  const V = M / 1000;
+  if (s.bird) return stand(s.bird, { M, zoom: o.zoom && 1.12 * o.zoom, cam: o.cam, air: 1 });
+  if (s.ord === 'Chiroptera') {
+    // the body half as wide as long; the wing from the weight, as the middle bat has it ≈ (Norberg & Rayner 1987)
+    const b = Math.cbrt(V / (PI43 * 1.75 * 1.25)),
+      H = 0.5 * 1.2 * M ** 0.32,
+      A = 0.2 * M ** 0.64,
+      q = Math.min(3.25 / H, 2.7 / (4.2 * b)),
+      fruit = s.fam === 'Pteropodidae';
+    return done(
+      'bat',
+      q,
+      [1.75 * b * q, b * q, H * q, (A / H / 2) * 1.25 * q],
+      [
+        (fruit ? 0.6 : s.fam === 'Megadermatidae' ? 2 : 0.95) * b * q,
+        (fruit ? 0.55 : 0.2) * b * q,
+        /Phyllo|Hippo|Mega/.test(s.fam) ? 1 : 0,
+        (fruit ? 0 : 1.3) * b * q,
+      ],
+      0,
+      o,
+    );
+  }
+  if (s.ord === 'Testudines') {
+    const a = Math.cbrt(V / (PI43 * 0.78 * 0.42 * 0.72)),
+      q = fit(3.1 * a, 1.4 * a);
+    return done('turtle', q, [a * q, 0.78 * a * q, 0.5 * a * q, 0.3 * a * q], 0, 0, o);
+  }
+  const slim = LEGLESS[s.fam];
+  if (slim) {
+    // a rod that thins towards both ends, laid in curves: 11.5 units of it
+    const D = Math.cbrt(V / ((Math.PI / 4) * slim * 0.66)),
+      q = 11.5 / (slim * D);
+    return done(
+      'snake',
+      q,
+      [(D / 2) * q, 11.5, (D / 2) * q * (s.fam === 'Pythonidae' ? 0.95 : 0.8), /Python|Elap|Acro/.test(s.fam) ? 1 : 0],
+      0,
+      0,
+      o,
+    );
+  }
+  if (s.ord === 'Araneae') {
+    // three spiders are drawn already: one that jumps, a tarantula, and one with thin legs
+    const [k, n] = s.fam === 'Salticidae' ? ['jumper', 3.6] : s.fam === 'Theraphosidae' ? ['tarantula', 3.6] : ['spider', 3.1];
+    return done(k, n / Math.cbrt(V / 0.16), [0, 0, 0, 0], 0, 0, o, 1);
+  }
+  if (s.ord === 'Lepidoptera') {
+    // the build of a measured hawkmoth, or of a broader moth ≈
+    const hawk = s.fam === 'Sphingidae',
+      L = Math.cbrt(V / 0.0212),
+      z = {
+        sort: hawk ? 1 : 0,
+        L,
+        F: 1.14 * L * (hawk ? 1 : 1.12),
+        f: (hawk ? 0.48 : 0.62) * L,
+        H: (hawk ? 0.61 : 0.85) * L,
+        h: (hawk ? 0.39 : 0.6) * L,
+        W: 0.278 * L,
+      },
+      q = 1 / winged(z).q;
+    return done('winged', q, [z.sort, L * q, z.W * q, 0], [z.F * q, z.f * q, z.H * q, z.h * q], 0, o);
+  }
+  const B = BUG[s.fam] || BUG[s.ord];
+  if (B) {
+    const [k, w, h, leg, feel, wing, head] = B,
+      a = Math.cbrt(V / (PI43 * w * h * (k === 1 || k === 11 ? 0.45 : k === 9 ? 0.55 : k === 8 ? 1.4 : 0.8))),
+      wide = k === 9 || k === 2 ? wing + w : leg * 1.02 + 0.65 * w,
+      q = Math.min(5.4 / (2 * a * (1 + 0.42 * Math.min(1, feel))), 2.75 / (wide * a), 4.6 / (2 * a));
+    return done('bug', q, [a * q, w * a * q, h * a * q, k], [leg * a * q, feel * a * q, wing * a * q, head * a * q], 0, {
+      cam: k === 3 ? [-0.62, 0.4, 11] : undefined,
+      ...o,
+    });
+  }
+  const [st, e0, g, n, na, r, sn, ear, T, tt, co, hb] = GENUS[s.n.split(' ')[0]] || FAMILY[s.fam] || ORDER[s.ord] || MOUSE,
+    own = e => Math.cbrt(V / (PI43 * e * (st === 4 ? 0.9 : 0.84) * 1.22)),
+    long = e => own(e) * (1.8 * e + Math.cos(na) * (n + 0.55 * r) + 1.1 * r + sn);
+  let e = e0;
+  if (s.L) {
+    // as long as it was measured, for its weight; they are measured stretched out, and stand about a sixth shorter ≈
+    const L = 0.84 * s.L * Math.cbrt(M / s.M);
+    let [lo, hi] = [0.8 * e0, 1.3 * e0];
+    for (let i = 0; i < 40; i++) {
+      e = (lo + hi) / 2;
+      if (long(e) < L) lo = e;
+      else hi = e;
+    }
+  }
+  const b = own(e),
+    a = e * b,
+    pt = st === 2 ? -0.92 : st === 3 || st === 6 ? -0.2 : st === 1 ? -0.06 : 0,
+    up = [-Math.sin(pt), Math.cos(pt)],
+    fw = [-Math.cos(pt), -Math.sin(pt)],
+    at = [0, 1].map(i => fw[i] * 0.8 * a + up[i] * 0.22 * b),
+    hc = [at[0] - Math.cos(na) * (n + r * 0.55) * b, at[1] + Math.sin(na) * (n + r * 0.55) * b],
+    foot = st === 5 ? -1.05 * b : st === 4 ? -0.95 * b : -(0.5 + g) * b - (st === 2 ? 0.62 * a : 0),
+    x0 = hc[0] - (r * 1.1 + sn) * b,
+    x1 = Math.max(-fw[0] * 0.9 * a + up[0] * 0.12 * b + (st === 2 ? 0.8 : 0.92) * T * b, a),
+    y1 = Math.max(b, hc[1] + (0.9 * r + ear * 0.9) * b),
+    q = fit(x1 - x0, y1 - foot);
+  return done(
+    'walk',
+    q,
+    [a * q, b * q, g * b * q, st + Math.min(0.49, hb / 2)],
+    [n * b * q, na, r * b * q, sn * b * q],
+    [ear * b * q, T * b * q, tt * b * q, co],
+    st === 4 ? { cam: [-0.5, 0.62, 11], ...o } : o,
+  );
+}
