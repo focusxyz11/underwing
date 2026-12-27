@@ -633,6 +633,52 @@ for (const id of [
   );
   if (id === 'pinus-sylvestris') ok('and a scale that is a sixth wrong is seen', !fine(await treeAt(1.169)));
 }
+// a fish without its side fins, from above: its body is as wide as the width is pulled. From the side it is as deep as before.
+// Not from the front: there the bend of its swimming makes it look wider
+for (const id of ['perca-fluviatilis', 'esox-lucius', 'cyprinus-carpio']) {
+  await go('fish/' + id, 2500);
+  const r = await J(() => {
+    const c = __b.view().C,
+      p = { ...Object.fromEntries(c.k.map(q => [q.id, q.s])), ...c.also },
+      see = r => {
+        const f = c.frame(0, { ...p, r }, c.f({ ...p, r })),
+          X = [...f.s.X];
+        X[1] = 0;
+        const at = cam => __at({ ...f, s: { ...f.s, X, zoom: 1.2, cam } }, 900).tall(0.42, 0.44).h;
+        return [at([0, 1.5, 11]), at([0, 0, 11])];
+      },
+      [one, half, more] = [1, 0.5, 1.5].map(see);
+    return { half: half[0] / one[0], more: more[0] / one[0], deep: half[1] / one[1], shape: one[0] / one[1] };
+  });
+  ok(
+    'a fish gets as much wider or narrower on paper as its width is pulled',
+    // the rim of the pen stays as it is, and counts for more on a thin fish
+    Math.abs(r.half - 0.5) < 0.09 && Math.abs(r.more - 1.5) < 0.09 && Math.abs(r.deep - 1) < 0.03,
+    id + ' ' + JSON.stringify(r),
+  );
+}
+// a germ from the side, without its tails: as thick as its number, or the page says how much thicker it is drawn
+for (const id of ['aquimarina-longa', 'escherichia-coli']) {
+  await go('small/' + id, 2500);
+  const r = await J(() => {
+    const c = __b.view().C,
+      p = { ...Object.fromEntries(c.k.map(q => [q.id, q.s])), ...c.also },
+      v = c.f(p),
+      f = c.frame(0, p, v),
+      m = __at({ ...f, s: { ...f.s, Q: [f.s.Q[0], 0, 0, 0], cam: [0, 0, 11] } }, 1400);
+    return {
+      drawn: (m.tall(0.46, 0.54).h * c.d[0][3](v, p)) / p.w,
+      dot: c.d[0][3](v, p) / m.n / p.w,
+      says: +(c.thick().match(/([\d.]+) times/)?.[1] || 1),
+      page: document.querySelector('.cap').textContent,
+    };
+  });
+  ok(
+    'a germ is as thick on paper as its number says, or the page says how much thicker it is drawn',
+    Math.abs(r.drawn / r.says - 1) < 0.15 + r.dot * 2 && r.page.includes('thicker') === r.says > 1,
+    id + ' ' + JSON.stringify(r),
+  );
+}
 for (const id of ['diomedea-exulans', 'cinclodes-olrogi', 'abeillia-abeillei']) {
   await go('bird/' + id, 2500);
   const r = await J(() => {
