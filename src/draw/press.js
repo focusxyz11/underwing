@@ -6,18 +6,25 @@ const TAIL = `
 #ifndef SH
 #define SH 1.
 #endif
+// where only a part of a body carries its colour, the depth is kept in half the range and says which part
+#ifdef PAINT
+#define DEEP(a) (PAINT>.5?(a)*.5:.5+(a)*.5)
+#else
+#define DEEP(a) (a)
+#endif
 vec3 nor(vec3 p,float t){vec2 e=vec2(1,-1)*max(.0012,t*.0007);return normalize(e.xyy*map(p+e.xyy)+e.yyx*map(p+e.yyx)+e.yxy*map(p+e.yxy)+e.xxx*map(p+e.xxx));}
 void main(){vec2 u=(gl_FragCoord.xy*2.-res)/min(res.x,res.y);float cy=cos(cam.y),sy=sin(cam.y),cx=cos(cam.x),sx=sin(cam.x);
  vec3 f=normalize(vec3(-cy*sx,-sy,-cy*cx)),r=normalize(cross(f,vec3(0,1,0))),q=cross(r,f),ro=-f*cam.z,rd=normalize(f*2.6*zoom+u.x*r+u.y*q);
  float t=max(0.,cam.z-7.5),d=0.;bool hit=false;for(int i=0;i<150;i++){vec3 p=ro+rd*t;d=map(p);if(d<.0009*t){hit=true;break;}t+=d*.95;if(t>cam.z+16.)break;}
  if(!hit){gl_FragColor=vec4(1.,.5,.5,0.);return;}vec3 p=ro+rd*t,n=nor(p,t);float ao=0.,k=1.;for(int i=1;i<=5;i++){float h=.05+.13*float(i);ao+=(h-map(p+n*h))*k;k*=.72;}ao=clamp(1.-ao*1.15,0.,1.);
  float dif=max(dot(n,normalize(r*-.62+q*.78-f*.42)),0.);float rim=pow(1.-clamp(dot(n,-rd),0.,1.),3.);float c=(.24+.86*dif)*mix(.34,1.,ao)+.06*ao+.10*rim;c*=SH;
- gl_FragColor=vec4(clamp(c,0.,1.),dot(n,r)*.5+.5,dot(n,q)*.5+.5,1.-.94*clamp((t-(cam.z-5.))/17.,0.,1.));}`;
+ gl_FragColor=vec4(clamp(c,0.,1.),dot(n,r)*.5+.5,dot(n,q)*.5+.5,DEEP(1.-.94*clamp((t-(cam.z-5.))/17.,0.,1.)));}`;
 const FLAT = `
 void main(){vec2 u=(gl_FragCoord.xy*2.-res)/min(res.x,res.y)/zoom;vec2 k=pic(u);gl_FragColor=vec4(clamp(k.x,0.,1.),.5,.5,1.);}`;
 const POST = `precision highp float;uniform vec2 px;uniform float dpr,seam,ax,both;uniform vec4 R0,R1;uniform vec4 A0,A1;uniform vec4 T0,T1;uniform sampler2D s0,s1;uniform float only,solo;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-vec4 tx(int k,vec2 u){return k==0?texture2D(s0,u):texture2D(s1,u);}
+vec4 raw(int k,vec2 u){return k==0?texture2D(s0,u):texture2D(s1,u);}
+vec4 tx(int k,vec2 u){vec4 g=raw(k,u);if((k==0?R0.w:R1.w)<-.5)g.a=g.a>.5?g.a*2.-1.:g.a*2.;return g;}
 // A: opacity, scale, flat, circle
 vec2 slot(int k,vec2 p,bool plan,out vec3 wash,out float fill){wash=vec3(1.);fill=0.;vec4 R=k==0?R0:R1,A=k==0?A0:A1,T=k==0?T0:T1;if(A.x<.004)return vec2(0.);vec2 v=(p-R.xy)/(R.z*A.y);if(max(abs(v.x),abs(v.y))>.995)return vec2(0.);
  vec2 u=vec2(v.x,-v.y)*.5+.5,o=vec2(1.05/(R.z*A.y)*.5,0.);vec4 g=tx(k,u);float rr=length(v),ci=A.w,m=1.;float cr=.93,pw=1./(R.z*A.y);if(ci>.5)m=smoothstep(cr,cr-pw*1.5,rr);else m=smoothstep(.99,.93,max(abs(v.x),abs(v.y)));
@@ -27,7 +34,7 @@ vec2 slot(int k,vec2 p,bool plan,out vec3 wash,out float fill){wash=vec3(1.);fil
   if(A.z>.5){float a=pow(clamp(g.x*1.15,0.,1.),.9);float f=abs(fract((p.y+p.x*.12)/per)-.5)*2.,f2=abs(fract((p.y*.6-p.x*.8)/per)-.5)*2.;ink=max(clamp((a*1.18-f)*3.2+.05,0.,1.)*step(.05,a),clamp(((a-.55)*2.1-f2)*3.,0.,1.));}
   else if(on){float L=pow(clamp(g.x*1.18+.03,0.,1.),.82);L=mix(L,1.,far*.62);float f=abs(fract((p.y-n.y*17.+n.x*n.x*13.+p.x*.10)/per)-.5)*2.,f2=abs(fract((p.y*.6-p.x*.8+n.x*14.)/per)-.5)*2.;ink=clamp(((1.-L)*1.16-f)*3.2+.28,0.,1.);ink=max(ink,clamp(((.40-L)*2.1-f2)*3.,0.,1.));ink*=step(L,.965);ink=max(ink,e*.92);}
   ink*=m;if(ci>.5){float q=abs(rr-cr)/pw;ink=max(ink,smoothstep(1.7,.7,q));float q2=abs(rr-cr-.022)/pw;ink=max(ink,smoothstep(1.,.3,q2)*.8);}
-  if(T.w>0.&&on&&!(R.w>0.&&length(n-vec2(0.,R.w))<.05))wash=mix(vec3(1.),mix(vec3(1.),pow(T.rgb,vec3(.8)),.62*smoothstep(.02,.45,g.x)+.12),T.w*m);return vec2(ink,m*float(on))*A.x;}
+  if(T.w>0.&&on&&!(R.w<-.5&&raw(k,u).a>.5)&&!(R.w>0.&&length(n-vec2(0.,R.w))<.05))wash=mix(vec3(1.),mix(vec3(1.),pow(T.rgb,vec3(.8)),.62*smoothstep(.02,.45,g.x)+.12),T.w*m);return vec2(ink,m*float(on))*A.x;}
  if(A.z>.5){float a=clamp(g.x*1.1,0.,1.);float f=abs(fract((p.x+p.y)/6.)-.5)*2.;ink=max(smoothstep(.42,.72,a),clamp((a*1.5-.12-f)*2.4,0.,1.)*.55);}
  else if(on){float L=clamp(g.x*1.15,0.,1.);fill=.30*(1.-L)*m;float ht=smoothstep(.34,.46,abs(fract((p.x+p.y)/7.)-.5))*smoothstep(.55,.22,L)*.34*(1.-far);ink=max(ht,e);}
  ink*=m;if(ci>.5){float q=abs(rr-cr)/pw;ink=max(ink,smoothstep(1.7,.6,q));float an=atan(v.y,v.x);float tk=smoothstep(.02,.0,abs(fract(an/6.28318*72.)-.5)-.47)*0.;float k2=step(cr,rr)*step(rr,cr+.028)*smoothstep(1.2/(6.28*R.z*A.y)*36.,0.,abs(fract(an/6.28318*36.+.5)-.5));ink=max(ink,k2*.8);}
@@ -151,7 +158,7 @@ export function press(cv, o = {}) {
       run(q, k, s, n, dx, dy);
       q.A[2] = K[k].flat ? 1 : 0;
       q.A[3] = c;
-      q.g = k === 'berry' && s.P[0] > 0.5 ? Math.cos((s.cam || K[k].cam)[1]) : 0;
+      q.g = K[k].src.includes('#define PAINT') ? -1 : k === 'berry' && s.P[0] > 0.5 ? Math.cos((s.cam || K[k].cam)[1]) : 0;
       q.T =
         s.tint && s.tint[3] > 0 && !(Math.abs(s.tint[0] - s.tint[2]) < 0.06 && Math.abs(s.tint[0] - s.tint[1]) < 0.06)
           ? s.tint

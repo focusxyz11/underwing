@@ -2,7 +2,7 @@
 import { N0, F as F1 } from './first.js';
 import { deepOf, metres } from './deep.js';
 import { specimens } from './spec.js';
-import { life } from '../lives.js';
+import { life, forms } from '../lives.js';
 const D = 'https://doi.org/',
   P = 'https://pmc.ncbi.nlm.nih.gov/articles/PMC',
   A = (t, u) => [t, u],
@@ -71,13 +71,9 @@ export const thinBy = (V, h, Y) => {
 };
 export const kindOf = (k, l) =>
   k === 'bumps'
-    ? l === 'shark'
-      ? 'shark'
-      : ['moth', 'glasswing', 'cicada'].includes(l)
-        ? 'glare'
-        : 'dry'
+    ? forms.bumps.l[l]?.as || 'dry'
     : k === 'twist'
-      ? ['pollia', 'jewel'].includes(l)
+      ? forms.twist.l[l]?.x < 1
         ? 'stair'
         : 'plywood'
       : k === 'branches'

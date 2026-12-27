@@ -15,6 +15,10 @@ import CL from '../src/data/claims.json';
 import HOMES from '../src/data/homes.json';
 import ROWS from '../data/homes.json';
 import { TREE, NAMES, WHOLES, kinds } from '../src/laws/kin.js';
+import { forms } from '../src/lives.js';
+import { K } from '../src/draw/sem.js';
+import '../src/draw/scales.js';
+import '../src/draw/kin.js';
 import KIN from '../src/data/kin.json';
 import LEAN from '../src/data/proofs.json';
 import FIT from '../src/data/contracts.json';
@@ -34,6 +38,8 @@ export function* all() {
 export const LAWS = D.laws,
   ORDER = LAWS.flatMap(q => q.L.map(a => a.i));
 export {
+  forms,
+  K,
   planOf,
   planned,
   CL,

@@ -21,7 +21,8 @@ import WILD from './data/homes.json';
 import { provedPage } from './proved.js';
 import { cover } from './cover.js';
 import { kinds } from './laws/kin.js';
-import { PORTRAIT } from './draw/kin.js';
+import './draw/kin.js';
+import { forms } from './lives.js';
 import { creditsPage } from './credits.js';
 import CREDITS from '../CREDITS.md';
 import { GROUPS, WALKERS, middle } from './laws/bigger.js';
@@ -54,10 +55,27 @@ const ORDER = LAWS.flatMap(q => q.L.map(a => a.i)),
     const [k, l] = i.split('/');
     return kindOf(k, l);
   };
-const im = (i, p) => {
-  const k = ORDER.indexOf(i);
-  return `<span class="im${p ? ' p' : ''}" style="background-position:${(((k % 10) / 9) * 100).toFixed(3)}% ${((Math.floor(k / 10) / 6) * 100).toFixed(3)}%"></span>`;
-};
+// the first lives were drawn once, into ink.webp and plan.webp, in this order; any other is drawn when it is seen
+const SHEET = Object.entries({
+    layers: 'peacock tetra begonia morpho longhorn',
+    twist: 'pollia jewel scorpion mantis arapaima',
+    bumps: 'springtail lotus pansy rose taro earleaf moth glasswing cicada shark',
+    hairs: 'hoverfly leafbeetle spider gecko',
+    suckers: 'octopus clingfish remora midge',
+    movers: 'cone dandelion wheat stork pod',
+    jumpers: 'froghopper planthopper lantern leaproach stickhopper',
+    shakers: 'mouse rat dog bear',
+    cells: 'eel catfish ray elephant',
+    wings: 'maple humming mahogany buddha monarch skimmer moth hoverfly',
+    branches: 'sponge hopper lungs pig person oak',
+    tubes: 'deer ptero bluecrab locust vulture bamboo',
+    bricks: 'abalone oyster topshell',
+  }).flatMap(([k, l]) => l.split(' ').map(a => k + '/' + a)),
+  im = (i, p) => {
+    const k = SHEET.indexOf(i);
+    if (k < 0) return spot('whole/' + i, p);
+    return `<span class="im${p ? ' p' : ''}" style="background-position:${(((k % 10) / 9) * 100).toFixed(3)}% ${((Math.floor(k / 10) / 6) * 100).toFixed(3)}%"></span>`;
+  };
 // what is handed on, in one plain word each
 const WORD = {
   sun: 'light',
@@ -254,7 +272,7 @@ function lawPage(q) {
       .map(c => [sx(c[0]), sy(c[1])])
       .filter(c => c[1] > pad.t - 30 && c[1] < H - pad.b + 30),
     path = 'M' + D.map(c => c.map(a => a.toFixed(1)).join(' ')).join('L'),
-    s = ph ? 74 : q.L.length > 6 ? 124 : 146;
+    s = ph ? (q.L.length > 10 ? 60 : 74) : q.L.length > 10 ? 104 : q.L.length > 6 ? 124 : 146;
   const hb = ph ? 46 : 46,
     N = q.L.map((a, i) => ({ a, x: sx(a.x), y: sy(a.y) })).sort((a, b) => a.x - b.x);
   let sd = N.length && N[0].y > H * 0.5 ? -1 : 1;
@@ -296,7 +314,7 @@ function lawPage(q) {
           n.py += n.ny * n.sd * Math.min(ex, ey) * 0.05;
         }
       }
-      n.px = cl(n.px, s * 0.62, W - s * 0.62);
+      n.px = cl(n.px, Math.max(46, s * 0.62), W - Math.max(46, s * 0.62));
       n.py = cl(n.py, (ph ? 112 : 70) + s * 0.5, H - (ph ? H * 0.17 : H * 0.165) - s * 0.5 - hb);
     }
   document.documentElement.style.setProperty('--lx', '50%');
@@ -618,6 +636,7 @@ function go() {
     view.to = t >= 0 ? t : c.d.length - 1;
     joinPage(view.id, c);
   } else spreadPage(view.id, view.C);
+  setTimeout(startPics, 30);
   blue.scrollTop = ink.scrollTop = 0;
   scrollTo(0, 0);
   cut();
@@ -2015,7 +2034,11 @@ function startPage() {
 }
 // one of the first lives, whole: a portrait, or the step of its chain that shows the living thing
 const wholeFrame = i => {
-  if (PORTRAIT[i]) return { k: PORTRAIT[i], s: { P: [0, 0, 0, 0], Q: [0, 0, 0, 0], seed: 4, zoom: 1.12 } };
+  const [k, l] = i.split('/'),
+    b = forms[k].l[l].body;
+  // one that sends back a colour, or swims, is shown by its chain
+  if (b && k !== 'layers' && k !== 'bumps')
+    return { k: b[0], s: { P: [...b.slice(1), 0, 0, 0, 0].slice(0, 4), Q: [0, 0, 0, 0], seed: 4, zoom: 1.12 } };
   const c = lone(i),
     p = begin(c);
   return dive(c, wholeOf(c, kd(i)), c.f(p), p);

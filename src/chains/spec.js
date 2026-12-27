@@ -7,7 +7,7 @@ export const shape = {
   layers: (x, k, l) => ({
     P: [cl(0.62 - (1.6 - k) * 0.5, 0.24, 0.7), { begonia: 1.3, tetra: 0.3 }[l] || 0.5, 0, 0],
     Q: [{ peacock: 1, morpho: 2, tetra: 3 }[l] || 0, 0, 0, 0],
-    tint: ink(l ? { peacock: 530, tetra: 490, begonia: 470, morpho: 480, longhorn: 600 }[l] : 2 * k * x),
+    tint: ink(l ? forms.layers.l[l].y : 2 * k * x),
   }),
   twist: (x, k, l) => {
     const u = cl(Math.log(x / 0.1) / Math.log(2000));
@@ -57,7 +57,9 @@ export const shape = {
       ],
     };
     if (S[l]) return { P: S[l][0], Q: S[l][1] };
-    if (x > 60) return { P: S.shark[0], Q: S.shark[1] };
+    const as = forms.bumps.l[l]?.as;
+    if (as === 'glare') return { P: S.moth[0], Q: S.moth[1] };
+    if (x > 60 || as === 'shark') return { P: S.shark[0], Q: S.shark[1] };
     if (x < 0.27) return { P: S.moth[0], Q: S.moth[1] };
     if (x < 1.2) return { P: S.springtail[0], Q: S.springtail[1] };
     return { P: [0.95, 0.4, 0.17, 0.25], Q: [0, 1, 0, 0.18] };
@@ -79,21 +81,27 @@ export const shape = {
   },
   branches: (x, k, l) => ({
     P: [2 ** (-1 / x), 0.5, 0, 0],
-    Q: [{ hopper: 1, oak: 2, sponge: 3, lungs: 0, pig: 0 }[l] || 0, 0, 0, 0],
-    zoom: l === 'sponge' ? 1.1 : l === 'hopper' ? 1.7 : 1,
-    cam: l === 'oak' ? [0.4, 1.0, 7.6] : l === 'sponge' ? [0.3, 0.1, 7.6] : null,
+    Q: [forms.branches.l[l]?.full === 'water' ? 3 : { hopper: 1, oak: 2 }[l] || 0, 0, 0, 0],
+    zoom: forms.branches.l[l]?.full === 'water' ? 1.1 : l === 'hopper' ? 1.7 : 1,
+    cam: l === 'oak' ? [0.4, 1.0, 7.6] : forms.branches.l[l]?.full === 'water' ? [0.3, 0.1, 7.6] : null,
   }),
   shakers: (x, k, l) => ({
     P: [{ mouse: 0.2, rat: 0.23, dog: 0.34, bear: 0.3 }[l] || 0.3, { mouse: 0.95, rat: 0.8, dog: 0.45, bear: 0.6 }[l] || 0.5, 0, 0],
     Q: [{ mouse: 0, rat: 0.3, dog: 0.6, bear: 1 }[l] || 0, 0, 0, 0],
   }),
   jumpers: (x, k, l) => ({ P: [{ leaproach: 1, stickhopper: 2 }[l] || 0, 0.55, 0.42, { lantern: 1, planthopper: 2 }[l] || 0] }),
-  suckers: (x, k, l) => ({ P: [{ octopus: 0, clingfish: 1, remora: 2, midge: 3 }[l] || 0, 0.5, 0, 0], zoom: l === 'midge' ? 1.05 : 1 }),
+  suckers: (x, k, l) => ({
+    P: [{ octopus: 0, clingfish: 1, remora: 2, midge: 3, platelimpet: 1 }[l] || 0, 0.5, 0, 0],
+    zoom: l === 'midge' ? 1.05 : 1,
+  }),
   bricks: (x, k, l) => ({
     P: [0.34, 0.1, 0, { abalone: 0, oyster: 0.45, topshell: 0.8 }[l] || 0],
     zoom: { abalone: 1, oyster: 1.12, topshell: 0.92 }[l] || 1,
   }),
-  tubes: (x, k, l) => ({ P: [1 / x, 0, 0, 0], Q: [l === 'bamboo' ? 2 : x > 4 && !['bluecrab', 'locust'].includes(l) ? 1 : 0, 0, 0, 0] }),
+  tubes: (x, k, l) => ({
+    P: [1 / x, 0, 0, 0],
+    Q: [l === 'bamboo' ? 2 : x > 4 && !['bluecrab', 'locust', 'basket'].includes(l) ? 1 : 0, 0, 0, 0],
+  }),
 };
 export const specimens = Object.entries(forms).flatMap(([k, f]) =>
   Object.entries(f.l).map(([l, a], i) => {

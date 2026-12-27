@@ -291,12 +291,19 @@ const L = 'proofs/ValuesFit.lean',
   a = s.indexOf('def t0 : List Row'),
   m = 'def table : List Row := ',
   b = s.indexOf('\n\n', s.indexOf(m));
+// the two sentences under the table say how many there are of each sort
+const many = v => rows.filter(r => r.verdict === v).length,
+  tail = s
+    .slice(b)
+    .replace(/all \d+ joins/, `all ${rows.length} joins`)
+    .replace(/table\.length = \d+/, `table.length = ${rows.length}`)
+    .replace(/\(·\.v = \.(\w+)\)\)\.length = \d+/g, (m, v) => `(·.v = .${v})).length = ${many(v)}`);
 fs.writeFileSync(
   L,
   s.slice(0, a) +
     parts.map((c, k) => `def t${k} : List Row := [\n  ${c.join(',\n  ')}]\n`).join('') +
     m +
     parts.map((_, k) => 't' + k).join(' ++ ') +
-    s.slice(b),
+    tail,
 );
 console.log('contracts', BR.length, 'joining laws; table', table.length, 'joins');

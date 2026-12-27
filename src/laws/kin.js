@@ -1,3 +1,4 @@
+import { forms } from '../lives.js';
 // The branches of life in this book, and how they fork: the nearest kin share the last fork. Only the order is real, not the lengths.
 export const TREE = [
   'bacteria',
@@ -42,7 +43,8 @@ export const kinds = {
   fish: () => 'fish',
   small: s => (s.g === 'spore' ? 'fungi' : s.g === 'egg' ? 'insects' : s.kind === 'an archaeon' ? 'archaea' : 'bacteria'),
 };
-// the first lives that have a drawing of the whole living thing
+// the first lives that have a drawing of the whole living thing: these are drawn whole by their own chain, the rest say so themselves
+const all = Object.entries(forms).flatMap(([k, f]) => Object.entries(f.l).map(([l, a]) => [k + '/' + l, a]));
 export const WHOLES = [
   'layers/tetra',
   'layers/morpho',
@@ -52,8 +54,6 @@ export const WHOLES = [
   'bumps/glasswing',
   'bumps/cicada',
   'bumps/shark',
-  'hairs/gecko',
-  'hairs/spider',
   'movers/cone',
   'jumpers/froghopper',
   'jumpers/lantern',
@@ -63,9 +63,8 @@ export const WHOLES = [
   'shakers/rat',
   'shakers/dog',
   'shakers/bear',
-  'tubes/bluecrab',
-  'branches/sponge',
   'bricks/abalone',
   'bricks/oyster',
   'bricks/topshell',
+  ...all.filter(([, a]) => a.body).map(([i]) => i),
 ];

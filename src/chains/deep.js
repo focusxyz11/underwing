@@ -185,15 +185,18 @@ const soaked = p => {
 const DEEP = {
   hairs(l) {
     const m = forms.hairs.l[l].x,
-      n = 10 ** (13.8 + 0.699 * Math.log10(m)) / 1e6,
-      b = (0.56 * 1e6) / Math.sqrt(n),
-      pad = 227 * (m / 0.05) ** (2 / 3),
+      own = forms.hairs.l[l],
+      [n, b, pad] = own.q || [
+        10 ** (13.8 + 0.699 * Math.log10(m)) / 1e6,
+        (0.56 * 1e6) / Math.sqrt(10 ** (13.8 + 0.699 * Math.log10(m)) / 1e6),
+        227 * (m / 0.05) ** (2 / 3),
+      ],
       geck = l === 'gecko';
     return {
       k: [
         K('D', 'gap', v => N0(v, 3) + ' nm gap', 0.12, 3, 0.165, null, 1, G),
         K('H', 'stickiness of molecules', v => 'molecules pull ' + N0(v) + ' zJ', 20, 200, 55, 0, 1, G),
-        K('b', 'tip width', v => 'tip ' + N0(v) + ' nm wide', b * 0.2, b * 5, b, 1, 1, G),
+        K('b', 'tip width', v => 'tip ' + N0(v) + ' nm wide', b * 0.2, b * 5, b, 1, 1, own.q ? 0 : G),
         K('th', 'peeling angle', v => 'peeled at ' + N0(v) + '°', 20, 150, 90, 1, 0, G),
         K(
           'N',
@@ -205,7 +208,7 @@ const DEEP = {
           2,
           1,
         ),
-        K('A', 'pad', v => N0(v, v < 10 ? 2 : 0) + ' mm² of pad', pad / 10, pad * 10, pad, 3, 1, geck ? 0 : G),
+        K('A', 'pad', v => N0(v, v < 10 ? 2 : 0) + ' mm² of pad', pad / 10, pad * 10, pad, 3, 1, geck || own.q ? 0 : G),
         K(
           'M',
           'body weight',
@@ -260,7 +263,7 @@ const DEEP = {
           'twice',
           'Twice as many tips hold exactly twice as much.',
           'That every tip touches and all pull at once.',
-          S.arzt,
+          own.q ? own.u : S.arzt,
         ),
         L(
           '× pad area',
@@ -268,8 +271,8 @@ const DEEP = {
           (v, p) => `${pre(v[3], 'N')} × ${N0(p.A, p.A < 10 ? 2 : 0)} mm² = ${pre(v[4], 'N')}`,
           'twice',
           'Twice the pad holds exactly twice as much.',
-          geck ? 'Two front feet, as in the test.' : 'The pad size is scaled from the gecko’s.',
-          S.setae,
+          geck ? 'Two front feet, as in the test.' : own.how || 'The pad size is scaled from the gecko’s.',
+          own.q ? own.u : S.setae,
         ),
         L(
           '÷ weight',
@@ -277,7 +280,7 @@ const DEEP = {
           (v, p) => `${pre(v[4], 'N')} ÷ ${pre(p.M * 9.81, 'N')} = ${N0(v[5], 1)}`,
           'twice_as_big',
           'Grow twice in every direction: the pads grow 4 times, the weight 8 times, so the grip is worth half as much.',
-          'A typical body weight.',
+          own.q ? 'Its own weight, as weighed.' : 'A typical body weight.',
           S.arzt,
         ),
       ],
@@ -294,20 +297,15 @@ const DEEP = {
             [2, 'measured on glass 11.1 nN', 11.1],
             [4, 'measured 20.1 N', 20.1],
           ]
-        : [],
+        : own.real || [],
       sel: 'D',
     };
   },
   layers(l) {
-    const q = {
-        peacock: [1.9, 1.1, 0.5625, 10, 800, 3, 530],
-        tetra: [1.83, 1.33, 0.34, 12, 800, 2, 490],
-        begonia: [1.46, 1.35, 0.4545, 30, 800, 10, 470],
-        morpho: [1.555, 1, 0.3225, 8, 300, 10, 480],
-        longhorn: [2, 1.2, 0.6, 5, 800, 1.5, 600],
-      }[l],
+    const own = forms.layers.l[l],
+      q = own.q,
       d0 = forms.layers.l[l].x,
-      mo = l === 'morpho',
+      mo = l === 'morpho' || own.how,
       drinks = l === 'longhorn',
       now = drinks ? soaked : p => p;
     return {
@@ -316,7 +314,7 @@ const DEEP = {
         ...(drinks ? [K('wet', 'water', v => (v < 1 ? 'dry' : v > 99 ? 'soaked' : N0(v) + '% soaked'), 0, 100, 0, 0, 0, G)] : []),
         K('nH', 'the material', v => 'bends light ' + N0(v, 2), 1.3, 2.2, q[0], null, 0, mo ? 0 : G),
         K('d', 'spacing', v => N0(v) + ' nm apart', 80, 320, d0, 0),
-        K('f', 'share filled', v => N0(100 * v) + '% ' + (drinks ? 'solid' : 'filled'), 0.05, 0.95, q[2], 0, 0, drinks ? 0 : G),
+        K('f', 'share filled', v => N0(100 * v) + '% ' + (drinks ? 'solid' : 'filled'), 0.05, 0.95, q[2], 0, 0, drinks || own.how ? 0 : G),
         K(
           'nL',
           'what fills the gap',
@@ -340,7 +338,7 @@ const DEEP = {
         ['strand', 'the material bends light', v => N0(v, 2) + '×', () => 4e-9, 'nH'],
         ['self', 'one step, as light feels it', v => N0(v) + ' nm', (v, p) => p.d * 8e-9, 'd'],
         ['wave', 'the colour that adds up', v => N0(v) + ' nm', (v, p) => 3e-6, 'tl'],
-        ['shine', 'light sent back', p1(), () => 1.5e-4, 'N'],
+        ['shine', 'light sent back', v => (v > 99.5 ? 'over 99%' : N0(v) + '%'), () => 1.5e-4, 'N'],
         ['lobe', 'spreads over', v => (v >= 180 ? 'every way' : N0(v) + '°'), () => 2e-2, 'w'],
         ['wing', 'a flash we can see from', v => metres(v), (v, p) => p.sp * 1.5e-2, 'sp'],
       ],
@@ -356,9 +354,9 @@ const DEEP = {
           drinks
             ? 'The layers were measured, dry and wet. The paper took 2.0 for the solid ones from other work, and worked out 1.2 for the airy ones. Half wet is a straight line between.'
             : mo
-              ? 'How much of each step is solid.'
+              ? own.how || 'How much of each step is solid.'
               : 'The two materials and their shares are our picks, to match the paper’s colour.',
-          ...(drinks ? [S.liu, S.seo] : [S.leer]),
+          ...(drinks ? [S.liu, S.seo] : own.how ? [own.u] : [S.leer]),
         ),
         L(
           'λ = 2 × step × cos',
@@ -413,24 +411,15 @@ const DEEP = {
         ];
       },
       lim: eyeLim(1, 2),
-      real: {
-        peacock: [[2, 'the paper says green, about 530 nm ≈']],
-        tetra: [[2, 'measured 490 nm', 490]],
-        begonia: [[2, 'the paper says blue, about 470 nm ≈']],
-        morpho: [
-          [2, 'measured about 480 nm ≈', 480],
-          [3, 'measured up to 75%', 75],
-          [4, 'measured over 100°', [100, 360]],
-        ],
-        longhorn: [[2, 'measured 600 nm dry, 662 wet', 600]],
-      }[l],
+      real: own.real,
       sel: drinks ? 'wet' : 'd',
     };
   },
   twist(l) {
     const D0 = forms.twist.l[l].x,
       big = D0 > 1,
-      t0 = big ? (D0 > 20 ? 500 : 100) : 5,
+      own = forms.twist.l[l],
+      t0 = own.q ? own.q[0] : big ? (D0 > 20 ? 500 : 100) : 5,
       a0 = (t0 * 0.18) / D0;
     const kk = [
         K('t', 'sheet', v => N0(v, v < 10 ? 1 : 0) + ' nm sheets', t0 / 4, t0 * 4, t0, null, 1, G),
@@ -442,7 +431,10 @@ const DEEP = {
         (v, p) => `${N0(p.t, 1)} nm × 180 ÷ ${N0(p.a, 2)}° = ${len(v[1] * 1e-9)}`,
         'half_below',
         'Turn half as much from sheet to sheet, and half a turn takes exactly twice as long.',
-        'The thickness of one sheet is our pick; the turn follows from the half turn.',
+        own.q
+          ? 'The half turn was measured. The sheet is as thick as its fibres, about.'
+          : 'The thickness of one sheet is our pick; the turn follows from the half turn.',
+        ...(own.q ? [own.u] : []),
       );
     return big
       ? {
@@ -544,7 +536,7 @@ const DEEP = {
         };
   },
   bumps(l) {
-    return l === 'shark' ? DEEP.shark() : ['moth', 'glasswing', 'cicada'].includes(l) ? DEEP.glare(l) : DEEP.dry(l);
+    return DEEP[forms.bumps.l[l].as || 'dry'](l);
   },
   dry(l) {
     const [s, d, g, al] = {
@@ -683,21 +675,31 @@ const DEEP = {
   },
   glare(l) {
     const s = forms.bumps.l[l].x * 1000,
-      h = { moth: 200, glasswing: 400, cicada: 220 }[l],
+      own = forms.bumps.l[l],
+      h = own.h,
+      // what it lives in bends light too: next to water, skin has little to hide
+      sea = own.sea || 1,
+      bare = n => ((n - sea) / (n + sea)) ** 2,
       wing = l !== 'moth';
     return {
       k: [
         K('n', 'the material', v => 'bends light ' + N0(v, 2), 1.3, 1.8, 1.56, null),
-        K('s', 'bump spacing', v => N0(v) + ' nm apart', 80, 500, s, 0),
-        K('h', 'bump height', v => N0(v) + ' nm tall', 5, 600, h, 1, 0, G),
+        K('s', 'bump spacing', v => N0(v) + ' nm apart', 80, 500, s, 0, 0, own.sea ? G : 0),
+        K('h', 'bump height', v => N0(v) + ' nm tall', 5, 600, h, 1, 0, own.sea ? 0 : G),
         K('far', 'bare shine', v => 'bare, seen from ' + N0(v) + ' m', 10, 300, 100, 3, 1, G),
       ],
       d: [
         ['strand', 'the material bends light', v => N0(v, 2) + '×', () => 4e-9, 'n'],
         ['self', 'bumps vanish for waves over', v => N0(v) + ' nm', (v, p) => p.s * 8e-9, 's'],
-        ['dark', 'light that bounces off', p1(2), () => 4e-6, 'h'],
-        [wing ? 'wing' : 'eye', wing ? 'passes through the wing' : 'reaches the eye', p1(1), () => (wing ? 0.05 : 0.004), 'h'],
-        ['glint', 'a hunter sees the glint at', v => metres(v), () => (wing ? 0.08 : 0.05), 'far'],
+        ['dark', 'light that bounces off', p1(own.sea ? 3 : 2), () => 4e-6, 'h'],
+        [
+          wing ? 'wing' : 'eye',
+          own.sea ? 'passes through a leg' : wing ? 'passes through the wing' : 'reaches the eye',
+          p1(own.sea ? 2 : 1),
+          () => own.wide || (wing ? 0.05 : 0.004),
+          'h',
+        ],
+        ['glint', 'a hunter sees the glint at', v => metres(v), () => own.wide || (wing ? 0.08 : 0.05), 'far'],
       ],
       l: [
         L(
@@ -712,11 +714,13 @@ const DEEP = {
         L(
           'R₀ (sin φ ÷ φ)², φ = 2π n̄ h ÷ λ',
           'no sudden step to bounce from',
-          (v, p) => `bare ${N0(100 * ((p.n - 1) / (p.n + 1)) ** 2, 1)}% → ${N0(v[2], 2)}%`,
+          (v, p) => `bare ${N0(100 * bare(p.n), 1)}% → ${N0(v[2], v[2] < 0.01 ? 4 : 2)}%`,
           'bumps_never_brighten',
           'However tall the bumps, they never send back more than the bare face.',
-          'Straight-sided cones. Averaged over all the waves we see.',
+          'Straight-sided cones. Averaged over all the waves we see.' +
+            (own.sea ? ' The skin lies in sea water, which bends light 1.34 ≈.' : ''),
           S.clap,
+          ...(own.sea ? [own.u] : []),
         ),
         L(
           wing ? '(1 − R)²' : '1 − R',
@@ -736,8 +740,8 @@ const DEEP = {
         ),
       ],
       f: p => {
-        const R0 = ((p.n - 1) / (p.n + 1)) ** 2,
-          nb = (1 + p.n) / 2,
+        const R0 = bare(p.n),
+          nb = (sea + p.n) / 2,
           c = p.s * p.n;
         let t = 0;
         for (let i = 0; i <= 30; i++) {
@@ -753,23 +757,25 @@ const DEEP = {
       sel: 'h',
     };
   },
-  shark() {
+  shark(l) {
+    const own = forms.bumps.l[l],
+      [T, U, r, L0, rest] = own.q;
     return {
       k: [
-        K('T', 'sea', v => 'sea at ' + N0(v) + ' °C', 0, 30, 20, 0),
-        K('U', 'speed', v => 'swims ' + N0(v, 1) + ' m/s', 0.4, 14, 2.3, 0, 1),
-        K('r', 'rib width', v => 'ribs ' + N0(v) + ' µm', 10, 400, 180, 1, 1),
-        K('L', 'body length', v => N0(v, 1) + ' m shark', 0.3, 7, 3, 3, 1, G),
-        K('P0', 'body at rest', v => 'body burns ' + N0(v) + ' W', 10, 600, 150, 4, 1, G),
+        K('T', 'sea', v => 'sea at ' + N0(v) + ' °C', 0, 30, T, 0),
+        K('U', 'speed', v => 'swims ' + N0(v, 1) + ' m/s', 0.4, 14, U, 0, 1, l === 'shark' || own.u2 ? 0 : G),
+        K('r', 'rib width', v => 'ribs ' + N0(v) + ' µm', 10, 400, r, 1, 1),
+        K('L', 'body length', v => N0(v, 1) + ' m shark', L0 / 10, L0 * 2.4, L0, 3, 1, G),
+        K('P0', 'body at rest', v => 'body burns ' + N0(v, v < 10 ? 1 : 0) + ' W', rest / 15, rest * 4, rest, 4, 1, G),
         K('ef', 'muscle and tail', v => N0(100 * v) + '% becomes push', 0.08, 0.3, 0.175, 4, 0, G),
       ],
       d: [
         ['gas', 'how thick the water is', v => N0(v, 2) + ' mm²/s', () => 2e-9, 'T'],
         ['slow', 'the slow layer at the skin', v => N0(v, 1) + ' µm', v => v[1] * 4e-5, 'U'],
-        ['ribs', 'ribs, in slow layers', v => N0(v), (v, p) => p.r * 7e-6, 'r'],
+        ['ribs', 'ribs, in slow layers', v => N0(v, v < 10 ? 1 : 0), (v, p) => p.r * 7e-6, 'r'],
         ['calm', 'rubbing saved', v => (v < 0 ? 'worse' : N0(v, 1) + '%'), (v, p) => p.r * 1.4e-5, 'r'],
         ['body', 'drag on the whole shark', v => pre(v, 'N'), (v, p) => p.L * 1.25, 'L'],
-        ['heap', 'fat burned over 1,000 km', v => N0(v, 1) + ' kg', null, 'P0'],
+        ['heap', 'fat burned over 1,000 km', v => N0(v, v < 1 ? 2 : v < 100 ? 1 : 0) + ' kg', null, 'P0'],
       ],
       l: [
         L(
@@ -787,8 +793,13 @@ const DEEP = {
           (v, p) => `${N0(p.r)} ÷ ${N0(v[1], 1)} = ${N0(v[2], 1)}`,
           'twice',
           'Ribs twice as wide count exactly twice as much.',
-          'The ribs were measured. Its speed was worked out from them, not timed.',
-          forms.bumps.l.shark.u,
+          l === 'shark'
+            ? 'The ribs were measured. Its speed was worked out from them, not timed.'
+            : l === 'mako'
+              ? 'The ribs were measured, and so was its cruising speed, on other makos.'
+              : 'The ribs were measured. Its speed is a guess.',
+          own.u,
+          ...(own.u2 ? [own.u2] : []),
         ),
         L(
           'best at 16 layers',
@@ -831,7 +842,7 @@ const DEEP = {
         return [nu, d, s, sv, dr, ((dr / p.ef + p.P0 / p.U) * 1e6) / 39e6];
       },
       lim: [[2, v => v[2] > 34, 'ribs this big make swirls of their own']],
-      real: [[5, 'cheapest speed, another estimate: 1.3 to 1.9 m/s']],
+      real: own.real,
       sel: 'U',
     };
   },
@@ -1221,18 +1232,13 @@ const DEEP = {
     return l === 'oak' ? DEEP.tree() : DEEP.vessels(l);
   },
   vessels(l) {
-    const q = {
-        person: [5, 21, 3.5, 30, 125],
-        hopper: [0.2, 22, 0.018, 30, 0.05],
-        sponge: [10, 16, 1, 30, 10],
-        lungs: [250, 16, 0.018, 6, 15000],
-        pig: [5, 22, 3.5, 30, 150],
-      }[l],
-      n = forms.branches.l[l].x,
-      fl = { person: 'blood', hopper: 'air', sponge: 'water', lungs: 'air', pig: 'blood' }[l];
+    const own = forms.branches.l[l],
+      q = own.q,
+      n = own.x,
+      fl = own.full;
     return {
       k: [
-        K('r', 'smallest pipe', v => len(v * 1e-6), q[0] / 5, q[0] * 6, q[0], null, 1, G),
+        K('r', 'smallest pipe', v => len(v * 1e-6), q[0] / 5, q[0] * 6, q[0], null, 1, own.real ? 0 : G),
         K('n', 'branching number', v => 'branching number ' + N0(v, 2), 1.9, 3.2, n, 0),
         K('N', 'splits', v => N0(v) + ' splits', 4, 30, q[1], 1, 0, G),
         K(
@@ -1266,7 +1272,7 @@ const DEEP = {
         ['fork', 'each split keeps', v => N0(v) + '% width', (v, p) => p.r * 1e-4, 'n'],
         ['self', 'so the trunk is', v => len(v * 1e-3) + ' in radius', v => v[2] * 0.02, 'N'],
         ['speed', 'pressure it needs', v => pre(v, 'Pa'), v => v[2] * 0.004, 'mu'],
-        ['pump', 'work to keep it flowing', v => pre(v, 'W'), () => (l === 'person' ? 0.12 : 0.01), 'Q'],
+        ['pump', 'work to keep it flowing', v => pre(v, 'W'), () => own.wide || (l === 'person' ? 0.12 : 0.01), 'Q'],
       ],
       l: [
         L(
@@ -1296,7 +1302,11 @@ const DEEP = {
           (v, p) => `${N0(p.N)} rounds of pipes, ${N0(p.Lr)} radii long → ${pre(v[3], 'Pa')}`,
           'half_pipe_eight',
           'Every pipe is so many of its own radii long. Half as wide, and so half as long, it needs exactly 8 times the push.',
-          l === 'person' ? 'We chose the pipe length so the pressure comes out near a real one.' : 'The pipe lengths are guesses.',
+          l === 'person'
+            ? 'We chose the pipe length so the pressure comes out near a real one.'
+            : own.real
+              ? 'The lengths and the flow of one canal are from the paper’s table. We split it evenly six times, the sponge in only two steps, so our sum comes out higher. Its doors and nets are left out: they cost the most.'
+              : 'The pipe lengths are guesses.',
           S.flow,
         ),
         L(
@@ -1306,7 +1316,7 @@ const DEEP = {
             `${pre(v[3], 'Pa')} × ${p.Q < 1 ? N0(p.Q * 1000) + ' µl' : p.Q < 1000 ? N0(p.Q) + ' ml' : N0(p.Q / 1000) + ' litres'} a minute = ${pre(v[4], 'W')}`,
           'twice_flow_four_power',
           'Twice the flow through the same pipes costs exactly four times the power.',
-          'The flow is our pick.',
+          own.real ? 'The flow of one canal, from the paper’s table.' : 'The flow is our pick.',
           S.flow,
         ),
       ],
@@ -1322,7 +1332,7 @@ const DEEP = {
         return [p.r, 100 * 2 ** (-1 / p.n), (p.r * 2 ** (N / p.n)) / 1000, P, P * Q];
       },
       lim: [],
-      real: l === 'person' ? [[3, 'blood pressure: about 13 kPa', 13000]] : [],
+      real: l === 'person' ? [[3, 'blood pressure: about 13 kPa', 13000]] : own.real || [],
       sel: 'n',
     };
   },
@@ -1587,17 +1597,25 @@ const DEEP = {
     };
   },
   bone(l) {
-    const pt = l === 'ptero' || l === 'vulture',
-      x = forms.tubes.l[l].x,
-      Z = {
-        bluecrab: [80, 2, 1.9, 0.04, 'its shell', 0.6],
-        locust: [90, 0.0053, 1.2, 0.022, 'its cuticle', 0.85],
-        vulture: [150, 20, 2, 0.2],
-      }[l],
+    const own = forms.tubes.l[l],
+      pt = own.k === 0,
+      x = own.x,
+      Z = own.q,
       ro = Z ? Z[2] : 2;
     return {
+      net: own.net,
       k: [
-        K('sg', 'bone strength', v => N0(v) + ' MPa', 40, 300, Z ? Z[0] : 150, null, 0, G),
+        K(
+          'sg',
+          own.fill ? 'strength of the net' : 'bone strength',
+          v => N0(v) + ' MPa',
+          Z ? Math.min(40, Z[0] / 3) : 40,
+          Z ? Math.min(300, Z[0] * 4) : 300,
+          Z ? Z[0] : 150,
+          null,
+          0,
+          G,
+        ),
         K('x', 'radius ÷ wall', v => 'radius ' + N0(v, 1) + '× the wall', 1.02, 20, x, 0, 1),
         K(
           'M',
@@ -1613,7 +1631,7 @@ const DEEP = {
         K(
           'k',
           'what’s inside',
-          v => (v < 0.05 ? 'air inside' : 'inside ' + N0(100 * v) + '% as heavy'),
+          v => (v < 0.05 ? (own.fill || 'air') + ' inside' : 'inside ' + N0(100 * v) + '% as heavy'),
           0,
           1,
           pt ? 0 : Z ? Z[5] : 0.5,
@@ -1636,9 +1654,21 @@ const DEEP = {
       d: [
         ['mineral', ((Z && Z[4]) || 'bone stuff') + ' can bear', v => N0(v) + ' MPa', () => 8e-8, 'sg'],
         ['self', 'radius ÷ wall', v => N0(v, 1), v => v[2] * 2e-3, 'x'],
-        ['pole', Z && Z[4] ? 'so the leg must be' : 'so the bone must be', v => thick(v) + ' wide', (v, p) => p.L * 1.1, 'M'],
+        [
+          'pole',
+          own.fill ? 'so the tower must be' : Z && Z[4] ? 'so the leg must be' : 'so the bone must be',
+          v => thick(v) + ' wide',
+          (v, p) => p.L * 1.1,
+          'M',
+        ],
         ['weigh', 'against a solid rod', v => N0(v) + '% the weight', () => 0.1, 'k'],
-        ['bonew', Z && Z[4] ? 'the whole leg weighs' : 'the whole bone weighs', gram, (v, p) => p.L * 1.2, 'L'],
+        [
+          'bonew',
+          own.fill ? 'the whole tower weighs' : Z && Z[4] ? 'the whole leg weighs' : 'the whole bone weighs',
+          gram,
+          (v, p) => p.L * 1.2,
+          'L',
+        ],
       ],
       l: [
         L(
@@ -1649,9 +1679,11 @@ const DEEP = {
           'A wall half as thick makes this number exactly twice as big.',
           l === 'ptero'
             ? 'Pterosaur bones run from 3 to 10, some to 20.'
-            : Z
-              ? 'Measured. The load is worked back so that the width comes out real.'
-              : 'Most land mammals sit near 2.',
+            : own.how
+              ? own.how
+              : Z
+                ? 'Measured. The load is worked back so that the width comes out real.'
+                : 'Most land mammals sit near 2.',
           forms.tubes.l[l].u,
           S.curr,
         ),
@@ -1670,7 +1702,11 @@ const DEEP = {
           (v, p) => `${N0(v[3])}% of a rod that bears the same`,
           'tube_beats_rod',
           'With the same amount of stuff, a tube is always at least as stiff as a rod.',
-          Z && Z[4] ? 'The flesh inside weighs a little over water.' : 'Marrow weighs half as much as bone.',
+          own.fill
+            ? 'The water inside weighs nothing in the sea.'
+            : Z && Z[4]
+              ? 'The flesh inside weighs a little over water.'
+              : 'Marrow weighs half as much as bone.',
           S.curr,
           S.alex,
         ),
@@ -1680,7 +1716,7 @@ const DEEP = {
           (v, p) => `${N0(p.L * 100)} cm of it = ${gram(v[4])}`,
           'twice',
           'Twice as long, it weighs exactly twice as much.',
-          'An even tube with no knobbly ends.',
+          own.fill ? 'An even tube. It widens a little in life.' : 'An even tube with no knobbly ends.',
           S.curr,
         ),
       ],
@@ -1692,7 +1728,7 @@ const DEEP = {
         return [p.sg, p.x, 2000 * R, (100 * a) / (c * c), 1e6 * ro * Math.PI * a * p.L];
       },
       lim: [],
-      real: l === 'bluecrab' ? [[2, 'measured 9 mm wide', 9]] : l === 'locust' ? [[2, 'measured 1.19 mm wide', 1.188]] : [],
+      real: own.real || [],
       sel: 'x',
     };
   },
@@ -1852,54 +1888,27 @@ Object.assign(DEEP, {
     };
   },
   suckers(l) {
-    const [P, A, n, sh, M, Cd, real, rim] = {
-        octopus: [121e3, 20, 240, 1, 1, 1, [[0, 'measured 121, at best 271 kPa', 121e3]]],
-        clingfish: [
-          35e3,
-          800,
-          1,
-          1,
-          0.025,
-          1,
-          [
-            [0, 'measured 20 to 50 kPa', [2e4, 5e4]],
-            [4, 'measured 80 to 230 times', [80, 230]],
-          ],
-        ],
-        remora: [
-          2e4,
-          2136,
-          1,
-          0.35,
-          0.1,
-          0.15,
-          [
-            [0, 'reported 20 kPa', 2e4],
-            [3, 'reported 10 to 20 N', [10, 20]],
-          ],
-        ],
-        midge: [
-          40.5e3,
-          0.049,
-          6,
-          1,
-          2e-6,
-          1,
-          [
-            [2, 'measured 1.9 mN', 0.0019],
-            [3, 'measured 11.6 mN at best', 0.0116],
-            [5, 'lives in up to 3 m/s'],
-          ],
-        ],
-      }[l],
-      wt = l === 'midge' || l === 'octopus' ? G : 0;
+    const own = forms.suckers.l[l],
+      [P, A, n, sh, M, Cd, z0 = 0] = own.q,
+      one = own.t.includes('foot'),
+      wt = l === 'midge' || own.arm || one ? G : 0;
     return {
       k: [
-        K('P', 'pressure drop', v => 'pressure down by ' + pre(v, 'Pa'), P / 20, 3e5, P, null, 1),
-        K('z', 'depth', v => N0(v, v < 10 ? 1 : 0) + ' m under water', 0, 60, 0, 0),
-        K('A', 'one sucker', v => (v < 1 ? N0(v, 3) : N0(v)) + ' mm² each', A / 10, A * 10, A, 1, 1, l === 'octopus' ? G : 0),
+        K('P', 'pressure drop', v => 'pressure down by ' + pre(v, 'Pa'), P / 20, Math.max(3e5, P * 1.8), P, null, 1),
+        K('z', 'depth', v => N0(v, v < 10 ? 1 : 0) + ' m under water', 0, 60, z0, 0, 0, z0 ? G : 0),
+        K('A', 'one sucker', v => (v < 1 ? N0(v, 3) : N0(v)) + ' mm² each', A / 10, A * 10, A, 1, 1, own.arm || one ? G : 0),
         K('sh', 'share that seals', v => N0(100 * v) + '% sealed', 0.05, 1, sh, 1, 0, G),
-        K('n', 'suckers', v => N0(v) + (v < 1.5 ? ' sucker' : ' suckers'), 1, l === 'midge' ? 6 : l === 'octopus' ? 300 : 4, n, 2),
+        K(
+          'n',
+          'suckers',
+          v => N0(v) + (v < 1.5 ? ' sucker' : ' suckers'),
+          1,
+          l === 'midge' ? 6 : own.arm ? 300 : 4,
+          n,
+          2,
+          0,
+          l === 'cuttlefish' ? G : 0,
+        ),
         K(
           'M',
           'body weight',
@@ -1917,7 +1926,13 @@ Object.assign(DEEP, {
         ['strand', 'it lowers the pressure by', v => pre(v, 'Pa'), () => 4e-9, 'P'],
         ['seal', 'left inside the cup', v => (v < 0 ? '−' : '') + pre(Math.abs(v), 'Pa'), (v, p) => Math.sqrt(p.A) * 2e-4, 'z'],
         ['self', 'one sucker holds', v => pre(v, 'N'), (v, p) => Math.sqrt(p.A) * 2.2e-3, 'A'],
-        ['arm', l === 'octopus' ? 'one arm holds' : 'all of them hold', v => pre(v, 'N'), (v, p) => Math.sqrt(p.A * p.n) * 3e-3, 'n'],
+        [
+          'arm',
+          own.arm ? 'one arm holds' : one ? 'so the whole foot holds' : 'all of them hold',
+          v => pre(v, 'N'),
+          (v, p) => Math.sqrt(p.A * p.n) * 3e-3,
+          'n',
+        ],
         ['ball', 'times its own weight', v => N0(v, v < 10 ? 1 : 0) + '×', (v, p) => Math.cbrt(p.M / 1000) * 3, 'M'],
         ['stream', 'so it stays in water at', v => N0(v, 1) + ' m/s', (v, p) => Math.cbrt(p.M / 1000) * 6, 'Cd'],
       ],
@@ -1940,10 +1955,12 @@ Object.assign(DEEP, {
           'A leaky edge can only make it weaker.',
           l === 'remora'
             ? 'We set the sealed share so that the pull comes out near the reported 10 to 20 N.'
-            : l === 'octopus'
+            : own.arm
               ? 'The size of the sucker is our pick: they come in many sizes.'
-              : 'The whole cup keeps its seal.',
-          l === 'midge' ? S.kang : l === 'clingfish' ? S.wain : S.smithS,
+              : one
+                ? 'The size of its foot is our guess, and that all of it seals.'
+                : 'The whole cup keeps its seal.',
+          l === 'midge' ? S.kang : l === 'clingfish' ? S.wain : one ? own.u : S.smithS,
         ),
         L(
           '× suckers',
@@ -1962,8 +1979,8 @@ Object.assign(DEEP, {
           'Grow twice in every direction: the suckers grow 4 times, the weight 8 times, so the hold is worth half as much.',
           l === 'midge'
             ? 'Its weight is worked back from the pull of 600 times its weight that others measured.'
-            : l === 'octopus'
-              ? 'One arm against a whole 1 kg animal.'
+            : own.arm
+              ? `One arm against a whole ${N0(M, M < 1 ? 1 : 0)} kg animal. Its weight is our pick.`
               : 'A typical body weight.',
           forms.suckers.l[l].u,
         ),
@@ -1991,8 +2008,8 @@ Object.assign(DEEP, {
         ];
       },
       lim: [[0, (v, p) => v[1] < -1e5, 'the water itself tears: bubbles break the hold']],
-      real,
-      sel: 'P',
+      real: own.real,
+      sel: z0 ? 'z' : 'P',
     };
   },
   bricks(l) {
