@@ -257,21 +257,24 @@ test('a working drawing is made from the numbers: it has a size on it, and it ch
     });
   }
 });
-// about how much room each word takes
+// about how much room each word takes, wherever it was moved to
 const room = s => {
-  const B = [];
+  const B = [],
+    at = (t, k) => (t.match(new RegExp(k + '\\(([-\\d.]+) ?([-\\d.]+)?')) || [0, 0, 0]).slice(1).map(Number);
   for (const m of s.matchAll(
-    /<g class="(?:pull)?"[^>]*?(?:rotate\(([-\d.]+) )?[^>]*><rect class="bk" x="([-\d.]+)" y="([-\d.]+)" width="([-\d.]+)" height="([-\d.]+)"[^>]*\/><text class="nu [^"]*"[^>]*>([^<]*)/g,
+    /<g class="(?:pull)?"[^>]*?><rect class="bk" x="([-\d.]+)" y="([-\d.]+)" width="([-\d.]+)" height="([-\d.]+)"[^>]*\/><text class="nu [^"]*"[^>]*>([^<]*)/g,
   )) {
-    const [x, y, w, h] = m.slice(2, 6).map(Number),
-      r = (Math.abs(+(m[1] || 0)) * Math.PI) / 180,
+    const [x, y, w, h] = m.slice(1, 5).map(Number),
+      [dx, dy] = at(m[0], 'translate'),
+      r = (Math.abs(at(m[0], 'rotate')[0]) * Math.PI) / 180,
       W = w * Math.cos(r) + h * Math.sin(r),
       H = w * Math.sin(r) + h * Math.cos(r);
-    B.push([x + w / 2 - W / 2, y + h / 2 - H / 2, W, H, m[6]]);
+    B.push([x + dx + w / 2 - W / 2, y + dy + h / 2 - H / 2, W, H, m[5]]);
   }
-  for (const m of s.matchAll(/<text class="la" x="([-\d.]+)" y="([-\d.]+)" text-anchor="(\w+)">([^<]*)/g)) {
-    const w = m[4].length * 6.4;
-    B.push([+m[1] - { middle: w / 2, end: w, start: 0 }[m[3]], +m[2] - 13, w, 16, m[4]]);
+  for (const m of s.matchAll(/<text class="la" x="([-\d.]+)" y="([-\d.]+)" text-anchor="(\w+)"[^>]*>([^<]*)/g)) {
+    const w = m[4].length * 6.4,
+      [dx, dy] = at(m[0], 'translate');
+    B.push([+m[1] + dx - { middle: w / 2, end: w, start: 0 }[m[3]], +m[2] + dy - 13, w, 16, m[4]]);
   }
   return B;
 };
@@ -286,7 +289,7 @@ const tidy = (s, w, h, say) => {
     }
   });
 };
-test('on a working drawing no words lie on other words, and none leave the sheet, wide or narrow', () => {
+test('on a working drawing no words lie on other words, and none leave the sheet, wide, narrow or on a phone', () => {
   for (const C of drawnOnes()) {
     const p = begin(C),
       v = C.f(p);
@@ -294,6 +297,8 @@ test('on a working drawing no words lie on other words, and none leave the sheet
       for (const [w, h] of [
         [644, 342],
         [514, 226],
+        [374, 232],
+        [344, 208],
       ]) {
         tidy(planOf(C, i)(C, i, v, p, w, h).svg(), w, h, `${C.id} ${d[1]}`);
       }
@@ -319,6 +324,8 @@ test('a thing that takes a living trick is drawn with it, over how it was, and n
           for (const [a, b] of [
             [644, 342],
             [514, 226],
+            [374, 232],
+            [344, 208],
           ]) {
             const s = planOf(C, i)(C, i, v, p, a, b).svg();
             assert.doesNotMatch(s, /NaN|undefined|Infinity/, `${m.id}, ${w.n}: ${d[1]}`);
@@ -351,6 +358,7 @@ test('of two lives joined, the taker is drawn with its new sizes, and a size tha
       for (const [w, h] of [
         [644, 270],
         [514, 200],
+        [374, 232],
       ]) {
         const s = takerPlan(C, j, v, p, w, h);
         assert.doesNotMatch(s, /NaN|undefined|Infinity/, `${C.id} ${C.d[j][1]}`);

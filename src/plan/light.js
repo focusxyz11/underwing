@@ -1,5 +1,5 @@
 // Working drawings of light: layers, turning sheets, and bumps too small for it.
-import { Sheet, page, rad, say, hv, at0, cl, rect } from './kit.js';
+import { Sheet, page, rad, say, hv, at0, cl } from './kit.js';
 import { sight, streams, glint, bends } from './same.js';
 // a stack of thin layers, drawn in nanometres
 const stack = (g, x, a, d, f, n, y = 0, gap = 6) => {

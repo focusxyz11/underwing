@@ -12,65 +12,105 @@ await W(1500);
 await q.click('.bk-r li:nth-child(8) a');
 await W(900);
 ok('a law opens', (await T('.lw-l h1')) === 'Bend with damp');
-// a narrow window still shows one sheet above the other, with every step in a row
-await q.setViewportSize({ width: 800, height: 900 });
-await go('life/suckers/octopus', 4000);
-ok('a life opens', (await T('.wl h1')) === 'Octopus');
-ok('the left sheet says how large it is drawn', /life/.test(await T('#lk')), await T('#lk'));
-await q.locator('.lad button').first().dispatchEvent('click');
-await W(900);
-ok('the smallest can be looked at closer', /times larger/.test(await T('#lk')) && (await J(() => __b.step)) === 0, await T('#lk'));
-await go('bird/jacana-jacana', 1500);
+// a phone: paper above, blueprint beneath, and a fold that can be pulled
+await q.setViewportSize({ width: 390, height: 664 });
+await go('life/suckers/octopus', 3000);
+const box = s => J(s => (r => [r.left, r.top, r.right, r.bottom].map(Math.round))(document.querySelector(s).getBoundingClientRect()), s),
+  // where the fold is, once it has come to rest
+  fold = async () => {
+    for (let was = -1, y; ; was = y)
+      if ((y = (await box('#ink'))[3]) === was) return y;
+      else await W(300);
+  };
+await fold();
 ok(
-  'a bird has a home, food and a place on the map',
-  (await T('.fct dd')) === 'wetland' && (await J(() => !!document.querySelector('.map .ra'))),
+  'a life opens on a phone',
+  (await T('.sp.l h1')) === 'Octopus' && (await box('.sp.r .stage'))[3] < 664,
+  String(await box('.sp.r .stage')),
 );
-await go('reach/lily', 2000);
-ok('a water lily reaches wide', (await T('.wl h1')) === 'Giant water lily' && /measured/.test(await T('.stp[data-i="3"] .rl')));
-await go('life/suckers/octopus', 2000);
-const drawn = await q
-  .waitForFunction(
-    () =>
-      [...document.querySelectorAll('.pic canvas')].every(c => {
-        const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
-        let n = 0;
-        for (let i = 3; i < d.length; i += 4) if (d[i] > 40) n++;
-        return n > 200;
-      }),
-    null,
-    { timeout: 90000 },
-  )
-  .then(
-    () => true,
-    () => false,
+ok('both sheets meet at the fold', (await fold()) === (await box('#blue'))[1] && (await fold()) < 300, String(await fold()));
+ok(
+  'the drawing fills the phone, and nothing sticks out at its side',
+  await J(
+    () => document.querySelector('#blue').scrollWidth <= 390 && document.querySelector('.sp.r .wd').getBoundingClientRect().width > 340,
+  ),
+);
+{
+  const k = await box('#seam'),
+    y = (k[1] + k[3]) / 2,
+    pull = async to => {
+      const c = await box('#seam');
+      await q.mouse.move((c[0] + c[2]) / 2, (c[1] + c[3]) / 2);
+      await q.mouse.down();
+      await q.mouse.move((c[0] + c[2]) / 2, to, { steps: 4 });
+      await q.mouse.up();
+      await W(1500);
+    };
+  await pull(600);
+  ok(
+    'the fold is pulled down: all paper, and it scrolls',
+    (await fold()) === 664 && (await J(() => document.querySelector('#ink').scrollHeight)) > 664,
   );
-ok('every step has its own picture', drawn);
-const last = () => T('.nm >> nth=4'),
-  a = await last();
-await q.locator('#chain input').first().fill('900');
-await W(500);
-ok('a handle moves the numbers after it', (await last()) !== a, `${a} to ${await last()}`);
-await q.locator('#rs').dispatchEvent('click');
+  await pull(y);
+  ok('and it comes back', Math.abs((await fold()) - y) < 12, String(await fold()));
+}
+await J(() => __b.spread.go(5));
+await W(900);
+ok(
+  'the chosen step stays in view',
+  await J(() => (r => r.left >= 0 && r.right <= 391)(document.querySelector('.sp .st [aria-pressed="true"]').getBoundingClientRect())),
+);
+await q.locator('.sp.r > .hs input').first().fill('900');
 await W(300);
-ok('it can be put back', (await last()) === a);
-await q.locator('.bx').nth(1).dispatchEvent('click');
-await W(400);
-ok('a law opens with its proof', (await T('#low')).includes('Proved by Lean') && (await T('#low pre')).includes('theorem'));
+ok('a handle can be pulled, and put back with the thumb', await q.isVisible('.back'));
+await q.locator('.back').click();
+await W(200);
+ok('it is put back', !(await q.isVisible('.back')));
+await q.locator('.sp.r header .eq').click();
+await W(1200);
+ok(
+  'its law opens where one can read it',
+  (await T('.sp .opn')).includes('Proved by Lean') && (await box('.sp .opn'))[1] < 500,
+  String(await box('.sp .opn')),
+);
 await q.keyboard.press('Escape');
+await W(200);
+ok('escape closes the law first', (await q.isVisible('.sp .pf')) && (await J(() => location.hash)).includes('octopus'));
+await go('join/hairs/gecko>load.4>tubes/deer', 2500);
+ok(
+  'what passes lies on the fold itself',
+  Math.abs(((await box('#blue .pass'))[1] + (await box('#blue .pass'))[3]) / 2 - (await fold())) < 3 && !(await q.isVisible('#ink .pass')),
+);
+await go('made/shelf', 2500);
+await J(() => __b.fold(1));
+await W(1500);
+await q.locator('.tk button').first().click();
+await W(400);
+ok('a thing takes a living trick on a phone too', /My pine shelf/.test(await J(() => document.querySelector('#mn').value)));
+await q.locator('.back').click();
+await J(() => (__b.spread.go(1), __b.spread.set('tk', 0.9)));
+const thick = await T('.sp.r h1');
+await q.setViewportSize({ width: 740, height: 360 });
+await W(1500);
+ok('turned on its side, it keeps what was pulled', (await T('.sp.r h1')) === thick && !thick.includes('1,030'), thick);
+ok(
+  'a phone on its side: the sheets lie next to each other',
+  (await box('#ink'))[2] === (await box('#blue'))[0] && (await box('#blue'))[0] < 400,
+);
+await q.locator('.back').click();
 await W(300);
-ok('escape closes the law first', await q.isVisible('#pl'));
-await q.locator('#pl').scrollIntoViewIfNeeded();
-const b = await q.locator('#pl').boundingBox();
-await q.mouse.move(b.x + b.width / 2, b.y + 60);
-await q.mouse.down();
-await q.mouse.move(b.x + b.width * 0.8, b.y + 60, { steps: 3 });
-await q.mouse.up();
+await q.setViewportSize({ width: 1100, height: 700 });
+await go('life/suckers/octopus', 2500);
+ok(
+  'it can be reported, with its address',
+  (await q.getAttribute('.sp .src a[href*="issues/new"]', 'href')).includes('where=%23life%2Fsuckers%2Foctopus'),
+);
+await q.keyboard.press('ArrowDown');
 await W(300);
-ok('the curve can be pulled', await q.isVisible('#rs'));
-ok('it can be reported, with its address', (await q.getAttribute('.rv a', 'href')).includes('where=%23life%2Fsuckers%2Foctopus'));
-await J(() => document.querySelectorAll('.gv a')[1].click());
-await W(4000);
-ok('it hands on to another life', (await J(() => __b.view().v)) === 'join', await T('.wl h1'));
+ok('the arrows go from step to step', (await J(() => __b.spread.step)) > 0);
+await J(() => document.querySelectorAll('.sp .ft a')[1].click());
+await W(3000);
+ok('it hands on to another life', await J(() => !!__b.view().join), await T('.sp.l h1'));
 await q.setViewportSize({ width: 1100, height: 700 });
 await W(600);
 await go('bigger', 3000);
@@ -283,30 +323,23 @@ const sweep = await J(async () => {
     for (const id of L) {
       location.hash = pre + id;
       await wait(4);
-      const C = __b.C || __b.spread.C,
-        two = !__b.C,
+      const C = __b.spread.C,
         look = t => {
           n++;
           const m = document.body.innerText.match(/.{0,30}(NaN|undefined|Infinity|\bnull\b).{0,20}/);
           if (m) bad.push(`${id} ${t}: ${m[0]}`);
         };
-      for (const k of C.k) for (const x of [0, 1]) (two ? __b.spread.set(k.id, x) : __b.setK(k.id, x), look(k.id + x));
-      if (two && C.j) {
+      for (const k of C.k) for (const x of [0, 1]) (__b.spread.set(k.id, x), look(k.id + x));
+      if (C.j) {
         C.d.forEach((_, i) => (__b.spread.go(i), look('step ' + i)));
         C.l.forEach((_, i) => (__b.spread.show(i), look('law ' + i)));
-      } else if (two) {
+      } else {
         C.d.forEach((_, i) => (__b.spread.go(i), look('step ' + i)));
         __b.spread.show(true);
         C.d.forEach((_, i) => (__b.spread.go(i), look('law ' + i)));
         __b.spread.bigger(1000);
         look('a thousand times');
-      } else {
-        C.l.forEach((_, i) => (__b.law(i), look('law ' + i)));
-        __b.law(null);
       }
-      for (const e of document.querySelectorAll('.nm,.ps span'))
-        if (e.getBoundingClientRect().width > e.closest('.stp,.law').getBoundingClientRect().width + 8)
-          bad.push(`${id} too wide: ${e.textContent}`);
     }
   return { n, bad: bad.slice(0, 10) };
 });
