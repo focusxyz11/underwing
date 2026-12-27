@@ -5,9 +5,9 @@ import { dry, swim, hairs, suckers } from './grip.js';
 import { cells, vessels, sap, shakers } from './flow.js';
 import { tubes, bamboo, bricks, wings, jumpers } from './frame.js';
 import { lily, fig } from './wide.js';
-import { tree, animal, bird } from './many.js';
+import { tree, animal, bird, fish, small } from './many.js';
 import * as built from './built.js';
-const of = { movers, layers, twist, hairs, suckers, cells, shakers, bricks, wings, jumpers, tree, animal, bird },
+const of = { movers, layers, twist, hairs, suckers, cells, shakers, bricks, wings, jumpers, tree, animal, bird, fish, small },
   own = {
     'bumps/shark': swim,
     'bumps/moth': glare,

@@ -1,9 +1,11 @@
 {
   "layers/peacock": {
+    "kin": "birds",
     "kind": "Pavo muticus, the green peafowl",
     "bird": "Pavo muticus"
   },
   "layers/tetra": {
+    "kin": "fish",
     "kind": "Paracheirodon innesi",
     "land": ["PER", "CLM", "BZN"],
     "say": "Hatched: the countries, or parts of them, whose rivers it lives in",
@@ -11,11 +13,13 @@
     "src": [["Catalog of Fishes", "https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=4508"]]
   },
   "layers/begonia": {
+    "kin": "plants",
     "kind": "begonias of the shade",
     "plant": "Begonia",
     "home": "the dim floor of tropical forests"
   },
   "layers/morpho": {
+    "kin": "insects",
     "kind": "Morpho rhetenor ≈",
     "land": ["SUR", "FRG", "BZN", "BZC", "BZE", "BZL", "BZS", "PER", "ECU", "CLM", "VEN"],
     "home": "South America, flying high",
@@ -23,14 +27,17 @@
     "src": [["EOL", "https://media.eol.org/pages/150685/articles"]]
   },
   "layers/longhorn": {
+    "kin": "insects",
     "kind": "Tmesisternus isabellae",
     "home": "not found for this book yet"
   },
   "twist/pollia": {
+    "kin": "plants",
     "kind": "Pollia condensata",
     "plant": "Pollia condensata"
   },
   "twist/jewel": {
+    "kin": "insects",
     "kind": "Chrysina gloriosa",
     "land": ["ARI", "NWM", "TEX", "MXE", "MXN"],
     "home": "juniper woods in the mountains",
@@ -41,12 +48,14 @@
     ]
   },
   "twist/scorpion": {
+    "kin": "spiders",
     "kind": "Scorpio maurus palmatus",
     "at": [[30.87, 34.79]],
     "say": "Where these were caught ≈",
     "home": "the Negev desert, in the south of Israel"
   },
   "twist/mantis": {
+    "kin": "crabs",
     "kind": "Odontodactylus scyllarus ≈",
     "sea": [[-30, 34, 30, 147]],
     "home": "burrows in the sand by coral reefs, 3 to 40 m down",
@@ -57,6 +66,7 @@
     ]
   },
   "twist/arapaima": {
+    "kin": "fish",
     "kind": "Arapaima gigas",
     "land": ["BZN", "PER", "GUY"],
     "say": "Hatched: the countries, or parts of them, whose rivers it lives in",
@@ -65,10 +75,12 @@
     "src": [["Smithsonian’s National Zoo", "https://www.nationalzoo.si.edu/animals/arapaima"]]
   },
   "bumps/moth": {
+    "kin": "insects",
     "kind": "Daphnis nerii",
     "home": "India and the rest of Asia"
   },
   "bumps/glasswing": {
+    "kin": "insects",
     "kind": "Greta oto",
     "land": ["MXC", "MXE", "MXG", "MXN", "MXS", "MXT", "BLZ", "GUA", "HON", "ELS", "NIC", "COS", "PAN"],
     "say": "Hatched: Mexico to Panama. Some say further south ≈",
@@ -80,33 +92,41 @@
     ]
   },
   "bumps/cicada": {
+    "kin": "insects",
     "kind": "32 kinds of cicada, measured together"
   },
   "bumps/springtail": {
+    "kin": "insects",
     "kind": "35 kinds of springtail, looked at together",
     "home": "soil, rotting leaves, and on plants"
   },
   "bumps/lotus": {
+    "kin": "plants",
     "kind": "Nelumbo nucifera",
     "plant": "Nelumbo nucifera"
   },
   "bumps/pansy": {
+    "kin": "plants",
     "kind": "Viola tricolor",
     "plant": "Viola tricolor"
   },
   "bumps/rose": {
+    "kin": "plants",
     "kind": "a garden rose; the wild ones are on the map",
     "plant": "Rosa"
   },
   "bumps/taro": {
+    "kin": "plants",
     "kind": "Colocasia esculenta",
     "plant": "Colocasia esculenta"
   },
   "bumps/earleaf": {
+    "kin": "plants",
     "kind": "Alocasia macrorrhizos",
     "plant": "Alocasia macrorrhizos"
   },
   "bumps/shark": {
+    "kin": "sharks",
     "kind": "Carcharodon carcharias",
     "sea": [
       [24.5, 51, -98, -52],
@@ -129,12 +149,15 @@
     ]
   },
   "hairs/hoverfly": {
+    "kin": "insects",
     "kind": "a hoverfly; we have not read which one"
   },
   "hairs/leafbeetle": {
+    "kin": "insects",
     "kind": "a leaf beetle; we have not read which one"
   },
   "hairs/spider": {
+    "kin": "spiders",
     "kind": "Cupiennius salei ≈",
     "land": ["MXE", "MXG", "MXT", "MXS", "GUA", "BLZ", "HON"],
     "home": "forest, on bananas and other broad plants",
@@ -142,6 +165,7 @@
     "src": [["Barth 2008", "https://www.zobodat.at/pdf/STAPFIA_0088_0211-0224.pdf"]]
   },
   "hairs/gecko": {
+    "kin": "reptiles",
     "kind": "Gekko gecko",
     "land": [
       "ASS",
@@ -173,26 +197,32 @@
     ]
   },
   "movers/cone": {
+    "kin": "plants",
     "kind": "Pinus radiata",
     "plant": "Pinus radiata"
   },
   "movers/dandelion": {
+    "kin": "plants",
     "kind": "Taraxacum officinale",
     "plant": "Taraxacum officinale"
   },
   "movers/wheat": {
+    "kin": "plants",
     "kind": "Triticum turgidum dicoccoides",
     "plant": "Triticum turgidum subsp. dicoccoides"
   },
   "movers/stork": {
+    "kin": "plants",
     "kind": "Erodium gruinum",
     "plant": "Erodium gruinum"
   },
   "movers/pod": {
+    "kin": "plants",
     "kind": "Bauhinia variegata",
     "plant": "Bauhinia variegata"
   },
   "cells/eel": {
+    "kin": "fish",
     "kind": "Electrophorus voltai, one of three electric eels",
     "land": ["BZN", "BZC"],
     "say": "Hatched: the parts of Brazil whose rivers it lives in ≈",
@@ -204,6 +234,7 @@
     ]
   },
   "cells/catfish": {
+    "kin": "fish",
     "kind": "Malapterurus electricus",
     "land": ["EGY", "SUD", "ETH", "UGA", "CHA", "NGA", "NGR", "MLI"],
     "say": "Hatched: the lands of the Nile, Lake Chad and the Niger ≈",
@@ -215,6 +246,7 @@
     ]
   },
   "cells/ray": {
+    "kin": "sharks",
     "kind": "Tetronarce nobiliana ≈",
     "sea": [
       [-34, 46, -98, -34],
@@ -228,6 +260,7 @@
     "src": [["Florida Museum", "https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/atlantic-torpedo"]]
   },
   "cells/elephant": {
+    "kin": "fish",
     "kind": "Gnathonemus petersii",
     "land": ["NGA", "CMN", "CHA", "CAF", "CON", "ZAI"],
     "say": "Hatched: the lands of the rivers it lives in ≈",
@@ -239,22 +272,27 @@
     ]
   },
   "wings/maple": {
+    "kin": "plants",
     "kind": "a maple; we have not read which one",
     "plant": "Acer"
   },
   "wings/humming": {
+    "kin": "birds",
     "kind": "Calypte anna, Anna’s hummingbird",
     "bird": "Calypte anna"
   },
   "wings/mahogany": {
+    "kin": "plants",
     "kind": "Swietenia mahagoni",
     "plant": "Swietenia mahagoni"
   },
   "wings/buddha": {
+    "kin": "plants",
     "kind": "Pterygota alata",
     "plant": "Pterygota alata"
   },
   "wings/monarch": {
+    "kin": "insects",
     "kind": "Danaus plexippus",
     "at": [[37.87, -122.27]],
     "say": "Where these were caught",
@@ -263,50 +301,62 @@
     "src": [["Steele 2023", "https://doi.org/10.1016/j.cois.2023.101077"]]
   },
   "wings/skimmer": {
+    "kin": "insects",
     "kind": "Libellula saturata",
     "at": [[37.87, -122.27]],
     "say": "Where these were caught",
     "home": "these lived in Berkeley, California"
   },
   "wings/moth": {
+    "kin": "insects",
     "kind": "Manduca sexta",
     "at": [[37.87, -122.27]],
     "say": "Where these were caught",
     "home": "these lived in Berkeley, California"
   },
   "wings/hoverfly": {
+    "kin": "insects",
     "kind": "Syrphus opinator",
     "at": [[37.87, -122.27]],
     "say": "Where these were caught",
     "home": "these lived in Berkeley, California"
   },
   "branches/sponge": {
+    "kin": "sponges",
     "kind": "sponges; one number for all"
   },
   "branches/hopper": {
+    "kin": "insects",
     "kind": "insects; one number for all"
   },
   "branches/lungs": {
+    "kin": "mammals",
     "kind": "lungs; one number for all"
   },
   "branches/pig": {
+    "kin": "mammals",
     "kind": "Sus scrofa, the pig",
     "mammal": "Sus scrofa"
   },
   "branches/person": {
+    "kin": "mammals",
     "kind": "Homo sapiens"
   },
   "branches/oak": {
+    "kin": "plants",
     "kind": "the oaks; any leaf would do",
     "plant": "Quercus"
   },
   "tubes/deer": {
+    "kin": "mammals",
     "kind": "56 kinds of land mammal, measured together"
   },
   "tubes/ptero": {
+    "kin": "reptiles",
     "kind": "pterosaurs, known only from fossils"
   },
   "tubes/bluecrab": {
+    "kin": "crabs",
     "kind": "Callinectes sapidus",
     "sea": [
       [18, 46, -98, -59],
@@ -322,6 +372,7 @@
     ]
   },
   "tubes/locust": {
+    "kin": "insects",
     "kind": "Schistocerca gregaria ≈",
     "land": [[12, 30, -17, 75]],
     "home": "deserts with a little rain, 50 to 300 mm a year",
@@ -332,29 +383,36 @@
     ]
   },
   "tubes/vulture": {
+    "kin": "birds",
     "kind": "birds with air in their bones, measured together"
   },
   "tubes/bamboo": {
+    "kin": "plants",
     "kind": "Phyllostachys edulis, moso bamboo",
     "plant": "Phyllostachys edulis"
   },
   "shakers/mouse": {
+    "kin": "mammals",
     "kind": "Mus musculus",
     "mammal": "Mus musculus"
   },
   "shakers/rat": {
+    "kin": "mammals",
     "kind": "Rattus norvegicus ≈",
     "mammal": "Rattus norvegicus"
   },
   "shakers/dog": {
+    "kin": "mammals",
     "kind": "Canis familiaris, the dog",
     "home": "with people"
   },
   "shakers/bear": {
+    "kin": "mammals",
     "kind": "Ursus arctos",
     "mammal": "Ursus arctos"
   },
   "jumpers/froghopper": {
+    "kin": "insects",
     "kind": "Philaenus spumarius",
     "land": ["1*", "20*", "AFG", "JAP"],
     "home": "meadows; its young hide in foam",
@@ -365,6 +423,7 @@
     ]
   },
   "jumpers/planthopper": {
+    "kin": "insects",
     "kind": "Issus coleoptratus ≈",
     "land": ["1*", "20*", "34*"],
     "home": "shrubs, ivy and the edges of woods",
@@ -375,25 +434,30 @@
     ]
   },
   "jumpers/lantern": {
+    "kin": "insects",
     "kind": "Kalidasa lanata",
     "at": [[13.5, 75.09]],
     "say": "Where these were caught",
     "home": "rain forest at Agumbe, in the south of India"
   },
   "jumpers/leaproach": {
+    "kin": "insects",
     "kind": "Saltoblattella montistabularis",
     "land": ["CPP"],
     "say": "Hatched: the Cape, in South Africa ≈",
     "home": "shrubland, which it shares with grasshoppers"
   },
   "jumpers/stickhopper": {
+    "kin": "insects",
     "kind": "Prosarthria teretrirostris"
   },
   "suckers/octopus": {
+    "kin": "molluscs",
     "kind": "octopuses; we have not read which ones",
     "home": "the sea"
   },
   "suckers/clingfish": {
+    "kin": "fish",
     "kind": "Gobiesox maeandricus",
     "sea": [[28, 56, -140, -113]],
     "home": "under rocks between the tides, and on seaweed",
@@ -404,6 +468,7 @@
     ]
   },
   "suckers/remora": {
+    "kin": "fish",
     "kind": "Echeneis naucrates ≈",
     "sea": [
       [-38, 38, -180, 180],
@@ -414,6 +479,7 @@
     "src": [["Florida Museum", "https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/echeneis-naucrates"]]
   },
   "suckers/midge": {
+    "kin": "insects",
     "kind": "Liponeura and its close kin",
     "at": [
       [46.73, 8.12],
@@ -423,6 +489,7 @@
     "home": "rocks in fast rivers of the Alps"
   },
   "bricks/abalone": {
+    "kin": "molluscs",
     "kind": "Haliotis rufescens",
     "sea": [[27, 44, -127, -112]],
     "home": "rocks with kelp, mostly down to 40 m",
@@ -433,6 +500,7 @@
     ]
   },
   "bricks/oyster": {
+    "kin": "molluscs",
     "kind": "Pinctada margaritifera ≈",
     "sea": [
       [-28, 30, 32, 180],
@@ -445,6 +513,7 @@
     ]
   },
   "bricks/topshell": {
+    "kin": "molluscs",
     "kind": "Rochia nilotica ≈",
     "sea": [
       [-22.5, 28, 79.5, 180],
@@ -455,9 +524,11 @@
     "src": [["FAO", "https://www.fao.org/3/ag150e/AG150E03.htm"]]
   },
   "reach/lily": {
+    "kin": "plants",
     "plant": "Victoria cruziana"
   },
   "reach/fig": {
+    "kin": "plants",
     "plant": "Ficus rubiginosa"
   }
 }

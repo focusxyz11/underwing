@@ -32,6 +32,10 @@ const FACE = {
   Coastlines: 'suckers/octopus',
   Water: 'reach/lily',
   Fig: 'reach/fig',
+  Freshwater: 'fish/perca-fluviatilis',
+  Bacteria: 'small/escherichia-coli',
+  Eggs: 'small/schistocerca-gregaria',
+  Spores: 'small/coprinus-comatus',
 };
 export const faceFor = what => FACE[what.split(/[ :]/)[0]];
 export function creditsPage({ ink, blue, crumbs, face, md, repo }) {

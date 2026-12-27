@@ -6,9 +6,16 @@
 
 **Same trick, many lives.** Living things that never met solve the same problem with the same law. This is a book of those laws, named after a moth with wings like bark and colour beneath: the living thing as you would meet it on one side; how it works, drawn to size from its numbers, on the other, with every handle to pull and the reasoning checked by [Lean](https://lean-lang.org), a proof checker.
 
-![The book: drawings of 19 tricks on paper, and the list of laws on blueprint](.github/assets/book.webp)
+![The first page: the tree of life on paper, its laws on blueprint, and threads between them](.github/assets/book.webp)
 
-**19 laws, 69 lives, 418 trees, 371 animals, 11,009 birds, 914 ways to join them.**
+**21 laws and 30,818 kinds of life, on 14 branches: 11,009 birds, 10,679 germs, spores and eggs, 8,270 fish, 418 trees, 371 animals, 69 lives followed step by step, and 914 ways to join them.**
+
+- **The first page is the tree of life.** Every branch ends in one of its lives, another one each day. Touch a law, and each branch that uses it shows how: hairs under a gecko, a spider and a fly. Touch a branch, and its laws answer with its lives. The order of the branches is real; their lengths mean nothing.
+- **Fish lie in a valley.** A long body has more skin for the water to rub, a stout one leaves a wake that pulls it back, and in between lies the cheapest shape: 4.8 times as long as deep. Of 8,270 kinds of freshwater fish, 76 in 100 cost less than a tenth more than that. If shapes were spread evenly from the stoutest to the longest, 36 in 100 would. The bodies are taken as round ≈, because nobody measured how wide they are. In the copy of the data used here the first number had lost its decimal point; for 1,971 fish we put it back ≈.
+
+![Eight thousand fish lying like sand in the valley of what each shape costs](.github/assets/fish.webp)
+
+- **The smallest lives breathe through the skin.** Air can only wander in, and ten times wider takes a hundred times as long: millionths of a second for a germ, half an hour for the widest egg ≈. Of 5,211 germs one is too wide for this law, and it is the one known to be [nearly all bubble](https://doi.org/10.1126/science.284.5413.493).
 
 - **One law, thousands of lives.** Every dot is one kind of bird. For 868 of the 11,009, some measurements were filled in from close relatives ≈. The wingspan was measured for 1,424; for the other 9,585 it is a guess from the wing ≈. Touch one and it is drawn from its numbers.
 
@@ -53,13 +60,13 @@
 
 ## What is proved, and what is not
 
-Lean checks the reasoning: what follows from a law, for every fraction one could put in, and the numbers of every tree, animal and bird, worked out again with nothing rounded. The book makes 140 statements about its laws. They rest on 89 proofs, and have only four shapes:
+Lean checks the reasoning: what follows from a law, for every fraction one could put in, and the numbers of every tree, animal, bird, fish and small life, worked out again with nothing rounded. The book makes 146 statements about its laws. They rest on 95 proofs, and have only four shapes:
 
 | Shape                    | How many | The picture                                                                             |
 | ------------------------ | -------- | --------------------------------------------------------------------------------------- |
-| So many times more       | 84       | a straight line. There are only 12 slopes in the whole book                             |
-| Never past this          | 34       | a curve that comes near a line and does not cross it                                    |
-| It holds until here      | 12       | real trees, animals, birds and built things, each copied bigger until it meets one line |
+| So many times more       | 87       | a straight line. There are only 12 slopes in the whole book                             |
+| Never past this          | 36       | a curve that comes near a line and does not cross it                                    |
+| It holds until here      | 13       | real trees, animals, birds and built things, each copied bigger until it meets one line |
 | The parts make the whole | 10       | a bar, cut up                                                                           |
 
 Nobody draws these by hand. After Lean, `npm run make` works out every line with the page's own sums, and stops if the page and the proof disagree. Lean cannot say that a law is true of nature, or that a measurement is right. Those come from papers, and every page names them.

@@ -1,4 +1,4 @@
-/-  Trees, legs and wings: what is proved behind their numbers.
+/-  Trees, legs, wings, fish and the smallest lives: what is proved behind their numbers.
     Lean 4.37, no library. Each law comes from a paper. Lean shows what follows from it, for every size, with nothing rounded.
     Lean does not check that a law is true of nature, nor the measurements. -/
 namespace Growing
@@ -195,5 +195,103 @@ theorem sinks_even (W K : Rat) : (2*W)/K = 2*(W/K) := by grind
 
 /-- in a jump of k times gravity the drop is pulled exactly k times harder than its own weight, whatever its size -/
 theorem whip_square (k m g : Rat) (h : m*g ≠ 0) : (m*(k*g)) / (m*g) = k := by grind
+
+/-! ## A body pushed through water. For the same body, cost = ∛f × (1 + 1.5 ÷ f^1.5 + 7 ÷ f³), f its length for its thickness -/
+
+/-- the same body 8 times longer for its thickness has exactly twice the skin. s × s × s = k f -/
+theorem longer_more_skin (s k f : Rat) (law : s*s*s = k*f) : (2*s)*(2*s)*(2*s) = k*(8*f) := by grind
+
+/-- a longer body leaves a smaller wake. u and w stand for f × √f -/
+theorem longer_less_wake (u w : Rat) (hu : 0 < u) (h : u ≤ w) : 3/2/w + 7/(w*w) ≤ 3/2/u + 7/(u*u) := by
+  have hw : 0 < w := by grind
+  have h1 : 1/w ≤ 1/u := by
+    rw [div_most hw]
+    have : 1/u*w = w/u := by grind
+    rw [this, most_div hu]; grind
+  have p : 0 ≤ 1/w := by rw [Rat.div_def]; exact Rat.le_of_lt (Rat.mul_pos (by decide) (Rat.inv_pos.mpr hw))
+  have a : (1/w)*(1/w) ≤ (1/w)*(1/u) := Rat.mul_le_mul_of_nonneg_left h1 p
+  have b : (1/w)*(1/u) ≤ (1/u)*(1/u) := Rat.mul_le_mul_of_nonneg_right h1 (by grind)
+  have e1 : 7/(w*w) = 7*((1/w)*(1/w)) := by grind
+  have e2 : 7/(u*u) = 7*((1/u)*(1/u)) := by grind
+  rw [e1, e2]; grind
+
+/-- powers keep the order -/
+theorem pow_up {a b : Rat} (ha : 0 ≤ a) (h : a ≤ b) : ∀ n : Nat, a^n ≤ b^n ∧ 0 ≤ a^n
+  | 0 => by constructor <;> simp <;> decide
+  | n+1 => by
+    have ⟨i, j⟩ := pow_up ha h n
+    have hb : 0 ≤ b := Rat.le_trans ha h
+    rw [Rat.pow_succ, Rat.pow_succ]
+    exact ⟨Rat.le_trans (Rat.mul_le_mul_of_nonneg_right i ha) (Rat.mul_le_mul_of_nonneg_left h (Rat.le_trans j i)), Rat.mul_nonneg j ha⟩
+
+/-- on a small step from a to b, the lowest that the cost can be is still above the line -/
+def step (a b : Rat) : Bool := decide (0 ≤ a) && decide (2014/1000 * b^16 ≤ a^18 + 3/2*a^9 + 7)
+theorem step_ok {a b w : Rat} (s : step a b = true) (h1 : a ≤ w) (h2 : w ≤ b) : 2014/1000 * w^16 ≤ w^18 + 3/2*w^9 + 7 := by
+  simp only [step, Bool.and_eq_true, decide_eq_true_eq] at s
+  have ha := s.1
+  have hw : 0 ≤ w := Rat.le_trans ha h1
+  have p := (pow_up hw h2 16).1
+  have q := (pow_up ha h1 18).1
+  have r := (pow_up ha h1 9).1
+  have := s.2
+  grind
+/-- n steps of one thousandth and less, side by side -/
+def steps (a h : Rat) : Nat → Bool
+  | 0 => true
+  | n+1 => step a (a+h) && steps (a+h) h n
+theorem steps_ok {h w : Rat} : ∀ (n : Nat) (a : Rat), steps a h n = true → a ≤ w → w ≤ a + n*h → n ≠ 0 → 2014/1000 * w^16 ≤ w^18 + 3/2*w^9 + 7
+  | 0, a, _, _, _, z => absurd rfl z
+  | n+1, a, s, h1, h2, _ => by
+    simp only [steps, Bool.and_eq_true] at s
+    by_cases c : w ≤ a + h
+    · exact step_ok s.1 h1 c
+    · have c' : a + h ≤ w := Rat.le_of_lt (Rat.not_le.mp c)
+      by_cases z : n = 0
+      · subst z; exact absurd (by grind) c
+      · exact steps_ok n (a+h) s.2 c' (by push_cast at h2; grind) z
+theorem low : steps 0 (1/2000) 2900 = true := by decide +kernel
+/-- no shape costs even 1% less than the best: 2.014 against 2.034. w is the sixth root of the length for the thickness -/
+theorem best_shape (w : Rat) (hw : 0 ≤ w) : 2014/1000 * w^16 ≤ w^18 + 3/2*w^9 + 7 := by
+  by_cases c : w ≤ 29/20
+  · exact steps_ok 2900 0 low hw (by grind) (by decide)
+  · have c' : 29/20 ≤ w := Rat.le_of_lt (Rat.not_le.mp c)
+    have q := (pow_up hw (Rat.le_refl) 16).2
+    have r := (pow_up hw (Rat.le_refl) 9).2
+    have s := (pow_up (by grind : (0:Rat) ≤ 29/20) c' 2).1
+    have e : w^18 = w^2 * w^16 := by grind
+    have m := Rat.mul_le_mul_of_nonneg_right s q
+    rw [e]; grind
+
+/-! ## A breath that soaks in. A ball of radius r uses up m of it in every part, and it wanders in at D -/
+
+/-- the time to the middle grows as the square: twice as wide, 4 times as long -/
+theorem soak_time (r D z : Rat) (_ : D ≠ 0) : ((z*r)*(z*r))/(6*D) = z*z*(r*r/(6*D)) := by grind
+
+/-- the middle is left with the air outside less the share used on the way, and nowhere in the ball is there less.
+    Taken: a distance x from the middle, the air left is C − m (r² − x²) ÷ 6 D -/
+theorem used_on_the_way (C m D r x : Rat) (hD : 0 < D) (hm : 0 ≤ m) :
+    C - m*(r*r - 0*0)/(6*D) = C - (r*r/(6*D))*m ∧ C - m*(r*r - 0*0)/(6*D) ≤ C - m*(r*r - x*x)/(6*D) := by
+  refine ⟨by grind, ?_⟩
+  have h : 0 ≤ m*(x*x)/(6*D) := by
+    rw [most_div (by grind)]
+    have : 0 ≤ x*x := by
+      by_cases c : 0 ≤ x
+      · exact Rat.mul_nonneg c c
+      · have := Rat.mul_nonneg (by grind : 0 ≤ -x) (by grind : 0 ≤ -x); grind
+    have := Rat.mul_nonneg hm this; grind
+  have e : m*(r*r - x*x)/(6*D) = m*(r*r - 0*0)/(6*D) - m*(x*x)/(6*D) := by grind
+  rw [e]; grind
+
+/-- a copy z times wider uses z × z times the share u, so its middle has air exactly while z × z is no more than 1 ÷ u -/
+theorem starves_at (r D m C z : Rat) (hC : 0 < C) (hD : 0 < D) (h : 0 < r*r*m) :
+    ((z*r)*(z*r)/(6*D))*m/C ≤ 1 ↔ z*z ≤ 1/((r*r/(6*D))*m/C) := by
+  have h6 : 0 < 6*D := by grind
+  have a : 0 < (r*r/(6*D))*m/C := by
+    have p : 0 < r*r*m * ((6*D)⁻¹ * C⁻¹) := Rat.mul_pos h (Rat.mul_pos (Rat.inv_pos.mpr h6) (Rat.inv_pos.mpr hC))
+    have e : (r*r/(6*D))*m/C = r*r*m * ((6*D)⁻¹ * C⁻¹) := by grind
+    rw [e]; exact p
+  rw [most_div a]
+  have e : ((z*r)*(z*r)/(6*D))*m/C = z*z*((r*r/(6*D))*m/C) := by grind
+  rw [e]
 
 end Growing

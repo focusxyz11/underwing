@@ -275,3 +275,44 @@ export function homeField(r, w, href, birds) {
   ];
   return place(m, L).replace('</dl>', `${src.length ? `<div><dt>From</dt><dd>${src.map(href).join(', ')}</dd></div>` : ''}</dl>`);
 }
+/* fish: nobody keeps an open list of where each one lives, so the sheet says how it is built */
+const third = (x, a) => (x == null ? '' : a[x < 0.33 ? 0 : x < 0.67 ? 1 : 2]);
+export function fishField(s, all) {
+  const n2 = x => +x.toPrecision(2),
+    cheaper = all.filter(b => b.x < s.x).length;
+  return place(null, [
+    ['Kin', `${s.kin ? s.kin + ', ' : ''}${s.fam}`],
+    [
+      'Shape',
+      `${cheaper.toLocaleString('en-US')} kinds have a cheaper shape, ${(all.length - cheaper - 1).toLocaleString('en-US')} a dearer one`,
+    ],
+    [
+      'Eyes',
+      s.eye == null
+        ? ''
+        : `${third(s.eye, ['low', 'halfway up', 'high'])} on the head${s.eyeR == null ? '' : `, ${n2(s.eyeR * 100)}% as wide as the head is deep`}`,
+    ],
+    ['Mouth', third(s.mouth, ['low, as in fish that feed from the ground', 'in the middle', 'high, as in fish that feed at the surface'])],
+    ['Side fins', s.pecL == null ? '' : `${n2(s.pecL * 100)}% as long as the body`],
+    ['Tail', s.tail ? `${n2(s.tail)} times as deep as its stalk` : ''],
+    ['Skin', ['scales ≈', 'bare or armoured, as in all catfish', 'smooth, with a fin all along ≈'][s.sort]],
+  ]);
+}
+/* the smallest lives */
+export function smallField(s, all, wide) {
+  const L = all.filter(b => b.g === s.g),
+    thinner = L.filter(b => b.w < s.w).length;
+  return place(null, [
+    ['Kind', s.g === 'germ' ? s.kind : s.g === 'egg' ? `the egg of ${s.kind}` : `the spore of ${s.kind}`],
+    ['Size', `${wide(s.w)} wide, ${s.l > s.w * 1.02 ? wide(s.l) + ' long' : 'and round'}`],
+    ['Home', s.home],
+    ['Air', s.air],
+    ['Moves', s.go],
+    ['Warmth', s.temp == null ? '' : `it grows best at ${Math.round(s.temp)} °C`],
+    ['Bend', s.bend > 8 ? `the egg is curved by ${Math.round(s.bend)}°` : ''],
+    [
+      'Among its own',
+      `${thinner.toLocaleString('en-US')} ${{ germ: 'germs', egg: 'eggs', spore: 'spores' }[s.g]} here are thinner, ${(L.length - thinner - 1).toLocaleString('en-US')} wider`,
+    ],
+  ]);
+}
