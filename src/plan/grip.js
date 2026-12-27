@@ -1,6 +1,8 @@
 // Working drawings of touching: drops on bumps, a shark in water, hairs that hold, cups that suck.
 import { Sheet, page, rad, say, hv, at0, cl, rect, oval, drop, turned } from './kit.js';
 import { read, balls } from './same.js';
+import { shark as side } from '../shape.js';
+import { BODY } from '../bodies.js';
 export const dry = {
   strand(C, i, v, p, w, h) {
     const t = v[i],
@@ -128,43 +130,17 @@ export const dry = {
     return g;
   },
 };
-// a shark from the side, one body long
-const SHARK = [
-    [0, 0.0],
-    [0.05, 0.035],
-    [0.14, 0.062],
-    [0.26, 0.082],
-    [0.36, 0.09],
-    [0.4, 0.155],
-    [0.44, 0.17],
-    [0.455, 0.088],
-    [0.6, 0.066],
-    [0.72, 0.045],
-    [0.75, 0.062],
-    [0.775, 0.036],
-    [0.86, 0.022],
-    [0.96, 0.135],
-    [1.0, 0.15],
-    [0.945, 0.02],
-    [0.975, -0.07],
-    [0.95, -0.075],
-    [0.87, -0.006],
-    [0.76, -0.028],
-    [0.7, -0.055],
-    [0.6, -0.05],
-    [0.5, -0.06],
-    [0.36, -0.065],
-    [0.35, -0.135],
-    [0.33, -0.15],
-    [0.26, -0.066],
-    [0.14, -0.05],
-    [0.05, -0.03],
-  ],
-  shark = (g, L, x = 0, y = 0) => {
-    const P = SHARK.map(a => [x + a[0] * L, y + a[1] * L]);
-    g.hatch(P, 45, 9).path(P, 'ob', true);
-    for (const q of [0.2, 0.215, 0.23]) g.line([x + q * L, y + 0.03 * L], [x + (q - 0.006) * L, y - 0.02 * L], 'th');
-  };
+// this shark from the side, in its own measured shape
+const shark = (g, L, C) => {
+  const own = [C.id, ...(C.segs || []).map(s => s.id)].find(i => BODY[i]?.kind === 'shark'),
+    q = side(BODY[own || 'bumps/shark'].q),
+    on = P => P.map(a => [a[0] * L, a[1] * L]);
+  for (const k of ['tail', 'first', 'second', 'anal', 'pelvic']) g.hatch(on(q[k]), 45, 7).path(on(q[k]), 'ob');
+  for (const k of ['body', 'side'])
+    g.path(on(q[k]), 'fi', true)
+      .hatch(on(q[k]), k === 'body' ? 45 : -45, 9)
+      .path(on(q[k]), 'ob', true);
+};
 export const swim = {
   gas: (C, i, v, p, w, h) => read(C, i, v, p, w, h, 'T', { x: 'warmer sea →', y: 'thicker water ↑' }),
   // how fast the water passes, near the skin; the dashed lines are slow layers
@@ -236,7 +212,7 @@ export const swim = {
         [110, 26, 130, 52],
       ),
       F = cl(16 * Math.sqrt(v[i] / 38), 2, 60);
-    shark(g, L);
+    shark(g, L, C);
     g.band([1.03 * L, 0.03 * L], [1.03 * L + 90 / g.s, 0.03 * L], F, 'out');
     g.label(g.X(1.03 * L) + 60, g.Y(0.03 * L) + F / 2 + 26, say(C, i, v, p), 'out');
     g.arrow([-0.02 * L, 0], [-0.02 * L - 80 / g.s, 0], 'hot');
@@ -261,7 +237,7 @@ export const swim = {
       y = -0.15 * L,
       x = 1.12 * L,
       e = a * 0.35;
-    shark(g, L);
+    shark(g, L, C);
     g.box(x, y, a, a, 'ob', 45, 6)
       .path([
         [x, y + a],
@@ -274,7 +250,7 @@ export const swim = {
         [x + a + e, y + e * 0.7],
         [x + a, y],
       ]);
-    g.label(g.X(x + a / 2), g.Y(y) + 24, say(C, i, v, p) + ' of fat', 'out');
+    g.label(Math.max(g.X(x + a / 2), g.X(L) + 74), g.Y(y) + 24, say(C, i, v, p) + ' of fat', 'out');
     g.dim([0, -0.17 * L], [L, -0.17 * L], 20, hv(C, 'L', p), 'hot', { k: 'L' });
     g.label(g.X(0.5 * L), 18, 'its body at rest burns ' + hv(C, 'P0', p), 'hot', 'P0');
     return g;

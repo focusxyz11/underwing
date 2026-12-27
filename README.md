@@ -15,6 +15,10 @@
 
 ![Seventeen lives: tarantulas, a jumping spider, a lobster, a crab, a see-through amphipod, sharks, limpets, a giant clam, a cuttlefish and two glass sponges](.github/assets/branches.webp)
 
+- **Bodies from sizes that somebody measured.** Thirteen lives open on the whole animal: four sharks, five freshwater fish, a hawkmoth, a monarch, a cicada and a hummingbird. The ink and the working drawing are made from the same numbers, every number can be pulled, and the page says how many of them were measured. Turn a mako into a dogfish and see what sets them apart, over how it was. Nobody has seen a megalodon, so all its sizes are guesses ≈, and it can be drawn the way each of two teams sees it.
+
+![Thirteen whole animals drawn from their own sizes, each with how many of its sizes were measured](.github/assets/bodies.webp)
+
 - **Whole kinds of life that were missing.** Bacteria, archaea and fungi filled thousands of rows, and none could be followed step by step. Now they can: germs that float on tubes of air, and fungi that shoot. Jellyfish and their kin, starfish and their kin, and frogs are new on the tree. A germ’s float and a nautilus shell share a law of their own, _Float on air_: a stiff box holds until it gives way at once. One of them misses: the law gives a salt-loving archaeon’s tubes 141 kPa, and 59 was measured. Some lives are there because they do _not_ use the trick: a starfish’s foot holds harder than any suction near the surface, so it must be glue, and a cane toad hops with muscle alone.
 
 ![Eighteen lives: chains and tubes of germs, a square archaeon, a nautilus, a ram’s horn squid, three fungi that shoot, a hydra, sea anemones, a starfish, sea urchins, two frogs and a toad](.github/assets/kinds.webp)
