@@ -499,7 +499,7 @@ function spreadPage(id, c) {
     tag: a.t,
     trick: trickOf(id),
     seen: a.s,
-    src: `${esc(cap(a.b))}. ${a.u.map(href).join(', ')}${BODY[id] ? `. Its body: ${BODY[id].src.map(href).join(', ')}` : ''}`,
+    src: `${esc(cap(a.b))}. ${a.u.map(href).join(', ')}${BODY[id] ? `. Its body: ${BODY[id].src.map(href).join(', ')}${['shark', 'fish'].includes(BODY[id].kind) ? '; how thick from side to side, a guess ≈' : ''}` : ''}`,
     gives: Object.entries(GIVE[id] || {}).map(([w, l]) => [w, l.length, '#join/' + l[0].id]),
     wrong: wrong(a.n),
     home: homeField(HOMES[id], WILD[id], href, BD),
