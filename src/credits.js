@@ -34,6 +34,8 @@ const FACE = {
   Water: 'reach/lily',
   Fig: 'reach/fig',
   Fires: 'burn/mus-musculus',
+  Limbs: 'burn/canis-lupus',
+  Tails: 'burn/dipodomys-ordii',
   English: 'burn/camelus-dromedarius',
   Freshwater: 'fish/perca-fluviatilis',
   Bacteria: 'small/escherichia-coli',

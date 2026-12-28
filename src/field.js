@@ -330,7 +330,7 @@ const KG = [
   [1, 'a litre of milk'],
   [70, 'a person'],
 ];
-export function burnField(s, wt, watt) {
+export function burnField(s, wt, watt, measured = [], name = n => n) {
   const [k, t] = KG.reduce((a, b) => (Math.abs(Math.log(b[0] / s.M)) < Math.abs(Math.log(a[0] / s.M)) ? b : a)),
     r = s.M / k,
     // sugar: 16 million J in each kilogram
@@ -348,6 +348,21 @@ export function burnField(s, wt, watt) {
       `for that, ${food >= 0.0095 ? +(food * 100).toPrecision(2) + '%' : +(food * 1000).toPrecision(2) + ' thousandths'} of its weight in sugar a day ≈`,
     ],
     ['Length', s.L ? `${s.L >= 1 ? +s.L.toPrecision(3) + ' m' : +(s.L * 100).toPrecision(2) + ' cm'}, without the tail` : ''],
+    // what its drawing goes by
+    ...measured.map(([part, x, near, who]) => {
+      const cm = x >= 0.1 ? Math.round(x * 100) + ' cm' : x >= 0.01 ? +(x * 100).toPrecision(2) + ' cm' : +(x * 1e3).toPrecision(2) + ' mm',
+        kin = typeof who === 'number' ? `${who} ${near > 1 ? 'of its family' : 'close relatives'}` : name(who);
+      return [
+        part,
+        near
+          ? `${cm}, going by ${kin} ≈`
+          : part === 'Legs'
+            ? `${cm} of arm and hand, by its bones ≈`
+            : typeof who === 'number'
+              ? `${cm}, by ${who.toLocaleString('en-US')} that were measured ≈`
+              : `${cm}, measured`,
+      ];
+    }),
     ['Blood', s.warm ? 'warm: it heats itself' : 'as warm as the air'],
   ]);
 }
