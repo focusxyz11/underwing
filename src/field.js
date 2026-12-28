@@ -370,7 +370,9 @@ export function breathField(s, { wt, rate }, measured = [], name = n => n) {
   const [k, t] = KG.reduce((a, b) => (Math.abs(Math.log(b[0] / s.M)) < Math.abs(Math.log(a[0] / s.M)) ? b : a)),
     r = s.M / k,
     n = x => (+x.toPrecision(2)).toLocaleString('en-US'),
-    N = s.of.filter(o => o[2] === s.s).reduce((a, o) => a + o[5], 0);
+    used = s.of.filter(o => o[2] === s.s),
+    // how many animals, only where every source says so
+    N = used.every(o => o[5]) ? used.reduce((a, o) => a + o[5], 0) : 0;
   return place(null, [
     ['Kind', s.what],
     ['Family', s.fam],

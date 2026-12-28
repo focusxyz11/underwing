@@ -21,8 +21,8 @@ Callithrix jacchus,0.394,78.5,awake,16,Bishop and others 2022,one paper,
 Callorhinus ursinus,58.25,2.35,rest,4,Fahlman and others 2025,Fahlman 2025,
 Camelus bactrianus,645,10.59,rest,6,Fahlman and others 2025,Fahlman 2025,
 Camelus bactrianus,515,7,rest,2,Mortola & Lanthier 2005,He 2023,
-Camelus dromedarius,550,13.5,rest,1,Hugh Jones 1978,He 2023,
-Camelus dromedarius,550,,rest,1,Hugh Jones 1978,He 2023,4100
+Camelus dromedarius,550,13.5,rest,,Hugh Jones 1978,He 2023,
+Camelus dromedarius,550,,rest,,Hugh Jones 1978,He 2023,4100
 Canis familiaris,39,21,rest,6,Mortola & Lanthier 2005,He 2023,
 Canis familiaris,23,16.1,rest,562,Chetboul and others 2025,one paper,
 Canis familiaris,16.29,,rest,62,Amoroso and others 1963,He 2023,225.91
@@ -33,7 +33,7 @@ Castor canadensis,22,33,rest,6,Mortola & Lanthier 2005,He 2023,
 Cavia porcellus,0.3355,151,awake,16,Getsy and others 2025,one paper,2.435
 Ceratotherium simum,2150,7.11,rest,3,Fahlman and others 2025,Fahlman 2025,
 Ceratotherium simum,3091,11,rest,3,Mortola & Lanthier 2005,He 2023,
-Cervus elaphus,83,,rest,1,Hugh Jones 1978,He 2023,600
+Cervus elaphus,83,,rest,,Hugh Jones 1978,He 2023,600
 Choeropsis liberiensis,217,3,rest,3,Mortola & Limoges 2006,He 2023,
 Colobus guereza,12,15,rest,1,Mortola & Lanthier 2005,He 2023,
 Connochaetes taurinus,177,19,rest,1,Mortola & Lanthier 2005,He 2023,
@@ -41,7 +41,7 @@ Cystophora cristata,72,6.1,young,3,Pasche 1976,He 2023,
 Delphinapterus leucas,864.83,1.4,rest,1,Fahlman and others 2025,Fahlman 2025,
 Delphinapterus leucas,628,2.31,rest,9,Fahlman and others 2019,He 2023,
 Delphinapterus leucas,628,,rest,9,Fahlman and others 2019,He 2023,16700
-Dugong dugon,360,0.9,rest,1,Mortola & Limoges 2006,He 2023,
+Dugong dugon,360,0.9,rest,,Mortola & Limoges 2006,He 2023,
 Elaphurus davidianus,171,25,rest,2,Mortola & Lanthier 2005,He 2023,
 Elephas maximus,3950,6.4,rest,3,Fahlman and others 2025,Fahlman 2025,
 Elephas maximus,4550,7,rest,9,Mortola & Lanthier 2005,He 2023,
@@ -57,8 +57,8 @@ Eubalaena australis,,0.7,awake,43,Karasek and others 2026,one paper,
 Eumetopias jubatus,212,2.55,rest,8,Fahlman and others 2025,Fahlman 2025,
 Feresa attenuata,170,1.4,rest,1,Fahlman and others 2025,Fahlman 2025,
 Giraffa camelopardalis,825,7.3,rest,4,Fahlman and others 2025,Fahlman 2025,
-Giraffa camelopardalis,1012,7,rest,3,Mortola & Lanthier 2005,He 2023,
-Giraffa camelopardalis,400,,rest,1,Hugh Jones 1978,He 2023,3300
+Giraffa camelopardalis,1012,7,rest,,Mortola & Lanthier 2005,He 2023,
+Giraffa camelopardalis,400,,rest,,Hugh Jones 1978,He 2023,3300
 Globicephala macrorhynchus,845,0.69,rest,3,Blawas and others 2021,He 2023,
 Globicephala macrorhynchus,450,,young,1,Olsen and others 1969,He 2023,24250
 Gorilla gorilla,217,17,rest,1,Mortola & Lanthier 2005,He 2023,
@@ -69,14 +69,14 @@ Halichoerus grypus,205,,rest,1,Reed and others 1994,He 2023,6300
 Hippopotamus amphibius,1900,6,rest,5,Mortola & Lanthier 2005,He 2023,
 Hippopotamus amphibius,30,4,young,1,Mortola & Limoges 2006,He 2023,
 Hippotragus niger,65,17.5,rest,1,Fahlman and others 2025,Fahlman 2025,
-Homo sapiens,70,15,rest,1,Hugh Jones 1978,He 2023,
-Homo sapiens,70,,rest,1,Hugh Jones 1978,He 2023,500
+Homo sapiens,70,15,rest,,Hugh Jones 1978,He 2023,
+Homo sapiens,70,,rest,,Hugh Jones 1978,He 2023,500
 Hydrictis maculicollis,12,22,rest,1,Mortola & Lanthier 2005,He 2023,
 Hydrochoerus hydrochaeris,49,34.4,rest,2,Fahlman and others 2025,Fahlman 2025,
 Hydrochoerus hydrochaeris,53,33,rest,3,Mortola & Limoges 2006,He 2023,
-Hyperoodon ampullatus,6650,1.1,rest,1,Andersen 1966,He 2023,
-Lama glama,140,20,rest,3,Mortola & Lanthier 2005,He 2023,
-Lama glama,105,,rest,1,Hugh Jones 1978,He 2023,600
+Hyperoodon ampullatus,6650,1.1,rest,,Andersen 1966,He 2023,
+Lama glama,140,20,rest,,Mortola & Lanthier 2005,He 2023,
+Lama glama,105,,rest,,Hugh Jones 1978,He 2023,600
 Lama pacos,70.55,23.5,rest,4,Fahlman and others 2025,Fahlman 2025,
 Lama pacos,68,15,rest,2,Mortola & Lanthier 2005,He 2023,
 Leptonychotes weddellii,373.88,4.75,rest,3,Falke and others 2008,He 2023,
