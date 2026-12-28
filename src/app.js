@@ -30,9 +30,27 @@ import {
   FITS,
   FROM as FIRE,
 } from './laws/burn.js';
+import {
+  HB,
+  HBPT,
+  HBPICK,
+  FB,
+  LIFE,
+  PACE,
+  byBeat,
+  beatChain,
+  beatLike,
+  bpm,
+  bn,
+  secs,
+  years,
+  seen as beatSeen,
+  srcOf,
+  FROM_LIFE,
+} from './laws/beat.js';
 import { look, parts } from './looks.js';
 import { REACH, byReach, reachChain } from './laws/reach.js';
-import { trickOf, birdField, treeField, animalField, fishField, smallField, burnField, homeField } from './field.js';
+import { trickOf, birdField, treeField, animalField, fishField, smallField, burnField, beatField, homeField } from './field.js';
 import { spread, now as spreadNow } from './spread.js';
 import { joined } from './joined.js';
 import HOMES from '../data/homes.json';
@@ -60,6 +78,7 @@ const LAWS = [
     { id: 'swim', n: 'Shaped to swim', eq: 'cost = ∛f (1 + 1.5 ÷ f^1.5 + 7 ÷ f³)', L: [], many: 'fish' },
     { id: 'breathe', n: 'Breathe through the skin', eq: 't = r² ÷ 6 D', L: [], many: 'small' },
     { id: 'burn', n: 'Burn slowly', eq: 'fire ∝ weight^¾', L: [], many: 'burn' },
+    { id: 'beat', n: 'Beat slowly', eq: 'pulse ∝ 1 ÷ weight^¼', L: [], many: 'beat' },
   ],
   lawOf = {},
   fact = {};
@@ -471,7 +490,8 @@ const faceOf = who => {
     const g = Object.values(MANY).find(m => m.whole === w);
     if (g) return `<a href="#law/${g.A.id}" title="${g.S.length.toLocaleString('en-US')} ${g.n}">${g.face()}</a>`;
     if (lawOf[w]) return `<a href="#life/${w}" title="${esc(fact[w].n)}">${im(w)}</a>`;
-    if (/^(reach|made|fish|small|burn)\//.test(w)) return `<a href="#${w}"><span class="im"><canvas data-m="${w}"></canvas></span></a>`;
+    if (/^(reach|made|fish|small|burn|beat)\//.test(w))
+      return `<a href="#${w}"><span class="im"><canvas data-m="${w}"></canvas></span></a>`;
     // a law that joins two lives: the first two that it joins
     const e = EV.find(e => e[0].includes('>' + w.slice(5) + '.'));
     return ((e && String(e[0]).match(/[a-z]+\/[a-z]+/g)) || [])
@@ -491,7 +511,7 @@ function proofsPage() {
     face: faceOf,
     pics: () => setTimeout(startPics, 30),
     trees: Object.values(MANY)
-      .reduce((a, m) => a + (m === MANY.burn ? 3 : 2) * m.S.length, 0)
+      .reduce((a, m) => a + (m.sums || 2) * m.S.length, 0)
       .toLocaleString('en-US'),
   });
 }
@@ -1089,6 +1109,61 @@ const FIRES = {
   ring: null,
   z: 3,
 };
+const HEARTS = {
+  id: 'beat',
+  h: 'Beat slowly',
+  pre: 'beat/',
+  P: HBPT,
+  S: HB,
+  pick: HBPICK,
+  cell: (j, pl) => spot('beat/' + HBPICK[j].s.id, pl),
+  first: 1,
+  xr: [6e-3, 2.5e5],
+  yr: [0.012, 9],
+  top: 6,
+  fit: x => (60 / PACE) * x ** 0.25,
+  // the middle mammal; twice and half as slow
+  lines: [
+    [1, 'cv'],
+    [2, 'hf'],
+    [0.5, 'hf'],
+  ],
+  words: () =>
+    ph
+      ? []
+      : [
+          [7e-3, 0.122, 'the middle mammal', 'start'],
+          [7e-3, 0.24, 'half as fast', 'start'],
+          [7e-3, 0.061, 'twice as fast', 'start'],
+        ],
+  sub: () =>
+    `${HB.length} mammals, from a mouse to a blue whale. ${ph ? 'How slow is each heart? Touch a dot.' : `Sixteen times the weight, half as many beats. Yet a long life holds about the same number of them: ${bn(LIFE)} ≈.`}`,
+  find: 'Find a mammal',
+  eg: 'whale, human, vole',
+  ax: 'Across: weight. Up: time between beats.',
+  get foot() {
+    return ph
+      ? `Measured slope of the pulse: ${FB.rate.power.toFixed(2).replace('-', '−')} ± ${FB.rate.sure.toFixed(2)}. The rule says −0.25.`
+      : `Measured slope of the pulse: ${FB.rate.power.toFixed(2).replace('-', '−')} ± ${FB.rate.sure.toFixed(2)}, and ${FB.rate.kin.map(x => x.toFixed(2).replace('-', '−')).join(' to ')} with relatives counted as relatives. The rule says −0.25. Too few birds were measured in work that anybody may use, so there are none here.`;
+  },
+  pl: s => secs(60 / s.f),
+  of: s => [s.M, 60 / s.f],
+  live: s => beatSeen(s, s.M),
+  say: s => [
+    `${s.what}, weighs ${wt(s.M)}`,
+    `its heart beats ${bpm(s.f)}`,
+    s.beats
+      ? `${bn(s.beats)} beats in its longest known life`
+      : s.young
+        ? 'it weighed less than half of what its kind does'
+        : 'how long it can live is not in our source',
+  ],
+  one: () => 'Press Enter for its page.',
+  big: s => s.M,
+  unit: 'mammals',
+  ring: null,
+  z: 6,
+};
 // two places, or whole: the number, and half a unit of its last place
 const two = x => [+x.toPrecision(2), 0.5 * 10 ** (Math.floor(Math.log10(x) + 1e-12) - 1)],
   whole2 = x => (x < 9.95 ? two(x) : [Math.round(x), 0.5]);
@@ -1173,8 +1248,30 @@ const MANY = {
       return [...two(v[1] / u), ' ' + n];
     },
   },
+  beat: {
+    A: HEARTS,
+    S: HB,
+    by: byBeat,
+    chain: beatChain,
+    page: s => beatPage(s),
+    whole: 'the hearts',
+    n: 'mammals',
+    its: 'this animal',
+    sums: 4,
+    face: () => spot('beat/homo-sapiens'),
+    num: (i, v) => {
+      if (i === 1) return v[2] >= 0.995 ? [...two(v[2]), ' s'] : [Math.round(v[2] * 1e3), 0.5, ' ms'];
+      if (i === 2) {
+        const [u, n] = v[3] >= 995 ? [1e3, ' litres'] : v[3] >= 0.995 ? [1, ' mL'] : [1e-3, ' µL'];
+        return [...two(v[3] / u), n];
+      }
+      if (i === 3) return v[4] >= 0.0995 ? [...two(v[4]), ' J'] : [...two(v[4] * 1e3), ' mJ'];
+      return i === 4 ? (v[5] >= 1.95 ? [...two(v[5]), ' years'] : [...two(v[5] * 12), ' months']) : null;
+    },
+  },
   burn: {
     A: FIRES,
+    sums: 3,
     S: BU,
     by: byBurn,
     chain: burnChain,
@@ -2480,6 +2577,51 @@ function burnPage(s) {
       burnLike(s, 4).map(b => ['burn/' + b.id, b.c]),
     )}<p>`,
     home: burnField(s, wt, watt, L, named),
+  });
+}
+function beatPage(s) {
+  document.title = s.c;
+  const nx = HB[(s.i + 1) % HB.length],
+    r = s.pace / PACE,
+    L = parts(s.kin || s),
+    from = [...new Set(L.flatMap(q => q[4]))].map(k => href(MEASURED[k])).join(', '),
+    named = n => (HB.find(q => q.n === n) || BU.find(q => q.n === n) || AN.find(q => q.n === n))?.c || n,
+    m = byAn[s.id],
+    k = s.beats / LIFE,
+    used = s.of.filter(o => o[2] === s.s),
+    who = [...new Set(used.map(o => o[3]))],
+    also = s.of.filter(o => o[2] !== s.s);
+  widePage({
+    step: 2,
+    crumbs: crumbs(['The book', '#'], ['Beat slowly', '#law/beat'], [s.c]),
+    next: ['Next: ' + nx.c, '#beat/' + nx.id],
+    name: s.c,
+    latin: s.c !== s.n ? s.n + '.' : '',
+    tag: `${cap(s.what)}. ${r > 1.35 ? 'Its heart is fast for its weight.' : r < 0.74 ? 'Its heart is slow for its weight.' : 'Its heart is about as fast as its weight asks.'}`,
+    trick:
+      'A big body burns slowly in every part, so its blood can take its time. A bigger heart moves more with each beat, and beats less often. One beat brings each kilogram about the same in a mouse and in an elephant.',
+    seen: `It beats about ${(+(s.f * 1440).toPrecision(2)).toLocaleString('en-US')} times a day. ${
+      s.beats
+        ? `In its longest known life, ${years(s.y)}, that makes ${bn(s.beats)} beats: ${k > 1.9 ? `${+k.toPrecision(2)} times as many as` : k > 1.2 ? 'more than' : k < 0.53 ? 'less than half as many as' : k < 0.83 ? 'fewer than' : 'about as many as'} the middle mammal, which has ${bn(LIFE)}.`
+        : s.young
+          ? 'It weighed less than half of what its kind does, so it may have been young, with a faster heart ≈. The beats of its life are not counted.'
+          : 'How long it can live is not in our source.'
+    }`,
+    src: `Its pulse was measured by ${esc(who.join(', '))} (${srcOf(s).map(href).join(', ')})${s.s === 0 ? ', awake and at rest' : s.s === 1 ? ', awake; whether it was calm is not said ≈' : ', under drugs, which can change a pulse ≈'}.${
+      also.length
+        ? ` Not used: ${also.map(o => `${bpm(o[1])} at ${wt(o[0])}, ${o[2] === 2 ? 'under drugs' : 'not said to be at rest'} (${esc(o[3])})`).join('; ')}.`
+        : ''
+    }${s.y ? ` Its longest known life: ${href(FROM_LIFE)}.` : ''} How it is built is a guess from its weight and its family ≈${
+      L.length
+        ? `, but for its ${L.map(q => q[0].toLowerCase())
+            .join(' and ')
+            .replace(/ and (?=.* and )/, ', ')} (${from})`
+        : ''
+    }.</p>${s.kin || m ? `<p class="src">The same kind: ${[s.kin && `<a href="#burn/${s.id}">how slowly it burns</a>`, m && `<a href="#animal/${m.id}">how it carries its weight</a>`].filter(Boolean).join(', ')}</p>` : ''}${kinTo(
+      'As many beats in a life, at another weight',
+      beatLike(s, 4).map(b => ['beat/' + b.id, b.c]),
+    )}<p>`,
+    home: beatField(s, { wt, bpm, years }, L, named),
   });
 }
 lay();

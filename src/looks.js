@@ -5,7 +5,8 @@ import './draw/birds.js';
 import { stand } from './laws/birds.js';
 import { winged } from './bodies.js';
 import BUILD from './data/build.json';
-const PI43 = (4 / 3) * Math.PI;
+const PI43 = (4 / 3) * Math.PI,
+  SEAROUND = 3.1; // the volume of a whale: this × half its length³ × (depth ÷ length)², measured on its drawing
 // stance (0 on its toes, 1 crouched, 2 upright, 3 long arms, 4 legs out to the side, 5 fins, 6 hanging, 7 on its knuckles), length of the trunk, legs, neck, how
 // steep the neck is, head, snout, ears (below 0: pointed), tail (below 0: carried up), how thick, coat (0 hair, 0.2 hair and a hump, 1 short, 2 spines, 3 bands, 4 scales), how much larger the hind end
 const MOUSE = [1, 1.35, 0.34, 0.12, 0.15, 0.62, 0.5, 0.5, 2.9, 0.07, 0, 0.5],
@@ -33,7 +34,16 @@ const FAMILY = {
   Mephitidae: by(WEASEL, { 1: 1.7, 8: -1.9, 9: 0.4 }),
   Phocidae: [5, 2.2, 0, 0.3, 0.15, 0.58, 0.2, 0, 0, 0.1, 1, 0],
   Otariidae: [5, 2.1, 0, 1.0, 0.7, 0.5, 0.26, 0.1, 0, 0.1, 1, 0],
-  Trichechidae: [5, 1.9, 0, 0.1, 0.0, 0.5, 0.3, 0, 0, 0.1, 1, 0],
+  Odobenidae: [5, 1.9, 0, 0.55, 0.45, 0.42, 0.24, 0, 0, 0.1, 10, 0],
+  Elephantidae: [0, 1.25, 1.45, 0.2, 0.35, 0.62, 0.1, 0, 0.9, 0.05, 5, 0.1],
+  Rhinocerotidae: [0, 1.55, 0.95, 0.5, 0.0, 0.46, 0.62, 0.3, 0.7, 0.06, 6, 0.1],
+  Hippopotamidae: [0, 1.75, 0.7, 0.3, 0.05, 0.62, 0.72, 0.13, 0.35, 0.09, 1, 0],
+  Tapiridae: [0, 1.5, 1.1, 0.4, 0.2, 0.48, 0.66, 0.28, 0, 0.1, 1, 0.3],
+  Suidae: [0, 1.55, 1.0, 0.3, 0.0, 0.54, 0.85, -0.4, 0.8, 0.06, 1, 0],
+  Giraffidae: by(DEER, { 1: 1.2, 2: 2.6, 3: 1.6, 4: 0.95, 8: 1.1, 9: 0.06 }),
+  Bovidae: by(DEER, { 3: 1.1, 10: 7.42 }),
+  Castoridae: [1, 1.5, 0.35, 0.1, 0.1, 0.56, 0.36, 0.16, 1.2, 0.36, 0, 0.5],
+  Herpestidae: by(CIVET, { 1: 2.4, 2: 0.75, 7: 0.17, 8: 2.4, 9: 0.18 }),
   Camelidae: [0, 1.3, 1.95, 1.9, 0.85, 0.4, 0.62, -0.32, 0.8, 0.12, 0, 0],
   Equidae: [0, 1.4, 1.8, 1.35, 0.85, 0.5, 0.78, -0.62, 1.8, 0.14, 1, 0.1],
   Tragulidae: by(DEER, { 2: 1.5, 3: 0.5, 7: 0.5, 11: 0.4 }),
@@ -133,9 +143,39 @@ const GENUS = {
   Taxidea: by(WEASEL, { 1: 1.7, 2: 0.55, 8: 0.7 }),
   Meles: by(WEASEL, { 1: 1.7, 2: 0.6, 8: 0.7 }),
   Gulo: by(WEASEL, { 1: 1.6, 2: 0.9 }),
+  Giraffa: [0, 1.15, 3.3, 3.5, 1.05, 0.42, 0.8, -0.4, 1.2, 0.05, 11, 0],
+  Ovis: by(DEER, { 1: 1.5, 2: 1.5, 3: 0.8, 4: 0.7, 7: -0.36, 8: 0.4, 10: 0 }),
+  Capra: by(DEER, { 1: 1.5, 2: 1.6, 3: 0.85, 4: 0.8, 7: -0.4, 8: -0.3, 10: 7.45 }),
+  Oreamnos: by(DEER, { 1: 1.5, 2: 1.4, 3: 0.7, 4: 0.7, 7: -0.36, 10: 7.35 }),
+  Gazella: by(DEER, { 3: 1.35, 10: 7.42 }),
+  Bos: [0, 1.45, 1.5, 0.6, 0.35, 0.5, 0.7, 0.4, 1.5, 0.07, 8.45, 0],
+  Ovibos: [0, 1.4, 0.95, 0.4, 0.0, 0.52, 0.6, 0.2, 0, 0.1, 12.3, 0],
 };
 // a kind that is not built like the rest of its genus
-const KIND = { 'Vulpes zerda': by(DOG, { 7: -1.05 }) };
+const KIND = {
+  'Vulpes zerda': by(DOG, { 7: -1.05 }),
+  'Ovis canadensis': by(DEER, { 1: 1.45, 2: 1.7, 3: 0.8, 4: 0.7, 7: -0.3, 8: 0.3, 10: 9.5 }),
+  'Capra ibex': by(DEER, { 1: 1.5, 2: 1.5, 3: 0.8, 4: 0.75, 7: -0.36, 8: 0.3, 10: 7.92 }),
+  'Bos grunniens': [0, 1.45, 1.1, 0.5, 0.1, 0.5, 0.66, 0.3, 1.4, 0.2, 12.5, 0],
+  'Bubalus bubalis': [0, 1.5, 1.35, 0.6, 0.25, 0.5, 0.75, 0.4, 1.4, 0.07, 8.8, 0],
+};
+// whales, dolphins and sea cows: depth, beak, fin on the back and where, flipper, how blunt the head, half the tail (shares of half the length); grooves, baleen, paddle ≈
+const DOLPHIN = [0.2, 0.17, 0.2, 0.0, 0.26, 0.6, 0.27, 0, 0, 0],
+  SEA = {
+    Delphinidae: DOLPHIN,
+    Phocoenidae: [0.25, 0, 0.12, 0.05, 0.2, 0.6, 0.23, 0, 0, 0],
+    Monodontidae: [0.23, 0.02, 0, 0, 0.2, 1, 0.24, 0, 0, 0],
+    Balaenopteridae: [0.15, 0, 0.05, 0.5, 0.27, 0.1, 0.27, 1, 1, 0],
+    Eschrichtiidae: [0.17, 0, 0, 0, 0.3, 0, 0.25, 0, 1, 0],
+    Trichechidae: [0.27, 0, 0, 0, 0.26, 0.9, 0.42, 0, 0, 1],
+    Dugongidae: [0.24, 0, 0, 0, 0.24, 0.9, 0.3, 0, 0, 0],
+  },
+  SEAGENUS = {
+    Orcinus: [0.25, 0, 0.3, -0.05, 0.3, 0.7, 0.28, 0, 0, 0],
+    Pseudorca: [0.18, 0, 0.15, 0.0, 0.22, 0.75, 0.22, 0, 0, 0],
+    Globicephala: [0.21, 0, 0.15, -0.15, 0.34, 1, 0.24, 0, 0, 0],
+    Megaptera: [0.19, 0, 0.05, 0.35, 0.62, 0.15, 0.32, 1, 1, 0],
+  };
 // insects and their kin: kind, then half the width, half the height, legs, feelers, wings or horn, head, all for half the length
 const BUG = {
   Coleoptera: [0, 0.46, 0.35, 0.95, 0.55, 0, 0.26],
@@ -232,6 +272,26 @@ export function look(s, M, o = {}) {
     const a = Math.cbrt(V / (PI43 * 0.78 * 0.42 * 0.72)),
       q = fit(3.1 * a, 1.4 * a);
     return done('turtle', q, [a * q, 0.78 * a * q, 0.5 * a * q, 0.3 * a * q], 0, 0, o);
+  }
+  const sea = SEAGENUS[s.n.split(' ')[0]] || SEA[s.fam];
+  if (sea) {
+    const [k, beak, fin, at, flip, blunt, tail, groove, baleen, paddle] = sea,
+      a = Math.cbrt(V / (SEAROUND * k * k)),
+      q = fit(2 * a * (1.0 + beak / 2), 2.6 * a * Math.max(k, 0.3)) * 1.08;
+    return done(
+      'whale',
+      q,
+      [a * q, k * a * q, beak * a * q, fin * a * q],
+      [at, flip * a * q, blunt, tail * a * q],
+      [groove, baleen, paddle, 0],
+      o,
+    );
+  }
+  if (s.fam === 'Hominidae' && s.n.startsWith('Homo ')) {
+    // as tall as the middle person of its weight, 22 kg for each m²; made bigger, it keeps its shape
+    const H = Math.sqrt(s.M / 22) * Math.cbrt(M / s.M),
+      q = 5 / H;
+    return done('person', q, [5, 0, 0, 0], 0, 0, o);
   }
   const slim = LEGLESS[s.fam];
   if (slim) {

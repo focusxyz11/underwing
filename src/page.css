@@ -2371,6 +2371,32 @@ body[data-v='spread'] #seam {
   stroke: #eef5ff;
 }
 .sp .info .pt,
+.wd .swing {
+  animation: swing var(--t) ease-in-out var(--n);
+}
+.wd .run {
+  animation: run var(--t) linear var(--n);
+}
+@keyframes swing {
+  0%,
+  100% {
+    transform: rotate(var(--a));
+  }
+  50% {
+    transform: rotate(calc(-1 * var(--a)));
+  }
+}
+@keyframes run {
+  to {
+    transform: translateX(var(--x));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wd .swing,
+  .wd .run {
+    animation: none;
+  }
+}
 .wd .pt {
   fill: #ffd35c;
 }

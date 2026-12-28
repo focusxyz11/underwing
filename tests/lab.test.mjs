@@ -56,6 +56,15 @@ const {
   MAMMAL,
   COLD,
   burnField,
+  HB,
+  HBPICK,
+  FB,
+  LIFE,
+  PACE,
+  beatChain,
+  beatLike,
+  seen,
+  beatField,
   look,
   parts,
   sizesOf,
@@ -133,7 +142,7 @@ test('every life is on a branch, and every branch has a law, a life drawn whole,
     on = new Set(Object.values(ROWS).map(r => r.kin));
   assert.equal(new Set(B).size, B.length);
   for (const [id, r] of Object.entries(ROWS)) assert.ok(B.includes(r.kin), id);
-  for (const [k, L] of Object.entries({ tree: SP, animal: AN, bird: BD, fish: FI, small: SM, burn: BU }))
+  for (const [k, L] of Object.entries({ tree: SP, animal: AN, bird: BD, fish: FI, small: SM, burn: BU, beat: HB }))
     for (const s of L) on.add(kinds[k](s));
   for (const b of B) assert.ok(NAMES[b] && on.has(b), b);
   assert.deepEqual([...on].sort(), [...B].sort());
@@ -229,6 +238,97 @@ test('sixteen times the weight, about eight times the fire: what the page says o
   near(v[4], B / (0.8 * Math.cbrt(M * M)));
   near(v[5], 20 / v[4]);
 });
+test('every heart goes by the calmest state it was measured in, and the law, the beats and the joule are what its rows give', () => {
+  const near = (a, b, e = 1e-9, m = '') => assert.ok(Math.abs(a / b - 1) < e, `${m}: ${a}, not ${b}`),
+    gm = L => Math.exp(L.reduce((a, x) => a + Math.log(x), 0) / L.length),
+    lg = Math.log10;
+  assert.equal(HB.length, 94);
+  for (const s of HB) {
+    const S = Math.min(...s.of.map(o => o[2])),
+      L = s.of.filter(o => o[2] === S);
+    assert.equal(s.s, S, s.id);
+    near(s.M, gm(L.map(o => o[0])), 1e-3, s.id);
+    near(s.f, gm(L.map(o => o[1])), 1e-3, s.id);
+    assert.ok(!s.beats || !s.young, s.id);
+  }
+  const A = HB.filter(s => s.s < 2 && !s.young),
+    fit = (L, y) => {
+      const X = L.map(s => lg(s.M)),
+        Y = L.map(s => lg(y(s))),
+        m = a => a.reduce((p, q) => p + q, 0) / a.length,
+        [mx, my] = [m(X), m(Y)];
+      return X.reduce((p, x, i) => p + (x - mx) * (Y[i] - my), 0) / X.reduce((p, x) => p + (x - mx) ** 2, 0);
+    },
+    lived = A.filter(s => s.beats),
+    fire = A.filter(s => s.B);
+  for (const [k, L, y] of [
+    ['rate', A, s => s.f],
+    ['life', lived, s => s.beats],
+    ['joule', fire, s => s.B / (s.f / 60)],
+  ]) {
+    assert.equal(FB[k].n, L.length, k);
+    assert.ok(Math.abs(fit(L, y) - FB[k].power) < 0.002, `${k}: ${fit(L, y)}`);
+  }
+  // what the page says in words: −¼ is within what was found, a beat brings a kilogram the same at every weight, most have half to twice the beats
+  assert.ok(
+    Math.abs(FB.rate.power + 0.25) < FB.rate.sure &&
+      Math.abs(FB.joule.power - 1) < FB.joule.sure &&
+      Math.abs(FB.blood.power - 1) < FB.blood.sure,
+  );
+  near(lived.filter(s => s.beats > LIFE / 2 && s.beats < 2 * LIFE).length / lived.length, FB.life.near, 0.02);
+  assert.ok(HB.find(s => s.id === 'homo-sapiens').beats > 4 * LIFE);
+  // a second hand works out the human: 60 ÷ 69.65 s, 1.096 mL × 72.5 kg, and 122.5 years
+  const c = beatChain(HB.find(s => s.id === 'homo-sapiens')),
+    v = c.f(begin(c));
+  near(v[1], 69.65);
+  near(v[2], 60 / 69.65);
+  near(v[3], 1.096 * 72.5);
+  near(v[5], 122.5);
+  for (const s of HB) assert.ok(beatLike(s, 4).length === 4 && beatLike(s, 4).every(b => b !== s && b.beats), s.id);
+  assert.ok(HBPICK.length >= 8 && HBPICK.every(p => HB.includes(p.s)));
+});
+test('the weight on a string swings in time with the heart, and one beat lifts as high as its energy allows', () => {
+  for (const s of HB) {
+    const c = beatChain(s),
+      p = begin(c),
+      v = c.f(p),
+      at = n => c.d.findIndex(d => d[0] === n),
+      svg = n => planOf(c, at(n))(c, at(n), v, p, 560, 300).svg(),
+      metres = t => {
+        const [, x, u] = t.match(/([\d.,]+) ?(km|m|cm|mm|µm)$/);
+        return +x.replace(',', '') * { km: 1e3, m: 1, cm: 0.01, mm: 1e-3, µm: 1e-6 }[u];
+      },
+      said = n => [...svg(n).matchAll(/>([\d.,]+ (?:km|m|cm|mm|µm))</g)].map(m => metres(m[1])),
+      g = svg('gap'),
+      T = +g.match(/--t:([\d.]+)s/)[1];
+    assert.ok(Math.abs(T / (60 / s.f) - 1) < 2e-3, s.id);
+    assert.ok(Math.abs(said('gap')[0] / (9.81 * (T / 2 / Math.PI) ** 2) - 1) < 0.06, `${s.id}: ${said('gap')}`);
+    assert.ok(Math.abs((said('joule')[0] * 9.81) / v[4] - 1) < 0.06, `${s.id}: ${said('joule')}`);
+    assert.match(svg('rate'), /class="run"/);
+  }
+});
+test('every heart has a drawing at any weight, and a whale is as heavy as it says', () => {
+  for (const s of HB)
+    for (const M of [s.M, s.M / 1e4, s.M * 1e7]) {
+      const o = seen(s, M);
+      assert.ok(K[o.k], `${s.id}: ${o.k}`);
+      assert.ok(o.q > 0 && [...o.s.P, ...o.s.Q, ...o.s.X].every(Number.isFinite), s.id);
+      if (o.k !== 'whale') continue;
+      // round slices along the outline that src/draw/beasts.js draws, each a little narrower than deep
+      const [a, b] = o.s.P,
+        blunt = 2 + 1.2 * o.s.Q[2],
+        N = 4000;
+      let V = 0;
+      for (let i = 0; i < N; i++) {
+        const u = -1 + (2 * (i + 0.5)) / N,
+          t = Math.max(0, (u + 0.35) / 1.35),
+          f = u < -0.35 ? Math.sqrt(1 - ((u + 0.35) / -0.65) ** blunt) : 1 - 0.9 * (1 - (1 - t ** 1.5) ** 1.25),
+          x = Math.min(1, Math.max(0, (u - 0.3) / 0.7));
+        V += (Math.PI * (f * b) ** 2 * ((2 * a) / N)) / (1.04 + 0.26 * x * x * (3 - 2 * x));
+      }
+      assert.ok(Math.abs((V / o.q ** 3 / M) * 1000 - 1) < 0.08, `${s.id}: ${((V / o.q ** 3) * 1000) / M} of its weight`);
+    }
+});
 test('every animal at rest has a drawing, at any weight it can be given', () => {
   for (const s of BU)
     for (const M of [s.M, s.M / 1e3, s.M * 1e6]) {
@@ -276,7 +376,7 @@ test('a rod that is drawn thicker than it is says so, and no other does', () => 
   assert.ok(says.length && says.length < 100 && says.every(s => s.l / s.w > 30), String(says.length));
 });
 test('addresses are not shared', () => {
-  for (const L of [SP, AN, BD, FI, SM, BU]) assert.equal(new Set(L.map(s => s.id)).size, L.length);
+  for (const L of [SP, AN, BD, FI, SM, BU, HB]) assert.equal(new Set(L.map(s => s.id)).size, L.length);
 });
 test('a law is judged the same way on its page as in a second sum, written apart', () => {
   const near = (a, b, m, e = 1e-9) => assert.ok(Math.abs(a / b - 1) < e, m);
@@ -402,6 +502,7 @@ test('every one of the thousands has something to say for itself on the left', (
   for (const s of FI) assert.doesNotMatch(words(fishField(s, FI.slice(0, 9))), /undefined|NaN|null/, s.id);
   for (const s of SM) assert.doesNotMatch(words(smallField(s, SM.slice(0, 9), String)), /undefined|NaN|null/, s.id);
   for (const s of BU) assert.doesNotMatch(words(burnField(s, String, String)), /undefined|NaN|null/, s.id);
+  for (const s of HB) assert.doesNotMatch(words(beatField(s, { wt: String, bpm: String, years: String })), /undefined|NaN|null/, s.id);
   assert.ok(BD.filter(s => s.life[2]).length > 10900 && SP.filter(s => s.at[0].length).length > 400);
   const j = BD.find(s => s.n === 'Jacana jacana');
   assert.match(birdField(j, BD), /wetland/);
