@@ -9,6 +9,7 @@ import { tree, animal, bird, fish, small } from './many.js';
 import { floats, shots, stings, frogs, glued } from './float.js';
 import { burn } from './heat.js';
 import { beat } from './pulse.js';
+import { breath } from './lungs.js';
 import * as built from './built.js';
 import { forms } from '../lives.js';
 const of = {
@@ -30,6 +31,7 @@ const of = {
     small,
     burn,
     beat,
+    breath,
   },
   own = {
     'branches/oak': sap,

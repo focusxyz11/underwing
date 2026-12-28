@@ -1,0 +1,158 @@
+name,kg,breaths a minute,state,animals,measured by,collected by,mL a breath
+Addax nasomaculatus,100,11.54,rest,3,Fahlman and others 2025,Fahlman 2025,
+Addax nasomaculatus,92,26,rest,2,Mortola & Lanthier 2005,He 2023,
+Aethalodelphis obliquidens,96,2.8,rest,3,Fahlman and others 2025,Fahlman 2025,
+Alces alces,425,17,rest,2,Mortola & Lanthier 2005,He 2023,
+Antilope cervicapra,35,31,rest,1,Mortola & Lanthier 2005,He 2023,
+Arctocephalus gazella,100,4.7,rest,18,Salwicka & Stonehouse 2000,He 2023,
+Arctocephalus pusillus,69,3.8,rest,9,Fahlman and others 2025,Fahlman 2025,
+Arctocephalus pusillus,190,1.3,rest,1,Mortola & Limoges 2006,He 2023,
+Balaenoptera acutorostrata,3842.5,0.83375,rest,6,Blix & Folkow 1995,He 2023,
+Balaenoptera acutorostrata,4905.4,,awake,6,Blix & Folkow 1995,He 2023,218703
+Balaenoptera physalus,40000,0.75,rest,24,Lafortuna and others 2003,He 2023,
+Bos bison,576,23,rest,2,Mortola & Lanthier 2005,He 2023,
+Bos grunniens,395,30,rest,2,Mortola & Lanthier 2005,He 2023,
+Bos taurus,544,28,rest,4,Mortola & Lanthier 2005,He 2023,
+Bos taurus,340,,young,1,Amoroso and others 1963,He 2023,3280
+Bos taurus,266.42,,rest,12,Amoroso and others 1963 and more,He 2023,2785
+Bubalus bubalis,810,13,rest,1,Mortola & Lanthier 2005,He 2023,
+Budorcas taxicolor,187.5,9.71,rest,2,Fahlman and others 2025,Fahlman 2025,
+Callithrix jacchus,0.394,78.5,awake,16,Bishop and others 2022,one paper,
+Callorhinus ursinus,58.25,2.35,rest,4,Fahlman and others 2025,Fahlman 2025,
+Camelus bactrianus,645,10.59,rest,6,Fahlman and others 2025,Fahlman 2025,
+Camelus bactrianus,515,7,rest,2,Mortola & Lanthier 2005,He 2023,
+Camelus dromedarius,550,13.5,rest,1,Hugh Jones 1978,He 2023,
+Camelus dromedarius,550,,rest,1,Hugh Jones 1978,He 2023,4100
+Canis familiaris,39,21,rest,6,Mortola & Lanthier 2005,He 2023,
+Canis familiaris,23,16.1,rest,562,Chetboul and others 2025,one paper,
+Canis familiaris,16.29,,rest,62,Amoroso and others 1963,He 2023,225.91
+Capra hircus,22,37,rest,3,Mortola & Lanthier 2005,He 2023,
+Capra hircus,37.667,,rest,3,Amoroso and others 1963,He 2023,602
+Capra hircus,13,,young,1,Amoroso and others 1963,He 2023,332
+Castor canadensis,22,33,rest,6,Mortola & Lanthier 2005,He 2023,
+Cavia porcellus,0.3355,151,awake,16,Getsy and others 2025,one paper,2.435
+Ceratotherium simum,2150,7.11,rest,3,Fahlman and others 2025,Fahlman 2025,
+Ceratotherium simum,3091,11,rest,3,Mortola & Lanthier 2005,He 2023,
+Cervus elaphus,83,,rest,1,Hugh Jones 1978,He 2023,600
+Choeropsis liberiensis,217,3,rest,3,Mortola & Limoges 2006,He 2023,
+Colobus guereza,12,15,rest,1,Mortola & Lanthier 2005,He 2023,
+Connochaetes taurinus,177,19,rest,1,Mortola & Lanthier 2005,He 2023,
+Cystophora cristata,72,6.1,young,3,Pasche 1976,He 2023,
+Delphinapterus leucas,864.83,1.4,rest,1,Fahlman and others 2025,Fahlman 2025,
+Delphinapterus leucas,628,2.31,rest,9,Fahlman and others 2019,He 2023,
+Delphinapterus leucas,628,,rest,9,Fahlman and others 2019,He 2023,16700
+Dugong dugon,360,0.9,rest,1,Mortola & Limoges 2006,He 2023,
+Elaphurus davidianus,171,25,rest,2,Mortola & Lanthier 2005,He 2023,
+Elephas maximus,3950,6.4,rest,3,Fahlman and others 2025,Fahlman 2025,
+Elephas maximus,4550,7,rest,9,Mortola & Lanthier 2005,He 2023,
+Equus asinus,205,23,rest,1,Mortola & Lanthier 2005,He 2023,
+Equus asinus,120,,rest,1,Amoroso and others 1963,He 2023,1790
+Equus caballus,620,12,rest,1,Mortola & Lanthier 2005,He 2023,
+Equus caballus,476,,rest,,Amoroso and others 1963,He 2023,5826
+Equus hemionus,235,23,rest,2,Mortola & Lanthier 2005,He 2023,
+Equus quagga,278,15,rest,1,Mortola & Lanthier 2005,He 2023,
+Eschrichtius robustus,13608,0.72,awake,74,Sumich 1982,He 2023,
+Eschrichtius robustus,6350,,young,2,Kooyman and others 1975,He 2023,70000
+Eubalaena australis,,0.7,awake,43,Karasek and others 2026,one paper,
+Eumetopias jubatus,212,2.55,rest,8,Fahlman and others 2025,Fahlman 2025,
+Feresa attenuata,170,1.4,rest,1,Fahlman and others 2025,Fahlman 2025,
+Giraffa camelopardalis,825,7.3,rest,4,Fahlman and others 2025,Fahlman 2025,
+Giraffa camelopardalis,1012,7,rest,3,Mortola & Lanthier 2005,He 2023,
+Giraffa camelopardalis,400,,rest,1,Hugh Jones 1978,He 2023,3300
+Globicephala macrorhynchus,845,0.69,rest,3,Blawas and others 2021,He 2023,
+Globicephala macrorhynchus,450,,young,1,Olsen and others 1969,He 2023,24250
+Gorilla gorilla,217,17,rest,1,Mortola & Lanthier 2005,He 2023,
+Halichoerus grypus,108.75,2.8,rest,8,Fahlman and others 2025,Fahlman 2025,
+Halichoerus grypus,200,3.3,rest,2,Mortola & Limoges 2006,He 2023,
+Halichoerus grypus,19,33,young,3,Mortola & Limoges 2006,He 2023,
+Halichoerus grypus,205,,rest,1,Reed and others 1994,He 2023,6300
+Hippopotamus amphibius,1900,6,rest,5,Mortola & Lanthier 2005,He 2023,
+Hippopotamus amphibius,30,4,young,1,Mortola & Limoges 2006,He 2023,
+Hippotragus niger,65,17.5,rest,1,Fahlman and others 2025,Fahlman 2025,
+Homo sapiens,70,15,rest,1,Hugh Jones 1978,He 2023,
+Homo sapiens,70,,rest,1,Hugh Jones 1978,He 2023,500
+Hydrictis maculicollis,12,22,rest,1,Mortola & Lanthier 2005,He 2023,
+Hydrochoerus hydrochaeris,49,34.4,rest,2,Fahlman and others 2025,Fahlman 2025,
+Hydrochoerus hydrochaeris,53,33,rest,3,Mortola & Limoges 2006,He 2023,
+Hyperoodon ampullatus,6650,1.1,rest,1,Andersen 1966,He 2023,
+Lama glama,140,20,rest,3,Mortola & Lanthier 2005,He 2023,
+Lama glama,105,,rest,1,Hugh Jones 1978,He 2023,600
+Lama pacos,70.55,23.5,rest,4,Fahlman and others 2025,Fahlman 2025,
+Lama pacos,68,15,rest,2,Mortola & Lanthier 2005,He 2023,
+Leptonychotes weddellii,373.88,4.75,rest,3,Falke and others 2008,He 2023,
+Leptonychotes weddellii,373.88,,rest,3,Falke and others 2008,He 2023,5730
+Lontra canadensis,11,17,rest,2,Mortola & Limoges 2006,He 2023,
+Loxodonta africana,2611,5,rest,1,Mortola & Lanthier 2005,He 2023,
+Lutra capensis,11,16,rest,2,Mortola & Limoges 2006,He 2023,
+Lynx lynx,15,26.49,rest,1,Fahlman and others 2025,Fahlman 2025,
+Macaca mulatta,,26.17,awake,,Zhang and others 2024,one paper,
+Macropus fuliginosus,30,,rest,3,Frappell & Baudinette 1995,He 2023,377.1
+Mandrillus sphinx,26,17,rest,1,Mortola & Lanthier 2005,He 2023,
+Megaptera novaeangliae,27500,0.5,rest,1,Horton and others 2019,He 2023,
+Megaptera novaeangliae,1360.8,3,young,1,Horton and others 2019,He 2023,
+Megaptera novaeangliae,30880,0.39,rest,,Hollers and others 2026,one paper,
+Mesocricetus auratus,,40,rest,2,de Jong and others 2024,one paper,
+Mirounga angustirostris,1175,15.3,rest,3,Le Boeuf and others 2000,He 2023,
+Muntiacus reevesi,14,26,rest,1,Mortola & Lanthier 2005,He 2023,
+Nanger dama,52.5,14.58,rest,2,Fahlman and others 2025,Fahlman 2025,
+Odobenus rosmarus,744,2.5,rest,3,Fahlman and others 2025,Fahlman 2025,
+Odobenus rosmarus,963.68,3.8231,rest,13,Bertelsen and others 2006,He 2023,
+Odobenus rosmarus,740.5,,rest,1,Fahlman and others 2015,He 2023,11500
+Odocoileus hemionus,72,11,rest,3,Mortola & Lanthier 2005,He 2023,
+Okapia johnstoni,238,10,rest,1,Mortola & Lanthier 2005,He 2023,
+Orcinus orca,3068,0.9,rest,5,Fahlman and others 2025,Fahlman 2025,
+Orcinus orca,2026.2,1.32,rest,5,Blawas and others 2021,He 2023,
+Orcinus orca,2873.8,,rest,6,Kriete 1995,He 2023,109075
+Oreamnos americanus,88,58,rest,1,Mortola & Lanthier 2005,He 2023,
+Oryx dammah,200,21,rest,2,Mortola & Lanthier 2005,He 2023,
+Otaria flavescens,89,3.1,rest,6,Fahlman and others 2025,Fahlman 2025,
+Otaria flavescens,147.46,4.65,rest,5,Fahlman & Madigan 2016,He 2023,
+Otaria flavescens,157.5,,rest,6,Fahlman & Madigan 2016 and more,He 2023,4576.1
+Ovibos moschatus,265,53,rest,4,Mortola & Lanthier 2005,He 2023,
+Ovis aries,50,54,rest,1,Mortola & Lanthier 2005,He 2023,
+Ovis aries,52,,young,1,Amoroso and others 1963,He 2023,376
+Ovis canadensis,98,33,rest,3,Mortola & Lanthier 2005,He 2023,
+Ovis dalli,66,36,rest,2,Mortola & Lanthier 2005,He 2023,
+Pagophilus groenlandicus,70,12,rest,2,Mortola & Limoges 2006,He 2023,
+Pagophilus groenlandicus,140.67,,rest,3,Gallivan 1981,He 2023,2260
+Panthera leo,195,9.79,rest,3,Fahlman and others 2025,Fahlman 2025,
+Panthera leo,145,17,rest,2,Mortola & Lanthier 2005,He 2023,
+Panthera onca,63,9,rest,2,Mortola & Lanthier 2005,He 2023,
+Panthera tigris,150,14.61,rest,2,Fahlman and others 2025,Fahlman 2025,
+Panthera tigris,125,15,rest,2,Mortola & Lanthier 2005,He 2023,
+Panthera uncia,36,17.99,rest,3,Fahlman and others 2025,Fahlman 2025,
+Panthera uncia,37,13,rest,1,Mortola & Lanthier 2005,He 2023,
+Phoca largha,62.5,2,rest,2,Fahlman and others 2025,Fahlman 2025,
+Phoca vitulina,78,2.8,rest,23,Fahlman and others 2025,Fahlman 2025,
+Phoca vitulina,77,6,rest,3,Mortola & Limoges 2006,He 2023,
+Phocoena phocoena,36.2,2.4,rest,3,Fahlman and others 2025,Fahlman 2025,
+Phocoena phocoena,52,8.2,awake,2,Elmegaard and others 2019,He 2023,
+Phocoena phocoena,28,,young,1,Reed and others 2000,He 2023,1050
+Pseudorca crassidens,591.5,1.49,rest,6,Fahlman and others 2025,Fahlman 2025,
+Pseudorca crassidens,525,3.4667,rest,5,Blawas and others 2021,He 2023,
+Pseudorca crassidens,401,,rest,1,Fahlman and others 2020,He 2023,15200
+Puma concolor,77,38,rest,1,Mortola & Lanthier 2005,He 2023,
+Rangifer tarandus,92,40,rest,2,Mortola & Lanthier 2005,He 2023,
+Rattus norvegicus,,92,rest,11,Noble and others 2017,one paper,
+Sciurus anomalus,0.28,106.3,awake,24,Raza and others 2023,one paper,
+Steno bredanensis,95.3,1.2,rest,5,Fahlman and others 2025,Fahlman 2025,
+Suncus murinus,0.065,236.9,awake,,Tu and others 2021,one paper,0.41
+Sus scrofa,17,,young,1,Amoroso and others 1963,He 2023,309
+Tapirus terrestris,208.3,16.77,rest,2,Fahlman and others 2025,Fahlman 2025,
+Tragelaphus oryx,580,17,rest,2,Mortola & Lanthier 2005,He 2023,
+Trichechus inunguis,100,0.75,rest,3,Gallivan and others 1980,He 2023,
+Trichechus inunguis,98.5,,rest,6,Gallivan & Best 1980,He 2023,1945
+Trichechus manatus,550,0.4,rest,14,Fahlman and others 2025,Fahlman 2025,
+Trichechus manatus,250,0.7,rest,3,Scholander & Irving 1941,He 2023,
+Trichechus manatus,330,,rest,1,Irving and others 1935,He 2023,8500
+Tursiops truncatus,156,1.8,rest,159,Fahlman and others 2025,Fahlman 2025,
+Tursiops truncatus,187.33,3.375,rest,39,Fahlman and others 2019 and more,He 2023,
+Tursiops truncatus,188.67,,rest,6,Fahlman and others 2015,He 2023,5916.7
+Ursus arctos,274,15,rest,1,Mortola & Lanthier 2005,He 2023,
+Ursus maritimus,500,13,rest,4,Mortola & Lanthier 2005,He 2023,
+Ursus thibetanus,85,36,rest,1,Mortola & Lanthier 2005,He 2023,
+Vombatus ursinus,,22.4,rest,1,Murakami and others 2026,one paper,
+Wallabia bicolor,16.15,,rest,2,Frappell & Baudinette 1995,He 2023,203.5
+Zalophus californianus,100.5,3,rest,36,Fahlman and others 2025,Fahlman 2025,
+Zalophus californianus,77.9,6.3,rest,5,McDonald & Ponganis 2014 and more,He 2023,
+Zalophus californianus,81.457,,awake,13,Fahlman and others 2020,He 2023,2350.7

@@ -429,13 +429,19 @@
   "beat": {
     "as": {
       "Canis familiaris": "Canis lupus",
-      "Bos gaurus": "Bos frontalis"
+      "Bos gaurus": "Bos frontalis",
+      "Lama pacos": "Lama vicugna"
     },
     "tree": {
       "Canis familiaris": "Canis lupus",
       "Bubalus bubalis": "Bubalus arnee",
       "Equus asinus": "Equus africanus",
-      "Otaria flavescens": "Otaria byronia"
+      "Otaria flavescens": "Otaria bryonia",
+      "Hydrictis maculicollis": "Lutra maculicollis",
+      "Lama pacos": "Vicugna pacos",
+      "Lutra capensis": "Aonyx capensis",
+      "Bos bison": "Bison bison",
+      "Aethalodelphis obliquidens": "Lagenorhynchus obliquidens"
     },
     "said": {
       "Canis familiaris": "Dog",
@@ -461,7 +467,15 @@
       "Acomys cahirinus": "Spiny Mouse",
       "Didelphis marsupialis": "Common Opossum",
       "Globicephala macrorhynchus": "Pilot Whale",
-      "Phacochoerus aethiopicus": "Warthog"
+      "Phacochoerus aethiopicus": "Warthog",
+      "Lama pacos": "Alpaca",
+      "Suncus murinus": "House Shrew",
+      "Rattus norvegicus": "Brown Rat",
+      "Bos bison": "American Bison",
+      "Callithrix jacchus": "Common Marmoset",
+      "Macaca mulatta": "Rhesus Macaque",
+      "Lutra capensis": "African Clawless Otter",
+      "Hyperoodon ampullatus": "Northern Bottlenose Whale"
     }
   }
 }

@@ -1,4 +1,4 @@
-/-  Trees, legs, wings, fish, the smallest lives, the fire in all of them and the heart: what is proved behind their numbers.
+/-  Trees, legs, wings, fish, the smallest lives, the fire in all of them, the heart and the breath: what is proved behind their numbers.
     Lean 4.37, no library. Each law comes from a paper. Lean shows what follows from it, for every size, with nothing rounded.
     Lean does not check that a law is true of nature, nor the measurements. -/
 namespace Growing
@@ -348,5 +348,18 @@ theorem same_each_beat (k c s t : Rat) (hc : c ≠ 0) (hs : s ≠ 0) (ht : t ≠
 
 /-- the same number N of beats lasts exactly twice as long in a heart that beats half as often -/
 theorem lives_twice (N f : Rat) (hf : f ≠ 0) : N/(1/2*f) = 2*(N/f) := by grind
+
+/-! ## A chest that fills more slowly in a bigger body, and at sea. The weight is s⁴, the breaths c ÷ s, the pulse h ÷ s -/
+
+/-- a breath n times deeper, taken n times less often, moves the same air each minute -/
+theorem deep_and_slow (n V f : Rat) (hn : n ≠ 0) : (n*V)*(f/n) = V*f := by grind
+
+/-- the heartbeats in one breath, pulse ÷ breaths, are as many at every size -/
+theorem same_beats_each_breath (h c s t : Rat) (hc : c ≠ 0) (hs : s ≠ 0) (ht : t ≠ 0) :
+    (h/s)/(c/s) = (h/t)/(c/t) := by grind
+
+/-- and the share that is kept of what is breathed in, fire ÷ (breath × breaths × what a unit of air can give), is the same at every size -/
+theorem same_share_kept (k b c o s t : Rat) (hb : b ≠ 0) (hc : c ≠ 0) (ho : o ≠ 0) (hs : s ≠ 0) (ht : t ≠ 0) :
+    k*(s*s*s)/(b*(s*s*s*s)*(c/s)*o) = k*(t*t*t)/(b*(t*t*t*t)*(c/t)*o) := by grind
 
 end Growing

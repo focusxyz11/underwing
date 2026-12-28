@@ -4,8 +4,8 @@ import { Sheet, page, say, hv, cl, rect, oval, NARROW } from './kit.js';
 import { cube } from './heat.js';
 import { long } from './many.js';
 import { PACE, LIFE, YEAR, bn, bpm, years } from '../laws/beat.js';
-const G = 9.81,
-  low = (g, h) => Math.min(h - 14, g.Y(0) + 32),
+const G = 9.81;
+export const low = (g, h) => Math.min(h - 14, g.Y(0) + 32),
   // something that moves in time: for a dozen seconds, then it rests
   often = t => Math.ceil(12 / t),
   // things that anybody has held, and how wide they are

@@ -36,6 +36,7 @@ export const GROW = {
   small: { w: 1 },
   burn: { M: 3 },
   beat: { M: 3 },
+  breath: { M: 3 },
   fish: {},
 };
 export const NOTE = {
@@ -52,6 +53,7 @@ export const NOTE = {
   cells: 'Volts come from the number of cells, not from their size.',
   dry: 'The drop and the rain stay as they are.',
   beat: 'Made bigger, its heart slows as that of a real one of that size would.',
+  breath: 'Made bigger, it breathes as seldom as a real one of that size would.',
   burn: 'Made bigger, it burns as a real one of that size would.',
   shot: 'The drag rule holds only while it is small and slow.',
   gastube: 'A copy keeps its shape, so it bears the same pressure at every size.',

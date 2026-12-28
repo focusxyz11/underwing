@@ -7,6 +7,7 @@ import { FI, fishChain, BEST, cost } from '../../src/laws/fish.js';
 import { SM, smallChain } from '../../src/laws/small.js';
 import { BU, burnChain } from '../../src/laws/burn.js';
 import { HB, beatChain } from '../../src/laws/beat.js';
+import { LU, breathChain, OX, AIR1 } from '../../src/laws/breath.js';
 const beg = C => Object.fromEntries(C.k.map(q => [q.id, q.s])),
   U = 1e9;
 // the number as printed, and half a unit of its last place either side, in billionths
@@ -281,4 +282,47 @@ def Row.ok (r : Row) : Bool :=
     'Beat',
   );
 }
-console.log('numbers', HB.length, SP.length, AN.length, BD.length, FI.length, SM.length, BU.length);
+{
+  const span = (x, u, whole) => {
+      const [n, e] = whole ? [Math.round(x / u), 0.5] : two(x / u);
+      return [Math.ceil((n - e) * u * 1e6 - 1e-6), Math.floor((n + e) * u * 1e6 + 1e-6)].map(q => BigInt(q));
+    },
+    unit = x => (x >= 995 ? 1e3 : x >= 0.995 ? 1 : 1e-3),
+    J = Math.round(OX * AIR1 * 1e5),
+    R = LU.map(s => {
+      const C = breathChain(s),
+        p = beg(C),
+        v = C.f(p);
+      return [
+        BigInt(Math.round(s.M * 1e9)),
+        BigInt(Math.round(s.f * 1e6)),
+        BigInt(Math.round(p.v * 1e6)),
+        BigInt(Math.round(p.h * 1e6)),
+        BigInt(Math.round(p.w * 1e9)),
+        ...span(v[2], unit(v[2])),
+        ...span(v[3], unit(v[3])),
+        ...span(v[4], 1),
+        ...span(v[5], 1, v[5] >= 9.95),
+      ];
+    });
+  out(
+    'proofs/numbers/Breath.lean',
+    `/- ${LU.length} chests. Weight in millionths of a gram, breaths a minute in millionths, air for each kg in 10⁻⁶ mL, the pulse and the fire of one kilogram in millionths and in 10⁻⁹ W; then the air of one breath, the air of one minute, the heartbeats in a breath, and how many in a hundred parts of the oxygen are kept, each as printed, from lo to hi in millionths.
+   The law: breath = share × weight; minute = breath × f; (beats × f)⁴ × weight = pulse⁴; (kept × share × f × ${J} ÷ 10⁵)⁴ × weight = (6000 × fire)⁴, for a pulse that falls as weight^¼, a fire that grows as weight^¾, and ${J} ÷ 10⁵ J in the oxygen of each mL of air. Everything is multiplied out, so nothing is rounded. -/
+namespace Breath
+structure Row where
+  (M f b p w aLo aHi mLo mHi hLo hHi kLo kHi : Nat)
+def U : Nat := 1000000000
+def E : Nat := 1000000
+def Row.ok (r : Row) : Bool :=
+  decide (r.aLo * U ≤ r.b * r.M) && decide (r.b * r.M ≤ r.aHi * U)
+  && decide (r.mLo * U * E ≤ r.b * r.M * r.f) && decide (r.b * r.M * r.f ≤ r.mHi * U * E)
+  && decide ((r.hLo * r.f)^4 * r.M ≤ (r.p * E)^4 * U) && decide ((r.p * E)^4 * U ≤ (r.hHi * r.f)^4 * r.M)
+  && decide ((r.kLo * r.b * r.f * ${J})^4 * r.M ≤ (6000 * r.w * 100000 * U)^4 * U)
+  && decide ((6000 * r.w * 100000 * U)^4 * U ≤ (r.kHi * r.b * r.f * ${J})^4 * r.M)
+`,
+    R,
+    'Breath',
+  );
+}
+console.log('numbers', LU.length, HB.length, SP.length, AN.length, BD.length, FI.length, SM.length, BU.length);

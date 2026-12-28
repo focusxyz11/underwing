@@ -65,6 +65,17 @@ const {
   beatLike,
   seen,
   beatField,
+  LU,
+  LUPICK,
+  FA,
+  LAND,
+  SEA,
+  SHALLOW,
+  DEEP,
+  breathChain,
+  breathLike,
+  airOf,
+  breathField,
   look,
   parts,
   sizesOf,
@@ -142,7 +153,7 @@ test('every life is on a branch, and every branch has a law, a life drawn whole,
     on = new Set(Object.values(ROWS).map(r => r.kin));
   assert.equal(new Set(B).size, B.length);
   for (const [id, r] of Object.entries(ROWS)) assert.ok(B.includes(r.kin), id);
-  for (const [k, L] of Object.entries({ tree: SP, animal: AN, bird: BD, fish: FI, small: SM, burn: BU, beat: HB }))
+  for (const [k, L] of Object.entries({ tree: SP, animal: AN, bird: BD, fish: FI, small: SM, burn: BU, beat: HB, breath: LU }))
     for (const s of L) on.add(kinds[k](s));
   for (const b of B) assert.ok(NAMES[b] && on.has(b), b);
   assert.deepEqual([...on].sort(), [...B].sort());
@@ -305,6 +316,78 @@ test('the weight on a string swings in time with the heart, and one beat lifts a
     assert.ok(Math.abs(said('gap')[0] / (9.81 * (T / 2 / Math.PI) ** 2) - 1) < 0.06, `${s.id}: ${said('gap')}`);
     assert.ok(Math.abs((said('joule')[0] * 9.81) / v[4] - 1) < 0.06, `${s.id}: ${said('joule')}`);
     assert.match(svg('rate'), /class="run"/);
+  }
+});
+test('every breath goes by the calmest state it was counted in, the young do not count, and land and sea are two lines of one slope', () => {
+  const near = (a, b, e = 1e-9, m = '') => assert.ok(Math.abs(a / b - 1) < e, `${m}: ${a}, not ${b}`),
+    gm = L => Math.exp(L.reduce((a, x) => a + Math.log(x), 0) / L.length),
+    mid = L => [...L].sort((a, b) => a - b)[L.length >> 1],
+    lg = Math.log10,
+    fit = (L, y) => {
+      const X = L.map(s => lg(s.M)),
+        Y = L.map(s => lg(y(s))),
+        [mx, my] = [X, Y].map(a => a.reduce((p, q) => p + q, 0) / a.length);
+      return X.reduce((p, x, i) => p + (x - mx) * (Y[i] - my), 0) / X.reduce((p, x) => p + (x - mx) ** 2, 0);
+    };
+  assert.equal(LU.length, 97);
+  for (const s of LU) {
+    const S = Math.min(...s.of.map(o => o[2])),
+      L = s.of.filter(o => o[2] === S);
+    assert.ok(s.s === S && S < 2, s.id);
+    near(s.M, gm(L.map(o => o[0])), 1e-3, s.id);
+    near(s.f, gm(L.map(o => o[1])), 1e-3, s.id);
+    assert.ok(airOf(s).length && airOf(s).every(a => /^https:\/\/doi\.org\/10\.\d+\/\S+$/.test(a[1])), s.id);
+    assert.doesNotMatch(JSON.stringify(breathField(s, { wt: String, rate: String })), /undefined|NaN/, s.id);
+    const [, L4] = breathLike(s, 4);
+    assert.ok(L4.length >= 2 && !L4.includes(s), s.id);
+  }
+  const land = LU.filter(s => !s.sea),
+    sea = LU.filter(s => s.sea);
+  for (const [k, L] of [
+    ['land', land],
+    ['sea', sea],
+  ]) {
+    assert.equal(FA[k].n, L.length);
+    assert.ok(Math.abs(fit(L, s => s.f) - FA[k].power) < 0.002, k);
+    // what the pages say: −¼ is within what was found
+    assert.ok(Math.abs(FA[k].power + 0.25) < FA[k].sure, k);
+    near(gm(L.map(s => s.f * s.M ** 0.25)), FA[k].at, 2e-3, k);
+  }
+  // a seventh as often, three times as deep, about four heartbeats and about thirty
+  assert.equal(Math.round(LAND / SEA), 7);
+  assert.equal(Math.round(DEEP / SHALLOW), 3);
+  const beats = L => mid(L.filter(s => s.h).map(s => s.h / s.f));
+  assert.equal(Math.round(FA.beats.at), 4);
+  assert.ok(Math.abs(beats(land) - FA.beats.at) < 0.6 && Math.abs(beats(sea) - FA.dive.at) < 3 && Math.abs(FA.dive.at - 30) < 2);
+  for (const k of ['beats', 'dive']) assert.ok(Math.abs(FA[k].power) < FA[k].sure, k);
+  for (const k of ['air', 'deep']) assert.ok(Math.abs(FA[k].power - 1) < FA[k].sure, k);
+  // a second hand works out the human: 15 breaths of 500 mL, and what is kept of the oxygen in 7.5 litres
+  const c = breathChain(LU.find(s => s.id === 'homo-sapiens')),
+    p = begin(c),
+    v = c.f(p);
+  near(v[1], 15, 1e-3);
+  near(v[2], 500, 1e-3);
+  near(v[3], 7500, 1e-3);
+  near(v[4], (69.65 * (72.5 / 70) ** 0.25) / 15, 1e-3);
+  near(v[5], (100 * (p.w * 70 ** 0.75 * 60)) / (7500 * 0.2095 * 20.1), 1e-3);
+  // nobody that was measured keeps more than there is
+  for (const s of LU) {
+    const c = breathChain(s);
+    assert.ok(!c.lim[0][1](c.f(begin(c))), s.id);
+  }
+  assert.ok(LUPICK.length >= 8 && LUPICK.every(p => LU.includes(p.s)));
+});
+test('the pump is as wide as one breath asks, and moves in time with the chest', () => {
+  for (const s of LU) {
+    const c = breathChain(s),
+      p = begin(c),
+      v = c.f(p),
+      svg = planOf(c, 2)(c, 2, v, p, 560, 300).svg(),
+      T = +svg.match(/class="pump" style="--t:([\d.]+)s/)[1],
+      [, x, u] = svg.match(/>([\d.]+) (m|cm|mm)</),
+      D = x * { m: 1, cm: 0.01, mm: 1e-3 }[u];
+    assert.ok(Math.abs(T / (60 / s.f) - 1) < 2e-3, s.id);
+    assert.ok(Math.abs((Math.PI * D ** 3) / 4 / (v[2] * 1e-6) - 1) < 0.18, `${s.id}: ${D} m for ${v[2]} mL`);
   }
 });
 test('every heart has a drawing at any weight, and a whale is as heavy as it says', () => {
