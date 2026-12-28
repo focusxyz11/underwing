@@ -6,12 +6,13 @@ import { BD, birdChain } from '../src/laws/birds.js';
 import { grown } from '../src/facts.js';
 import { FI, fishChain, within, BEST, cost } from '../src/laws/fish.js';
 import { BU, BUPICK, burnChain, FITS, MAMMAL, COLD } from '../src/laws/burn.js';
+import { HB, HBPICK, FB, LIFE, PACE, beatChain, beatLike, seen } from '../src/laws/beat.js';
 import { look, parts, sizesOf } from '../src/looks.js';
 import { SM, smallChain, fat } from '../src/laws/small.js';
 import { GROUPS, LEG, WALKERS, middle } from '../src/laws/bigger.js';
 import { MADE, KINDS, STUFF, built, madeChain, codeOf, readCode, typed, fitting, waysOf, mustBe } from '../src/laws/made.js';
 import { REACH, reachChain } from '../src/laws/reach.js';
-import { birdField, treeField, animalField, fishField, smallField, burnField, ladder } from '../src/field.js';
+import { birdField, treeField, animalField, fishField, smallField, burnField, beatField, ladder } from '../src/field.js';
 import { PULL, near } from '../src/laws/claims.js';
 import { planOf, planned } from '../src/plan/index.js';
 import CL from '../src/data/claims.json';
@@ -36,6 +37,7 @@ export function* all() {
   for (const s of FI) yield fishChain(s);
   for (const s of SM) yield smallChain(s);
   for (const s of BU) yield burnChain(s);
+  for (const s of HB) yield beatChain(s);
   for (const m of MADE) yield madeChain(m);
   for (const r of REACH) yield reachChain(r);
 }
@@ -96,6 +98,15 @@ export {
   parts,
   sizesOf,
   burnField,
+  HB,
+  HBPICK,
+  FB,
+  LIFE,
+  PACE,
+  beatChain,
+  beatLike,
+  seen,
+  beatField,
   fishChain,
   smallChain,
   fat,

@@ -1,4 +1,4 @@
-/-  Trees, legs, wings, fish, the smallest lives and the fire in all of them: what is proved behind their numbers.
+/-  Trees, legs, wings, fish, the smallest lives, the fire in all of them and the heart: what is proved behind their numbers.
     Lean 4.37, no library. Each law comes from a paper. Lean shows what follows from it, for every size, with nothing rounded.
     Lean does not check that a law is true of nature, nor the measurements. -/
 namespace Growing
@@ -326,5 +326,27 @@ theorem too_hot_at (b k h L z room : Rat) (hb : 0 < b) (hk : 0 < k) (hh : 0 < h)
   rw [most_div a]
   have e : b*((z*L)*(z*L)*(z*L))/(k*((z*L)*(z*L))*h) = z*(b*(L*L*L)/(k*(L*L)*h)) := by grind
   rw [e]
+
+/-! ## A heart that beats more slowly in a bigger body. The weight is s⁴ and the pulse c ÷ s -/
+
+/-- sixteen times the weight beats exactly half as often -/
+theorem half_as_often (c s : Rat) (hs : s ≠ 0) :
+    (2*s)*(2*s)*(2*s)*(2*s) = 16*(s*s*s*s) ∧ c/(2*s) = 1/2 * (c/s) := by
+  constructor <;> grind
+
+/-- and waits exactly twice as long between two beats. m is one minute -/
+theorem twice_the_wait (m f : Rat) (hf : f ≠ 0) : m/(1/2*f) = 2*(m/f) := by grind
+
+/-- a beat that moves the same share b of the body moves eight times the blood each minute: as much more as the fire needs -/
+theorem blood_keeps_up (b c k s : Rat) (hs : s ≠ 0) :
+    b*((2*s)*(2*s)*(2*s)*(2*s)) * (c/(2*s)) = 8*(b*(s*s*s*s) * (c/s)) ∧ k*((2*s)*(2*s)*(2*s)) = 8*(k*(s*s*s)) := by
+  constructor <;> grind
+
+/-- so what one beat brings to one kilogram, fire ÷ weight ÷ pulse, is the same at every size -/
+theorem same_each_beat (k c s t : Rat) (hc : c ≠ 0) (hs : s ≠ 0) (ht : t ≠ 0) :
+    k*(s*s*s)/(s*s*s*s)/(c/s) = k*(t*t*t)/(t*t*t*t)/(c/t) := by grind
+
+/-- the same number N of beats lasts exactly twice as long in a heart that beats half as often -/
+theorem lives_twice (N f : Rat) (hf : f ≠ 0) : N/(1/2*f) = 2*(N/f) := by grind
 
 end Growing

@@ -425,5 +425,43 @@
       "Porcellio laevis": "Smooth woodlouse",
       "Trichoniscus pusillus": "Pygmy woodlouse"
     }
+  },
+  "beat": {
+    "as": {
+      "Canis familiaris": "Canis lupus",
+      "Bos gaurus": "Bos frontalis"
+    },
+    "tree": {
+      "Canis familiaris": "Canis lupus",
+      "Bubalus bubalis": "Bubalus arnee",
+      "Equus asinus": "Equus africanus",
+      "Otaria flavescens": "Otaria byronia"
+    },
+    "said": {
+      "Canis familiaris": "Dog",
+      "Felis catus": "Cat",
+      "Equus caballus": "Horse",
+      "Equus asinus": "Donkey",
+      "Bos taurus": "Cow",
+      "Sus scrofa": "Pig",
+      "Ovis aries": "Sheep",
+      "Capra hircus": "Goat",
+      "Cavia porcellus": "Guinea Pig",
+      "Orcinus orca": "Killer Whale",
+      "Delphinus delphis": "Common Dolphin",
+      "Tursiops truncatus": "Bottlenose Dolphin",
+      "Bos grunniens": "Yak",
+      "Loxodonta africana": "African Elephant",
+      "Giraffa camelopardalis": "Giraffe",
+      "Mesocricetus auratus": "Golden Hamster",
+      "Camelus bactrianus": "Bactrian Camel",
+      "Delphinapterus leucas": "Beluga Whale",
+      "Mustela putorius": "Polecat",
+      "Capreolus capreolus": "Roe Deer",
+      "Acomys cahirinus": "Spiny Mouse",
+      "Didelphis marsupialis": "Common Opossum",
+      "Globicephala macrorhynchus": "Pilot Whale",
+      "Phacochoerus aethiopicus": "Warthog"
+    }
   }
 }

@@ -6,6 +6,7 @@ import { BD, birdChain } from '../../src/laws/birds.js';
 import { FI, fishChain, BEST, cost } from '../../src/laws/fish.js';
 import { SM, smallChain } from '../../src/laws/small.js';
 import { BU, burnChain } from '../../src/laws/burn.js';
+import { HB, beatChain } from '../../src/laws/beat.js';
 const beg = C => Object.fromEntries(C.k.map(q => [q.id, q.s])),
   U = 1e9;
 // the number as printed, and half a unit of its last place either side, in billionths
@@ -239,4 +240,45 @@ def Row.ok (r : Row) : Bool :=
     'Burn',
   );
 }
-console.log('numbers', SP.length, AN.length, BD.length, FI.length, SM.length, BU.length);
+{
+  // each number in the unit it is printed in: two places, but whole thousandths of a second
+  const span = (x, u, k, whole) => {
+      const [n, e] = whole ? [Math.round(x / u), 0.5] : two(x / u);
+      return [Math.ceil((n - e) * u * k - 1e-6), Math.floor((n + e) * u * k + 1e-6)].map(q => BigInt(q));
+    },
+    R = HB.map(s => {
+      const C = beatChain(s),
+        p = beg(C),
+        v = C.f(p);
+      return [
+        BigInt(Math.round(s.M * 1e9)),
+        BigInt(Math.round(s.f * 1e6)),
+        BigInt(Math.round(p.sv * 1e6)),
+        BigInt(Math.round(p.w * 1e9)),
+        BigInt(Math.round(p.N)),
+        ...span(v[2], v[2] >= 0.995 ? 1 : 1e-3, 1e9, v[2] < 0.995),
+        ...span(v[3], v[3] >= 995 ? 1e3 : v[3] >= 0.995 ? 1 : 1e-3, 1e6),
+        ...span(v[4], v[4] >= 0.0995 ? 1 : 1e-3, 1e9),
+        ...span(v[5], v[5] >= 1.95 ? 1 : 1 / 12, 1e9),
+      ];
+    });
+  out(
+    'proofs/numbers/Beat.lean',
+    `/- ${HB.length} hearts. Weight in millionths of a gram, beats a minute in millionths, blood for each kg in 10⁻⁶ mL, the fire of one kilogram in 10⁻⁹ W, beats in a long life; then the time between two beats, the blood of one, what it brings each kilogram, and the years of that life, each as printed, from lo to hi in billionths (the blood in millionths).
+   The law: gap = 60 ÷ f; blood = share × weight; (each × f)⁴ × weight = (60 × fire)⁴, for a fire that grows as weight^¾; years = beats ÷ (f × 525 960). Everything is multiplied out, so nothing is rounded. -/
+namespace Beat
+structure Row where
+  (M f b w N gLo gHi vLo vHi eLo eHi yLo yHi : Nat)
+def U : Nat := 1000000000
+def E : Nat := 1000000
+def Row.ok (r : Row) : Bool :=
+  decide (r.gLo * r.f ≤ 60 * U * E) && decide (60 * U * E ≤ r.gHi * r.f)
+  && decide (r.vLo * U ≤ r.b * r.M) && decide (r.b * r.M ≤ r.vHi * U)
+  && decide ((r.eLo * r.f)^4 * r.M ≤ (60 * r.w * E)^4 * U) && decide ((60 * r.w * E)^4 * U ≤ (r.eHi * r.f)^4 * r.M)
+  && decide (r.yLo * r.f * 525960 ≤ r.N * U * E) && decide (r.N * U * E ≤ r.yHi * r.f * 525960)
+`,
+    R,
+    'Beat',
+  );
+}
+console.log('numbers', HB.length, SP.length, AN.length, BD.length, FI.length, SM.length, BU.length);

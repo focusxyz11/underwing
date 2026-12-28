@@ -34,6 +34,7 @@ const FACE = {
   Water: 'reach/lily',
   Fig: 'reach/fig',
   Fires: 'burn/mus-musculus',
+  Hearts: 'beat/elephas-maximus',
   Limbs: 'burn/canis-lupus',
   Tails: 'burn/dipodomys-ordii',
   English: 'burn/camelus-dromedarius',

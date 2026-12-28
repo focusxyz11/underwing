@@ -18,7 +18,7 @@ K.walk = {
   cam: [-0.42, 0.16, 11],
   src: `${cap}${coat}
 float limb(vec3 l,vec3 a,vec3 k,vec3 f,vec3 r){float d=cp(l,a,k,r.x,r.y);return smin(d,cp(l,k,f,r.y,r.z),.25*r.y);}
-float map(vec3 p){float a=P.x,b=P.y,g=P.z,fm=floor(P.w),hb=fract(P.w)*2.,n=Q.x,na=Q.y,r=Q.z,s=Q.w,T=abs(tint.y),tt=tint.z,ea0=abs(tint.x),ape=step(6.5,fm);if(ape>.5)fm=3.;
+float map(vec3 p){float a=P.x,b=P.y,g=P.z,fm=floor(P.w),hb=fract(P.w)*2.,n=Q.x,na=Q.y,r=Q.z,s=Q.w,T=abs(tint.y),tt=tint.z,ea0=abs(tint.x),W=tint.w,ct=W>11.5?0.:W>4.5?1.:W,ape=step(6.5,fm);if(ape>.5)fm=3.;
  float hang=step(5.5,fm)*(1.-ape);if(hang>.5){fm=3.;p.y=-p.y;}
  float pt=fm==2.?-.92:fm==3.?-.20-.30*ape:fm==1.?-.06:0.;vec2 up=vec2(-sin(pt),cos(pt)),fw=vec2(-cos(pt),-sin(pt));
  // where things are, seen from the side: along the back and up from the middle of the trunk
@@ -28,12 +28,21 @@ float map(vec3 p){float a=P.x,b=P.y,g=P.z,fm=floor(P.w),hb=fract(P.w)*2.,n=Q.x,n
  vec3 l=vec3(p.xy,abs(p.z));float wz=fm==4.?b*1.18:b*.84,hy=fm==4.?.80:1.;
  vec3 q=vec3(-dot(p.xy,fw),dot(p.xy,up),p.z);float d=el(q,vec3(a,b*.94*hy,wz*.96));d=smin(d,el(q-vec3(-.48*a,-.06*b,0.),vec3(.58*a,b*.94*hy,wz*.92)),.35*b);
  d=smin(d,el(q-vec3(.46*a,.03*b,0.),vec3(.58*a,b*(.90+.22*hb)*hy,wz*(.92+.20*hb))),.35*b);if(fm==5.)d=smin(d,cp(q,vec3(.3*a,0.,0.),vec3(1.0*a,-.1*b,0.),.72*b,.24*b),.3*b);
- if(tint.w>.1&&tint.w<.5)d=smin(d,el(q-vec3(.10*a,1.02*b,0.),vec3(.46*a,.50*b,.36*b)),.30*b);
+ if(ct>.1&&ct<.5)d=smin(d,el(q-vec3(.10*a,1.02*b,0.),vec3(.46*a,.50*b,.36*b)),.30*b);
  // neck, head, snout, ears, eyes
- float nr=min(b*.66,max(r*.92,b*.34));d=smin(d,cp(p,vec3(nb-nd*.1*a,0.),vec3(hc,0.),nr,min(nr,r*.80)),.32*b);d+=coat(q,b,tint.w)*smoothstep(-1.18*a,-.80*a,q.x+.0*b);
- vec3 h=p-vec3(hc,0.);float az=abs(h.z);float he=el(h,vec3(r*1.12,r*.90,r*.84));float sn=s/r;vec3 nz=vec3(-(r*.62+s),-.30*r-.10*s,0.);he=smin(he,cp(h,vec3(-.42*r,-.12*r,0.),nz,r*.56,max(.075*r,r*(sn>1.6?.13:tint.w>.9&&tint.w<1.1?.37:.27))),.22*r);
- if(tint.w<1.5||tint.w>3.5)he+=.030*r*(n2(h.xy/r*vec2(5.,15.))-.5);he=min(he,length(h-nz+vec3(.10*r,-.06*r,0.))-.15*r*(sn>1.6?.6:1.));he=min(he,length(vec3(h.x+.40*r,h.y-.18*r,az-.66*r))-.135*r);
+ float nr=min(b*.66,max(r*.92,b*.34));d=smin(d,cp(p,vec3(nb-nd*.1*a,0.),vec3(hc,0.),nr,min(nr,r*.80)),.32*b);d+=coat(q,b,ct)*smoothstep(-1.18*a,-.80*a,q.x+.0*b);
+ vec3 h=p-vec3(hc,0.);float az=abs(h.z);float he=el(h,vec3(r*1.12,r*.90,r*.84));float sn=s/r;vec3 nz=vec3(-(r*.62+s),-.30*r-.10*s,0.);he=smin(he,cp(h,vec3(-.42*r,-.12*r,0.),nz,r*.56,max(.075*r,r*(sn>1.6?.13:ct>.9&&ct<1.1?.37:.27))),.22*r);
+ if(ct<1.5||ct>3.5)he+=.030*r*(n2(h.xy/r*vec2(5.,15.))-.5);he=min(he,length(h-nz+vec3(.10*r,-.06*r,0.))-.15*r*(sn>1.6?.6:1.));he=min(he,length(vec3(h.x+.40*r,h.y-.18*r,az-.66*r))-.135*r);
  float e=ea0;if(e>.05*r){vec3 v=fm==3.&&tint.x>0.?vec3(h.x-.22*r,h.y-.10*r-.30*e,az-.80*r-.12*e):vec3(h.x-.34*r,h.y-.62*r-.42*e,az-.52*r-.10*e);v.xz=R(-.45)*v.xz;v.yz=R(.18)*v.yz;float pn=tint.x<0.?clamp(1.05-.95*(v.y+.42*e)/e,.10,1.15):1.;float ea=max(el(v,vec3(.20*e+.02*r,.56*e,.38*e*pn)),-el(v+vec3(.15*e,-.02*e,0.),vec3(.18*e,.44*e,.27*e*pn)));he=min(he,ea);}
+ if(W>4.5){float wl=fract(W)*3.*r;
+  if(W<6.){vec3 v=vec3(h.x-.62*r,h.y+.05*r+.12*r*sin(h.x/r*2.),az-.80*r-.28*max(0.,h.x-.1*r));he=min(he,el(v,vec3(.92*r,1.08*r,.10*r)));vec3 A=vec3(-.70*r,-.05*r,0.),B=vec3(-1.22*r,-1.15*r,0.),C=vec3(-1.10*r,-2.35*r,0.),D=vec3(-1.48*r,-2.95*r,0.);float t=smin(cp(h,A,B,.50*r,.33*r),cp(h,B,C,.33*r,.21*r),.12*r);t=smin(t,cp(h,C,D,.21*r,.13*r),.1*r)+.018*r*sin(h.y/r*24.);he=smin(he,t,.22*r);vec3 k=vec3(h.xy,az);he=min(he,smin(cp(k,vec3(-.72*r,-.42*r,.36*r),vec3(-1.25*r,-1.05*r,.52*r),.12*r,.09*r),cp(k,vec3(-1.25*r,-1.05*r,.52*r),vec3(-1.95*r,-1.0*r,.46*r),.09*r,.03*r),.08*r));d+=.012*b*(n3(q/b*9.)-.5);}
+  else if(W<7.){he=min(he,cp(h,vec3(-.55*r-.80*s,.28*r,0.),vec3(-.95*r-.95*s,1.25*r,0.),.24*r,.03*r));he=min(he,cp(h,vec3(-.42*r-.25*s,.46*r,0.),vec3(-.55*r-.35*s,.98*r,0.),.20*r,.04*r));d+=.045*b*(smoothstep(.10,.0,abs(q.x+.50*a+.12*q.y)/b)+smoothstep(.10,.0,abs(q.x-.42*a-.10*q.y)/b));}
+  else if(W<8.){vec3 k=vec3(h.xy,az),A=vec3(.02*r,.72*r,.30*r),B=vec3(.22*r+.10*wl,.72*r+.62*wl,.42*r),C=vec3(.30*r+.62*wl,.72*r+.92*wl,.50*r);he=min(he,smin(cp(k,A,B,.17*r,.12*r),cp(k,B,C,.12*r,.04*r),.05*r)+.016*r*sin(k.y/r*26.));}
+  else if(W<9.||W>11.5){vec3 k=vec3(h.xy,az),A=vec3(.12*r,.68*r,.30*r),B=vec3(.10*r,.66*r,.62*r+.55*wl),C=vec3(-.10*r,.70*r+.62*wl,.72*r+.72*wl);he=min(he,smin(cp(k,A,B,.17*r,.13*r),cp(k,B,C,.13*r,.03*r),.06*r));}
+  else if(W<10.){vec3 v=vec3(h.x-.42*r,h.y-.12*r,az-.92*r-.25*max(0.,-h.y));float an=atan(v.y,-v.x),tk=mix(.30,.10,clamp(.5+an/6.2831,0.,1.))*r;float t=length(vec2(length(v.xy)-.62*r,v.z))-tk+.02*r*sin(an*22.);he=min(he,max(t,-(v.x+.62*r*step(0.,-v.y)-.0)*step(2.6,abs(an))));}
+  else if(W<11.){vec3 k=vec3(h.xy,az);he=min(he,cp(k,vec3(-.62*r-.6*s,-.35*r,.26*r),vec3(-.72*r-.6*s,-1.55*r,.30*r),.11*r,.05*r));}
+  else{vec3 v=vor(vec2(q.x,q.y+.4*q.z)/b*1.55+3.);d-=.040*b*smoothstep(.05,.13,v.y);he=min(he,cp(vec3(h.xy,az),vec3(.10*r,.70*r,.28*r),vec3(.22*r,1.15*r,.30*r),.11*r,.13*r));}
+ }
  d=smin(d,he,.20*r);
  // legs
  float th=max(.060*b,.105*b+.040*g);if(fm==5.){vec3 v=l-vec3(-.42*a,-.55*b,.72*wz);v.xy=R(-.75)*v.xy;d=smin(d,el(v-vec3(.0,-.42*b,.25*b),vec3(.22*b,.62*b,.075*b)),.08*b);vec3 w=l-vec3(1.02*a,-.12*b,0.);d=smin(d,el(w-vec3(.30*b,0.,.18*b),vec3(.48*b,.07*b,.30*b)),.10*b);return d*.6;}
@@ -44,8 +53,39 @@ float map(vec3 p){float a=P.x,b=P.y,g=P.z,fm=floor(P.w),hb=fract(P.w)*2.,n=Q.x,n
   else{float ar=fm==3.?1.12:1.;vec3 A=vec3(sh,z),F=vec3(sh.x-.02*a-(fm==3.?.35*b:0.),gy,z*.92);vec3 E=mix(A,F,.46)+vec3(.13*g,0.,.02*b);d=smin(d,limb(l,A,E,F,vec3(max(.30*b,th*1.7),th*1.08*ar,th*.68)),.16*b);vec3 H=vec3(hp,z),N=vec3(H.x-.16*g,mix(H.y,gy,.42),z+.05*b),J=vec3(H.x+.20*g,mix(H.y,gy,.70),z*.95),G=vec3(H.x+.08*g,gy,z*.92);float o=limb(l,H,N,J,vec3(max(.46*b,th*2.2),th*1.35,th*.80));o=smin(o,cp(l,J,G,th*.76,th*.66),.05*b);d=smin(d,o,.18*b);
    float ft=th*1.05;d=smin(d,el(l-F-vec3(-.45*ft,.18*ft,0.),vec3(1.25*ft,.62*ft,.82*ft)),.3*ft);d=smin(d,el(l-G-vec3(-.45*ft,.18*ft,0.),vec3(1.25*ft,.62*ft,.82*ft)),.3*ft);}}
  // tail
- if(T>.05*b){float lo=fm==1.||fm==4.?gy+tt*.6:tb.y-T*(fm==0.?.55:.30);lo=fm==2.?gy+tt:max(lo,gy+tt);vec3 B=vec3(tb,0.),C=vec3(tb.x+.42*T,mix(tb.y,lo,.72),.05*T),D=vec3(tb.x+.90*T,lo+(fm==3.?.25*T:0.),.22*T);if(tint.y<-.01){C=vec3(tb.x+.40*T,tb.y+.38*T,.0);D=vec3(tb.x+.20*T,tb.y+.88*T,.0);}float t=cp(p,B,C,min(tt*1.35,b*.7),tt);t=smin(t,cp(p,C,D,tt,tt*.38),tt*.8);if(tint.w<.5&&tt>.16*b)t+=coat(p,b,0.);d=smin(d,t,.16*b);}
+ if(T>.05*b){float lo=fm==1.||fm==4.?gy+tt*.6:tb.y-T*(fm==0.?.55:.30);lo=fm==2.?gy+tt:max(lo,gy+tt);vec3 B=vec3(tb,0.),C=vec3(tb.x+.42*T,mix(tb.y,lo,.72),.05*T),D=vec3(tb.x+.90*T,lo+(fm==3.?.25*T:0.),.22*T);if(tint.y<-.01){C=vec3(tb.x+.40*T,tb.y+.38*T,.0);D=vec3(tb.x+.20*T,tb.y+.88*T,.0);}float t=cp(p,B,C,min(tt*1.35,b*.7),tt);t=smin(t,cp(p,C,D,tt,tt*.38),tt*.8);if(ct<.5&&tt>.16*b)t+=coat(p,b,0.);d=smin(d,t,.16*b);}
  if(hang>.5)d=min(d,cp(p,vec3(-9.,gy-.10*b,0.),vec3(9.,gy-.16*b,.3),.13*b,.10*b)+.02*b*n3(p/b*5.));return d*.60;}`,
+};
+// a whale, a dolphin or a sea cow. P=[half length, half depth, beak, fin on its back] Q=[where that fin is, flipper, how blunt the head, half the width of the tail]
+// X=[grooves in the throat, a mouth full of baleen, a paddle for a tail]
+K.whale = {
+  cam: [-0.62, 0.46, 11],
+  src: `${cap}
+float map(vec3 p){float a=P.x,b=P.y,S=Q.w;p.x+=.10*a;p.y-=.22*b+.4*max(0.,P.w-b);float u=clamp(p.x/a,-1.,1.),t=clamp((u+.35)/1.35,0.,1.);float f=u<-.35?sqrt(max(0.,1.-pow((u+.35)/-.65,mix(2.,3.2,Q.z)))):1.-.90*(1.-pow(1.-pow(t,1.5),1.25));
+ float yc=.16*b*smoothstep(.2,1.,u);vec3 c=vec3(p.x-u*a,p.y-yc,p.z*mix(1.04,1.30,smoothstep(.3,1.,u)));float R0=b*f;float d=length(c)-R0;vec3 l=vec3(p.xy,abs(p.z));
+ if(Q.z>.45)d=smin(d,el(p-vec3(-.80*a,.12*b,0.),vec3(.20*a,.66*b,.62*b)),.3*b);
+ if(P.z>.01)d=smin(d,cp(p,vec3(-.86*a,-.18*b,0.),vec3(-a-P.z,-.26*b,0.),.34*b,.15*b),.16*b);
+ float an=atan(-c.y,abs(c.z));if(tint.x>.5)d+=.022*b*smoothstep(.20,.5,abs(fract(an*7.)-.5))*smoothstep(-.25,.05,an)*smoothstep(.12,-.05,u);
+ // the mouth, the eye
+ float my=tint.y>.5?-.10*b+.34*b*pow(clamp((u+.98)/.52,0.,1.),1.)*step(u,-.46):-.20*b+.10*b*(u+1.)/.25;float mx=tint.y>.5?-.46:-.74;d+=.10*b*smoothstep(.055,.0,abs(p.y-my)/b)*smoothstep(mx+.03,mx,u);
+ vec3 E=vec3((tint.y>.5?-.47:-.70)*a,(tint.y>.5?-.16:-.02)*b,0.);float ez=sqrt(max(0.,pow(b*(E.x/a<-.35?sqrt(max(0.,1.-pow((E.x/a+.35)/-.65,mix(2.,3.2,Q.z)))):1.),2.)-E.y*E.y))/1.04;d=min(d,length(l-vec3(E.xy,ez))-(tint.y>.5?.085:.10)*b);
+ if(tint.z>.5||Q.z>.85&&Q.z<.95)d=smin(d,el(p-vec3(-.99*a,-.34*b,0.),vec3(.30*b,.36*b,.40*b)),.16*b);
+ // the fin on its back, swept to the tail
+ if(P.w>.01){float H=P.w,x0=Q.x*a,ut=clamp((x0/a+.35)/1.35,0.,1.),y0=yc+b*(x0/a<-.35?1.:1.-.90*(1.-pow(1.-pow(ut,1.5),1.25)))-.10*b;vec2 v=vec2(p.x-x0,p.y-y0)/H;float lead=(.62*pow(max(v.y,0.),1.25)-v.x)*.80,tr=v.x-(1.05-.46*v.y+.55*v.y*(v.y-1.)*.9);float z=abs(p.z)-.085*b*(1.-.6*clamp(v.y,0.,1.));float fin=max(max(max(lead,tr),max(v.y-1.,-v.y-.3))*H*.7,z);d=smin(d,fin,.05*b);}
+ {vec3 v=l-vec3(-.50*a,-.52*b,.66*b);v.xy=R(-.55)*v.xy;v.yz=R(-.62)*v.yz;float L=Q.y;d=smin(d,el(v-vec3(.12*L,-.50*L,0.),vec3(.24*L,.62*L,.055*L+.02*b)),.10*b);}
+ // the tail: two flukes that lie flat, or one round paddle
+ if(tint.z>.5)d=smin(d,el(p-vec3(1.02*a,yc,0.),vec3(.26*a,.085*b,.62*S)),.12*b);else{float z=l.z/S;float fl=max(max((p.x-a)/S-(.40+.26*z-.24*smoothstep(.16,.0,z)),(.72*pow(z,1.2)-.24)-(p.x-a)/S),z-1.);d=smin(d,max(fl*S*.62,abs(p.y-yc-.10*S*z*z)-.075*b*(1.25-z)),.09*b);}
+ return d*.58;}`,
+};
+// a person, standing. P=[height]
+K.person = {
+  cam: [-0.5, 0.05, 11],
+  src: `${cap}
+float map(vec3 p){float H=P.x;p.y+=.5*H;p/=H;vec3 l=vec3(p.xy,abs(p.z));float d=el(p-vec3(-.012,.935,0.),vec3(.062,.070,.050));d=smin(d,el(p-vec3(-.030,.905,0.),vec3(.036,.038,.034)),.02);d=min(d,length(l-vec3(-.004,.935,.050))-.012);d=smin(d,cp(p,vec3(.004,.80,0.),vec3(-.004,.895,0.),.034,.030),.02);
+ d=smin(d,el(p-vec3(-.004,.735,0.),vec3(.068,.105,.098)),.04);d=smin(d,el(p-vec3(.0,.635,0.),vec3(.058,.085,.080)),.05);d=smin(d,el(p-vec3(.006,.535,0.),vec3(.070,.065,.094)),.05);
+ d=smin(d,cp(l,vec3(.0,.800,.085),vec3(.006,.800,.115),.036,.034),.03);vec3 A=vec3(.006,.795,.118),E=vec3(.016,.640,.150),W=vec3(-.020,.500,.165);d=smin(d,smin(cp(l,A,E,.031,.022),cp(l,E,W,.023,.014),.012),.012);d=smin(d,el(l-vec3(-.028,.455,.168),vec3(.022,.045,.011)),.012);
+ vec3 hp=vec3(.006,.515,.050),N=vec3(-.004,.285,.052),F=vec3(.012,.045,.054);d=smin(d,smin(cp(l,hp,N,.056,.034),cp(l,N,F,.036,.018),.02),.03);d=smin(d,el(l-vec3(.020,.205,.054),vec3(.030,.075,.030)),.02);d=smin(d,el(l-vec3(-.024,.016,.060),vec3(.066,.017,.024)),.018);
+ return d*H*.7;}`,
 };
 // a bat on open wings, from above. P=[half length, half width, half span, how deep the wing is] Q=[ears, snout, leaf on the nose, tail skin]
 K.bat = {

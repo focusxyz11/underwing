@@ -432,6 +432,7 @@ const sweep = await J(async () => {
     ['fish/', some(__b.MANY.fish.S, 111)],
     ['small/', some(__b.MANY.small.S, 131)],
     ['burn/', some(__b.MANY.burn.S, 13)],
+    ['beat/', some(__b.MANY.beat.S, 4)],
   ])
     for (const id of L) {
       location.hash = pre + id;

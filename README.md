@@ -8,7 +8,7 @@
 
 ![The first page: the tree of life on paper, its laws on blueprint, and threads between them](.github/assets/book.webp)
 
-**23 laws and 31,644 kinds of life, on 17 branches: 11,009 birds, 10,679 germs, spores and eggs, 8,270 fish, 1,086 animals measured at rest, 418 trees, 371 animals with measured legs, 104 lives followed step by step, and 1,732 ways to join them.**
+**24 laws and 31,689 kinds of life, on 17 branches: 11,009 birds, 10,679 germs, spores and eggs, 8,270 fish, 1,086 animals measured at rest, 94 mammals whose hearts were timed, 418 trees, 371 animals with measured legs, 104 lives followed step by step, and 1,732 ways to join them.**
 
 - **The first page is the tree of life.** Every branch ends in one of its lives, another one each day. Touch a law, and each branch that uses it shows how: hairs under a gecko, a spider and a fly. Touch a branch, and its laws answer with its lives. The order of the branches is real; their lengths mean nothing.
 - **No branch of animals is thin.** Spiders, crabs, sharks, shellfish and sponges each have three lives or more that are followed from molecule to body, with sizes from papers. Some fit their law: three blue tarantulas were measured, and the law comes within a tenth of their blue. Some do not, and the page says so: a giant clam's yellow is 590 nm and the law says 443, and a jumping spider has eighty times more hair tips than the rule asks for. The bodies are portraits ≈.
@@ -32,6 +32,10 @@
 - **A big body burns slowly.** 1,086 animals were measured at rest, from a mite of five millionths of a gram to a camel. Sixteen times the weight burns only about eight times as much, so each kilogram of a mouse burns 8.9 W and each kilogram of a camel 0.55 W. A cold-blooded one burns about a twelfth of what a mammal of its weight does. Follow any of them from its weight to its fire, how long its fat lasts, how warm its skin gets, and how large a copy could be before it is too hot. The power is argued about: with relatives counted as relatives, these data give 0.72 to 0.78 for mammals and 0.67 to 0.79 for birds, and [others find ⅔](https://doi.org/10.1073/pnas.0436428100). The book takes ¾, and says so. The skin and the still air are guesses ≈. Of the 604 mammals, 506 are drawn with legs, tail, ears or wings that somebody measured, 194 of them on that very kind and the rest on its closest relatives ≈; what is left is a guess from the family ≈.
 
 ![A thousand animals under one line: what each burns at rest against what it weighs](.github/assets/burn.webp)
+
+- **A big heart beats slowly.** 94 mammals, from a mouse to a blue whale. Sixteen times the weight beats about half as often. Follow any of them from its weight to its pulse, drawn as a weight on a string that swings in time with its heart: 1.8 mm of string for a mouse, 56 cm for an elephant. Then to the blood in each beat, and to two things that hardly change with weight. One beat brings each kilogram about a joule, enough to lift the whole animal some 12 cm, be it small or large. And the longest known life of most mammals holds about a billion beats: 84 in 100 of the 71 kinds that could be counted have between half and twice the middle, 1.04 billion. People have four times as many. That does not mean that beats run out. The power is argued about: these data give −0.22 ± 0.03, and −0.22 to −0.28 with relatives counted as relatives; [another set of 95](https://doi.org/10.1038/s41598-025-90928-x), which may not be copied here, gives −0.16. The book takes −¼, and says so. There are no birds yet: too few were measured in work that anybody may use.
+
+![Ninety-four mammals along one line: the time from one heartbeat to the next against what each weighs](.github/assets/beat.webp)
 
 - **One law, thousands of lives.** Every dot is one kind of bird. For 868 of the 11,009, some measurements were filled in from close relatives ≈. The wingspan was measured for 1,424; for the other 9,585 it is a guess from the wing ≈. Touch one and it is drawn from its numbers.
 
@@ -76,7 +80,7 @@
 
 ## What is proved, and what is not
 
-Lean checks the reasoning: what follows from a law, for every fraction one could put in, and the numbers of every tree, animal, bird, fish, small life and fire, worked out again with nothing rounded. The book makes 167 statements about its laws. They rest on 106 proofs, and have only four shapes:
+Lean checks the reasoning: what follows from a law, for every fraction one could put in, and the numbers of every tree, animal, bird, fish, small life, fire and heart, worked out again with nothing rounded. The book makes 172 statements about its laws. They rest on 111 proofs, and have only four shapes:
 
 | Shape                    | How many | The picture                                                                                    |
 | ------------------------ | -------- | ---------------------------------------------------------------------------------------------- |

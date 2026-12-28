@@ -4,7 +4,7 @@ import { read } from './same.js';
 import { copies, long } from './many.js';
 import { SKIN, HOT, watt } from '../laws/burn.js';
 // a cube, a on a side, with its lower left corner at x, y
-const cube = (g, x, y, a, c = 'ob', ha = 45, gap = 7) => {
+export const cube = (g, x, y, a, c = 'ob', ha = 45, gap = 7) => {
     const e = a * 0.3;
     return g
       .box(x, y, a, a, c, ha, gap)

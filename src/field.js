@@ -330,6 +330,42 @@ const KG = [
   [1, 'a litre of milk'],
   [70, 'a person'],
 ];
+// what a drawing goes by: the parts that somebody measured
+const bodyRows = (measured, name) =>
+  measured.map(([part, x, near, who]) => {
+    const cm = x >= 0.1 ? Math.round(x * 100) + ' cm' : x >= 0.01 ? +(x * 100).toPrecision(2) + ' cm' : +(x * 1e3).toPrecision(2) + ' mm',
+      kin = typeof who === 'number' ? `${who} ${near > 1 ? 'of its family' : 'close relatives'}` : name(who);
+    return [
+      part,
+      near
+        ? `${cm}, going by ${kin} ≈`
+        : part === 'Legs'
+          ? `${cm} of arm and hand, by its bones ≈`
+          : typeof who === 'number'
+            ? `${cm}, by ${who.toLocaleString('en-US')} that were measured ≈`
+            : `${cm}, measured`,
+    ];
+  });
+export function beatField(s, { wt, bpm, years }, measured = [], name = n => n) {
+  const [k, t] = KG.reduce((a, b) => (Math.abs(Math.log(b[0] / s.M)) < Math.abs(Math.log(a[0] / s.M)) ? b : a)),
+    r = s.M / k,
+    n = x => (+x.toPrecision(2)).toLocaleString('en-US');
+  return place(null, [
+    ['Kind', s.what],
+    ['Family', s.fam],
+    [
+      'Weight',
+      `${wt(s.M)}, ${r > 0.8 && r < 1.25 ? 'about' : r > 0.1 ? `${+r.toPrecision(2)} times` : `1/${+(1 / r).toPrecision(2)} of`} ${t} ≈`,
+    ],
+    ['Grown', s.young ? `its kind weighs about ${wt(s.own)}, so it may have been young ≈` : ''],
+    ['Pulse', bpm(s.f)],
+    ['State', ['awake, at rest, grown', 'awake', 'under drugs'][s.s]],
+    ['Measured', s.of.length > 1 ? `${s.of.length} times, by different people or in different states` : 'once'],
+    ['Each hour', `${n(s.f * 60)} beats`],
+    ['Longest life', s.y ? years(s.y) + ', the longest on record' : 'not known here'],
+    ...bodyRows(measured, name),
+  ]);
+}
 export function burnField(s, wt, watt, measured = [], name = n => n) {
   const [k, t] = KG.reduce((a, b) => (Math.abs(Math.log(b[0] / s.M)) < Math.abs(Math.log(a[0] / s.M)) ? b : a)),
     r = s.M / k,
@@ -348,21 +384,7 @@ export function burnField(s, wt, watt, measured = [], name = n => n) {
       `for that, ${food >= 0.0095 ? +(food * 100).toPrecision(2) + '%' : +(food * 1000).toPrecision(2) + ' thousandths'} of its weight in sugar a day ≈`,
     ],
     ['Length', s.L ? `${s.L >= 1 ? +s.L.toPrecision(3) + ' m' : +(s.L * 100).toPrecision(2) + ' cm'}, without the tail` : ''],
-    // what its drawing goes by
-    ...measured.map(([part, x, near, who]) => {
-      const cm = x >= 0.1 ? Math.round(x * 100) + ' cm' : x >= 0.01 ? +(x * 100).toPrecision(2) + ' cm' : +(x * 1e3).toPrecision(2) + ' mm',
-        kin = typeof who === 'number' ? `${who} ${near > 1 ? 'of its family' : 'close relatives'}` : name(who);
-      return [
-        part,
-        near
-          ? `${cm}, going by ${kin} ≈`
-          : part === 'Legs'
-            ? `${cm} of arm and hand, by its bones ≈`
-            : typeof who === 'number'
-              ? `${cm}, by ${who.toLocaleString('en-US')} that were measured ≈`
-              : `${cm}, measured`,
-      ];
-    }),
+    ...bodyRows(measured, name),
     ['Blood', s.warm ? 'warm: it heats itself' : 'as warm as the air'],
   ]);
 }
