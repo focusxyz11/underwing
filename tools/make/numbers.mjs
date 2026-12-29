@@ -7,6 +7,7 @@ import { FI, fishChain, BEST, cost } from '../../src/laws/fish.js';
 import { SM, smallChain } from '../../src/laws/small.js';
 import { BU, burnChain } from '../../src/laws/burn.js';
 import { HB, beatChain } from '../../src/laws/beat.js';
+import { OB, oneChain, CARRY } from '../../src/laws/one.js';
 import { LU, breathChain, OX, AIR1 } from '../../src/laws/breath.js';
 const beg = C => Object.fromEntries(C.k.map(q => [q.id, q.s])),
   U = 1e9;
@@ -325,4 +326,56 @@ def Row.ok (r : Row) : Bool :=
     'Breath',
   );
 }
-console.log('numbers', LU.length, HB.length, SP.length, AN.length, BD.length, FI.length, SM.length, BU.length);
+{
+  const span = (x, u, whole) => {
+      const [n, e] = whole ? [Math.round(x / u), 0.5] : two(x / u);
+      return [Math.ceil((n - e) * u * 1e6 - 1e-6), Math.floor((n + e) * u * 1e6 + 1e-6)].map(q => BigInt(q));
+    },
+    unit = x => (x >= 995 ? 1e3 : x >= 0.995 ? 1 : 1e-3),
+    J = Math.round(OX * AIR1 * 1e5),
+    A = Math.round(AIR1 * 10),
+    R = OB.map(s => {
+      const C = oneChain(s),
+        p = beg(C),
+        v = C.f(p);
+      return [
+        BigInt(Math.round(s.M * 1e9)),
+        BigInt(Math.round(s.f * 1e6)),
+        BigInt(Math.round(s.h * 1e6)),
+        BigInt(Math.round(p.v * 1e6)),
+        BigInt(Math.round(p.sv * 1e6)),
+        BigInt(Math.round(p.w * 1e9)),
+        ...span(v[1], unit(v[1])),
+        ...span(v[2], 1, v[2] >= 9.95),
+        ...span(v[3], unit(v[3])),
+        ...span(v[4], v[4] >= 99.5 ? 60 : 1),
+        ...span(v[5], 1),
+      ];
+    });
+  out(
+    'proofs/numbers/Body.lean',
+    `/- ${OB.length} bodies. Weight in millionths of a gram, breaths and heartbeats a minute in millionths, air of a breath and blood of a beat for each kg in 10⁻⁶ mL, the fire of one kilogram in 10⁻⁹ W; then, each as printed, from lo to hi in millionths: the oxygen of one minute (mL), how many in a hundred parts of the oxygen in the air are kept, the mL that a litre of blood gives up, the seconds of one breath, and how many times more could be brought.
+   The law: (oxygen × ${AIR1})⁴ = (60 × fire)⁴ × weight³; (kept × air × breaths × ${J} ÷ 10⁵)⁴ × weight = (6000 × fire)⁴; (given × blood × beats × ${AIR1})⁴ × weight = (60000 × fire)⁴; time × breaths = 60; and what could be brought is the smaller of 100 ÷ kept and ${CARRY} ÷ given. Everything is multiplied out, so nothing is rounded. -/
+namespace Body
+structure Row where
+  (M f h a b w oLo oHi kLo kHi gLo gHi tLo tHi sLo sHi : Nat)
+def U : Nat := 1000000000
+def E : Nat := 1000000
+/-- the smaller of the two is at least s: both lungs and blood can bring s times what is used -/
+def Row.can (r : Row) (s : Nat) : Bool :=
+  decide ((s * 6000 * r.w * 100000 * U)^4 * U ≤ (100 * E * E * r.a * r.f * ${J})^4 * r.M)
+  && decide ((s * 600000 * r.w * U)^4 * U ≤ (${CARRY} * E * E * r.b * r.h * ${A})^4 * r.M)
+def Row.ok (r : Row) : Bool :=
+  decide ((r.oLo * ${A} * U)^4 * U^3 ≤ (r.w * E * 600)^4 * r.M^3) && decide ((r.w * E * 600)^4 * r.M^3 ≤ (r.oHi * ${A} * U)^4 * U^3)
+  && decide ((r.kLo * r.a * r.f * ${J})^4 * r.M ≤ (6000 * r.w * 100000 * U)^4 * U)
+  && decide ((6000 * r.w * 100000 * U)^4 * U ≤ (r.kHi * r.a * r.f * ${J})^4 * r.M)
+  && decide ((r.gLo * r.b * r.h * ${A})^4 * r.M ≤ (600000 * r.w * U)^4 * U)
+  && decide ((600000 * r.w * U)^4 * U ≤ (r.gHi * r.b * r.h * ${A})^4 * r.M)
+  && decide (r.tLo * r.f ≤ 60 * E * E) && decide (60 * E * E ≤ r.tHi * r.f)
+  && r.can r.sLo && !r.can (r.sHi + 1)
+`,
+    R,
+    'Body',
+  );
+}
+console.log('numbers', OB.length, LU.length, HB.length, SP.length, AN.length, BD.length, FI.length, SM.length, BU.length);

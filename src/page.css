@@ -2380,6 +2380,30 @@ body[data-v='spread'] #seam {
 .wd .pump {
   animation: pump var(--t) ease-in-out var(--n);
 }
+.wd .step {
+  fill: none;
+  stroke: #eef5ff;
+  stroke-width: 2;
+  stroke-dasharray: 9 15;
+  opacity: 0.75;
+  animation: step var(--t) cubic-bezier(0.3, 0, 0.3, 1) var(--n);
+}
+.wd .swell {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.72);
+  animation: swell var(--t) ease-in-out var(--n);
+}
+@keyframes step {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+@keyframes swell {
+  50% {
+    transform: scale(1);
+  }
+}
 @keyframes swing {
   0%,
   100% {
@@ -2402,7 +2426,9 @@ body[data-v='spread'] #seam {
 @media (prefers-reduced-motion: reduce) {
   .wd .swing,
   .wd .run,
-  .wd .pump {
+  .wd .pump,
+  .wd .step,
+  .wd .swell {
     animation: none;
   }
 }

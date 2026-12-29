@@ -36,6 +36,7 @@ const FACE = {
   Fires: 'burn/mus-musculus',
   Hearts: 'beat/elephas-maximus',
   Breaths: 'breath/tursiops-truncatus',
+  Blood: 'one/homo-sapiens',
   Limbs: 'burn/canis-lupus',
   Tails: 'burn/dipodomys-ordii',
   English: 'burn/camelus-dromedarius',

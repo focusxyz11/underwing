@@ -414,6 +414,25 @@ for (const [law, word, name] of [
   await W(1800);
   ok('it can be found: ' + word, (await T('.sp.l h1')) === name);
 }
+// fire, heart and breath in one body: pulled sixteen times heavier, both pumps take twice as long and nothing else moves
+await go('bigger', 2000);
+await q.click('.sw a[href="#law/one"]');
+await W(2500);
+ok('one body opens beside the question of size', (await T('.lw-l h1')) === 'One body');
+await go('one/homo-sapiens', 2500);
+const pumps = () => J(() => [...document.querySelectorAll('.sp .wd .step')].map(e => parseFloat(e.style.getPropertyValue('--t')))),
+  steps = () => J(() => [...document.querySelectorAll('.sp.r .wd .step')].map(e => e.getAttribute('d')).join('|')),
+  [t0, d0] = [await pumps(), await steps()];
+await q.keyboard.press('Tab');
+await J(() => __b.spread.set('M', 0.5 + Math.log(16) / Math.log(1e8)));
+await W(400);
+const t1 = await pumps();
+ok(
+  'a body 16 times heavier breathes and beats exactly half as fast',
+  t0.length === 2 && t1.every((x, i) => Math.abs(x / t0[i] - 2) < 0.02),
+  `${t0} to ${t1}`,
+);
+ok('and its pipes stay as wide', (await steps()) === d0);
 // every life, and some of the thousands: nothing missing, nothing off the page
 const sweep = await J(async () => {
   window.__hold = 1;
@@ -434,6 +453,7 @@ const sweep = await J(async () => {
     ['burn/', some(__b.MANY.burn.S, 13)],
     ['beat/', some(__b.MANY.beat.S, 4)],
     ['breath/', some(__b.MANY.breath.S, 4)],
+    ['one/', some(__b.MANY.one.S, 4)],
   ])
     for (const id of L) {
       location.hash = pre + id;

@@ -48,6 +48,7 @@ import {
   srcOf,
   FROM_LIFE,
 } from './laws/beat.js';
+import { OB, OBPT, OBPICK, byOne, oneChain, oneLike } from './laws/one.js';
 import { LU, LUPT, LUPICK, FA, LAND, SEA, byBreath, breathChain, breathLike, rate, wait, airOf } from './laws/breath.js';
 import { look, parts } from './looks.js';
 import { REACH, byReach, reachChain } from './laws/reach.js';
@@ -503,7 +504,7 @@ const faceOf = who => {
     const g = Object.values(MANY).find(m => m.whole === w);
     if (g) return `<a href="#law/${g.A.id}" title="${g.S.length.toLocaleString('en-US')} ${g.n}">${g.face()}</a>`;
     if (lawOf[w]) return `<a href="#life/${w}" title="${esc(fact[w].n)}">${im(w)}</a>`;
-    if (/^(reach|made|fish|small|burn|beat|breath)\//.test(w))
+    if (/^(reach|made|fish|small|burn|beat|breath|one)\//.test(w))
       return `<a href="#${w}"><span class="im"><canvas data-m="${w}"></canvas></span></a>`;
     // a law that joins two lives: the first two that it joins
     const e = EV.find(e => e[0].includes('>' + w.slice(5) + '.'));
@@ -665,6 +666,8 @@ function go() {
   else if (v === 'made') view = { v: 'book', start: 1 };
   else if (v === 'proofs' || v === 'credits') view = { v };
   else if (v === 'bigger') view = { v: 'law', id: v, big: 1, built: /^made/.test(id), pick: id.slice(5), q: { cloud: 1 } };
+  // not a law of its own: three laws in one body
+  else if (h === 'law/one') view = { v, q: { id, many: 'one' } };
   else if (v === 'law' && LAWS.some(q => q.id === id)) view = { v, q: LAWS.find(q => q.id === id) };
   else if (v === 'life' && lawOf[id]) view = { v: 'spread', id };
   else if (v === 'join' && EV.some(e => e[0] === id)) view = { v: 'spread', id, join: 1 };
@@ -1227,6 +1230,61 @@ const BREATHS = {
   ring: i => LU[i].sea,
   z: 6,
 };
+// fire, heart and breath as one machine: how long a beat takes against how long a breath takes
+const ONES = {
+  id: 'one',
+  then: 'breathe',
+  h: 'One body',
+  pre: 'one/',
+  P: OBPT,
+  S: OB,
+  pick: OBPICK,
+  cell: (j, pl) => spot('one/' + OBPICK[j].s.id, pl),
+  first: 0,
+  xr: [0.13, 16],
+  yr: [0.25, 260],
+  top: 230,
+  fit: x => FA.beats.at * x,
+  // as many beats to a breath: the middle on land, and at sea
+  lines: [
+    [1, 'cv'],
+    [FA.dive.at / FA.beats.at, 'cv'],
+  ],
+  words: () =>
+    ph
+      ? []
+      : [
+          [0.145, 1.6, `the middle on land: ${+FA.beats.at.toPrecision(2)} beats`, 'start'],
+          [0.145, 2.95, `the middle at sea: ${+FA.dive.at.toPrecision(2)} beats to a breath`, 'start'],
+        ],
+  sub: () =>
+    ph
+      ? 'Air comes in, blood carries it, the fire uses it. Touch a dot, then pull the animal bigger.'
+      : `Air comes in, blood carries it, the fire uses it: three laws in one body. When the fire slows, breath and heart slow with it. ${OB.length} mammals whose hearts and breaths were both counted. Open one, and pull it bigger.`,
+  find: 'Find a mammal',
+  eg: 'dolphin, human, cow',
+  get ax() {
+    return ph ? 'Across: one beat. Up: one breath.' : 'Across: time between heartbeats. Up: time between breaths.';
+  },
+  get foot() {
+    return ph
+      ? 'A ring lives in the sea.'
+      : 'A ring lives in the sea. Along a line, heart and breath slow down by the same share. The dots lie wide around it, for kinds differ in how deep they breathe: a line is the middle, not a law without exceptions.';
+  },
+  pl: s => `${+s.hb.toPrecision(2)} beats a breath`,
+  of: s => [60 / s.h, 60 / s.f],
+  live: s => beatSeen(s, s.M),
+  say: s => [
+    `${s.what}, weighs ${wt(s.M)}`,
+    `a beat takes ${secs(60 / s.h)}, a breath ${wait(60 / s.f)}`,
+    `${+s.hb.toPrecision(2)} heartbeats in each breath`,
+  ],
+  one: () => 'Press Enter for its page.',
+  big: s => s.M,
+  unit: 'mammals',
+  ring: i => OB[i].sea,
+  z: 9,
+};
 // two places, or whole: the number, and half a unit of its last place
 const two = x => [+x.toPrecision(2), 0.5 * 10 ** (Math.floor(Math.log10(x) + 1e-12) - 1)],
   whole2 = x => (x < 9.95 ? two(x) : [Math.round(x), 0.5]);
@@ -1352,6 +1410,27 @@ const MANY = {
       return i === 3 ? [...two(v[4]), ' beats'] : i === 4 ? [...whole2(v[5]), '%'] : null;
     },
   },
+  one: {
+    A: ONES,
+    S: OB,
+    by: byOne,
+    chain: oneChain,
+    page: s => onePage(s),
+    whole: 'the bodies',
+    n: 'mammals',
+    its: 'this animal',
+    sums: 5,
+    face: () => spot('one/homo-sapiens'),
+    num: (i, v) => {
+      if (i === 0 || i === 2) {
+        const x = v[i + 1],
+          [u, n] = x >= 995 ? [1e3, ' litres'] : x >= 0.995 ? [1, ' mL'] : [1e-3, ' µL'];
+        return [...two(x / u), n];
+      }
+      if (i === 3) return v[4] >= 99.5 ? [...two(v[4] / 60), ' minutes'] : [...two(v[4]), ' s'];
+      return i === 1 ? [...whole2(v[2]), '%'] : i === 4 ? [...two(v[5]), ' times'] : null;
+    },
+  },
   burn: {
     A: FIRES,
     sums: 3,
@@ -1412,7 +1491,7 @@ const grid = (xr, yr, pad) => {
 };
 function cloudPage(A) {
   document.title = A.h;
-  const nx = LAWS[(LAWS.findIndex(q => q.id === A.id) + 1) % LAWS.length],
+  const nx = LAWS[(LAWS.findIndex(q => q.id === A.id) + 1 || LAWS.findIndex(q => q.id === A.then) + 1) % LAWS.length],
     pad = ph ? { l: 20, r: 20, t: H * 0.17, b: H * 0.3 } : { l: W * 0.055, r: W * 0.045, t: H * 0.1, b: H * 0.2 },
     [sx, sy] = grid(A.xr, A.yr, pad),
     T = A.P,
@@ -1537,7 +1616,7 @@ function cloudPage(A) {
     (ph ? '' : cap) +
     `<div class="lw-l"><h1>${A.h}</h1><p>${A.sub()}</p></div>`;
   blue.innerHTML =
-    `<nav class="crumb r">${ph ? '' : '<a href="#bigger">When it gets bigger</a><i>/</i>'}<a href="#law/${nx.id}">Next law: ${esc(nx.n)}</a></nav>` +
+    `<nav class="crumb r">${ph ? '' : (['burn', 'beat', 'breath'].includes(A.id) ? '<a href="#law/one">One body</a><i>/</i>' : '') + '<a href="#bigger">When it gets bigger</a><i>/</i>'}<a href="#law/${nx.id}">Next law: ${esc(nx.n)}</a></nav>` +
     dots +
     svg(1) +
     pics(1) +
@@ -1822,7 +1901,7 @@ function biggerPage() {
     (ph ? crumbs(['The book', '#']) : crumbs(['The book', '#'], [h])) +
     '<canvas class="dots"></canvas>' +
     svg +
-    `<nav class="sw"><a href="#bigger"${built ? '' : ' aria-current="page"'}>${ph ? 'Lives' : 'Things that live'}</a><a href="#bigger/made"${built ? ' aria-current="page"' : ''}>Things we build</a></nav>` +
+    `<nav class="sw"><a href="#bigger"${built ? '' : ' aria-current="page"'}>${ph ? 'Lives' : 'Things that live'}</a><a href="#bigger/made"${built ? ' aria-current="page"' : ''}>${ph ? 'We build' : 'Things we build'}</a><a href="#law/one">One body</a></nav>` +
     card(1) +
     `<div class="hv" aria-live="polite"></div><div class="lw-l"><h1>${h}</h1><p>${built ? 'Each square is a thing people make. Touch one, pull it right to grow it, down to change its shape. <a href="#made">Make your own</a>.' : W < 1280 ? 'Twice as big is 8 times the weight on 4 times the strength. Pull a dot right to grow it, down to change it.' : 'Twice as big is 8 times the weight and the fire, on 4 times the trunk, bone, wing or skin: a copy climbs to the line. Pull a dot right to grow it, down to change it.'}</p></div>` +
     `<div class="tug"${ph ? ` style="bottom:${deep + 10}px"` : ''}>${range('zb', 0, 'Make them bigger', '')}${range('zc', 0, built ? 'Change their shape' : 'Let them change', '')}</div>`;
@@ -2655,7 +2734,7 @@ function burnPage(s) {
                   .replace(/ and (?=.* and )/, ', ')} (${from})`
               : ''
           }`
-    }.</p>${m || b ? `<p class="src">The same animal: <a href="#${b ? 'bird/' + b.id : 'animal/' + m.id}">${b ? 'how it stays up' : 'how it carries its weight'}</a></p>` : ''}${kinTo(
+    }.</p>${m || b || byOne[s.id] ? `<p class="src">The same animal: ${[byOne[s.id] && `<a href="#one/${s.id}">its fire, heart and breath as one</a>`, (m || b) && `<a href="#${b ? 'bird/' + b.id : 'animal/' + m.id}">${b ? 'how it stays up' : 'how it carries its weight'}</a>`].filter(Boolean).join(', ')}</p>` : ''}${kinTo(
       'The same weight, built another way',
       burnLike(s, 4).map(b => ['burn/' + b.id, b.c]),
     )}<p>`,
@@ -2700,11 +2779,37 @@ function beatPage(s) {
             .join(' and ')
             .replace(/ and (?=.* and )/, ', ')} (${from})`
         : ''
-    }.</p>${s.kin || m || byBreath[s.id] ? `<p class="src">The same kind: ${[byBreath[s.id] && `<a href="#breath/${s.id}">how seldom it breathes</a>`, s.kin && `<a href="#burn/${s.id}">how slowly it burns</a>`, m && `<a href="#animal/${m.id}">how it carries its weight</a>`].filter(Boolean).join(', ')}</p>` : ''}${kinTo(
+    }.</p>${s.kin || m || byBreath[s.id] ? `<p class="src">The same kind: ${[byOne[s.id] && `<a href="#one/${s.id}">its fire, heart and breath as one</a>`, byBreath[s.id] && `<a href="#breath/${s.id}">how seldom it breathes</a>`, s.kin && `<a href="#burn/${s.id}">how slowly it burns</a>`, m && `<a href="#animal/${m.id}">how it carries its weight</a>`].filter(Boolean).join(', ')}</p>` : ''}${kinTo(
       'As many beats in a life, at another weight',
       beatLike(s, 4).map(b => ['beat/' + b.id, b.c]),
     )}<p>`,
     home: beatField(s, { wt, bpm, years }, L, named),
+  });
+}
+// lungs, blood and fire of one animal, and nothing in it that the three laws do not say already
+function onePage(s) {
+  document.title = s.c;
+  const nx = OB[(s.i + 1) % OB.length],
+    b = s.heart,
+    v = view.C.f(begin(view.C)),
+    has = [s.B > 0 && 'its fire', 'its pulse', 'its breaths', s.v && 'the air of a breath', b.v && 'the blood of a beat'].filter(Boolean),
+    m = byAn[s.id],
+    and = L => L.join(', ').replace(/, (?=[^,]*$)/, ' and ');
+  widePage({
+    step: 0,
+    crumbs: crumbs(['The book', '#'], ['One body', '#law/one'], [s.c]),
+    next: ['Next: ' + nx.c, '#one/' + nx.id],
+    name: s.c,
+    latin: s.c !== s.n ? s.n + '.' : '',
+    tag: `${cap(s.what)}. Its heart beats ${+s.hb.toPrecision(2)} times in each breath.`,
+    trick:
+      'Lungs take oxygen out of the air, blood carries it round, and the fire uses it: all three must be even. A bigger body burns more slowly in every part, so chest and heart may slow down by the same share. Pull it bigger: the pipes stay, and only the time changes.',
+    seen: `Of the oxygen in a breath it keeps about ${v[2] >= 9.95 ? Math.round(v[2]) : +v[2].toPrecision(2)}%, and each litre of its blood gives up about ${Math.round(v[3])} mL ≈. ${s.sea ? 'Animals of the sea keep more of each breath: a fifth, in the middle ≈.' : 'On land the middle one keeps a twelfth of it ≈.'}`,
+    src: `Measured in this kind: ${and(has)}. The rest is lent by its kin or by the middle animal ≈. The breaths: ${airOf(s).map(href).join(', ')}. The heart: ${srcOf(b).map(href).join(', ')}. These were other animals on other days, so the sums join kinds, not one single body.</p><p class="src">One law at a time: ${[`<a href="#beat/${s.id}">how slowly its heart beats</a>`, `<a href="#breath/${s.id}">how seldom it breathes</a>`, s.kin && `<a href="#burn/${s.id}">how slowly it burns</a>`, m && `<a href="#animal/${m.id}">how it carries its weight</a>`].filter(Boolean).join(', ')}</p>${kinTo(
+      'As many beats to a breath, at another weight',
+      oneLike(s, 4).map(b => ['one/' + b.id, b.c]),
+    )}<p>`,
+    home: breathField(s, { wt, rate }, parts(s.kin || s), n => [LU, HB, BU, AN].map(S => S.find(q => q.n === n)).find(Boolean)?.c || n),
   });
 }
 function breathPage(s) {
@@ -2743,7 +2848,7 @@ function breathPage(s) {
             .join(' and ')
             .replace(/ and (?=.* and )/, ', ')} (${from})`
         : ''
-    }.</p>${s.kin || m || byBeat[s.id] ? `<p class="src">The same kind: ${[byBeat[s.id] && `<a href="#beat/${s.id}">how slowly its heart beats</a>`, s.kin && `<a href="#burn/${s.id}">how slowly it burns</a>`, m && `<a href="#animal/${m.id}">how it carries its weight</a>`].filter(Boolean).join(', ')}</p>` : ''}${kinTo(
+    }.</p>${s.kin || m || byBeat[s.id] ? `<p class="src">The same kind: ${[byOne[s.id] && `<a href="#one/${s.id}">its fire, heart and breath as one</a>`, byBeat[s.id] && `<a href="#beat/${s.id}">how slowly its heart beats</a>`, s.kin && `<a href="#burn/${s.id}">how slowly it burns</a>`, m && `<a href="#animal/${m.id}">how it carries its weight</a>`].filter(Boolean).join(', ')}</p>` : ''}${kinTo(
       other ? `About as heavy, but ${s.sea ? 'on land' : 'at sea'}` : 'Nearest in weight',
       near.map(b => ['breath/' + b.id, b.c]),
     )}<p>`,

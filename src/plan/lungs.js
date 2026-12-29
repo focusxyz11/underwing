@@ -5,6 +5,11 @@ import { cube } from './heat.js';
 import { long } from './many.js';
 import { low, often, BALLS, litres } from './pulse.js';
 import { LAND, SEA, SHALLOW, DEEP, OX } from '../laws/breath.js';
+// how full a chest is, through one breath, a guess ≈: at sea they blow and fill up at once, and then hold it
+export const chest = sea =>
+  sea
+    ? t => (t < 0.09 ? 1 - Math.sin(((t / 0.09) * Math.PI) / 2) : t < 0.2 ? Math.sin((((t - 0.09) / 0.11) * Math.PI) / 2) : 1)
+    : t => (t < 0.4 ? Math.sin((t / 0.4) * (Math.PI / 2)) ** 1.4 : Math.exp(-(t - 0.4) * 7) * (1 - (t - 0.4) / 0.6));
 const weighs = (C, p) => hv(C, 'M', p).replace('weighs ', '');
 export const breath = {
   // its weight as a cube of water, and beside it all the air that it breathes in one hour
@@ -41,9 +46,7 @@ export const breath = {
       H = h * 0.34,
       n = Math.ceil(S / T) + 2,
       u = T * k,
-      one = C.air.sea
-        ? t => (t < 0.09 ? 1 - Math.sin(((t / 0.09) * Math.PI) / 2) : t < 0.2 ? Math.sin((((t - 0.09) / 0.11) * Math.PI) / 2) : 1)
-        : t => (t < 0.4 ? Math.sin((t / 0.4) * (Math.PI / 2)) ** 1.4 : Math.exp(-(t - 0.4) * 7) * (1 - (t - 0.4) / 0.6)),
+      one = chest(C.air.sea),
       P = [];
     const [m, s1] = S >= 60 ? [60, 'minute'] : S > 5 ? [5, '5 seconds'] : S > 1 ? [1, 'second'] : [0.1, 'tenth of a second'];
     for (let q = 0; q * m <= S + 1e-9; q++) g.line([q * m * k, 34], [q * m * k, h - 30], 'di');

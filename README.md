@@ -41,6 +41,10 @@
 
 ![Ninety-seven mammals along two lines, one for the land and one, seven times as slow, for the sea: the time from one breath to the next against what each weighs](.github/assets/breath.webp)
 
+- **Fire, heart and breath are one body.** The lungs take oxygen out of the air, the blood carries it round, the fire uses it, and in rest the three are even. Pull an animal sixteen times heavier: every pipe stays as wide, and a breath, a heartbeat and a kilogram's fire all take exactly twice as long. 43 mammals whose hearts and breaths were both counted. The fire, the pulse and the blood of a beat come from different studies, and for a human they still meet: each litre of blood gives up 48 mL of oxygen, about a quarter of [what it can hold](https://www.ncbi.nlm.nih.gov/books/NBK54103/), as doctors find. For most kinds one or two of the numbers are lent by relatives or by the middle animal, and the page says which ≈.
+
+![A human as one machine on blueprint: a yellow stream of oxygen runs from the air through the blood to the fire, and the rest goes round or out again](.github/assets/body.webp)
+
 - **One law, thousands of lives.** Every dot is one kind of bird. For 868 of the 11,009, some measurements were filled in from close relatives ≈. The wingspan was measured for 1,424; for the other 9,585 it is a guess from the wing ≈. Touch one and it is drawn from its numbers.
 
 ![Eleven thousand birds under one line: how fast must each go to stay up?](.github/assets/birds.webp)
@@ -84,11 +88,11 @@
 
 ## What is proved, and what is not
 
-Lean checks the reasoning: what follows from a law, for every fraction one could put in, and the numbers of every tree, animal, bird, fish, small life, fire, heart and breath, worked out again with nothing rounded. The book makes 177 statements about its laws. They rest on 114 proofs, and have only four shapes:
+Lean checks the reasoning: what follows from a law, for every fraction one could put in, and the numbers of every tree, animal, bird, fish, small life, fire, heart, breath and body, worked out again with nothing rounded. The book makes 181 statements about its laws. They rest on 117 proofs, and have only four shapes:
 
 | Shape                    | How many | The picture                                                                                    |
 | ------------------------ | -------- | ---------------------------------------------------------------------------------------------- |
-| So many times more       | 99       | a straight line. There are only 18 slopes in the whole book                                    |
+| So many times more       | 113      | a straight line. There are only 18 slopes in the whole book                                    |
 | Never past this          | 42       | a curve that comes near a line and does not cross it                                           |
 | It holds until here      | 15       | real trees, animals, birds, fires and built things, each copied bigger until it meets one line |
 | The parts make the whole | 11       | a bar, cut up                                                                                  |

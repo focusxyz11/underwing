@@ -362,4 +362,28 @@ theorem same_beats_each_breath (h c s t : Rat) (hc : c ≠ 0) (hs : s ≠ 0) (ht
 theorem same_share_kept (k b c o s t : Rat) (hb : b ≠ 0) (hc : c ≠ 0) (ho : o ≠ 0) (hs : s ≠ 0) (ht : t ≠ 0) :
     k*(s*s*s)/(b*(s*s*s*s)*(c/s)*o) = k*(t*t*t)/(b*(t*t*t*t)*(c/t)*o) := by grind
 
+/-! ## One body: lungs, blood and fire. A pump moves b for each part of the weight s⁴, c ÷ s times a minute, and each part of that gives up o -/
+
+/-- a pump that just feeds the fire at one size s feeds it at every size t, with nothing changed but its pace: true for lungs and for a heart -/
+theorem one_deal_for_all (k b c o s t : Rat) (hs : s ≠ 0) (ht : t ≠ 0) (h : b*(s*s*s*s)*(c/s)*o = k*(s*s*s)) :
+    b*(t*t*t*t)*(c/t)*o = k*(t*t*t) := by
+  have e : b*c*o = k := by
+    have h3 : (s*s*s) ≠ 0 := by grind
+    have : (b*c*o - k)*(s*s*s) = 0 := by grind
+    grind
+  grind
+
+/-- what a pump could bring over what the fire uses is the same at every size, for the lungs (a) and for the blood (b), and so is the smaller of the two -/
+theorem same_room_to_spare (k a b c h s t : Rat) (hk : k ≠ 0) (hs : s ≠ 0) (ht : t ≠ 0) :
+    min (a*(s*s*s*s)*(c/s)/(k*(s*s*s))) (b*(s*s*s*s)*(h/s)/(k*(s*s*s)))
+      = min (a*(t*t*t*t)*(c/t)/(k*(t*t*t))) (b*(t*t*t*t)*(h/t)/(k*(t*t*t))) := by
+  have e : ∀ x y z : Rat, z ≠ 0 → x*(z*z*z*z)*(y/z)/(k*(z*z*z)) = x*y/k := by intro x y z hz; grind
+  rw [e a c s hs, e b h s hs, e a c t ht, e b h t ht]
+
+/-- sixteen times the weight: a beat, a breath, and the time in which the fire uses up as much as the body weighs, all last exactly twice as long -/
+theorem all_twice_as_long (h c k s : Rat) (hh : h ≠ 0) (hc : c ≠ 0) (hk : k ≠ 0) (hs : s ≠ 0) :
+    1/(h/(2*s)) = 2*(1/(h/s)) ∧ 1/(c/(2*s)) = 2*(1/(c/s))
+    ∧ ((2*s)*(2*s)*(2*s)*(2*s))/(k*((2*s)*(2*s)*(2*s))) = 2*((s*s*s*s)/(k*(s*s*s))) := by
+  refine ⟨?_, ?_, ?_⟩ <;> grind
+
 end Growing
