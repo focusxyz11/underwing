@@ -1,0 +1,24 @@
+name,kg,blood mL a kg,Hb g a litre,Mb g a kg of muscle,muscle share,air mL a kg,longest min,at least,stores by,dive by
+Condylura cristata,0.0509,76,172,13.6,0.41,81,0.783,,McIntyre 2002,McIntyre 2002
+Castor canadensis,,65,124,12,,60.5,15,,McKean 1977,McKean 1977
+Homo sapiens,70,70,150,5,0.38,,11.583,,Tift 2016; Pittman 2011,Willie 2015
+Zalophus californianus,86.7,120,180,54,0.37,55,16,,Weise 2007; Ponganis 2015,Ponganis 2015
+Eumetopias jubatus,194,97.5,152,24.5,0.37,55,8,,Gerlinsky 2013,Ponganis 2015
+Neophoca cinerea,88.2,178.3,186,27,0.3,,9,,Fowler 2007,Ponganis 2015
+Otaria flavescens,102,104.8,161,33,0.37,,12.07,,Hückstädt 2016,Hückstädt 2016
+Callorhinus ursinus,,109,170,35,0.37,,10,,Ponganis 2015,Ponganis 2015
+Arctocephalus gazella,,132,180,24,0.37,,11,,Ponganis 2015,Ponganis 2015
+Odobenus rosmarus,,106,160,30,,,24,,Ponganis 2015,Ponganis 2015
+Phoca vitulina,,132,210,55,,,35.25,,Ponganis 2015,Eguchi 2005
+Halichoerus grypus,,213,200,54,,,32,,Ponganis 2015,Ponganis 2015
+Pagophilus groenlandicus,,169,230,86,0.3,,15,1,Burns 2007; Ponganis 2015,Ponganis 2015
+Cystophora cristata,,194,230,94.8,0.3,,52,1,Burns 2007; Ponganis 2015,Ponganis 2015
+Pusa hispida,,158,250,41,,,50,1,Ponganis 2015,Ponganis 2015
+Pusa sibirica,,177,270,60,,,40,1,Ponganis 2015,Ponganis 2015
+Leptonychotes weddellii,400,210,260,54,0.35,27,96,,Ponganis 1993; Kooyman 1998,Ponganis 2015
+Mirounga angustirostris,367,202,247,75,0.28,27.3,119,,Hassrick 2010,Ponganis 2015
+Tursiops truncatus,200,71,140,33,0.3,81,13.77,,Kooyman 1998,Fahlman 2023
+Orcinus orca,3850,90,180,31,0.36,,,,Tift 2016,
+Delphinapterus leucas,1000,128,210,69.1,0.36,,22.9,,Tift 2016; Noren 2016,Martin 1999
+Mesoplodon densirostris,1000,,229,73.4,0.48,,84,,Velten 2013,Ponganis 2015
+Physeter macrocephalus,10000,200,220,54,0.34,54,138,,Kooyman 1998,Ponganis 2015

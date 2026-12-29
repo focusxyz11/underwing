@@ -386,4 +386,25 @@ theorem all_twice_as_long (h c k s : Rat) (hh : h ≠ 0) (hc : c ≠ 0) (hk : k 
     ∧ ((2*s)*(2*s)*(2*s)*(2*s))/(k*((2*s)*(2*s)*(2*s))) = 2*((s*s*s*s)/(k*(s*s*s))) := by
   refine ⟨?_, ?_, ?_⟩ <;> grind
 
+/-! ## One breath held. The weight is s⁴ and the fire k × s³; b, m and a are what blood, muscle and lungs take along for each part of the weight -/
+
+/-- twice the red stuff in the blood holds exactly twice the oxygen -/
+theorem twice_as_rich (g h : Rat) : g*(2*h) = 2*(g*h) := by grind
+
+/-- sixteen times the weight takes along exactly sixteen times the oxygen -/
+theorem sixteen_times_aboard (b s : Rat) : b*((2*s)*(2*s)*(2*s)*(2*s)) = 16*(b*(s*s*s*s)) := by grind
+
+/-- three stores together grow as the weight, like each of them -/
+theorem three_tanks (b m a s : Rat) :
+    b*(s*s*s*s) + m*(s*s*s*s) + a*(s*s*s*s) = (b+m+a)*(s*s*s*s)
+    ∧ (b+m+a)*((2*s)*(2*s)*(2*s)*(2*s)) = 16*((b+m+a)*(s*s*s*s)) := by
+  constructor <;> grind
+
+/-- so with sixteen times the weight they last exactly twice as long; and so does twice the store, or half the fire -/
+theorem stays_twice (o k s : Rat) (hk : k ≠ 0) (hs : s ≠ 0) :
+    o*((2*s)*(2*s)*(2*s)*(2*s))/(k*((2*s)*(2*s)*(2*s))) = 2*(o*(s*s*s*s)/(k*(s*s*s)))
+    ∧ (2*o)*(s*s*s*s)/(k*(s*s*s)) = 2*(o*(s*s*s*s)/(k*(s*s*s)))
+    ∧ o*(s*s*s*s)/((1/2*k)*(s*s*s)) = 2*(o*(s*s*s*s)/(k*(s*s*s))) := by
+  refine ⟨?_, ?_, ?_⟩ <;> grind
+
 end Growing

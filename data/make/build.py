@@ -20,7 +20,7 @@ names = [l.split('\t')[0] for l in B['n'].split('\n')]
 M = {n: 10 ** (raw[i, 0] / 65535 * 12 - 9) for i, n in enumerate(names)}
 fam = {n: B['f'][raw[i, 3]][0] for i, n in enumerate(names) if raw[i, 5] >> 8 == 0}
 # and the animals whose hearts or breaths were measured
-for a in json.load(open('src/data/beat.json'))['a'] + json.load(open('src/data/breath.json'))['a']:
+for a in json.load(open('src/data/beat.json'))['a'] + json.load(open('src/data/breath.json'))['a'] + json.load(open('src/data/dive.json'))['a']:
     if a['n'] not in M and a['ord'] not in ('Cetacea', 'Sirenia') and a['n'] != 'Homo sapiens': M[a['n']], fam[a['n']] = a['M'], a['fam']
 P = pyreadr.read_r(RAW + 'pantheria.rda'); P = P[list(P)[0]]
 P['n'] = P.Genus.astype(str) + ' ' + P.Species.astype(str)

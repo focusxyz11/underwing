@@ -433,6 +433,26 @@ ok(
   `${t0} to ${t1}`,
 );
 ok('and its pipes stay as wide', (await steps()) === d0);
+// a seal holds its breath: its page opens on the store running dry, and half the fire lasts twice as long
+await go('law/dive', 2500);
+await q.fill('#fd', 'weddell');
+await W(400);
+await q.keyboard.press('Enter');
+await W(1800);
+const wd = () => J(() => document.querySelector('.sp.r .wd')?.textContent);
+const lasts = async () => parseFloat((await T('.sp.r h1')).match(/([\d.]+) min/)?.[1]);
+ok(
+  'a diver can be found, and its breath lasts twenty minutes',
+  (await T('.sp.l h1')) === 'Weddell Seal' && (await lasts()) === 20,
+  await T('.sp.r h1'),
+);
+ok('and its longest dive is drawn over it', /its longest dive: 96 minutes/.test(await wd()), await wd());
+await J(() => {
+  const k = __b.spread.C.k.find(k => k.id === 'w');
+  __b.spread.set('w', Math.log(k.s / 2 / k.a) / Math.log(k.b / k.a));
+});
+await W(400);
+ok('half the fire lasts twice as long', Math.abs((await lasts()) / 2 / 20.35 - 1) < 0.03, await T('.sp.r h1'));
 // every life, and some of the thousands: nothing missing, nothing off the page
 const sweep = await J(async () => {
   window.__hold = 1;
@@ -454,6 +474,7 @@ const sweep = await J(async () => {
     ['beat/', some(__b.MANY.beat.S, 4)],
     ['breath/', some(__b.MANY.breath.S, 4)],
     ['one/', some(__b.MANY.one.S, 4)],
+    ['dive/', some(__b.MANY.dive.S, 2)],
   ])
     for (const id of L) {
       location.hash = pre + id;

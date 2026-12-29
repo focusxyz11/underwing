@@ -7,7 +7,8 @@ import { FI, fishChain, BEST, cost } from '../../src/laws/fish.js';
 import { SM, smallChain } from '../../src/laws/small.js';
 import { BU, burnChain } from '../../src/laws/burn.js';
 import { HB, beatChain } from '../../src/laws/beat.js';
-import { OB, oneChain, CARRY } from '../../src/laws/one.js';
+import { DV, diveChain, GRAM } from '../../src/laws/dive.js';
+import { OB, oneChain, holds } from '../../src/laws/one.js';
 import { LU, breathChain, OX, AIR1 } from '../../src/laws/breath.js';
 const beg = C => Object.fromEntries(C.k.map(q => [q.id, q.s])),
   U = 1e9;
@@ -345,6 +346,7 @@ def Row.ok (r : Row) : Bool :=
         BigInt(Math.round(p.v * 1e6)),
         BigInt(Math.round(p.sv * 1e6)),
         BigInt(Math.round(p.w * 1e9)),
+        BigInt(Math.round(holds(s) * 100)),
         ...span(v[1], unit(v[1])),
         ...span(v[2], 1, v[2] >= 9.95),
         ...span(v[3], unit(v[3])),
@@ -354,17 +356,17 @@ def Row.ok (r : Row) : Bool :=
     });
   out(
     'proofs/numbers/Body.lean',
-    `/- ${OB.length} bodies. Weight in millionths of a gram, breaths and heartbeats a minute in millionths, air of a breath and blood of a beat for each kg in 10⁻⁶ mL, the fire of one kilogram in 10⁻⁹ W; then, each as printed, from lo to hi in millionths: the oxygen of one minute (mL), how many in a hundred parts of the oxygen in the air are kept, the mL that a litre of blood gives up, the seconds of one breath, and how many times more could be brought.
-   The law: (oxygen × ${AIR1})⁴ = (60 × fire)⁴ × weight³; (kept × air × breaths × ${J} ÷ 10⁵)⁴ × weight = (6000 × fire)⁴; (given × blood × beats × ${AIR1})⁴ × weight = (60000 × fire)⁴; time × breaths = 60; and what could be brought is the smaller of 100 ÷ kept and ${CARRY} ÷ given. Everything is multiplied out, so nothing is rounded. -/
+    `/- ${OB.length} bodies. Weight in millionths of a gram, breaths and heartbeats a minute in millionths, air of a breath and blood of a beat for each kg in 10⁻⁶ mL, the fire of one kilogram in 10⁻⁹ W, and what a litre of blood can hold in hundredths of a mL; then, each as printed, from lo to hi in millionths: the oxygen of one minute (mL), how many in a hundred parts of the oxygen in the air are kept, the mL that a litre of blood gives up, the seconds of one breath, and how many times more could be brought.
+   The law: (oxygen × ${AIR1})⁴ = (60 × fire)⁴ × weight³; (kept × air × breaths × ${J} ÷ 10⁵)⁴ × weight = (6000 × fire)⁴; (given × blood × beats × ${AIR1})⁴ × weight = (60000 × fire)⁴; time × breaths = 60; and what could be brought is the smaller of 100 ÷ kept and hold ÷ given. Everything is multiplied out, so nothing is rounded. -/
 namespace Body
 structure Row where
-  (M f h a b w oLo oHi kLo kHi gLo gHi tLo tHi sLo sHi : Nat)
+  (M f h a b w c oLo oHi kLo kHi gLo gHi tLo tHi sLo sHi : Nat)
 def U : Nat := 1000000000
 def E : Nat := 1000000
 /-- the smaller of the two is at least s: both lungs and blood can bring s times what is used -/
 def Row.can (r : Row) (s : Nat) : Bool :=
   decide ((s * 6000 * r.w * 100000 * U)^4 * U ≤ (100 * E * E * r.a * r.f * ${J})^4 * r.M)
-  && decide ((s * 600000 * r.w * U)^4 * U ≤ (${CARRY} * E * E * r.b * r.h * ${A})^4 * r.M)
+  && decide ((s * 600000 * r.w * U * 100)^4 * U ≤ (r.c * E * E * r.b * r.h * ${A})^4 * r.M)
 def Row.ok (r : Row) : Bool :=
   decide ((r.oLo * ${A} * U)^4 * U^3 ≤ (r.w * E * 600)^4 * r.M^3) && decide ((r.w * E * 600)^4 * r.M^3 ≤ (r.oHi * ${A} * U)^4 * U^3)
   && decide ((r.kLo * r.a * r.f * ${J})^4 * r.M ≤ (6000 * r.w * 100000 * U)^4 * U)
@@ -378,4 +380,51 @@ def Row.ok (r : Row) : Bool :=
     'Body',
   );
 }
-console.log('numbers', OB.length, LU.length, HB.length, SP.length, AN.length, BD.length, FI.length, SM.length, BU.length);
+{
+  const span = (x, u) => {
+      const [n, e] = two(x / u);
+      return [Math.ceil((n - e) * u * 1e6 - 1e-6), Math.floor((n + e) * u * 1e6 + 1e-6)].map(q => BigInt(q));
+    },
+    unit = x => (x >= 995 ? 1e3 : x >= 0.995 ? 1 : 1e-3),
+    A = Math.round(AIR1 * 10),
+    G = Math.round(GRAM * 100),
+    R = DV.map(s => {
+      const C = diveChain(s),
+        p = beg(C),
+        v = C.f(p);
+      return [
+        BigInt(Math.round(s.M * 1e9)),
+        BigInt(Math.round(p.hb * 10)),
+        BigInt(Math.round(p.b * 10)),
+        BigInt(Math.round(p.r * 1e6)),
+        BigInt(Math.round(p.w * 1e9)),
+        ...span(v[1], 1),
+        ...span(v[2], unit(v[2])),
+        ...span(v[3], unit(v[3])),
+        ...span(v[4], v[4] < 0.995 ? 1 / 60 : 1),
+      ];
+    });
+  out(
+    'proofs/numbers/Dive.lean',
+    `/- ${DV.length} divers. Weight in millionths of a gram, the red stuff of blood in tenths of a gram for each litre, blood in tenths of a mL for each kg, the oxygen in muscle and lungs in 10⁻⁶ mL for each kg, the fire of one kilogram in 10⁻⁹ W; then, each as printed, from lo to hi in millionths: what a litre of blood holds (mL), what all of it holds, what the whole body takes along, and the minutes that it lasts.
+   The law: hold = red stuff × ${GRAM}; blood = hold × blood × weight; all = blood + rest × weight; (60 × fire × time)⁴ = (${AIR1} × all for each kg)⁴ × weight. Everything is multiplied out, so nothing is rounded. -/
+namespace Dive
+structure Row where
+  (M h b r w hLo hHi bLo bHi aLo aHi tLo tHi : Nat)
+def U : Nat := 1000000000
+def E : Nat := 1000000
+/-- the oxygen in blood for each kg, and in the whole body, in 10⁻⁷ mL and in 10⁻⁷ mL -/
+def Row.blood (r : Row) : Nat := r.h * r.b * ${G}
+def Row.all (r : Row) : Nat := r.blood + r.r * 10
+def Row.ok (r : Row) : Bool :=
+  decide (r.hLo * 1000 ≤ r.h * ${G} * E) && decide (r.h * ${G} * E ≤ r.hHi * 1000)
+  && decide (r.bLo * U * 10 ≤ r.blood * r.M) && decide (r.blood * r.M ≤ r.bHi * U * 10)
+  && decide (r.aLo * U * 10 ≤ r.all * r.M) && decide (r.all * r.M ≤ r.aHi * U * 10)
+  && decide ((r.tLo * 60 * r.w * 100)^4 * U ≤ (${A} * r.all * U)^4 * r.M)
+  && decide ((${A} * r.all * U)^4 * r.M ≤ (r.tHi * 60 * r.w * 100)^4 * U)
+`,
+    R,
+    'Dive',
+  );
+}
+console.log('numbers', DV.length, OB.length, LU.length, HB.length, SP.length, AN.length, BD.length, FI.length, SM.length, BU.length);

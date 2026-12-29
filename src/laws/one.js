@@ -3,8 +3,11 @@
 import { MAMMAL, wt, watt } from './burn.js';
 import { byBeat, seen, BLOOD, PACE, COLLECTED, FROM_LIFE, srcOf, FB } from './beat.js';
 import { LU, FA, LAND, SEA, SHALLOW, DEEP, OX, AIR1, wait, airOf } from './breath.js';
+import { byDive, linkOf, CARRY, GRAM } from './dive.js';
 import { spreadOut } from './pack.js';
-export const CARRY = 201; // mL of oxygen that a litre of human blood can hold: 1.34 for each g of its red stuff, 150 g in a litre
+// what a litre of its own blood holds, where that was measured, and else a litre of ours (≈)
+export const holds = s => (byDive[s.id] ? byDive[s.id].hb * GRAM : CARRY);
+export { CARRY };
 export const OB = LU.filter(s => s.h).map((s, i) => ({ ...s, i, heart: byBeat[s.id], hb: s.h / s.f }));
 export const byOne = Object.fromEntries(OB.map(s => [s.id, s]));
 export const OBPT = (() => {
@@ -26,6 +29,8 @@ export function oneChain(s) {
   const own = s.B > 0,
     b = s.heart,
     sv = b.v ? b.v[0] : BLOOD,
+    hold = holds(s),
+    mine = !!byDive[s.id],
     air0 = s.v ? s.v[0] : s.sea ? DEEP : SHALLOW,
     wide = (v, p) => {
       const f = seen(s, p.M);
@@ -39,6 +44,8 @@ export function oneChain(s) {
     kd: 'one',
     id: 'one/' + s.id,
     air: s,
+    hold,
+    mine,
     sel: 'M',
     soft: 1,
     stopAt: null,
@@ -131,8 +138,8 @@ export function oneChain(s) {
         lean: 'one_deal_for_all',
         proves:
           'If blood and fire are even at one weight, they are even at every weight, with nothing changed but the pace. A small body and a big one run on the same deal.',
-        assume: `That what the blood gives up is what the fire uses, as it is in rest. A litre of human blood can hold ${CARRY} mL of oxygen; we take that for all ≈, but the blood of seals holds far more. The fire, the pulse and the blood of one beat were measured apart from each other. For a human they come to 48 mL, about what doctors find: a quarter of what the blood holds.${lent}`,
-        src: [PI, COLLECTED.H, ...srcOf(b)],
+        assume: `That what the blood gives up is what the fire uses, as it is in rest. ${mine ? (s.id === 'homo-sapiens' ? `A litre of human blood can hold ${CARRY} mL of oxygen.` : `A litre of its blood can hold ${Math.round(hold)} mL of oxygen, of ours ${CARRY}.`) : `A litre of human blood can hold ${CARRY} mL of oxygen; its own was not in our sources, so we take that ≈.`} The fire, the pulse and the blood of one beat were measured apart from each other. For a human they come to 48 mL, about what doctors find: a quarter of what the blood holds.${lent}`,
+        src: [...(mine ? byDive[s.id].by.map(linkOf) : [PI]), COLLECTED.H, ...srcOf(b)],
         take: 'an animal at rest',
         now: (v, p) => `${gas(v[1])} ÷ ${gas(p.sv * p.M * (p.h / p.M ** 0.25))} of blood = ${gas(v[3])} from each litre`,
       },
@@ -154,21 +161,22 @@ export function oneChain(s) {
         proves:
           'What the lungs and the blood could bring, over what the fire uses, is exactly the same at every weight. So is the smaller of the two.',
         assume: `That every bit of the oxygen in the air and in the blood could be used. No body can do that, so this is the most it could be. A running animal burns far more: its heart beats faster, and it breathes deeper and more often.${lent}`,
-        src: [PI, ...srcOf(b), ...airOf(s)],
+        src: [...(mine ? byDive[s.id].by.map(linkOf) : [PI]), ...srcOf(b), ...airOf(s)],
         take: 'the pace of rest',
-        now: v => `the smaller of 100% ÷ ${whole(v[2])}% = ${n2(100 / v[2])} and ${CARRY} ÷ ${whole(v[3])} mL = ${n2(CARRY / v[3])}`,
+        now: v =>
+          `the smaller of 100% ÷ ${whole(v[2])}% = ${n2(100 / v[2])} and ${Math.round(hold)} ÷ ${whole(v[3])} mL = ${n2(hold / v[3])}`,
       },
     ],
     lim: [
       [2, v => v[2] > 100, 'more oxygen than there is in that air: it must breathe deeper or more often'],
-      [3, v => v[3] > CARRY, 'more than its blood can hold ≈: the heart must beat faster or move more'],
+      [3, v => v[3] > hold, 'more than its blood can hold ≈: the heart must beat faster or move more'],
     ],
     f: p => {
       const q = p.M ** 0.25,
         O = (60 * p.w * p.M ** 0.75) / AIR1,
         kept = (100 * O) / (((p.v * p.M * p.c) / q) * OX),
         deep = (1000 * O) / ((p.sv * p.M * p.h) / q);
-      return [p.M, O, kept, deep, (60 * q) / p.c, Math.min(100 / kept, CARRY / deep)];
+      return [p.M, O, kept, deep, (60 * q) / p.c, Math.min(100 / kept, hold / deep)];
     },
     frame(i, p) {
       const n = c.d[i][0];
