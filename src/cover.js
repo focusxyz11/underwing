@@ -1,5 +1,7 @@
-// The first page. On paper, the tree of life: every branch ends in one of its lives. On the blueprint, the laws.
-// Touch a law, and each branch shows the life there that uses it. Touch a branch, and its laws answer with its lives.
+// The first page. On paper, the tree of life: every branch ends in one of its lives. On the blueprint, a few questions, each beside a
+// working drawing, and the laws that answer them. Touch a law or a question, and each branch shows the life there that uses it.
+// Touch a branch, and its laws answer with its lives.
+import { plate, crop } from './asks.js';
 import { TREE, NAMES, WHOLES } from './laws/kin.js';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]),
   num = n => n.toLocaleString('en-US'),
@@ -204,8 +206,9 @@ export function shape(w, h, foot, wide = () => 110) {
   };
 }
 let grown = false;
+const WORD = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
 export function cover(o) {
-  const { ink, blue, MOTH, LAWS, EV, MANY, still } = o,
+  const { ink, blue, MOTH, LAWS, ASKS, lawFace, EV, still } = o,
     ph = o.ph();
   USE = USE || uses(o);
   const all = b => Object.values(USE[b]).flat(),
@@ -222,11 +225,21 @@ export function cover(o) {
       }),
     );
   ink.innerHTML = `<div class="bk-l"><div class="hd"><div><h1>Underwing</h1><p class="lead">Same trick, many lives.<span class="sides"> Touch a branch, or a law, and see what they share.</span></p><p class="start"><a href="#life/hairs/gecko">Start with the gecko</a>: how does it hang from a ceiling?</p></div><figure class="moth">${MOTH}<figcaption>The blue underwing: a moth with wings like bark, and blue beneath.</figcaption></figure></div><div class="tol${grown || still ? '' : ' new'}"><svg class="trk" aria-hidden="true"></svg>${B.map(b => `<div class="br" data-b="${b}"><a class="pc"></a><button class="nm"></button></div>`).join('')}<a class="br mk" href="#made"><span class="pc"><span class="im"><canvas data-m="made/table"></canvas></span></span><span class="nm">We build</span></a></div></div><svg class="ths" aria-hidden="true"></svg>`;
-  blue.innerHTML = `<div class="bk-r"><h2>${LAWS.length} laws, ${num(total)} kinds of life</h2><p class="sm bj">${num(EV.length)} ways to join them, and one question: what if <a href="#bigger">lives</a>, or <a href="#bigger/made">things we build</a>, get bigger? ✓ is <a href="#proofs">proved by Lean</a>, a proof checker. ≈ is a guess or our own choice. <a href="#credits">Whose work is this?</a></p><ol>${LAWS.map(q => `<li data-l="${q.id}"><a href="#law/${q.id}"><b>${esc(q.n)}</b></a><span class="who"></span></li>`).join('')}</ol></div><svg class="ths" aria-hidden="true"></svg>`;
+  blue.innerHTML = `<div class="bk-r"><h2>${WORD[ASKS.length] || ASKS.length} questions, ${LAWS.length} laws, ${num(total)} kinds of life</h2><p class="sm bj">${num(EV.length)} ways to join them, and one question more: what if <a href="#bigger">lives</a>, or <a href="#bigger/made">things we build</a>, get bigger? ✓ is <a href="#proofs">proved by Lean</a>, a proof checker. ≈ is a guess or our own choice. <a href="#credits">Whose work is this?</a></p><ol class="asks">${ASKS.map(
+    a =>
+      `<li class="ask" data-g="${a.id}"><a class="dr"><span></span><em></em></a><div><h3><a href="#ask/${a.id}">${esc(a.q)}</a></h3><ul>${a.L.map(
+        l => LAWS.find(q => q.id === l),
+      )
+        .map(q => `<li data-l="${q.id}"><a href="#law/${q.id}"><b>${esc(q.n)}</b></a> <span class="who"></span></li>`)
+        .join('')}</ul></div></li>`,
+  ).join('')}</ol></div><svg class="ths" aria-hidden="true"></svg>`;
   grown = true;
   const tol = ink.querySelector('.tol'),
     box = b => tol.querySelector(`.br[data-b="${b}"]`),
-    row = l => blue.querySelector(`li[data-l="${l}"]`);
+    row = l => blue.querySelector(`li[data-l="${l}"]`),
+    ask = g => blue.querySelector(`li[data-g="${g}"]`),
+    askOf = l => ASKS.find(a => a.L.includes(l)),
+    lawsIn = g => ASKS.find(a => a.id === g).L;
   // the tree fills the room that the words leave it, and that changes when the letters arrive
   const plant = () => {
     const w = tol.clientWidth,
@@ -240,9 +253,27 @@ export function cover(o) {
       box(q.id).style.cssText = `left:${(q.x - q.s / 2).toFixed(1)}px;top:${(q.y - q.s / 2).toFixed(1)}px;width:${q.s.toFixed(1)}px`;
   };
   plant();
-  const lawsOf = b => Object.keys(USE[b]),
-    has = (b, l) => USE[b][l],
+  const has = (b, l) => USE[b][l],
+    // a question is asked through all of its laws at once
+    within = (b, n) => (n.g ? lawsIn(n.g).flatMap(l => has(b, l) || []) : has(b, n.l) || []),
     kept = new Map(),
+    // beside each question the drawing of one of its laws: today's, or the one that is touched
+    plates = new Map(),
+    draw = (a, l) => {
+      const e = ask(a.id).querySelector('.dr');
+      if (e.dataset.l === l) return;
+      e.dataset.l = l;
+      const f = lawFace(LAWS.find(q => q.id === l));
+      if (!plates.has(l)) {
+        const t = document.createElement('template');
+        t.innerHTML = plate(l, f.C());
+        plates.set(l, t.content.firstChild);
+      }
+      e.firstChild.replaceChildren(plates.get(l));
+      crop(plates.get(l));
+      e.lastChild.textContent = f.n;
+      e.href = f.href;
+    },
     // each picture is drawn once
     put = (b, a, name) => {
       const e = box(b).querySelector('.pc'),
@@ -260,12 +291,12 @@ export function cover(o) {
       e.setAttribute('aria-label', a.n);
       n.innerHTML = name ? `<em>${esc(a.n)}</em>` : `${esc(NAMES[b]).replace(/ and (kin|toads)/, '<s>$&</s>')} <i>${num(count(b))}</i>`;
     };
-  // S: what is chosen, a law or a branch; soft: nobody has chosen yet, and one law shows what the page does
+  // S: what is chosen, a law, a question or a branch; soft: nobody has chosen yet, and one law shows what the page does
   let S = null;
-  const thread = (b, l) => {
+  const thread = (b, g) => {
       if (ph) return '';
       const p = box(b).querySelector('.pc').getBoundingClientRect(),
-        r = row(l).getBoundingClientRect(),
+        r = ask(g).querySelector('.dr').getBoundingClientRect(),
         x0 = p.right - p.width * 0.12,
         y0 = p.top + p.height / 2,
         x1 = r.left - 5,
@@ -275,25 +306,30 @@ export function cover(o) {
     },
     names = (b, l) => {
       const L = has(b, l),
-        A = L[0].all ? [`<a href="${L[0].law}">${L[0].all}</a>`] : L.slice(0, ph ? 2 : 3).map(a => `<a href="${a.href}">${esc(a.n)}</a>`),
+        A = L[0].all ? [`<a href="${L[0].law}">${L[0].all}</a>`] : L.slice(0, 1).map(a => `<a href="${a.href}">${esc(a.n)}</a>`),
         more = L[0].all ? 0 : L.length - A.length;
       return A.join(', ') + (more ? `, <a href="#law/${l}">${more} more</a>` : '');
     },
     show = (n = null) => {
       S = n;
       const hard = S && !S.soft,
-        lit = b => S && (S.b ? S.b === b : has(b, S.l)),
-        on = l => S && (S.l ? S.l === l : has(S.b, l));
+        lit = b => S && (S.b ? S.b === b : within(b, S).length),
+        on = l => S && (S.l ? S.l === l : S.g ? lawsIn(S.g).includes(l) : has(S.b, l));
       document.body.classList.toggle('pick', !!hard);
       document.body.classList.toggle('bybranch', !!(hard && S.b));
       for (const b of B) {
         box(b).classList.toggle('lit', !!lit(b));
-        put(b, hard && S.l && lit(b) ? has(b, S.l)[0] : face[b], hard && S.l && lit(b));
+        put(b, hard && !S.b && lit(b) ? within(b, S)[0] : face[b], hard && !S.b && lit(b));
         box(b)
           .querySelector('.nm')
           .setAttribute('aria-pressed', !!(hard && S.b === b));
       }
       tol.querySelectorAll('g[data-b]').forEach(g => g.classList.toggle('lit', !!hard && g.dataset.b.split(' ').some(lit)));
+      ASKS.forEach((a, i) => {
+        ask(a.id).classList.toggle('lit', !(S?.soft && ph) && a.L.some(on));
+        // the law that is touched; or the first that the branch has; or the one of the day
+        draw(a, S && a.L.some(on) && !S.g ? a.L.find(on) : a.L[(day + i * 2) % a.L.length]);
+      });
       for (const q of LAWS) {
         const e = row(q.id),
           k = B.reduce((t, b) => t + (has(b, q.id) || []).reduce((u, a) => u + a.k, 0), 0);
@@ -307,11 +343,11 @@ export function cover(o) {
       const T = !S
         ? ''
         : S.b
-          ? lawsOf(S.b)
-              .map(l => thread(S.b, l))
+          ? ASKS.filter(a => a.L.some(l => has(S.b, l)))
+              .map(a => thread(S.b, a.id))
               .join('')
-          : B.filter(b => has(b, S.l))
-              .map(b => thread(b, S.l))
+          : B.filter(b => within(b, S).length)
+              .map(b => thread(b, S.g || askOf(S.l).id))
               .join('');
       document.querySelectorAll('.ths').forEach(e => ((e.innerHTML = T), e.classList.toggle('soft', !!S?.soft)));
     },
@@ -332,11 +368,12 @@ export function cover(o) {
   let wait = 0;
   const at = e => {
       const b = e.target.closest?.('.br')?.dataset.b,
-        l = e.target.closest?.('li[data-l]')?.dataset.l;
-      return b ? { b } : l ? { l } : null;
+        l = e.target.closest?.('li[data-l]')?.dataset.l,
+        g = e.target.closest?.('.dr,h3')?.closest('li[data-g]')?.dataset.g;
+      return b ? { b } : l ? { l } : g ? { g } : null;
     },
-    same = (a, b) => a && b && a.b === b.b && a.l === b.l && !a.soft,
-    answers = n => S && !S.soft && (S.b ? n.l && has(S.b, n.l) : n.b && has(n.b, S.l)),
+    same = (a, b) => a && b && a.b === b.b && a.l === b.l && a.g === b.g && !a.soft,
+    answers = n => S && !S.soft && (S.b ? !n.b && within(S.b, n).length : n.b && within(n.b, S).length),
     over = e => {
       clearTimeout(wait);
       const n = at(e);

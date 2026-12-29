@@ -1,6 +1,7 @@
 import MOTH from './moth.svg';
 import { press } from './draw/press.js';
 import { dive } from './draw/frames.js';
+import { ASKS, askOf, inOrder, askPage } from './asks.js';
 import { lone, begin, open, kindOf, nameOf, weigh } from './chains/splice.js';
 import LEAN from './data/proofs.json';
 import FIT from './data/contracts.json';
@@ -101,7 +102,7 @@ const $ = s => document.querySelector(s),
   cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)),
   still = matchMedia('(prefers-reduced-motion: reduce)').matches,
   esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const LAWS = [
+const LAWS = inOrder([
     ...DATA.laws.filter(q => q.id !== 'stand'),
     { id: 'span', n: 'Reach wide', eq: 'sag ∝ W L³ ÷ (E w t³)', L: [], reach: 1 },
     { id: 'stand', n: 'Stand tall', eq: 'H = 0.79 (E ÷ ρ)^⅓ D^⅔', L: [], many: 'tree' },
@@ -114,7 +115,7 @@ const LAWS = [
     { id: 'breath', n: 'Breathe slowly', eq: 'breaths ∝ 1 ÷ weight^¼', L: [], many: 'breath' },
     { id: 'dive', n: 'Stay under', eq: 'time ∝ oxygen on board × weight^¼', L: [], many: 'dive' },
     { id: 'sleep', n: 'Sleep it off', eq: 'asleep ÷ awake ∝ 1 ÷ brain^¼', L: [], many: 'sleep' },
-  ],
+  ]),
   lawOf = {},
   fact = {};
 LAWS.forEach(q =>
@@ -316,6 +317,26 @@ const numS = (x, u) => {
       : String(+x.toPrecision(3));
   return s + (u ? (u === '°' || u === '%' ? '' : ' ') + u : '');
 };
+// the life that shows a law today, its picture in ink, and its own chain
+const day = Math.floor(Date.now() / 864e5);
+function lawFace(q) {
+  if (q.reach) {
+    const r = REACH[day % REACH.length];
+    return { id: 'reach/' + r.id, n: r.c, href: '#reach/' + r.id, pic: () => spot('reach/' + r.id), C: () => reachChain(r) };
+  }
+  if (!q.many) {
+    const a = q.L[day % q.L.length];
+    return { id: a.i, n: a.n, href: '#life/' + a.i, pic: () => im(a.i), C: () => lone(a.i) };
+  }
+  const M = MANY[q.many],
+    P = M.A.pick.map(p => p.s).filter(s => s.c !== s.n),
+    s = P[day % P.length],
+    id = M.A.pre + s.id;
+  return { id, n: s.c, href: '#' + id, pic: () => ({ tree: ti, animal: bi })[q.many]?.(s) || spot(id), C: () => M.chain(s) };
+}
+// where a law stands in the book: under its question
+const under = q => [askOf(q.id).q, '#ask/' + askOf(q.id).id],
+  ways = q => (q.reach ? REACH.length : q.many ? MANY[q.many].S.length : q.L.length);
 function book() {
   document.title = 'Underwing: same trick, many lives';
   cover({
@@ -323,6 +344,8 @@ function book() {
     blue,
     MOTH,
     LAWS,
+    ASKS,
+    lawFace,
     MANY,
     REACH,
     HOMES,
@@ -442,7 +465,7 @@ function lawPage(q) {
   const k = LAWS.indexOf(q),
     nx = LAWS[(k + 1) % LAWS.length];
   ink.innerHTML =
-    crumbs(['The book', '#'], [q.n]) +
+    crumbs(['The book', '#'], under(q), [q.n]) +
     svg(0) +
     pics(0) +
     `<div class="lw-l"><h1>${esc(q.n)}</h1><p>${q.L.length === 1 ? 'One life so far.' : `${q.L.length} lives, one law. Each stands at its own number.`}</p></div>`;
@@ -685,6 +708,7 @@ function go() {
   else if ((v === 'reach' && byReach[id]) || h === 'law/span') view = { v: 'spread', id: h, reach: byReach[id] || REACH[0] };
   else if (v === 'made' && (own = readCode(id))) view = { v: 'spread', id: h, made: own.m, own };
   else if (v === 'made') view = { v: 'book', start: 1 };
+  else if (v === 'ask' && ASKS.some(a => a.id === id)) view = { v: 'book', ask: ASKS.find(a => a.id === id) };
   else if (v === 'proofs' || v === 'credits') view = { v };
   else if (v === 'bigger') view = { v: 'law', id: v, big: 1, built: /^made/.test(id), pick: id.slice(5), q: { cloud: 1 } };
   // not a law of its own: three laws in one body
@@ -716,6 +740,7 @@ function go() {
   seamT = home;
   go.n = 1;
   if (view.start) startPage();
+  else if (view.ask) askPage(view.ask, { ink, blue, LAWS, faceOf: lawFace, ways, crumbs, esc, thumbs });
   else if (view.v === 'book') book();
   else if (view.v === 'proofs') proofsPage();
   else if (view.v === 'credits') creditPage();
@@ -829,7 +854,7 @@ addEventListener('keydown', e => {
   const S = view.v === 'spread' && spreadNow();
   if (e.key === 'Escape') {
     if (S && S.shut()) return;
-    if (view.v === 'book' && !view.start && cover.shut()) return;
+    if (view.v === 'book' && !view.start && !view.ask && cover.shut()) return;
     location.hash = view.join
       ? 'life/' + view.id.split('>')[0]
       : view.made
@@ -1773,7 +1798,7 @@ function cloudPage(A) {
   const dots = `<canvas class="dots"></canvas>`,
     cap = `<div class="hv" aria-live="polite"></div>`;
   ink.innerHTML =
-    crumbs(['The book', '#'], [A.h]) +
+    crumbs(['The book', '#'], under(A.then ? { id: 'beat' } : A), [A.h]) +
     dots +
     svg(0) +
     pics(0) +

@@ -181,6 +181,7 @@ export {
 export { credits, faceFor } from '../src/credits.js';
 export { takerPlan, aloneAt, joinable } from '../src/joined.js';
 export { shape } from '../src/cover.js';
+export { ASKS, askOf, inOrder, stepOf, plate } from '../src/asks.js';
 export { BODY, bodyOf, like } from '../src/bodies.js';
 export { bodyPlan } from '../src/plan/bodies.js';
 export * as SHAPE from '../src/shape.js';

@@ -475,6 +475,122 @@ input:focus-visible {
 .bk-r li.lit b {
   color: #ffd666;
 }
+/* a few questions, each beside a working drawing without its words, and under it the laws that answer it */
+.bk-r .asks {
+  gap: 0;
+}
+.bk-r .asks > li {
+  flex: 1 1 auto;
+  gap: 22px;
+  padding: 5px 0;
+  align-items: stretch;
+}
+.asks .dr {
+  flex: 0 0 29%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  text-decoration: none;
+}
+.asks .dr > span {
+  flex: 1;
+  position: relative;
+  min-height: 40px;
+}
+.asks .dr svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.asks .dr em {
+  font-size: 15px;
+  line-height: 1.1;
+  text-align: center;
+  color: #d3e2ff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.asks > li > div {
+  flex: 1;
+  min-width: 0;
+  align-self: center;
+}
+.asks h3 {
+  font: inherit;
+  font-size: clamp(22px, 3vh, 29px);
+  line-height: 1.1;
+}
+.asks h3 a:hover {
+  text-decoration: underline;
+}
+.asks ul {
+  list-style: none;
+  margin: 3px 0 0;
+  padding: 0;
+}
+.bk-r .asks ul li,
+.ph .bk-r .asks ul li {
+  display: inline-block;
+  border: 0;
+  padding: 0;
+  margin-right: 16px;
+}
+.bk-r .asks li b {
+  font-size: clamp(18px, 2.35vh, 21px);
+  line-height: 1.24;
+  white-space: nowrap;
+}
+.asks ul a {
+  text-decoration: underline;
+  text-decoration-color: #ffffff4d;
+  text-underline-offset: 3px;
+}
+.bk-r .asks .who {
+  font-size: 17px;
+  white-space: nowrap;
+}
+.bk-r .asks .who i {
+  font-size: 13px;
+}
+.pick .bk-r .asks > li:not(.lit),
+.pick .bk-r .asks > li.lit li:not(.lit) {
+  opacity: 0.36;
+}
+.pick .bk-r .asks > li:not(.lit) li {
+  opacity: 1;
+}
+.pick.bybranch .asks > li.lit li:not(.lit) {
+  display: none;
+}
+.bk-r .asks > li.lit b {
+  color: inherit;
+}
+.bk-r .asks li li.lit b,
+.asks > li.lit:not(:has(li:not(.lit))) h3 a {
+  color: #ffd666;
+}
+/* the drawing alone: thinner on a small one, and nothing in it moves */
+.plate path,
+.plate circle {
+  animation: none !important;
+}
+.plate .ob,
+.plate .di,
+.plate .gh {
+  vector-effect: non-scaling-stroke;
+}
+.plate .ob {
+  stroke-width: 1.4;
+}
+svg.plate.wd {
+  overflow: hidden;
+}
+.plate .bk {
+  display: none;
+}
 @media (max-height: 760px) and (min-width: 820px) {
   .bk-r {
     padding: 22px 0 10px;
@@ -482,12 +598,199 @@ input:focus-visible {
   .bk-r ol {
     margin-top: 8px;
   }
-  .bk-r li a,
-  .bk-r li b,
-  .bk-r li .who {
+  .bk-r .asks li b {
     font-size: 17.4px;
-    line-height: 1.1;
+    line-height: 1.18;
   }
+}
+@media (min-width: 820px) and (max-width: 1240px) {
+  .bk-r .asks .who i {
+    display: none;
+  }
+  .bk-r .asks > li {
+    gap: 16px;
+  }
+  .asks .dr {
+    flex-basis: 27%;
+  }
+}
+/* one question: the lives on paper and the drawings on blueprint, each pair at one place */
+.bk-l.ask,
+.bk-r.ask {
+  padding-top: 0;
+}
+.ask .qs {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 206px;
+  bottom: 22px;
+  display: grid;
+  grid-template-columns: repeat(var(--c), 1fr);
+  grid-template-rows: repeat(var(--r), minmax(0, 340px));
+  gap: 14px 22px;
+}
+.bk-l.ask h1 {
+  margin-top: 70px;
+  font-size: clamp(34px, 3.7vw, 54px);
+}
+.bk-r.ask h2 {
+  margin-top: 76px;
+}
+.qt {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 0;
+  min-width: 0;
+  text-decoration: none;
+  color: inherit;
+  text-align: center;
+  line-height: 1.15;
+}
+.qp {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+.qp > svg {
+  width: 100cqw;
+  height: 100cqh;
+}
+.qp > .im {
+  width: min(100cqw, 100cqh);
+}
+.qp > .im canvas {
+  width: 100%;
+  height: 100%;
+}
+.qt b {
+  font-weight: 400;
+  font-size: 22px;
+}
+/* as much room for words on both sheets, so that the pairs stand level */
+.qc {
+  display: block;
+  flex: 0 0 62px;
+  max-width: 100%;
+  overflow: hidden;
+}
+.qt i {
+  display: block;
+  font:
+    13px/17px 'IBM Plex Mono',
+    monospace;
+}
+@media (max-width: 1240px) {
+  .qc {
+    flex-basis: 46px;
+  }
+  .qt b {
+    font-size: 20px;
+  }
+  .qt i {
+    display: none;
+  }
+}
+#blue .qt i {
+  color: #ffd666;
+}
+.qs:has(.on) .qt:not(.on) {
+  opacity: 0.4;
+}
+.qt {
+  transition: opacity 0.25s;
+}
+.qt.on b {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+/* on a phone: a drawing beside every law, and the lives in small above the fold */
+.ph .bk-r .asks {
+  display: flex;
+}
+.ph .bk-r .asks > li {
+  flex: 0 0 auto;
+  gap: 14px;
+  padding: 10px 0;
+}
+.ph .asks .dr {
+  flex-basis: 96px;
+  min-height: 92px;
+}
+.ph .asks .dr em {
+  font-size: 14px;
+}
+.ph .asks h3 {
+  font-size: 21px;
+}
+.ph .bk-r .asks li b {
+  font-size: 18px;
+  line-height: 1.5;
+}
+.ph .bk-r .asks .who i {
+  font-size: 12px;
+}
+.ph .bk-l.ask {
+  padding-top: 48px;
+}
+.ph .bk-l.ask h1 {
+  margin: 0;
+  font-size: 27px;
+}
+.ph .bk-r.ask h2 {
+  margin: 0;
+}
+.ph .ask .qs {
+  position: static;
+  margin-top: 8px;
+}
+.ph .bk-l.ask .qs {
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: none;
+  grid-auto-rows: minmax(0, 132px);
+  align-content: center;
+  gap: 4px 8px;
+}
+.ph.bybranch .bk-r .asks ul li {
+  min-height: 0;
+}
+.ph .bk-l.ask .qt b {
+  display: block;
+  font-size: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ph .bk-l.ask .qc {
+  flex-basis: 19px;
+  width: 100%;
+}
+.ph .bk-r.ask .qs {
+  display: block;
+}
+.ph .bk-r.ask .qt {
+  flex-direction: row;
+  gap: 16px;
+  height: 92px;
+  border-top: 1px solid #ffffff59;
+  text-align: left;
+}
+.ph .bk-r.ask .qp {
+  flex: 0 0 120px;
+  height: 76px;
+}
+.ph .bk-r.ask .qc {
+  flex: 1;
+}
+.ph .bk-r.ask .qt i {
+  display: block;
 }
 /* where the tree has less room, its names are shorter and its pictures larger */
 @media (max-width: 1240px) {
