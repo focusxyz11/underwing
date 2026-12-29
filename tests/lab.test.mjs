@@ -99,6 +99,16 @@ const {
   paperOf,
   NOTES,
   sleepField,
+  eyeField,
+  EY,
+  EYPICK,
+  FE,
+  byEye,
+  eyeChain,
+  eyeLike,
+  least,
+  likeFly,
+  EYETABLE,
   airOf,
   breathField,
   look,
@@ -194,6 +204,7 @@ test('every life is on a branch, and every branch has a law, a life drawn whole,
     one: OB,
     dive: DV,
     sleep: SL,
+    see: EY,
   }))
     for (const s of L) on.add(kinds[k](s));
   for (const b of B) assert.ok(NAMES[b] && on.has(b), b);
@@ -556,6 +567,63 @@ test('a night comes back from the page as it was measured, and the page says who
   assert.ok(asleep(1) === 12 && asleep(1e9) < 24);
   assert.equal(paperOf('Gravett 2017')[1], 'https://doi.org/10.1371/journal.pone.0171903');
   assert.ok(SLPICK.length >= 8 && SLPICK.every(q => SL.includes(q.s)));
+});
+test('an eye comes back from the page as sharp as it was measured, and the page says whether the animal was asked', () => {
+  const near = (a, b, e, m) => assert.ok(Math.abs(a / b - 1) < e, `${m}: ${a}, not ${b}`),
+    lg = Math.log10,
+    rows = readFileSync('data/eyes.csv', 'utf8')
+      .trim()
+      .split('\n')
+      .slice(1)
+      .map(l => l.split(','));
+  assert.equal(rows.length, EY.length);
+  assert.equal(new Set(rows.map(r => r[0])).size, EY.length);
+  for (const [n, g, cpd, how, mm, , , lens, turn, where] of rows) {
+    const s = EY.find(s => s.n === n),
+      c = eyeChain(s),
+      p = begin(c),
+      v = c.f(p);
+    assert.equal(s.g, g, n);
+    if (g === 'insect') {
+      near(v[2], +turn, 1e-3, n);
+      near(p.D, +lens, 1e-9, n);
+      // no lens is finer than light allows, by more than the rounding of the table
+      assert.ok(v[1] <= p.D * 1.02, `${n}: light allows ${v[1]}, it has ${p.D}`);
+      assert.equal(s.where, where);
+    } else {
+      near(v[3], +cpd, 1e-9, n);
+      near(v[0], +mm, 1e-9, n);
+    }
+    // the finest stripe, the other way round
+    near(v[4], 2000 * Math.tan((v[2] * Math.PI) / 180), 4e-3, n);
+    const f = JSON.stringify(eyeField(s, { wt: String, long: String, ball: String, um: String, stripes: String }));
+    assert.doesNotMatch(f, /undefined|NaN/, n);
+    // two rows came without a word on how; the titles of their papers say it
+    if (how) assert.equal(/ asked/.test(f), how === 'seen', n);
+    assert.ok(eyeLike(s, 4).length === 4 && !eyeLike(s, 4).includes(s), n);
+    assert.ok(
+      EYETABLE(s).every(l => l[1].startsWith('https://doi.org/')),
+      n,
+    );
+  }
+  // the slopes again, by a second hand
+  const slope = L => {
+    const [mx, my] = [s => lg(s.A), s => lg(s.v)].map(f => L.reduce((a, s) => a + f(s), 0) / L.length);
+    return L.reduce((a, s) => a + (lg(s.A) - mx) * (lg(s.v) - my), 0) / L.reduce((a, s) => a + (lg(s.A) - mx) ** 2, 0);
+  };
+  for (const [g, f] of [
+    ['mammal', FE.mammals],
+    ['bird', FE.birds],
+    ['insect', FE.bugs],
+  ])
+    near(slope(EY.filter(s => s.g === g)), f.power, 5e-3, g);
+  // the best lens is the one that the first law names, and nothing beats it
+  for (const R of [0.2, 1, 15]) {
+    const l = Math.sqrt(0.25e3 * R);
+    for (const k of [0.5, 0.9, 1.1, 2]) assert.ok(least(R, l * k) > least(R, l));
+  }
+  assert.ok(likeFly(byEye['homo-sapiens'].v) > 12 && likeFly(byEye['homo-sapiens'].v) < 15);
+  assert.ok(EYPICK.length >= 8 && EYPICK.every(q => EY.includes(q.s)));
 });
 test('a page never says awake where a source also counted sleep', () => {
   const dog = LU.find(s => s.id === 'canis-familiaris'),
@@ -1296,7 +1364,7 @@ test('every law stands under one question, and each of its lives has the drawing
       m[2] || 'reach',
     ]),
     ids = [...new Set([...LAWS.map(q => q.id), ...many.map(m => m[0])])];
-  assert.equal(many.length, 11);
+  assert.equal(many.length, 12);
   assert.deepEqual(ASKS.flatMap(a => a.L).sort(), ids.sort());
   assert.equal(new Set(ASKS.map(a => a.id)).size, ASKS.length);
   for (const a of ASKS) assert.ok(a.q.endsWith('?') && a.L.length <= 9 && a.L.every(l => askOf(l) === a), a.id);

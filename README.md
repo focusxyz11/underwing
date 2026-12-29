@@ -8,7 +8,7 @@
 
 ![The first page: the tree of life on paper, five questions and their laws on blueprint, and threads between them](.github/assets/book.webp)
 
-**27 laws and 31,730 kinds of life, on 17 branches: 11,009 birds, 10,679 germs, spores and eggs, 8,270 fish, 1,086 animals measured at rest, 94 mammals whose hearts were timed, 97 whose breaths were counted, 23 that dive, 89 whose sleep was measured, 418 trees, 371 animals with measured legs, 104 lives followed step by step, and 1,732 ways to join them.**
+**28 laws and 31,757 kinds of life, on 17 branches: 11,009 birds, 10,679 germs, spores and eggs, 8,270 fish, 1,086 animals measured at rest, 94 mammals whose hearts were timed, 97 whose breaths were counted, 23 that dive, 89 whose sleep was measured, 194 whose sight was, 418 trees, 371 animals with measured legs, 104 lives followed step by step, and 1,732 ways to join them.**
 
 - **The first page is the tree of life, and five questions.** Every branch ends in one of its lives, another one each day. On the blueprint each question, such as _How does it hold on?_, stands beside a working drawing, with the laws that answer it. Touch a question and it opens: a life on paper for each drawing on blueprint. Touch a law, and each branch that uses it shows how: hairs under a gecko, a spider and a fly. Touch a branch, and its laws answer with its lives. The order of the branches is real; their lengths mean nothing.
 - **No branch of animals is thin.** Spiders, crabs, sharks, shellfish and sponges each have three lives or more that are followed from molecule to body, with sizes from papers. Some fit their law: three blue tarantulas were measured, and the law comes within a tenth of their blue. Some do not, and the page says so: a giant clam's yellow is 590 nm and the law says 443, and a jumping spider has eighty times more hair tips than the rule asks for. The bodies are portraits ≈.
@@ -53,6 +53,10 @@
 
 ![A sloth, and its day as a dial of 24 hours on blueprint, with the 9.6 hours that it sleeps cut out and hatched](.github/assets/sleep.webp)
 
+- **How sharply does it see?** 91 mammals, 94 birds and 9 insects, and one angle: how wide a grain at the back of the eye is, against how deep the eye is. With grains all alike, an eye twice as long sees exactly twice as sharply. An insect has thousands of lenses on a ball, and light blurs a lens that is too small, so [its eye must be four times as large](https://doi.org/10.1146/annurev.ento.42.1.147) to see twice as sharply. To see as we do, it would need eyes about 13 metres in radius ≈. The page of each animal shows the same moth, two metres away, with one dot for each grain. No animal sees dots; this is only how much reaches it. Grains are not alike: a mouse's are 24 times as wide as ours ≈. So the slope is not settled: 1.34 ± 0.19 for mammals and 0.89 ± 0.19 for birds, and from 1.0 to 1.9 with relatives counted as relatives. For 118 of the 185 mammals and birds the sharpness was worked out from the eye itself, and the page says for which. Fish are missing: for 68 of 94 the table in [the paper that collects them](https://doi.org/10.1007/s00359-023-01661-7) and [the file beside it](https://doi.org/10.25349/D9K330) do not agree.
+
+![One moth, two metres away, in as many dots as each eye has grains for it: whole for an eagle and for us, small dots for a cat and a pigeon, a few large ones for a mouse, and four for a honey bee](.github/assets/see.webp)
+
 - **One law, thousands of lives.** Every dot is one kind of bird. For 868 of the 11,009, some measurements were filled in from close relatives ≈. The wingspan was measured for 1,424; for the other 9,585 it is a guess from the wing ≈. Touch one and it is drawn from its numbers.
 
 ![Eleven thousand birds under one line: how fast must each go to stay up?](.github/assets/birds.webp)
@@ -96,12 +100,12 @@
 
 ## What is proved, and what is not
 
-Lean checks the reasoning: what follows from a law, for every fraction one could put in, and the numbers of every tree, animal, bird, fish, small life, fire, heart, breath, body, dive and sleep, worked out again with nothing rounded. The book makes 189 statements about its laws. They rest on 123 proofs, and have only four shapes:
+Lean checks the reasoning: what follows from a law, for every fraction one could put in, and the numbers of every tree, animal, bird, fish, small life, fire, heart, breath, body, dive, sleep and eye, worked out again with nothing rounded. The book makes 195 statements about its laws. They rest on 129 proofs, and have only four shapes:
 
 | Shape                    | How many | The picture                                                                                    |
 | ------------------------ | -------- | ---------------------------------------------------------------------------------------------- |
-| So many times more       | 120      | a straight line. There are only 18 slopes in the whole book                                    |
-| Never past this          | 43       | a curve that comes near a line and does not cross it                                           |
+| So many times more       | 125      | a straight line. There are only 18 slopes in the whole book                                    |
+| Never past this          | 44       | a curve that comes near a line and does not cross it                                           |
 | It holds until here      | 15       | real trees, animals, birds, fires and built things, each copied bigger until it meets one line |
 | The parts make the whole | 11       | a bar, cut up                                                                                  |
 

@@ -1,5 +1,7 @@
 /* What Lean proved about a law must also be what the page's own sum does. For each law: pull a handle (go), and say what
    the number after it must do: a times (2, 1/4), or a check of its own (new numbers, old numbers, new handles, old handles). */
+// the smallest angle, in degrees, that any lens allows on a ball of this radius (mm): √(half a wave ÷ radius)
+const floor = R => (Math.sqrt(0.25e-3 / R) * 180) / Math.PI;
 export const near = (a, b) => Math.abs(a - b) <= 1e-6 * Math.max(Math.abs(a), Math.abs(b), 1e-300);
 export const PULL = {
   '× tips': [p => ({ N: 2 * p.N }), 2],
@@ -103,6 +105,14 @@ export const PULL = {
   // twice the need: the cost doubles, and the night grows, but it never fills the day
   'awake × cost = asleep': [p => ({ k: 2 * p.k }), (v, w) => v[3] < 24 && near(v[3] / (24 - v[3]), (2 * w[3]) / (24 - w[3]))],
   'life × share asleep': [p => ({ y: 2 * p.y }), 2],
+  'depth = share × length': [p => ({ A: 2 * p.A }), 2],
+  'angle = grain ÷ depth': [p => ({ A: 2 * p.A }), 1 / 2],
+  // whatever the lens, never below the floor that light sets for this radius
+  'angle = lens ÷ radius': [p => ({ D: p.D / 8 }), (v, w, p) => [v, w].every(u => u[2] >= floor(p.A) * (1 - 1e-9))],
+  'lens² =': [p => ({ A: 4 * p.A }), 2],
+  // half the grain, or four times an eye of many lenses
+  'pairs = 1 ÷': [p => (p.g ? { g: p.g / 2 } : { A: 4 * p.A, D: 2 * p.D }), 2],
+  'stripe = angle × distance': [p => ({ x: 2 * p.x }), 2],
   'all ÷ used': [p => ({ M: 16 * p.M }), 1],
   '1 ÷ breaths': [p => ({ M: 16 * p.M }), 2],
   'fire ÷ air': [p => ({ M: 16 * p.M }), 1],
@@ -228,6 +238,12 @@ export const SHAPE = {
   stays_twice: X(16, 2),
   the_day_closes: LIM(-1, 'k', () => 24),
   twice_the_life: X(2, 2),
+  twice_as_deep: X(2, 2),
+  twice_as_deep_half_the_angle: X(2, 1 / 2),
+  half_the_angle_twice_as_sharp: X(1 / 2, 2),
+  twice_as_far: X(2, 2),
+  four_times_the_eye: X(4, 2),
+  light_sets_a_floor: LIM(1, 'D', p => floor(p.A)),
   eight_for_sixteen: X(16, 8),
   half_for_each: X(16, 1 / 2),
   lasts_twice: X(16, 2),
