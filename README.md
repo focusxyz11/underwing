@@ -8,7 +8,7 @@
 
 ![The first page: the tree of life on paper, its laws on blueprint, and threads between them](.github/assets/book.webp)
 
-**25 laws and 31,713 kinds of life, on 17 branches: 11,009 birds, 10,679 germs, spores and eggs, 8,270 fish, 1,086 animals measured at rest, 94 mammals whose hearts were timed, 97 whose breaths were counted, 418 trees, 371 animals with measured legs, 104 lives followed step by step, and 1,732 ways to join them.**
+**26 laws and 31,717 kinds of life, on 17 branches: 11,009 birds, 10,679 germs, spores and eggs, 8,270 fish, 1,086 animals measured at rest, 94 mammals whose hearts were timed, 97 whose breaths were counted, 23 that dive, 418 trees, 371 animals with measured legs, 104 lives followed step by step, and 1,732 ways to join them.**
 
 - **The first page is the tree of life.** Every branch ends in one of its lives, another one each day. Touch a law, and each branch that uses it shows how: hairs under a gecko, a spider and a fly. Touch a branch, and its laws answer with its lives. The order of the branches is real; their lengths mean nothing.
 - **No branch of animals is thin.** Spiders, crabs, sharks, shellfish and sponges each have three lives or more that are followed from molecule to body, with sizes from papers. Some fit their law: three blue tarantulas were measured, and the law comes within a tenth of their blue. Some do not, and the page says so: a giant clam's yellow is 590 nm and the law says 443, and a jumping spider has eighty times more hair tips than the rule asks for. The bodies are portraits ≈.
@@ -44,6 +44,10 @@
 - **Fire, heart and breath are one body.** The lungs take oxygen out of the air, the blood carries it round, the fire uses it, and in rest the three are even. Pull an animal sixteen times heavier: every pipe stays as wide, and a breath, a heartbeat and a kilogram's fire all take exactly twice as long. 43 mammals whose hearts and breaths were both counted. The fire, the pulse and the blood of a beat come from different studies, and for a human they still meet: each litre of blood gives up 48 mL of oxygen, about a quarter of [what it can hold](https://www.ncbi.nlm.nih.gov/books/NBK54103/), as doctors find. For most kinds one or two of the numbers are lent by relatives or by the middle animal, and the page says which ≈.
 
 ![A human as one machine on blueprint: a yellow stream of oxygen runs from the air through the blood to the fire, and the rest goes round or out again](.github/assets/body.webp)
+
+- **How long can one breath last?** 23 mammals that dive, from a mole of 51 g to a sperm whale. A body takes oxygen along in blood, muscle and lungs, and its fire uses it up: sixteen times the weight, built the same, lasts exactly twice as long. A kilogram of a Weddell seal takes along almost four times what ours does. The sum gives it 20 minutes at rest, and in real seals acid begins to rise in the blood [after 20 minutes](https://doi.org/10.1086/physzool.66.5.30163821). Its longest dive took 96, so its fire must have fallen to a fifth, or it burned without oxygen ≈. Sea lions come up long before they must. The longest dives grow faster with weight than the rule says (0.41 ± 0.14, not 0.25), and the page says so.
+
+![A Weddell seal and its store of oxygen on blueprint: a steep line runs dry after 20 minutes, and a dashed one, its longest dive, after 96](.github/assets/dive.webp)
 
 - **One law, thousands of lives.** Every dot is one kind of bird. For 868 of the 11,009, some measurements were filled in from close relatives ≈. The wingspan was measured for 1,424; for the other 9,585 it is a guess from the wing ≈. Touch one and it is drawn from its numbers.
 
@@ -88,11 +92,11 @@
 
 ## What is proved, and what is not
 
-Lean checks the reasoning: what follows from a law, for every fraction one could put in, and the numbers of every tree, animal, bird, fish, small life, fire, heart, breath and body, worked out again with nothing rounded. The book makes 181 statements about its laws. They rest on 117 proofs, and have only four shapes:
+Lean checks the reasoning: what follows from a law, for every fraction one could put in, and the numbers of every tree, animal, bird, fish, small life, fire, heart, breath, body and dive, worked out again with nothing rounded. The book makes 185 statements about its laws. They rest on 121 proofs, and have only four shapes:
 
 | Shape                    | How many | The picture                                                                                    |
 | ------------------------ | -------- | ---------------------------------------------------------------------------------------------- |
-| So many times more       | 113      | a straight line. There are only 18 slopes in the whole book                                    |
+| So many times more       | 117      | a straight line. There are only 18 slopes in the whole book                                    |
 | Never past this          | 42       | a curve that comes near a line and does not cross it                                           |
 | It holds until here      | 15       | real trees, animals, birds, fires and built things, each copied bigger until it meets one line |
 | The parts make the whole | 11       | a bar, cut up                                                                                  |

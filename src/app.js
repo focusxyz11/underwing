@@ -48,6 +48,7 @@ import {
   srcOf,
   FROM_LIFE,
 } from './laws/beat.js';
+import { DV, DVPT, DVPICK, FD, byDive, diveChain, diveLike, linkOf, min as mins, timed, lasts } from './laws/dive.js';
 import { OB, OBPT, OBPICK, byOne, oneChain, oneLike } from './laws/one.js';
 import { LU, LUPT, LUPICK, FA, LAND, SEA, byBreath, breathChain, breathLike, rate, wait, airOf } from './laws/breath.js';
 import { look, parts } from './looks.js';
@@ -62,6 +63,7 @@ import {
   burnField,
   beatField,
   breathField,
+  diveField,
   homeField,
 } from './field.js';
 import { spread, now as spreadNow } from './spread.js';
@@ -93,6 +95,7 @@ const LAWS = [
     { id: 'burn', n: 'Burn slowly', eq: 'fire ∝ weight^¾', L: [], many: 'burn' },
     { id: 'beat', n: 'Beat slowly', eq: 'pulse ∝ 1 ÷ weight^¼', L: [], many: 'beat' },
     { id: 'breath', n: 'Breathe slowly', eq: 'breaths ∝ 1 ÷ weight^¼', L: [], many: 'breath' },
+    { id: 'dive', n: 'Stay under', eq: 'time ∝ oxygen on board × weight^¼', L: [], many: 'dive' },
   ],
   lawOf = {},
   fact = {};
@@ -504,7 +507,7 @@ const faceOf = who => {
     const g = Object.values(MANY).find(m => m.whole === w);
     if (g) return `<a href="#law/${g.A.id}" title="${g.S.length.toLocaleString('en-US')} ${g.n}">${g.face()}</a>`;
     if (lawOf[w]) return `<a href="#life/${w}" title="${esc(fact[w].n)}">${im(w)}</a>`;
-    if (/^(reach|made|fish|small|burn|beat|breath|one)\//.test(w))
+    if (/^(reach|made|fish|small|burn|beat|breath|one|dive)\//.test(w))
       return `<a href="#${w}"><span class="im"><canvas data-m="${w}"></canvas></span></a>`;
     // a law that joins two lives: the first two that it joins
     const e = EV.find(e => e[0].includes('>' + w.slice(5) + '.'));
@@ -1285,6 +1288,59 @@ const ONES = {
   ring: i => OB[i].sea,
   z: 9,
 };
+// the longest dive of each kind that was measured, against how long its oxygen would last a calm fire
+const mid = FA => +FA.toPrecision(2),
+  DIVES = {
+    id: 'dive',
+    h: 'Stay under',
+    pre: 'dive/',
+    P: DVPT,
+    S: DV,
+    pick: DVPICK,
+    cell: (j, pl) => spot('dive/' + DVPICK[j].s.id, pl),
+    first: 4,
+    xr: [1.4e-2, 5e4],
+    yr: [0.25, 420],
+    top: 380,
+    // as much oxygen for each kilogram as we take along, and a seal's three or four times of it, for the middle fire
+    fit: x => lasts(byDive['homo-sapiens'].store, MAMMAL, x),
+    lines: [
+      [1, 'cv'],
+      [byDive['leptonychotes-weddellii'].store / byDive['homo-sapiens'].store, 'hf'],
+    ],
+    words: () =>
+      ph
+        ? []
+        : [
+            [0.02, 3.3, 'with as much oxygen as we take along', 'start'],
+            [0.02, 10.5, 'with as much as a Weddell seal', 'start'],
+          ],
+    sub: () =>
+      ph
+        ? 'How long can one breath last? Touch a dot.'
+        : `${DV.length} mammals, from a mole to a sperm whale. The longest dive of ${FD.long.n} was measured. The lines say how long the oxygen on board would last at rest. Above them a diver must turn its own fire down.`,
+    find: 'Find a diver',
+    eg: 'seal, beaver, human',
+    ax: 'Across: weight. Up: the longest dive.',
+    get foot() {
+      return ph
+        ? 'A ring lives in the sea.'
+        : `A ring lives in the sea. Measured slope of the longest dives: ${FD.long.power.toFixed(2)} ± ${FD.long.sure.toFixed(2)}. The rule alone says 0.25: big divers also take along more for each kilogram, and some calm their fire far below rest. For ${DV.filter(s => s.more).length} of them the source only says "more than". No longest dive of a killer whale is in our sources, so it has no dot.`;
+    },
+    pl: s => `${s.more ? 'over ' : ''}${timed(s.long)}`,
+    of: s => [s.M, s.long || s.last],
+    live: s => beatSeen(s, s.M),
+    say: s => [
+      `${s.what}, weighs ${wt(s.M)}`,
+      s.long ? `its longest dive: ${s.more ? 'over ' : ''}${timed(s.long)}` : 'its longest dive is not in our sources',
+      `at rest its oxygen lasts ${mins(s.last)} ≈`,
+    ],
+    one: () => 'Press Enter for its page.',
+    big: s => s.M,
+    unit: 'mammals',
+    ring: i => DV[i].sea,
+    z: 10,
+  };
 // two places, or whole: the number, and half a unit of its last place
 const two = x => [+x.toPrecision(2), 0.5 * 10 ** (Math.floor(Math.log10(x) + 1e-12) - 1)],
   whole2 = x => (x < 9.95 ? two(x) : [Math.round(x), 0.5]);
@@ -1429,6 +1485,24 @@ const MANY = {
       }
       if (i === 3) return v[4] >= 99.5 ? [...two(v[4] / 60), ' minutes'] : [...two(v[4]), ' s'];
       return i === 1 ? [...whole2(v[2]), '%'] : i === 4 ? [...two(v[5]), ' times'] : null;
+    },
+  },
+  dive: {
+    A: DIVES,
+    S: DV,
+    by: byDive,
+    chain: diveChain,
+    page: s => divePage(s),
+    whole: 'the divers',
+    n: 'mammals',
+    its: 'this animal',
+    sums: 4,
+    face: () => spot('dive/leptonychotes-weddellii'),
+    num: (i, v) => {
+      if (i === 3) return v[4] < 0.995 ? [...two(v[4] * 60), ' s'] : [...two(v[4]), ' minutes'];
+      const x = v[i + 1],
+        [u, n] = x >= 995 ? [1e3, ' litres'] : x >= 0.995 ? [1, ' mL'] : [1e-3, ' µL'];
+      return i < 3 ? [...two(x / u), n] : null;
     },
   },
   burn: {
@@ -2779,11 +2853,53 @@ function beatPage(s) {
             .join(' and ')
             .replace(/ and (?=.* and )/, ', ')} (${from})`
         : ''
-    }.</p>${s.kin || m || byBreath[s.id] ? `<p class="src">The same kind: ${[byOne[s.id] && `<a href="#one/${s.id}">its fire, heart and breath as one</a>`, byBreath[s.id] && `<a href="#breath/${s.id}">how seldom it breathes</a>`, s.kin && `<a href="#burn/${s.id}">how slowly it burns</a>`, m && `<a href="#animal/${m.id}">how it carries its weight</a>`].filter(Boolean).join(', ')}</p>` : ''}${kinTo(
+    }.</p>${s.kin || m || byBreath[s.id] ? `<p class="src">The same kind: ${[byOne[s.id] && `<a href="#one/${s.id}">its fire, heart and breath as one</a>`, byBreath[s.id] && `<a href="#breath/${s.id}">how seldom it breathes</a>`, byDive[s.id] && `<a href="#dive/${s.id}">how long it can stay under</a>`, s.kin && `<a href="#burn/${s.id}">how slowly it burns</a>`, m && `<a href="#animal/${m.id}">how it carries its weight</a>`].filter(Boolean).join(', ')}</p>` : ''}${kinTo(
       'As many beats in a life, at another weight',
       beatLike(s, 4).map(b => ['beat/' + b.id, b.c]),
     )}<p>`,
     home: beatField(s, { wt, bpm, years }, L, named),
+  });
+}
+function divePage(s) {
+  document.title = s.c;
+  const nx = DV[(s.i + 1) % DV.length],
+    L = parts(s.kin || s),
+    m = byAn[s.id],
+    u = byDive['homo-sapiens'],
+    x = s.store / u.store,
+    down = Math.round(100 / s.times),
+    seal = s.id === 'leptonychotes-weddellii';
+  widePage({
+    step: 4,
+    crumbs: crumbs(['The book', '#'], ['Stay under', '#law/dive'], [s.c]),
+    next: ['Next: ' + nx.c, '#dive/' + nx.id],
+    name: s.c,
+    latin: s.c !== s.n ? s.n + '.' : '',
+    tag: `${cap(s.what)}. ${s.long ? `Its longest measured dive took ${s.more ? 'more than ' : ''}${timed(s.long)}.` : 'Its longest dive is not in our sources.'}`,
+    trick:
+      s.fam === 'Phocidae'
+        ? 'A true seal breathes out before it dives, and takes its oxygen along in blood and muscle. It has far more blood for its weight than we do, and richer blood. Then it slows its heart and lets most of its body wait.'
+        : s.sea
+          ? 'It takes oxygen along in blood, muscle and lungs. A bigger one burns more slowly in every part, so the same share lasts it longer. To stay longer still, it slows its heart and lets most of its body wait.'
+          : 'It takes oxygen along in its lungs, its blood and a little in its muscles. A small body burns fast in every part, so it must soon come up. A big one, built the same, could stay longer.',
+    seen: `Each kilogram takes along ${mid(s.store)} mL of oxygen ≈, ${s === u ? 'so at rest it is gone after some minutes' : x > 1.15 ? `${mid(x)} times as much as ours` : x > 0.87 ? 'about as much as ours' : 'less than ours'}. ${
+      !s.long
+        ? ''
+        : s.times > 1.1
+          ? `Its longest dive took ${mid(s.times)} times as long as that lasts at rest, so its fire must have fallen to ${down}% of rest, or it burned without oxygen ≈.`
+          : s.times > 0.9
+            ? 'Its longest dive is about as long as that lasts at rest ≈.'
+            : 'Its longest dive ends well before that is gone ≈.'
+    }${seal ? ' Measured: after about 20 minutes acid begins to rise in its blood, the sign that the oxygen runs out.' : ''}`,
+    src: `Blood, muscle and air: ${s.by.map(k => href(linkOf(k))).join(', ')}.${s.dive ? ` The longest dive: ${href(linkOf(s.dive))}.` : ''} ${s.B ? 'Its fire at rest was measured' : 'Its fire is lent by its kin or by the middle mammal ≈'} (${href(FROM_LIFE)}). How it is built is a guess from its weight and its family ≈.</p>${
+      byOne[s.id] || byBreath[s.id] || s.kin || m
+        ? `<p class="src">The same kind: ${[byOne[s.id] && `<a href="#one/${s.id}">its fire, heart and breath as one</a>`, byBreath[s.id] && `<a href="#breath/${s.id}">how seldom it breathes</a>`, byBeat[s.id] && `<a href="#beat/${s.id}">how slowly its heart beats</a>`, byBurn[s.id] && `<a href="#burn/${s.id}">how slowly it burns</a>`, m && `<a href="#animal/${m.id}">how it carries its weight</a>`].filter(Boolean).join(', ')}</p>`
+        : ''
+    }${kinTo(
+      'As much oxygen for each kilogram, at another weight',
+      diveLike(s, 4).map(b => ['dive/' + b.id, b.c]),
+    )}<p>`,
+    home: diveField(s, { wt, timed }, L, n => [DV, LU, HB, BU, AN].map(S => S.find(q => q.n === n)).find(Boolean)?.c || n),
   });
 }
 // lungs, blood and fire of one animal, and nothing in it that the three laws do not say already
@@ -2838,7 +2954,7 @@ function breathPage(s) {
         ? `Its heart beats ${+(s.h / s.f).toPrecision(2)} times in that time; the middle one ${where} beats ${+(s.sea ? FA.dive.at : FA.beats.at).toPrecision(2)} times.`
         : 'Its pulse is not in our sources.'
     }`,
-    src: `Its breaths were counted by ${esc(who.join(', '))} (${airOf(s).map(href).join(', ')})${s.s === 0 ? ', awake and calm' : ', awake; whether it was calm is not said ≈'}.${s.w ? ' No weight is given there, so it has the usual one of its kind ≈.' : ''}${
+    src: `Its breaths were counted by ${esc(who.join(', '))} (${airOf(s).map(href).join(', ')})${s.of.some(o => o[2] === s.s && o[6]) ? `, grown and calm. ${esc(s.of.find(o => o[6])[3])} counted at home and through the night, so some of their animals were asleep, and awake it may be a little faster ≈` : s.s === 0 ? ', awake and calm' : ', awake; whether it was calm is not said ≈'}.${s.w ? ' No weight is given there, so it has the usual one of its kind ≈.' : ''}${
       also.length
         ? ` Not used: ${also.map(o => `${rate(o[1])} at ${wt(o[0])}, ${o[2] === 2 ? 'a young one' : 'not said to be calm'} (${esc(o[3])})`).join('; ')}.`
         : ''

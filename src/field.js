@@ -383,9 +383,28 @@ export function breathField(s, { wt, rate }, measured = [], name = n => n) {
     ['Weighed', s.w ? 'no: this is the usual weight of its kind ≈' : ''],
     ['Lives', s.sea ? 'in the sea' : 'on land, or in and out of the water'],
     ['Breath', rate(s.f)],
-    ['State', ['awake, calm, grown', 'awake'][s.s]],
+    ['State', used.some(o => o[6]) ? 'grown and calm; some were asleep' : ['awake, calm, grown', 'awake'][s.s]],
     ['Animals', N ? `${N.toLocaleString('en-US')} counted` : ''],
     ['Each day', `${n(s.f * 1440)} breaths`],
+    ...bodyRows(measured, name),
+  ]);
+}
+export function diveField(s, { wt, timed }, measured = [], name = n => n) {
+  const [k, t] = KG.reduce((a, b) => (Math.abs(Math.log(b[0] / s.M)) < Math.abs(Math.log(a[0] / s.M)) ? b : a)),
+    r = s.M / k,
+    has = x => (s.no.includes(x) ? ' ≈' : '');
+  return place(null, [
+    ['Kind', s.what],
+    ['Family', s.fam],
+    [
+      'Weight',
+      `${wt(s.M)}, ${r > 0.8 && r < 1.25 ? 'about' : r > 0.1 ? `${+r.toPrecision(2)} times` : `1/${+(1 / r).toPrecision(2)} of`} ${t} ≈`,
+    ],
+    ['Weighed', s.w ? 'no: this is the usual weight of its kind ≈' : ''],
+    ['Longest dive', s.long ? `${s.more ? 'over ' : ''}${timed(s.long)}` : 'not in our sources'],
+    ['Blood', `${+s.b.toPrecision(3)} mL for each kg${has('b')}`],
+    ['Muscle', `${Math.round(s.ms * 100)}% of its body${has('m')}`],
+    ['Dives with', `${Math.round(s.air)} mL of air for each kg${has('a')}`],
     ...bodyRows(measured, name),
   ]);
 }

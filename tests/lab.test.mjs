@@ -79,6 +79,15 @@ const {
   oneChain,
   oneLike,
   CARRY,
+  holds,
+  DV,
+  DVPICK,
+  FD,
+  byDive,
+  diveChain,
+  diveLike,
+  LINK,
+  diveField,
   airOf,
   breathField,
   look,
@@ -158,7 +167,18 @@ test('every life is on a branch, and every branch has a law, a life drawn whole,
     on = new Set(Object.values(ROWS).map(r => r.kin));
   assert.equal(new Set(B).size, B.length);
   for (const [id, r] of Object.entries(ROWS)) assert.ok(B.includes(r.kin), id);
-  for (const [k, L] of Object.entries({ tree: SP, animal: AN, bird: BD, fish: FI, small: SM, burn: BU, beat: HB, breath: LU, one: OB }))
+  for (const [k, L] of Object.entries({
+    tree: SP,
+    animal: AN,
+    bird: BD,
+    fish: FI,
+    small: SM,
+    burn: BU,
+    beat: HB,
+    breath: LU,
+    one: OB,
+    dive: DV,
+  }))
     for (const s of L) on.add(kinds[k](s));
   for (const b of B) assert.ok(NAMES[b] && on.has(b), b);
   assert.deepEqual([...on].sort(), [...B].sort());
@@ -431,6 +451,62 @@ test('fire, heart and breath are one body: what the lungs take, what the blood g
   assert.ok(Math.abs(kept(s => s.sea) - 20) < 3, 'sea ' + kept(s => s.sea));
   assert.ok(OBPICK.length >= 8 && OBPICK.every(q => OB.includes(q.s)));
 });
+test('how long a breath lasts comes from the measured numbers, and where a seal was tested the sum meets the test', () => {
+  const near = (a, b, e = 1e-9, m = '') => assert.ok(Math.abs(a / b - 1) < e, `${m}: ${a}, not ${b}`),
+    lg = Math.log10;
+  assert.equal(DV.length, 23);
+  // the table again, by hand: what a kind lacks is named, and nothing else
+  const rows = readFileSync('data/divers.csv', 'utf8')
+    .trim()
+    .split('\n')
+    .slice(1)
+    .map(l => l.split(','));
+  assert.equal(rows.length, DV.length);
+  for (const [n, kg, b, hb, mb, ms, air, long, more, by, dive] of rows) {
+    const s = DV.find(s => s.n === n);
+    if (kg) near(s.M, +kg, 1e-3, n);
+    assert.equal(s.w, +!kg, n);
+    assert.equal(s.no, (b ? '' : 'b') + (ms ? '' : 'm') + (air ? '' : 'a'), n);
+    for (const [x, k] of [
+      [b, 'b'],
+      [hb, 'hb'],
+      [mb, 'mb'],
+      [ms, 'ms'],
+      [air, 'air'],
+      [long, 'long'],
+    ])
+      if (x) near(s[k], +x, 1e-9, n + k);
+    assert.ok(s.long === (+long || 0) && s.more === +(more === '1'), n);
+    for (const k of [...by.split('; '), ...(dive ? [dive] : [])]) assert.ok(LINK[k], k);
+    const c = diveChain(s),
+      v = c.f(begin(c)),
+      all = ((s.b / 1e3) * s.hb * 1.34 + s.mb * s.ms * 1.34 + s.air * 0.15) * s.M;
+    near(v[3], all, 1e-9, n);
+    near(v[4], all / ((60 * s.fire * s.M ** 0.75) / 20.1), 1e-9, n);
+    near(s.last, v[4], 1e-9, n);
+    near(holds(s), s.hb * 1.34, 1e-9, n);
+    assert.doesNotMatch(JSON.stringify(diveField(s, { wt: String, timed: String })), /undefined|NaN/, n);
+    assert.ok(diveLike(s, 4).length === 4 && !diveLike(s, 4).includes(s), n);
+  }
+  // acid begins to rise after 20 minutes in a Weddell seal (Ponganis 1993)
+  assert.ok(Math.abs(byDive['leptonychotes-weddellii'].last - 20) < 1.5);
+  // what the pages say: sea lions and fur seals come up in time; the rule's ¼ is too low for the longest dives
+  for (const s of DV.filter(s => s.fam === 'Otariidae')) assert.ok(s.times < 1, s.n);
+  assert.ok(FD.long.power - FD.long.sure > 0.25);
+  const L = DV.filter(s => s.long),
+    [mx, my] = [L.map(s => lg(s.M)), L.map(s => lg(s.long))].map(a => a.reduce((p, q) => p + q, 0) / a.length);
+  near(L.reduce((p, s) => p + (lg(s.M) - mx) * (lg(s.long) - my), 0) / L.reduce((p, s) => p + (lg(s.M) - mx) ** 2, 0), FD.long.power, 3e-3);
+  assert.equal(L.length, FD.long.n);
+  assert.ok(DVPICK.length >= 6 && DVPICK.every(q => q.s.long));
+});
+test('a page never says awake where a source also counted sleep', () => {
+  const dog = LU.find(s => s.id === 'canis-familiaris'),
+    all = LU.filter(s => s.of.some(o => o[6]));
+  assert.deepEqual(all, [dog]);
+  const f = JSON.stringify(breathField(dog, { wt: String, rate: String }));
+  assert.match(f, /some were asleep/);
+  assert.doesNotMatch(f, /awake/);
+});
 test('in the drawing of one body every breath and every beat pushes in its own time, and the pipes stay when only the weight is pulled', () => {
   const pipes = t => t.replace(/<text.*?<\/text>|<g class="pull.*?<\/g>|style="[^"]*"|<rect class="(bk|hit)[^>]*>|k\d+_/g, '');
   for (const s of OB) {
@@ -523,6 +599,7 @@ test('a law is judged the same way on its page as in a second sum, written apart
     if (c.tree) near(v[4], (0.792 ** 3 * (1.05e5 / 6.18e-4 / 100) * c.tree.D ** 2) / c.tree.H ** 3, c.id);
     if (c.one) near(v[3], ((c.one.M * 9.81) / c.one.legs / (Math.PI * 0.16 * c.one.D ** 2) / 205e6) * 100, c.id);
     if (c.fish) near(v[3], (100 * Math.cbrt(c.fish.E) * (1 + 1.5 * c.fish.E ** -1.5 + 7 * c.fish.E ** -3)) / 2.03424, c.id, 1e-5);
+    if (c.diver) near(v[4] * c.diver.fire * c.diver.M ** 0.75 * 60, 20.1 * c.diver.store * c.diver.M, c.id);
     if (c.small) near(v[1], c.small.w ** 2 / 4 / 6 / 2e-9, c.id);
     if (c.bird) near(v[2] ** 2, (2 * c.bird.M * 9.81) / (1.96 * c.bird.S1 * ((Math.PI / 2 - 2) * c.bird.WL + c.bird.WS)), c.id);
   }

@@ -4,7 +4,7 @@ import { page, Sheet, say, hv, cl, rect, at0, NARROW } from './kit.js';
 import { cube } from './heat.js';
 import { low, often } from './pulse.js';
 import { breath, chest } from './lungs.js';
-import { CARRY, gas } from '../laws/one.js';
+import { gas } from '../laws/one.js';
 import { wait } from '../laws/breath.js';
 const weighs = (C, p) => hv(C, 'M', p).replace('weighs ', ''),
   // a pulse on paper: the corners of one beat, across from −1 to 1 and up from 0 to 1
@@ -30,7 +30,7 @@ export const one = {
       xl = w * 0.42, // where air and blood touch
       xf = w * 0.86, // where the fire begins
       a = Math.max(0, 100 / v[2] - 1), // what goes out again, and what comes back, for each part that is used
-      b = Math.max(0, CARRY / v[3] - 1),
+      b = Math.max(0, C.hold / v[3] - 1),
       gap = cl(h * 0.26, 40, 76), // room for the pumps
       z = cl((down - up - gap) / (1 + 2 * Math.max(a, b, 0.4)), 0.6, 40),
       T = v[4],
@@ -143,7 +143,7 @@ export const one = {
       m = Math.min((h - 90) / 5, (w - 40) / 20),
       x0 = (w - 20 * m) / 2,
       y0 = (h - 5 * m) / 2 + 2,
-      give = Math.min(100, (v[3] / CARRY) * 100);
+      give = Math.min(100, (v[3] / C.hold) * 100);
     for (let q = 0; q < 100; q++) {
       const x = x0 + Math.floor(q / 5) * m,
         y = y0 + (4 - (q % 5)) * m,
@@ -154,7 +154,7 @@ export const one = {
     const top = h - y0 - 5 * m;
     g.label(cl(x0 + 3 * m, 120, w - 120), top - 18, `it gives ${say(C, i, v, p)}`, 'out');
     g.note(x0 + 20 * m, top - 12, 'the rest comes back', 'end');
-    g.note(w / 2, h - y0 + 18, `all that a litre of blood can hold: ${CARRY} mL of oxygen ≈`);
+    g.note(w / 2, h - y0 + 18, `a litre of ${C.mine ? 'its' : 'our'} blood can hold ${Math.round(C.hold)} mL${C.mine ? '' : ' ≈'}`);
     g.label(cl(w * 0.27, 100, w), h - 14, `${hv(C, 'sv', p)} a beat for each kg`, 'hot', 'sv');
     g.label(cl(w * 0.76, 0, w - 80), h - 14, `heart ${hv(C, 'h', p)}`, 'hot', 'h');
     return g;
@@ -203,7 +203,7 @@ export const one = {
     const g = page(w, h),
       L = [
         ['its lungs', 100 / v[2]],
-        ['its blood', CARRY / v[3]],
+        ['its blood', C.hold / v[3]],
       ],
       x0 = w < NARROW ? 112 : 128,
       most = Math.max(...L.map(l => l[1])),

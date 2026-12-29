@@ -11,6 +11,7 @@ import { burn } from './heat.js';
 import { beat } from './pulse.js';
 import { breath } from './lungs.js';
 import { one } from './one.js';
+import { dive } from './dive.js';
 import * as built from './built.js';
 import { forms } from '../lives.js';
 const of = {
@@ -34,6 +35,7 @@ const of = {
     beat,
     breath,
     one,
+    dive,
   },
   own = {
     'branches/oak': sap,
