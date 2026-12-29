@@ -2814,6 +2814,13 @@ body[data-v='spread'] #seam {
   stroke-width: 1.2;
   stroke-dasharray: 6 4;
 }
+.wd .gh.dk {
+  stroke: #15449c;
+  stroke-width: 2;
+}
+.wd .th.faint {
+  opacity: 0.55;
+}
 .wd .ce {
   stroke: #cfe0fb;
   stroke-dasharray: 16 4 3 4;

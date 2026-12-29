@@ -420,4 +420,35 @@ theorem the_day_closes (r : Rat) (h : 0 < r) :
 /-- twice the life, with the same nights, is exactly twice the time asleep -/
 theorem twice_the_life (y h : Rat) : (2*y)*h/24 = 2*(y*h/24) := by grind
 
+/-! ## Seeing. x is the length of an eye and k its depth for that; g a grain, f the depth, a the angle that one grain covers -/
+
+/-- twice as long and built alike is exactly twice as deep -/
+theorem twice_as_deep (k x : Rat) : k*(2*x) = 2*(k*x) := by grind
+
+/-- twice as deep, the same grain covers exactly half the angle -/
+theorem twice_as_deep_half_the_angle (g f : Rat) : g/(2*f) = (g/f)/2 := by grind
+
+/-- half the angle, exactly twice as many pairs of stripes -/
+theorem half_the_angle_twice_as_sharp (a : Rat) : 1/(2*(a/2)) = 2*(1/(2*a)) := by grind
+
+/-- twice as far away, the finest stripe is exactly twice as wide -/
+theorem twice_as_far (x a : Rat) : (2*x)*a = 2*(x*a) := by grind
+
+/-- an eye of many lenses, each as small as light allows: l² = w R, where w is half a wave and R the radius.
+    A lens twice as wide goes with four times the radius -/
+theorem four_times_the_eye (l w R : Rat) (h : l*l = w*R) : (2*l)*(2*l) = w*(4*R) := by grind
+
+/-- the angle t that it sees is no smaller than the step from one lens to the next, D/R, and no smaller than the blur of one lens, w/D.
+    So, whatever the lens, its square is never below w/R -/
+theorem light_sets_a_floor (D R w t : Rat) (hD : 0 < D) (hR : 0 < R) (hw : 0 ≤ w)
+    (step : D/R ≤ t) (blur : w/D ≤ t) : w/R ≤ t*t := by
+  have a : 0 ≤ D/R := by
+    rw [Rat.div_def]; exact Rat.mul_nonneg (Rat.le_of_lt hD) (Rat.le_of_lt (Rat.inv_pos.2 hR))
+  have b : 0 ≤ w/D := by
+    rw [Rat.div_def]; exact Rat.mul_nonneg hw (Rat.le_of_lt (Rat.inv_pos.2 hD))
+  have e : w/R = (D/R)*(w/D) := by grind
+  have p : (D/R)*(w/D) ≤ t*(w/D) := Rat.mul_le_mul_of_nonneg_right step b
+  have q : t*(w/D) ≤ t*t := Rat.mul_le_mul_of_nonneg_left blur (Rat.le_trans a step)
+  rw [e]; exact Rat.le_trans p q
+
 end Growing

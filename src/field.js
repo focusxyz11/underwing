@@ -416,6 +416,26 @@ export function sleepField(s, { wt, slept, brainwt, years }, measured = [], name
     ...bodyRows(measured, name),
   ]);
 }
+export function eyeField(s, { wt, long, ball, um, stripes }, measured = [], name = n => n) {
+  return place(null, [
+    ['Kind', s.what],
+    ['Family', s.fam],
+    ['Eye', s.many ? `many lenses, on a ball of radius ${ball(s.A)}` : `one lens, ${long(s.A)} long`],
+    ['Lens', s.many ? `${um(s.D)} wide, in ${s.where}` : ''],
+    ['Sees', `${stripes(s.v)} of stripes in one degree`],
+    [
+      'How',
+      {
+        seen: s.n === 'Homo sapiens' ? 'people were asked' : 'the animal was asked',
+        counted: 'worked out from its eye and the cells counted in it',
+      }[s.how] || 'worked out from its lenses',
+    ],
+    ['Grain', s.many ? '' : `${um(s.grain)} ≈, worked back from how sharply it sees`],
+    ['Awake', `${{ day: 'by day', night: 'at night', both: 'by day and by night' }[s.light]}${s.lit === 0 ? ' ≈' : ''}`],
+    ['Weight', s.M ? `${wt(s.M)}, the usual one of its kind` : 'not given'],
+    ...bodyRows(measured, name),
+  ]);
+}
 export function diveField(s, { wt, timed }, measured = [], name = n => n) {
   const [k, t] = KG.reduce((a, b) => (Math.abs(Math.log(b[0] / s.M)) < Math.abs(Math.log(a[0] / s.M)) ? b : a)),
     r = s.M / k,

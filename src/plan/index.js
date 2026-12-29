@@ -13,6 +13,7 @@ import { breath } from './lungs.js';
 import { one } from './one.js';
 import { dive } from './dive.js';
 import { sleep } from './sleep.js';
+import { see } from './see.js';
 import * as built from './built.js';
 import { forms } from '../lives.js';
 const of = {
@@ -38,6 +39,7 @@ const of = {
     one,
     dive,
     sleep,
+    see,
   },
   own = {
     'branches/oak': sap,

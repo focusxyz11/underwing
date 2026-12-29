@@ -512,6 +512,39 @@ await J(() => {
 });
 await W(400);
 ok('twice the need is a longer night, but never the whole day', (await night()) > 16.5 && (await night()) < 18, await T('.sp.r h1'));
+// an eye: the moth on paper is in dots, a cat has fewer of them than we do, and from half as far it sees stripes half as wide
+await go('law/see', 2500);
+await q.fill('#fd', 'cat');
+await W(400);
+ok('an eye can be found', /Cat/.test(await T('.hv')), await T('.hv'));
+await go('see/felis-catus', 2500);
+const stripe = async () => parseFloat((await T('.sp.r h1')).match(/([\d.]+) mm/)?.[1]),
+  // how much of the picture is ink at full strength: lines have grey edges, dots hardly any
+  solid = () =>
+    J(() => {
+      const c = document.querySelector('.sp.l .stage canvas'),
+        d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      let a = 0,
+        b = 0;
+      for (let i = 3; i < d.length; i += 4) ((a += d[i] > 250), (b += d[i] > 5));
+      return a / b;
+    });
+const s0 = await stripe(),
+  dotted = await solid();
+await J(() => __b.spread.put('x', 0.02));
+await W(700);
+ok('the moth is in dots from afar, and whole from near by', dotted > (await solid()) * 1.15, dotted);
+await J(() => __b.spread.put('x', 1));
+await W(400);
+ok('from half as far, the finest stripe is half as wide', Math.abs((await stripe()) / s0 - 0.5) < 0.03, await T('.sp.r h1'));
+await go('see/apis-mellifera', 2000);
+await J(() => __b.spread.put('D', 3));
+await W(400);
+ok(
+  'lenses too small for light see less, not more',
+  parseFloat((await T('.sp.r .st li:nth-child(4)')).match(/0\.\d+/)) < 0.3,
+  await T('.sp.r .st'),
+);
 // every life, and some of the thousands: nothing missing, nothing off the page
 const sweep = await J(async () => {
   window.__hold = 1;
@@ -535,6 +568,7 @@ const sweep = await J(async () => {
     ['one/', some(__b.MANY.one.S, 4)],
     ['dive/', some(__b.MANY.dive.S, 2)],
     ['sleep/', some(__b.MANY.sleep.S, 4)],
+    ['see/', some(__b.MANY.see.S, 7)],
   ])
     for (const id of L) {
       location.hash = pre + id;

@@ -17,8 +17,8 @@ export const ASKS = [
   {
     id: 'light',
     q: 'How does it use light, or volts?',
-    say: 'Layers and bumps, finer than a hair, choose which light comes back. Rows of cells add up their volts.',
-    L: ['colour', 'glare', 'volts'],
+    say: 'Layers and bumps, finer than a hair, choose which light comes back. An eye sorts it by where it comes from. Rows of cells add up their volts.',
+    L: ['colour', 'glare', 'see', 'volts'],
   },
   {
     id: 'whole',
@@ -49,6 +49,7 @@ const SHOW = {
   swim: 'wake',
   colour: 'wave',
   glare: 'dark',
+  see: 'grain',
   volts: 'field',
   crack: 'crack',
   slide: 'pullout',

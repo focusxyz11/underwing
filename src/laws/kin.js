@@ -56,6 +56,7 @@ export const kinds = {
   one: () => 'mammals',
   dive: () => 'mammals',
   sleep: () => 'mammals',
+  see: s => ({ mammal: 'mammals', bird: 'birds', insect: 'insects' })[s.g],
   small: s => (s.g === 'spore' ? 'fungi' : s.g === 'egg' ? 'insects' : s.kind === 'an archaeon' ? 'archaea' : 'bacteria'),
 };
 // the first lives that have a drawing of the whole living thing: these are drawn whole by their own chain, the rest say so themselves

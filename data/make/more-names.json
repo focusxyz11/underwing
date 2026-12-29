@@ -427,12 +427,12 @@
     }
   },
   "beat": {
-    "as": {"Tragulus kanchil": "Tragulus javanicus", 
+    "as": {"Mustela furo": "Mustela putorius", "Tragulus kanchil": "Tragulus javanicus", 
       "Canis familiaris": "Canis lupus",
       "Bos gaurus": "Bos frontalis",
       "Lama pacos": "Lama vicugna"
     },
-    "tree": {
+    "tree": {"Mustela furo": "Mustela putorius",
       "Canis familiaris": "Canis lupus",
       "Bubalus bubalis": "Bubalus arnee",
       "Equus asinus": "Equus africanus",
