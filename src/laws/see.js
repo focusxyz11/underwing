@@ -1,4 +1,4 @@
-// How sharply an eye sees: 91 mammals, 94 birds and 9 insects. One angle decides it: how wide a grain is, against how deep the eye is.
+// How sharply an eye sees: 91 mammals, 94 birds and 10 insects. One angle decides it: how wide a grain is, against how deep the eye is.
 // We have one lens and a deep eye. An insect has thousands of lenses on a ball, and light itself will not let them be small.
 import D from '../data/eye.json';
 import { slug, spreadOut } from './pack.js';
@@ -22,7 +22,7 @@ const VK = ['Veilleux & Kirk 2014', 'https://doi.org/10.1159/000357830'],
   HL = ['Heras & Laughlin 2026', 'https://doi.org/10.7554/eLife.96517'],
   LA = ['Land 1997', 'https://doi.org/10.1146/annurev.ento.42.1.147'];
 export const TABLE = s => (s.g === 'mammal' ? [VK, VT] : s.g === 'bird' ? [CA, CT] : [HL]);
-const BUGS = { Apidae: 'a bee', Libellulidae: 'a dragonfly', Asilidae: 'a fly that hunts', Bibionidae: 'a fly' };
+const BUGS = { Apidae: 'a bee', Libellulidae: 'a dragonfly', Asilidae: 'a fly that hunts', Bibionidae: 'a fly', Mantidae: 'a mantis' };
 export const EY = D.a.map((a, i) => {
   const id = slug(a.n),
     s = { ...a, i, id, warm: a.g !== 'insect', L: 0 };

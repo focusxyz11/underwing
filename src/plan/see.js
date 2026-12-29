@@ -1,6 +1,8 @@
 // Working drawings of an eye, of one lens or of many: how large it is, how deep, the angle of one grain, how many stripes go into a degree,
 // and a moth with the net of its grains laid over it. Angles far too narrow to draw are drawn wider, and the drawing says how many times.
 import { page, Sheet, say, hv, cl, rect, rad, NARROW } from './kit.js';
+import { insectAt, span, lay, sizes, apart } from './insects.js';
+import { long as size } from './many.js';
 import { BALLS, low } from './pulse.js';
 import { halved } from '../draw/dots.js';
 import { forewing, hindwing, ROOT } from '../shape.js';
@@ -71,9 +73,47 @@ const mothLines = (() => {
     T = Array.from({ length: 40 }, (_, i) => [B * 0.8 * Math.cos((i / 20) * Math.PI), 0.46 * L * Math.sin((i / 20) * Math.PI)]);
   return [H, flip(H), A, flip(A), T].map(P => P.map(p => [p[0] * k, p[1] * k]));
 })();
+// the eye beside the animal that wears it, seen from above: the eye as many times larger as it says
+function worn(C, I, v, p, w, h) {
+  const [x0, x1, y] = span(I.A),
+    r = p.A / 1e3,
+    z = ((k, e) => Math.max(1, Math.round(k / e) * e))((0.36 * Math.min(2 * y, x1 - x0)) / (C.eye.A / 1e3), 5),
+    R = r * z,
+    thin = w < h * 1.15,
+    m = w < NARROW ? [26, 50, 26, 58] : [30, 52, I.A.wings.some(z => z.root) ? 30 : 104, 54],
+    gap = thin
+      ? apart(w, h, m, Math.max(x1 - x0, 2 * R), 2 * y + 2 * R, 66, true)
+      : apart(w, h, m, x1 - x0 + 2 * R, Math.max(2 * y, 2 * R), 56),
+    at = thin ? [-(x0 + x1) / 2, 0] : [-x0, 0],
+    e = thin ? [0, y + R + gap] : [-R - gap, 0],
+    g = new Sheet(
+      w,
+      h,
+      [
+        [Math.min(e[0] - R, x0 + at[0]), Math.max(y, e[1] + R)],
+        [Math.max(x1 + at[0], e[0] + R), Math.min(-y, e[1] - R)],
+      ],
+      m,
+    ),
+    S = I.A.side[0],
+    o = [0, 1].map(k => S.reduce((t, q) => t + q[k], 0) / S.length),
+    s = Math.max(p.D / 1e3 / p.A / rad, 3.4 / (R * g.s) / rad),
+    put = f => [f[0] + at[0], f[1] + at[1]];
+  lay(g, I.A, ...at);
+  g.circ(...put(o), r, 'out');
+  g.circ(...e, R, 'gh');
+  facets(g, ...e, R, s, Math.max(3, Math.min(61, Math.round(110 / s))));
+  g.label(g.X(e[0]), Math.max(20, g.Y(e[1] + R) - 18), `radius ${ball(v[0])}`, 'hot', 'A');
+  g.note(g.X(e[0]), g.Y(e[1] - R) + 20, z > 1 ? `drawn ${z} times larger` : '');
+  sizes(g, I, at, y, size);
+  g.note(w - 8, h - 9, 'dashed: the ball that this part is a piece of', 'end');
+  return g;
+}
 export const see = {
   // the eye as large as it is, beside something that anybody has held; dashed, ours
   eye(C, i, v, p, w, h) {
+    const I = C.facet && insectAt(C.eye, C.eye.M);
+    if (I) return worn(C, I, v, p, w, h);
     const m = C.facet,
       d = (m ? 2 * p.A : p.A) / 1e3,
       us = byEye['homo-sapiens'].A / 1e3,

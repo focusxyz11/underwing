@@ -1,7 +1,8 @@
 // Working drawings of a fire that never goes out: a weight and its skin, the air it takes, the fat it lives on, the way the heat leaves.
-import { Sheet, page, say, hv, cl, rect } from './kit.js';
+import { Sheet, page, say, hv, cl, rect, NARROW } from './kit.js';
 import { read } from './same.js';
 import { copies, long } from './many.js';
+import { insectAt, span, lay, sizes, apart } from './insects.js';
 import { SKIN, HOT, watt } from '../laws/burn.js';
 // a cube, a on a side, with its lower left corner at x, y
 export const cube = (g, x, y, a, c = 'ob', ha = 45, gap = 7) => {
@@ -37,9 +38,51 @@ export const cube = (g, x, y, a, c = 'ob', ha = 45, gap = 7) => {
           : +(L * 1e6).toPrecision(2) + ' µL';
 // where a name stands: close under the ground
 const low = (g, h) => Math.min(h - 14, g.Y(0) + 32);
+// an insect from above, and beside it as much water and its skin laid flat, all at one scale
+function six(C, I, p, w, h) {
+  const a = Math.cbrt(p.M / 1000),
+    b = Math.sqrt(SKIN * p.M ** (2 / 3)),
+    [x0, x1, y] = span(I.A),
+    m = w < NARROW ? [26, 34, 26, 44] : [34, 38, 48, 48],
+    c = a * 1.75 + b, // the cube, a gap, the skin
+    thin = w < h * 1.15,
+    // side by side, or the insect over the two
+    e = thin
+      ? apart(w, h, m, Math.max(c, x1 - x0), 2 * y + Math.max(a * 1.3, b), 78, true)
+      : apart(w, h, m, c + x1 - x0, Math.max(2 * y, b), w < NARROW ? 64 : 132),
+    at = thin ? [-(x0 + x1) / 2, Math.max(a * 1.3, b) + y + e] : [-x1 - e, Math.max(y, b / 2)],
+    X = thin ? -c / 2 : 0,
+    S = X + c - b,
+    g = new Sheet(
+      w,
+      h,
+      [
+        [Math.min(X, x0 + at[0]), 0],
+        [Math.max(X + c, x1 + at[0]), Math.max(b, at[1] + y)],
+      ],
+      m,
+    ),
+    t = hv(C, 'M', p).replace('weighs ', ''),
+    half = t.length * 4.25 + 5;
+  lay(g, I.A, ...at);
+  sizes(g, I, at, y, long);
+  g.ground(X - a * 0.2, X + c);
+  cube(g, X, 0, a);
+  g.path(rect(S, 0, b, b), 'fi', true)
+    .hatch(rect(S, 0, b, b), 90, 9)
+    .path(rect(S, 0, b, b), 'ob', true);
+  g.label(Math.min(g.X(X + a / 2), g.X(S) - half - 5), g.Y(a * 1.2) - 16, t, 'hot', 'M');
+  g.note(g.X(S) - 9, low(g, h), 'as much water', 'end');
+  g.note(g.X(S) + 2, low(g, h), 'its skin, flat ≈', 'start');
+  const n = area(b * b) + ' ≈';
+  g.label(g.X(S + b / 2), b * g.s > n.length * 8.5 + 14 ? g.Y(b / 2) : g.Y(b) - 16, n, '');
+  return g;
+}
 export const burn = {
   // its weight as a cube of water, and its skin laid flat beside it, at one scale
   self(C, i, v, p, w, h) {
+    const I = C.burn && insectAt(C.burn, p.M);
+    if (I) return six(C, I, p, w, h);
     const a = Math.cbrt(p.M / 1000),
       S = SKIN * p.M ** (2 / 3),
       b = Math.sqrt(S),

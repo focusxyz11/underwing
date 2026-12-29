@@ -5,13 +5,12 @@
 data/eyes.csv holds one row for each eye, from three free tables:
   Veilleux & Kirk 2014   91 mammals (figshare 5126077, CC BY 4.0)
   Caves 2024             94 birds (Dryad bzkh189g3, CC0)
-  Heras & Laughlin 2026  9 insects (eLife 96517, file S1, CC BY 4.0): a lens, and the angle to the next, in the part of the eye that sees best
+  Heras & Laughlin 2026  10 insects (eLife 96517, file S1, CC BY 4.0): a lens, and the angle to the next, in the part of the eye that sees best
 how: seen = the animal was asked, by training or by a turning drum; counted = worked out from the length of the eye and the cells counted at the back of it.
 A counted one holds the length of the eye in its own sum, so only the seen ones test the law; the page says so, and gives both slopes.
 Two kinds of mammal came without a word on how (a weasel, a lynx): the titles of their papers say it was asked of the animal, so they count as seen.
 Left out by hand:
   97 fish and sharks of Caves 2023 (10.1007/s00359-023-01661-7): for 68 of 94 the table in the paper and the file beside it (10.25349/D9K330) give different sharpness
-  the mantis Tenodera of the same insect table, for we cannot draw a mantis yet
 Eight names were spelt otherwise in the tables (Myotis dabentonii, Sarcrophilus, fulginosus, Setonyx, caroliniensis, rouxi, leoporina, candensis), and nine
 mammals have a newer one. Three birds go by the name that they have in birds.json (Corvus monedula, Falcipennis canadensis, Passerella arborea).
 
@@ -42,12 +41,12 @@ for r in H.itertuples():
 T = pd.DataFrame(rows)
 
 G = {'Apis mellifera': 'Honey Bee', 'Bibio marci': 'St Mark’s Fly', 'Calliphora vicina': 'Bluebottle', 'Coenosia attenuata': 'Killer Fly', 'Dilophus febrilis': 'Fever Fly',
-     'Drosophila melanogaster': 'Fruit Fly', 'Holcocephala fusca': 'Dwarf Robber Fly', 'Musca domestica': 'House Fly', 'Sympetrum': 'Darter Dragonfly'}
+     'Drosophila melanogaster': 'Fruit Fly', 'Holcocephala fusca': 'Dwarf Robber Fly', 'Musca domestica': 'House Fly', 'Sympetrum': 'Darter Dragonfly', 'Tenodera australasiae': 'Praying Mantis'}
 FAM = {'Apis mellifera': 'Apidae', 'Bibio marci': 'Bibionidae', 'Calliphora vicina': 'Calliphoridae', 'Coenosia attenuata': 'Muscidae', 'Dilophus febrilis': 'Bibionidae',
-       'Drosophila melanogaster': 'Drosophilidae', 'Holcocephala fusca': 'Asilidae', 'Musca domestica': 'Muscidae', 'Sympetrum': 'Libellulidae'}
+       'Drosophila melanogaster': 'Drosophilidae', 'Holcocephala fusca': 'Asilidae', 'Musca domestica': 'Muscidae', 'Sympetrum': 'Libellulidae', 'Tenodera australasiae': 'Mantidae'}
 I = T.g == 'insect'
 T.loc[I, 'c'], T.loc[I, 'fam'] = T.n[I].map(G), T.n[I].map(FAM)
-T.loc[I, 'ord'] = T.n[I].map(lambda n: {'Apis mellifera': 'Hymenoptera', 'Sympetrum': 'Odonata'}.get(n, 'Diptera'))
+T.loc[I, 'ord'] = T.n[I].map(lambda n: {'Apis mellifera': 'Hymenoptera', 'Sympetrum': 'Odonata', 'Tenodera australasiae': 'Mantodea'}.get(n, 'Diptera'))
 assert T.c.notna().all(), T.n[T.c.isna()].tolist()
 bird, mammal, bug = T[T.g == 'bird'], T[T.g == 'mammal'], T[I]
 

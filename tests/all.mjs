@@ -41,6 +41,8 @@ import { forms } from '../src/lives.js';
 import { K } from '../src/draw/sem.js';
 import '../src/draw/scales.js';
 import '../src/draw/kin.js';
+import { INSECTS, insect, PAPER as INSECTPAPER } from '../src/insects.js';
+import { insectAt, span } from '../src/plan/insects.js';
 import KIN from '../src/data/kin.json';
 import LEAN from '../src/data/proofs.json';
 import FIT from '../src/data/contracts.json';
@@ -66,6 +68,7 @@ export function* all() {
 }
 export const LAWS = D.laws,
   ORDER = LAWS.flatMap(q => q.L.map(a => a.i));
+export { INSECTS, insect, INSECTPAPER, insectAt, span };
 export {
   grown,
   forms,

@@ -40,6 +40,7 @@ const FACE = {
   Dives: 'dive/leptonychotes-weddellii',
   Nights: 'sleep/bradypus-variegatus',
   Eyes: 'see/felis-catus',
+  Insects: 'see/apis-mellifera',
   Limbs: 'burn/canis-lupus',
   Tails: 'burn/dipodomys-ordii',
   English: 'burn/camelus-dromedarius',
