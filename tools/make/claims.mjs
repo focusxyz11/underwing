@@ -71,6 +71,7 @@ for (const c of all()) {
       burn: 'the fires',
       beat: 'the hearts',
       breath: 'the breaths',
+      one: 'the bodies',
     }[g];
   if (many && c.k === undefined) continue;
   c.l.forEach((l, i) => l.lean && put(l, many || c.id, S => (S.s === 'lim' ? curve(c, i, S) : {}), c));

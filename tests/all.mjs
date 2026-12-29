@@ -7,6 +7,7 @@ import { grown } from '../src/facts.js';
 import { FI, fishChain, within, BEST, cost } from '../src/laws/fish.js';
 import { BU, BUPICK, burnChain, FITS, MAMMAL, COLD } from '../src/laws/burn.js';
 import { HB, HBPICK, FB, LIFE, PACE, beatChain, beatLike, seen } from '../src/laws/beat.js';
+import { OB, OBPICK, byOne, oneChain, oneLike, CARRY } from '../src/laws/one.js';
 import { LU, LUPICK, FA, LAND, SEA, SHALLOW, DEEP, breathChain, breathLike, airOf } from '../src/laws/breath.js';
 import { look, parts, sizesOf } from '../src/looks.js';
 import { SM, smallChain, fat } from '../src/laws/small.js';
@@ -40,6 +41,7 @@ export function* all() {
   for (const s of BU) yield burnChain(s);
   for (const s of HB) yield beatChain(s);
   for (const s of LU) yield breathChain(s);
+  for (const s of OB) yield oneChain(s);
   for (const m of MADE) yield madeChain(m);
   for (const r of REACH) yield reachChain(r);
 }
@@ -120,6 +122,12 @@ export {
   breathLike,
   airOf,
   breathField,
+  OB,
+  OBPICK,
+  byOne,
+  oneChain,
+  oneLike,
+  CARRY,
   fishChain,
   smallChain,
   fat,

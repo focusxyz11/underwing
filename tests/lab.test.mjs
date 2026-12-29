@@ -74,6 +74,11 @@ const {
   DEEP,
   breathChain,
   breathLike,
+  OB,
+  OBPICK,
+  oneChain,
+  oneLike,
+  CARRY,
   airOf,
   breathField,
   look,
@@ -153,7 +158,7 @@ test('every life is on a branch, and every branch has a law, a life drawn whole,
     on = new Set(Object.values(ROWS).map(r => r.kin));
   assert.equal(new Set(B).size, B.length);
   for (const [id, r] of Object.entries(ROWS)) assert.ok(B.includes(r.kin), id);
-  for (const [k, L] of Object.entries({ tree: SP, animal: AN, bird: BD, fish: FI, small: SM, burn: BU, beat: HB, breath: LU }))
+  for (const [k, L] of Object.entries({ tree: SP, animal: AN, bird: BD, fish: FI, small: SM, burn: BU, beat: HB, breath: LU, one: OB }))
     for (const s of L) on.add(kinds[k](s));
   for (const b of B) assert.ok(NAMES[b] && on.has(b), b);
   assert.deepEqual([...on].sort(), [...B].sort());
@@ -388,6 +393,55 @@ test('the pump is as wide as one breath asks, and moves in time with the chest',
       D = x * { m: 1, cm: 0.01, mm: 1e-3 }[u];
     assert.ok(Math.abs(T / (60 / s.f) - 1) < 2e-3, s.id);
     assert.ok(Math.abs((Math.PI * D ** 3) / 4 / (v[2] * 1e-6) - 1) < 0.18, `${s.id}: ${D} m for ${v[2]} mL`);
+  }
+});
+test('fire, heart and breath are one body: what the lungs take, what the blood gives and what the fire uses are the same oxygen', () => {
+  const near = (a, b, e = 1e-9, m = '') => assert.ok(Math.abs(a / b - 1) < e, `${m}: ${a}, not ${b}`),
+    mid = L => [...L].sort((a, b) => a - b)[L.length >> 1];
+  assert.equal(OB.length, 43);
+  const S = OB.map(s => {
+    const c = oneChain(s),
+      p = begin(c),
+      v = c.f(p);
+    // from the counted pulse and breaths, by hand
+    const air = p.v * s.M * s.f * 0.2095 * (v[2] / 100),
+      blood = ((p.sv * s.M * s.h) / 1000) * v[3];
+    near(air, v[1], 1e-9, s.id);
+    near(blood, v[1], 1e-9, s.id);
+    near((v[1] * 20.1) / 60, p.w * s.M ** 0.75, 1e-9, s.id);
+    near(v[4], 60 / s.f, 1e-9, s.id);
+    // nobody needs more than there is
+    for (const l of c.lim) assert.ok(!l[1](v), `${s.id} ${l[2]}`);
+    assert.ok(v[5] > 1, s.id);
+    // at any other weight only the pace is another one
+    for (const z of [1 / 16, 16]) {
+      const w = c.f({ ...p, M: p.M * z });
+      for (const i of [2, 3, 5]) near(w[i], v[i], 1e-9, `${s.id} ${i}`);
+      near(w[4], v[4] * z ** 0.25, 1e-9, s.id);
+    }
+    assert.ok(oneLike(s, 4).length === 4 && !oneLike(s, 4).includes(s), s.id);
+    return { s, v };
+  });
+  // a human: about 250 mL a minute, and a quarter of what the blood holds, as doctors find
+  const you = S.find(a => a.s.id === 'homo-sapiens').v;
+  assert.ok(Math.abs(you[1] - 250) < 20 && Math.abs(you[3] / CARRY - 0.25) < 0.03, you.join());
+  // what the pages say of the middle ones: a twelfth on land, a fifth at sea
+  const kept = f => mid(S.filter(a => f(a.s)).map(a => a.v[2]));
+  assert.ok(Math.abs(kept(s => !s.sea) - 100 / 12) < 1.2, 'land ' + kept(s => !s.sea));
+  assert.ok(Math.abs(kept(s => s.sea) - 20) < 3, 'sea ' + kept(s => s.sea));
+  assert.ok(OBPICK.length >= 8 && OBPICK.every(q => OB.includes(q.s)));
+});
+test('in the drawing of one body every breath and every beat pushes in its own time, and the pipes stay when only the weight is pulled', () => {
+  const pipes = t => t.replace(/<text.*?<\/text>|<g class="pull.*?<\/g>|style="[^"]*"|<rect class="(bk|hit)[^>]*>|k\d+_/g, '');
+  for (const s of OB) {
+    const c = oneChain(s),
+      p = begin(c),
+      at = q => planOf(c, 0)(c, 0, c.f(q), q, 560, 300).svg(),
+      [a, b] = [at(p), at({ ...p, M: p.M * 16 })],
+      t = x => [...x.matchAll(/class="step " d="[^"]*" style="--t:([\d.]+)s/g)].map(m => +m[1]);
+    assert.ok(Math.abs(t(a)[0] / (60 / s.f) - 1) < 1e-2 && Math.abs(t(a)[1] / (60 / s.h) - 1) < 1e-2, s.id);
+    t(a).forEach((x, i) => assert.ok(Math.abs(t(b)[i] / x - 2) < 0.01, s.id));
+    assert.equal(pipes(a), pipes(b), s.id);
   }
 });
 test('every heart has a drawing at any weight, and a whale is as heavy as it says', () => {

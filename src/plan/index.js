@@ -10,6 +10,7 @@ import { floats, shots, stings, frogs, glued } from './float.js';
 import { burn } from './heat.js';
 import { beat } from './pulse.js';
 import { breath } from './lungs.js';
+import { one } from './one.js';
 import * as built from './built.js';
 import { forms } from '../lives.js';
 const of = {
@@ -32,6 +33,7 @@ const of = {
     burn,
     beat,
     breath,
+    one,
   },
   own = {
     'branches/oak': sap,
