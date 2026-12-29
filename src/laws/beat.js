@@ -10,11 +10,11 @@ export const FB = D.fit,
   LIFE = FB.life.at,
   YEAR = 525960, // minutes in a year
   AIR1 = 20.1; // J from each mL of oxygen
-const WHAT = {
+export const WHAT = {
   Cetacea: s =>
     /Balaen|Eschri/.test(s.fam)
       ? 'a whale that filters its food'
-      : /Delphinus|Tursiops|Phocoena/.test(s.n)
+      : /Delphinus|Tursiops|Phocoena|Steno|delphis/.test(s.n)
         ? 'a small whale with teeth'
         : 'a whale with teeth',
   Sirenia: () => 'a sea cow',
@@ -25,7 +25,7 @@ const WHAT = {
   Primates: s => (s.n === 'Homo sapiens' ? 'a primate, and you' : 'a primate'),
   Rodentia: () => 'a rodent',
   Pilosa: () => 'a sloth',
-  Soricomorpha: () => 'a mole',
+  Soricomorpha: s => (s.fam === 'Soricidae' ? 'a shrew' : 'a mole'),
   Monotremata: () => 'a mammal that lays eggs',
   Diprotodontia: () => 'a marsupial',
   Didelphimorphia: () => 'a marsupial',

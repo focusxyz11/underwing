@@ -366,6 +366,29 @@ export function beatField(s, { wt, bpm, years }, measured = [], name = n => n) {
     ...bodyRows(measured, name),
   ]);
 }
+export function breathField(s, { wt, rate }, measured = [], name = n => n) {
+  const [k, t] = KG.reduce((a, b) => (Math.abs(Math.log(b[0] / s.M)) < Math.abs(Math.log(a[0] / s.M)) ? b : a)),
+    r = s.M / k,
+    n = x => (+x.toPrecision(2)).toLocaleString('en-US'),
+    used = s.of.filter(o => o[2] === s.s),
+    // how many animals, only where every source says so
+    N = used.every(o => o[5]) ? used.reduce((a, o) => a + o[5], 0) : 0;
+  return place(null, [
+    ['Kind', s.what],
+    ['Family', s.fam],
+    [
+      'Weight',
+      `${wt(s.M)}, ${r > 0.8 && r < 1.25 ? 'about' : r > 0.1 ? `${+r.toPrecision(2)} times` : `1/${+(1 / r).toPrecision(2)} of`} ${t} ≈`,
+    ],
+    ['Weighed', s.w ? 'no: this is the usual weight of its kind ≈' : ''],
+    ['Lives', s.sea ? 'in the sea' : 'on land, or in and out of the water'],
+    ['Breath', rate(s.f)],
+    ['State', ['awake, calm, grown', 'awake'][s.s]],
+    ['Animals', N ? `${N.toLocaleString('en-US')} counted` : ''],
+    ['Each day', `${n(s.f * 1440)} breaths`],
+    ...bodyRows(measured, name),
+  ]);
+}
 export function burnField(s, wt, watt, measured = [], name = n => n) {
   const [k, t] = KG.reduce((a, b) => (Math.abs(Math.log(b[0] / s.M)) < Math.abs(Math.log(a[0] / s.M)) ? b : a)),
     r = s.M / k,

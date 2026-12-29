@@ -48,9 +48,21 @@ import {
   srcOf,
   FROM_LIFE,
 } from './laws/beat.js';
+import { LU, LUPT, LUPICK, FA, LAND, SEA, byBreath, breathChain, breathLike, rate, wait, airOf } from './laws/breath.js';
 import { look, parts } from './looks.js';
 import { REACH, byReach, reachChain } from './laws/reach.js';
-import { trickOf, birdField, treeField, animalField, fishField, smallField, burnField, beatField, homeField } from './field.js';
+import {
+  trickOf,
+  birdField,
+  treeField,
+  animalField,
+  fishField,
+  smallField,
+  burnField,
+  beatField,
+  breathField,
+  homeField,
+} from './field.js';
 import { spread, now as spreadNow } from './spread.js';
 import { joined } from './joined.js';
 import HOMES from '../data/homes.json';
@@ -79,6 +91,7 @@ const LAWS = [
     { id: 'breathe', n: 'Breathe through the skin', eq: 't = r² ÷ 6 D', L: [], many: 'small' },
     { id: 'burn', n: 'Burn slowly', eq: 'fire ∝ weight^¾', L: [], many: 'burn' },
     { id: 'beat', n: 'Beat slowly', eq: 'pulse ∝ 1 ÷ weight^¼', L: [], many: 'beat' },
+    { id: 'breath', n: 'Breathe slowly', eq: 'breaths ∝ 1 ÷ weight^¼', L: [], many: 'breath' },
   ],
   lawOf = {},
   fact = {};
@@ -490,7 +503,7 @@ const faceOf = who => {
     const g = Object.values(MANY).find(m => m.whole === w);
     if (g) return `<a href="#law/${g.A.id}" title="${g.S.length.toLocaleString('en-US')} ${g.n}">${g.face()}</a>`;
     if (lawOf[w]) return `<a href="#life/${w}" title="${esc(fact[w].n)}">${im(w)}</a>`;
-    if (/^(reach|made|fish|small|burn|beat)\//.test(w))
+    if (/^(reach|made|fish|small|burn|beat|breath)\//.test(w))
       return `<a href="#${w}"><span class="im"><canvas data-m="${w}"></canvas></span></a>`;
     // a law that joins two lives: the first two that it joins
     const e = EV.find(e => e[0].includes('>' + w.slice(5) + '.'));
@@ -1164,6 +1177,56 @@ const HEARTS = {
   ring: null,
   z: 6,
 };
+const slope = f => `${f.power.toFixed(2).replace('-', '−')} ± ${f.sure.toFixed(2)}`;
+const BREATHS = {
+  id: 'breath',
+  h: 'Breathe slowly',
+  pre: 'breath/',
+  P: LUPT,
+  S: LU,
+  pick: LUPICK,
+  cell: (j, pl) => spot('breath/' + LUPICK[j].s.id, pl),
+  first: 1,
+  xr: [2e-2, 1.6e5],
+  yr: [0.02, 500],
+  top: 400,
+  fit: x => (60 / LAND) * x ** 0.25,
+  // the middle one on land, and at sea
+  lines: [
+    [1, 'cv'],
+    [LAND / SEA, 'cv'],
+  ],
+  words: () =>
+    ph
+      ? []
+      : [
+          [2.4e-2, 0.72, 'the middle on land', 'start'],
+          [1.2, 11, 'the middle at sea', 'start'],
+        ],
+  sub: () =>
+    `${LU.length} mammals, from a shrew to a fin whale. ${ph ? 'How long until the next breath? Touch a dot.' : 'Sixteen times the weight, half as many breaths, on land and at sea. But at sea they take a seventh as many, each about three times as deep ≈.'}`,
+  find: 'Find a mammal',
+  eg: 'dolphin, human, shrew',
+  ax: 'Across: weight. Up: time between breaths.',
+  get foot() {
+    return ph
+      ? 'A ring lives in the sea.'
+      : `A ring lives in the sea. Measured slope: ${slope(FA.land)} on land, ${slope(FA.sea)} at sea; the rule says −0.25. With relatives counted as relatives it is ${FA.land.kin.map(x => x.toFixed(2).replace('-', '−')).join(' to ')} on land, so it is not settled. The mouse is missing: we found no count of a calm one that anybody may use.`;
+  },
+  pl: s => wait(60 / s.f),
+  of: s => [s.M, 60 / s.f],
+  live: s => beatSeen(s, s.M),
+  say: s => [
+    `${s.what}, weighs ${wt(s.M)}`,
+    `it breathes ${rate(s.f)}`,
+    `${s.r > 1.1 ? `${+s.r.toPrecision(2)} times as often as` : s.r < 0.9 ? `${+(1 / s.r).toPrecision(2)} times less often than` : 'as often as'} the middle ${s.sea ? 'at sea' : 'on land'}`,
+  ],
+  one: () => 'Press Enter for its page.',
+  big: s => s.M,
+  unit: 'mammals',
+  ring: i => LU[i].sea,
+  z: 6,
+};
 // two places, or whole: the number, and half a unit of its last place
 const two = x => [+x.toPrecision(2), 0.5 * 10 ** (Math.floor(Math.log10(x) + 1e-12) - 1)],
   whole2 = x => (x < 9.95 ? two(x) : [Math.round(x), 0.5]);
@@ -1267,6 +1330,26 @@ const MANY = {
       }
       if (i === 3) return v[4] >= 0.0995 ? [...two(v[4]), ' J'] : [...two(v[4] * 1e3), ' mJ'];
       return i === 4 ? (v[5] >= 1.95 ? [...two(v[5]), ' years'] : [...two(v[5] * 12), ' months']) : null;
+    },
+  },
+  breath: {
+    A: BREATHS,
+    S: LU,
+    by: byBreath,
+    chain: breathChain,
+    page: s => breathPage(s),
+    whole: 'the breaths',
+    n: 'mammals',
+    its: 'this animal',
+    sums: 4,
+    face: () => spot('breath/tursiops-truncatus'),
+    num: (i, v) => {
+      if (i === 1 || i === 2) {
+        const x = v[i + 1],
+          [u, n] = x >= 995 ? [1e3, ' litres'] : x >= 0.995 ? [1, ' mL'] : [1e-3, ' µL'];
+        return [...two(x / u), n];
+      }
+      return i === 3 ? [...two(v[4]), ' beats'] : i === 4 ? [...whole2(v[5]), '%'] : null;
     },
   },
   burn: {
@@ -2617,11 +2700,54 @@ function beatPage(s) {
             .join(' and ')
             .replace(/ and (?=.* and )/, ', ')} (${from})`
         : ''
-    }.</p>${s.kin || m ? `<p class="src">The same kind: ${[s.kin && `<a href="#burn/${s.id}">how slowly it burns</a>`, m && `<a href="#animal/${m.id}">how it carries its weight</a>`].filter(Boolean).join(', ')}</p>` : ''}${kinTo(
+    }.</p>${s.kin || m || byBreath[s.id] ? `<p class="src">The same kind: ${[byBreath[s.id] && `<a href="#breath/${s.id}">how seldom it breathes</a>`, s.kin && `<a href="#burn/${s.id}">how slowly it burns</a>`, m && `<a href="#animal/${m.id}">how it carries its weight</a>`].filter(Boolean).join(', ')}</p>` : ''}${kinTo(
       'As many beats in a life, at another weight',
       beatLike(s, 4).map(b => ['beat/' + b.id, b.c]),
     )}<p>`,
     home: beatField(s, { wt, bpm, years }, L, named),
+  });
+}
+function breathPage(s) {
+  document.title = s.c;
+  const nx = LU[(s.i + 1) % LU.length],
+    L = parts(s.kin || s),
+    from = [...new Set(L.flatMap(q => q[4]))].map(k => href(MEASURED[k])).join(', '),
+    named = n => [LU, HB, BU, AN].map(S => S.find(q => q.n === n)).find(Boolean)?.c || n,
+    m = byAn[s.id],
+    where = s.sea ? 'at sea' : 'on land',
+    who = [...new Set(s.of.filter(o => o[2] === s.s).map(o => o[3]))],
+    also = s.of.filter(o => o[2] !== s.s),
+    [other, near] = breathLike(s, 4);
+  widePage({
+    step: 2,
+    crumbs: crumbs(['The book', '#'], ['Breathe slowly', '#law/breath'], [s.c]),
+    next: ['Next: ' + nx.c, '#breath/' + nx.id],
+    name: s.c,
+    latin: s.c !== s.n ? s.n + '.' : '',
+    tag: `${cap(s.what)}. It breathes ${s.r > 1.45 ? 'often for' : s.r < 0.69 ? 'seldom for' : 'about as often as'} a ${s.sea ? 'sea' : 'land'} mammal of its weight.`,
+    trick: s.sea
+      ? 'Air is only at the top, and the food is below. So they come up a seventh as often as a land animal of their weight, and take breaths about three times as deep. A bigger one still breathes less often than a small one, by the same rule as on land.'
+      : 'A big body burns slowly in every part, so it can take its time. A bigger chest takes in more with each breath, and breathes less often. On land a heart beats about four times for each breath, in a small body and in a big one.',
+    seen: `It breathes about ${(+(s.f * 1440).toPrecision(2)).toLocaleString('en-US')} times a day, ${s.f < 1 ? `with ${wait(60 / s.f)} from one breath to the next` : `one breath each ${wait(60 / s.f)}`}. ${
+      s.h
+        ? `Its heart beats ${+(s.h / s.f).toPrecision(2)} times in that time; the middle one ${where} beats ${+(s.sea ? FA.dive.at : FA.beats.at).toPrecision(2)} times.`
+        : 'Its pulse is not in our sources.'
+    }`,
+    src: `Its breaths were counted by ${esc(who.join(', '))} (${airOf(s).map(href).join(', ')})${s.s === 0 ? ', awake and calm' : ', awake; whether it was calm is not said ≈'}.${s.w ? ' No weight is given there, so it has the usual one of its kind ≈.' : ''}${
+      also.length
+        ? ` Not used: ${also.map(o => `${rate(o[1])} at ${wt(o[0])}, ${o[2] === 2 ? 'a young one' : 'not said to be calm'} (${esc(o[3])})`).join('; ')}.`
+        : ''
+    } How it is built is a guess from its weight and its family ≈${
+      L.length
+        ? `, but for its ${L.map(q => q[0].toLowerCase())
+            .join(' and ')
+            .replace(/ and (?=.* and )/, ', ')} (${from})`
+        : ''
+    }.</p>${s.kin || m || byBeat[s.id] ? `<p class="src">The same kind: ${[byBeat[s.id] && `<a href="#beat/${s.id}">how slowly its heart beats</a>`, s.kin && `<a href="#burn/${s.id}">how slowly it burns</a>`, m && `<a href="#animal/${m.id}">how it carries its weight</a>`].filter(Boolean).join(', ')}</p>` : ''}${kinTo(
+      other ? `About as heavy, but ${s.sea ? 'on land' : 'at sea'}` : 'Nearest in weight',
+      near.map(b => ['breath/' + b.id, b.c]),
+    )}<p>`,
+    home: breathField(s, { wt, rate }, L, named),
   });
 }
 lay();

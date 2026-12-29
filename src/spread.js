@@ -41,7 +41,9 @@ export const curveOf = (S, v) => {
     lo = Math.min(...g),
     hi = Math.max(...g),
     log = hi / lo > 30,
-    Y = y => 118 - (log ? Math.log(y / lo) / Math.log(hi / lo || 2) : (y - lo) / (hi - lo || 1)) * 96;
+    // what does not change is a flat line, not the dust of the last digit
+    flat = hi / lo < 1 + 1e-6,
+    Y = y => (flat ? 70 : 118 - (log ? Math.log(y / lo) / Math.log(hi / lo || 2) : (y - lo) / (hi - lo || 1)) * 96);
   let d = '',
     on = 0;
   ys.forEach((y, i) =>

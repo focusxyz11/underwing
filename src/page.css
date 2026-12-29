@@ -486,7 +486,7 @@ input:focus-visible {
   .bk-r li b,
   .bk-r li .who {
     font-size: 18px;
-    line-height: 1.22;
+    line-height: 1.12;
   }
 }
 /* where the tree has less room, its names are shorter and its pictures larger */
@@ -2377,6 +2377,9 @@ body[data-v='spread'] #seam {
 .wd .run {
   animation: run var(--t) linear var(--n);
 }
+.wd .pump {
+  animation: pump var(--t) ease-in-out var(--n);
+}
 @keyframes swing {
   0%,
   100% {
@@ -2386,6 +2389,11 @@ body[data-v='spread'] #seam {
     transform: rotate(calc(-1 * var(--a)));
   }
 }
+@keyframes pump {
+  50% {
+    transform: translateY(var(--y));
+  }
+}
 @keyframes run {
   to {
     transform: translateX(var(--x));
@@ -2393,7 +2401,8 @@ body[data-v='spread'] #seam {
 }
 @media (prefers-reduced-motion: reduce) {
   .wd .swing,
-  .wd .run {
+  .wd .run,
+  .wd .pump {
     animation: none;
   }
 }
