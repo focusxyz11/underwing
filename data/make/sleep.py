@@ -12,7 +12,8 @@ and nobody has settled how much of that is sleep; papers on
 animals that were not grown (a walrus, a sea lion, a harp seal).
 
 A kind goes by the wild one where it was measured in the wild, then by a paper of its own, then by the table. Weights that are not given are the usual ones (w = 1, ≈).
-brain: observations.csv of AnimalTraits (CC0), the middle of the kind (b = 1); then the one in the table (b = 2); without either, that of its family or order for its weight, lent (≈)."""
+brain: observations.csv of AnimalTraits (CC0), the middle of the kind (b = 1); then the one in the table (b = 2); without either, that of its family or order
+for its weight, lent (≈); and where no relative was weighed either (three whales and a manatee), that of the middle mammal (≈)."""
 import json, warnings
 import numpy as np, pandas as pd
 from mammals import RAW, SEAFAM, Kind, D, P, fit, gm, name, old, per, save
