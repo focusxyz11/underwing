@@ -8,6 +8,7 @@ import { FI, fishChain, within, BEST, cost } from '../src/laws/fish.js';
 import { BU, BUPICK, burnChain, FITS, MAMMAL, COLD } from '../src/laws/burn.js';
 import { HB, HBPICK, FB, LIFE, PACE, beatChain, beatLike, seen } from '../src/laws/beat.js';
 import { DV, DVPICK, FD, byDive, diveChain, diveLike, lasts, LINK } from '../src/laws/dive.js';
+import { SL, SLPICK, FS, bySleep, sleepChain, sleepLike, asleep, PAPER, paperOf, NOTES } from '../src/laws/sleep.js';
 import { OB, OBPICK, byOne, oneChain, oneLike, holds, CARRY } from '../src/laws/one.js';
 import { LU, LUPICK, FA, LAND, SEA, SHALLOW, DEEP, breathChain, breathLike, airOf } from '../src/laws/breath.js';
 import { look, parts, sizesOf } from '../src/looks.js';
@@ -25,6 +26,7 @@ import {
   beatField,
   breathField,
   diveField,
+  sleepField,
   ladder,
 } from '../src/field.js';
 import { PULL, near } from '../src/laws/claims.js';
@@ -55,6 +57,7 @@ export function* all() {
   for (const s of LU) yield breathChain(s);
   for (const s of OB) yield oneChain(s);
   for (const s of DV) yield diveChain(s);
+  for (const s of SL) yield sleepChain(s);
   for (const m of MADE) yield madeChain(m);
   for (const r of REACH) yield reachChain(r);
 }
@@ -151,6 +154,17 @@ export {
   lasts,
   LINK,
   diveField,
+  SL,
+  SLPICK,
+  FS,
+  bySleep,
+  sleepChain,
+  sleepLike,
+  asleep,
+  PAPER,
+  paperOf,
+  NOTES,
+  sleepField,
   fishChain,
   smallChain,
   fat,

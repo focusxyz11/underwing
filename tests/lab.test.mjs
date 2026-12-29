@@ -88,6 +88,17 @@ const {
   diveLike,
   LINK,
   diveField,
+  SL,
+  SLPICK,
+  FS,
+  bySleep,
+  sleepChain,
+  sleepLike,
+  asleep,
+  PAPER,
+  paperOf,
+  NOTES,
+  sleepField,
   airOf,
   breathField,
   look,
@@ -178,6 +189,7 @@ test('every life is on a branch, and every branch has a law, a life drawn whole,
     breath: LU,
     one: OB,
     dive: DV,
+    sleep: SL,
   }))
     for (const s of L) on.add(kinds[k](s));
   for (const b of B) assert.ok(NAMES[b] && on.has(b), b);
@@ -498,6 +510,48 @@ test('how long a breath lasts comes from the measured numbers, and where a seal 
   near(L.reduce((p, s) => p + (lg(s.M) - mx) * (lg(s.long) - my), 0) / L.reduce((p, s) => p + (lg(s.M) - mx) ** 2, 0), FD.long.power, 3e-3);
   assert.equal(L.length, FD.long.n);
   assert.ok(DVPICK.length >= 6 && DVPICK.every(q => q.s.long));
+});
+test('a night comes back from the page as it was measured, and the page says who measured it and where', () => {
+  const near = (a, b, e, m) => assert.ok(Math.abs(a / b - 1) < e, `${m}: ${a}, not ${b}`),
+    lg = Math.log10,
+    rows = readFileSync('data/sleeps.csv', 'utf8')
+      .trim()
+      .split('\n')
+      .slice(1)
+      .map(l => l.split(','));
+  assert.equal(new Set(rows.map(r => r[0])).size, SL.length);
+  assert.equal(
+    rows.length,
+    SL.reduce((a, s) => a + s.of.length, 0),
+  );
+  for (const s of SL) {
+    const R = rows.filter(r => r[0] === s.n),
+      // the wild first, then a paper of its own, then the table
+      best = R.find(r => r[3] === 'wild') || R.find(r => r[7] !== 'Savage 2007') || R[0],
+      c = sleepChain(s),
+      v = c.f(begin(c));
+    near(v[3], +best[2], 1e-3, s.n);
+    near(v[2] / 60, v[3] / (24 - v[3]), 1e-9, s.n);
+    if (s.brain) near(v[1], s.brain, 1e-9, s.n);
+    if (s.y) near(v[4], (s.y * s.h) / 24, 1e-9, s.n);
+    assert.equal(v.length, c.d.length, s.n);
+    assert.equal(c.l.length, c.d.length - 1, s.n);
+    if (best[6]) assert.ok(PAPER[best[6].replace(' and others', '')], best[6]);
+    const f = JSON.stringify(sleepField(s, { wt: String, slept: String, brainwt: String, years: String }));
+    assert.doesNotMatch(f, /undefined|NaN/, s.n);
+    assert.equal(/in the wild|without electric/.test(f), best[3] === 'wild', s.n);
+    assert.ok(sleepLike(s, 4).length === 4 && !sleepLike(s, 4).includes(s), s.n);
+  }
+  for (const [id, n] of Object.entries(NOTES)) assert.ok(bySleep[id] && n[1].every(l => l[1].startsWith('https://')), id);
+  // the slope again, by a second hand: the rule of the brain lies within it, and that of the whole body does not
+  const [mx, my] = [s => lg(s.M), s => lg(s.cost)].map(f => SL.reduce((a, s) => a + f(s), 0) / SL.length),
+    b = SL.reduce((a, s) => a + (lg(s.M) - mx) * (lg(s.cost) - my), 0) / SL.reduce((a, s) => a + (lg(s.M) - mx) ** 2, 0);
+  near(b, FS.all.power, 5e-3, 'slope');
+  assert.ok(Math.abs(b + 3 / 16) < FS.all.sure && Math.abs(b + 1 / 4) > FS.all.sure);
+  assert.ok(Math.abs(FS.brain.power + 1 / 4) < FS.brain.sure && Math.abs(FS.size.power - 3 / 4) < FS.size.sure);
+  assert.ok(asleep(1) === 12 && asleep(1e9) < 24);
+  assert.equal(paperOf('Gravett 2017')[1], 'https://doi.org/10.1371/journal.pone.0171903');
+  assert.ok(SLPICK.length >= 8 && SLPICK.every(q => SL.includes(q.s)));
 });
 test('a page never says awake where a source also counted sleep', () => {
   const dog = LU.find(s => s.id === 'canis-familiaris'),

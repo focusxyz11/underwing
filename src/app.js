@@ -48,6 +48,22 @@ import {
   srcOf,
   FROM_LIFE,
 } from './laws/beat.js';
+import {
+  SL,
+  SLPT,
+  SLPICK,
+  FS,
+  bySleep,
+  sleepChain,
+  sleepLike,
+  slept,
+  hours,
+  brainwt,
+  wokeBy,
+  paperOf,
+  NOTES,
+  mins as costs,
+} from './laws/sleep.js';
 import { DV, DVPT, DVPICK, FD, byDive, diveChain, diveLike, linkOf, min as mins, timed, lasts } from './laws/dive.js';
 import { OB, OBPT, OBPICK, byOne, oneChain, oneLike } from './laws/one.js';
 import { LU, LUPT, LUPICK, FA, LAND, SEA, byBreath, breathChain, breathLike, rate, wait, airOf } from './laws/breath.js';
@@ -64,6 +80,7 @@ import {
   beatField,
   breathField,
   diveField,
+  sleepField,
   homeField,
 } from './field.js';
 import { spread, now as spreadNow } from './spread.js';
@@ -96,6 +113,7 @@ const LAWS = [
     { id: 'beat', n: 'Beat slowly', eq: 'pulse ∝ 1 ÷ weight^¼', L: [], many: 'beat' },
     { id: 'breath', n: 'Breathe slowly', eq: 'breaths ∝ 1 ÷ weight^¼', L: [], many: 'breath' },
     { id: 'dive', n: 'Stay under', eq: 'time ∝ oxygen on board × weight^¼', L: [], many: 'dive' },
+    { id: 'sleep', n: 'Sleep it off', eq: 'asleep ÷ awake ∝ 1 ÷ brain^¼', L: [], many: 'sleep' },
   ],
   lawOf = {},
   fact = {};
@@ -507,7 +525,7 @@ const faceOf = who => {
     const g = Object.values(MANY).find(m => m.whole === w);
     if (g) return `<a href="#law/${g.A.id}" title="${g.S.length.toLocaleString('en-US')} ${g.n}">${g.face()}</a>`;
     if (lawOf[w]) return `<a href="#life/${w}" title="${esc(fact[w].n)}">${im(w)}</a>`;
-    if (/^(reach|made|fish|small|burn|beat|breath|one|dive)\//.test(w))
+    if (/^(reach|made|fish|small|burn|beat|breath|one|dive|sleep)\//.test(w))
       return `<a href="#${w}"><span class="im"><canvas data-m="${w}"></canvas></span></a>`;
     // a law that joins two lives: the first two that it joins
     const e = EV.find(e => e[0].includes('>' + w.slice(5) + '.'));
@@ -1345,6 +1363,47 @@ const mid = FA => +FA.toPrecision(2),
 const two = x => [+x.toPrecision(2), 0.5 * 10 ** (Math.floor(Math.log10(x) + 1e-12) - 1)],
   whole2 = x => (x < 9.95 ? two(x) : [Math.round(x), 0.5]);
 // every large group: its lives, its law, its chain, its page, and which of its numbers Lean worked out again
+// how many hours awake one hour of sleep pays for, against the weight; at 1 half of each day is slept
+const NIGHTS = {
+  id: 'sleep',
+  h: 'Sleep it off',
+  pre: 'sleep/',
+  P: SLPT,
+  S: SL,
+  pick: SLPICK,
+  cell: (j, pl) => spot('sleep/' + SLPICK[j].s.id, pl),
+  first: 0,
+  xr: [2.5e-3, 6e4],
+  yr: [0.1, 24],
+  top: 24,
+  fit: x => x ** 0.1875 / FS.all.at,
+  lines: [[1, 'cv']],
+  path: (sx, sy) =>
+    `<path class="hf" d="M${sx(2.5e-3).toFixed(1)} ${sy(1).toFixed(1)}L${sx(ph ? 6e4 : 30).toFixed(1)} ${sy(1).toFixed(1)}"/>`,
+  words: () => (ph ? [] : [[0.003, 1.13, 'asleep half of each day', 'start']]),
+  sub: () =>
+    ph
+      ? 'How long awake does an hour of sleep pay for? Touch a dot.'
+      : `${SL.length} mammals, from a bat to an elephant. While it is awake a brain wears; asleep it mends. A bigger brain burns more slowly in every gram, so an hour of sleep keeps a big animal awake for longer ≈.`,
+  find: 'Find a sleeper',
+  eg: 'sloth, lion, bat',
+  ax: 'Across: weight. Up: awake ÷ asleep.',
+  get foot() {
+    return ph
+      ? 'A ring was measured in the wild.'
+      : `A ring was measured in the wild. Measured slope: ${slope({ ...FS.all, power: -FS.all.power })}; the rule says 0.19. With relatives counted as relatives it is ${FS.all.kin.map(x => (-x).toFixed(2)).join(' to ')}, so it is not settled, and most kinds stand up to twice above or below the line. Kept by people an animal is safe and fed: a sloth sleeps 14 hours there, and ${+bySleep['bradypus-variegatus'].h.toPrecision(2)} in its forest.`;
+  },
+  pl: s => slept(s.h) + ' a day',
+  of: s => [s.M, 1 / s.cost],
+  live: s => beatSeen(s, s.M),
+  say: s => [`${s.what}, weighs ${wt(s.M)}`, `sleeps ${slept(s.h)} a day`, `an hour awake costs it ${costs(60 * s.cost)} of sleep`],
+  one: () => 'Press Enter for its page.',
+  big: s => s.M,
+  unit: 'mammals',
+  ring: i => SL[i].s === 0,
+  z: 6,
+  lift: 46,
+};
 const MANY = {
   tree: {
     A: TREES,
@@ -1486,6 +1545,37 @@ const MANY = {
       if (i === 3) return v[4] >= 99.5 ? [...two(v[4] / 60), ' minutes'] : [...two(v[4]), ' s'];
       return i === 1 ? [...whole2(v[2]), '%'] : i === 4 ? [...two(v[5]), ' times'] : null;
     },
+  },
+  sleep: {
+    A: NIGHTS,
+    S: SL,
+    by: bySleep,
+    chain: sleepChain,
+    page: s => sleepPage(s),
+    whole: 'the sleepers',
+    n: 'mammals',
+    its: 'this animal',
+    // the years asleep only where a longest life is known
+    sums: 3 + SL.filter(s => s.y).length / SL.length,
+    face: () => spot('sleep/panthera-leo'),
+    num: (i, v) =>
+      i === 0
+        ? v[1] >= 995
+          ? [...two(v[1] / 1e3), ' kg']
+          : v[1] >= 0.995
+            ? [...two(v[1]), ' g']
+            : [...two(v[1] * 1e3), ' mg']
+        : i === 1
+          ? v[2] >= 99.5
+            ? [...two(v[2] / 60), ' hours']
+            : [...two(v[2]), ' minutes']
+          : i === 2
+            ? [+v[3].toPrecision(3), 0.5 * 10 ** (Math.floor(Math.log10(v[3]) + 1e-12) - 2), ' hours']
+            : v.length > 4
+              ? v[4] >= 1.95
+                ? [...two(v[4]), ' years']
+                : [...two(v[4] * 12), ' months']
+              : null,
   },
   dive: {
     A: DIVES,
@@ -2853,11 +2943,49 @@ function beatPage(s) {
             .join(' and ')
             .replace(/ and (?=.* and )/, ', ')} (${from})`
         : ''
-    }.</p>${s.kin || m || byBreath[s.id] ? `<p class="src">The same kind: ${[byOne[s.id] && `<a href="#one/${s.id}">its fire, heart and breath as one</a>`, byBreath[s.id] && `<a href="#breath/${s.id}">how seldom it breathes</a>`, byDive[s.id] && `<a href="#dive/${s.id}">how long it can stay under</a>`, s.kin && `<a href="#burn/${s.id}">how slowly it burns</a>`, m && `<a href="#animal/${m.id}">how it carries its weight</a>`].filter(Boolean).join(', ')}</p>` : ''}${kinTo(
+    }.</p>${s.kin || m || byBreath[s.id] ? `<p class="src">The same kind: ${[byOne[s.id] && `<a href="#one/${s.id}">its fire, heart and breath as one</a>`, byBreath[s.id] && `<a href="#breath/${s.id}">how seldom it breathes</a>`, byDive[s.id] && `<a href="#dive/${s.id}">how long it can stay under</a>`, bySleep[s.id] && `<a href="#sleep/${s.id}">how long it sleeps</a>`, s.kin && `<a href="#burn/${s.id}">how slowly it burns</a>`, m && `<a href="#animal/${m.id}">how it carries its weight</a>`].filter(Boolean).join(', ')}</p>` : ''}${kinTo(
       'As many beats in a life, at another weight',
       beatLike(s, 4).map(b => ['beat/' + b.id, b.c]),
     )}<p>`,
     home: beatField(s, { wt, bpm, years }, L, named),
+  });
+}
+function sleepPage(s) {
+  document.title = s.c;
+  const nx = SL[(s.i + 1) % SL.length],
+    L = parts(s.kin || s),
+    m = byAn[s.id],
+    note = NOTES[s.id],
+    x = s.h / s.usual,
+    [, , how, , who] = s.of[0],
+    kept = s.s === 0 && s.of.find(o => o[1] > 0),
+    old = s.s === 1 && s.of.find(o => o[1] === 2),
+    whale = s.ord === 'Cetacea';
+  widePage({
+    step: 3,
+    crumbs: crumbs(['The book', '#'], ['Sleep it off', '#law/sleep'], [s.c]),
+    next: ['Next: ' + nx.c, '#sleep/' + nx.id],
+    name: s.c,
+    latin: s.c !== s.n ? s.n + '.' : '',
+    tag: `${cap(s.what)}. ${s.n === 'Homo sapiens' ? 'Without electric light we sleep' : s.s === 0 ? 'In the wild it sleeps' : 'It sleeps'} ${slept(s.h)} a day.`,
+    trick: whale
+      ? 'It must come up for air even while it sleeps. So one half of its brain sleeps while the other half wakes and keeps it swimming, and then they change places.'
+      : 'While a brain is awake it burns, and burning wears it. Asleep, it mends. A bigger brain burns more slowly in every gram, so an hour awake wears it less, and a shorter night is enough ≈.',
+    seen: `An hour awake costs it ${costs(60 * s.cost)} of sleep. The middle one of its weight sleeps ${hours(s.usual)} ≈, so it sleeps ${x > 1.12 ? 'longer than its weight says' : x < 0.88 ? 'less than its weight says' : 'about as its weight says'}.${kept ? ` Where ${s.n === 'Homo sapiens' ? 'there is electric light we' : 'people keep it, it'} sleep${s.n === 'Homo sapiens' ? '' : 's'} ${slept(kept[0])}.` : ''}`,
+    src: `${who ? `Measured by ${esc(who)}` : 'From the table of Savage & West, who collected such measurements'} (${wokeBy(s).map(href).join(', ')})${who ? { brain: ', by the waves of the brain', moves: ', by a sensor that feels every move', watched: ', by watching' }[how] : how === 'genus' ? '; it names only the genus, and that it is this kind is our reading ≈' : ''}.${note ? ` ${note[0]}${note[1].length ? ` (${note[1].map(href).join(', ')})` : ''}` : ''}${old ? ` Not used: ${slept(old[0])} in the older table (${href(paperOf('Savage & West 2007'))}).` : ''}${s.w ? ' No weight is given there, so it has the usual one of its kind ≈.' : ''} ${s.brain ? 'Its brain was weighed' : 'Its brain is lent by its kin or by the middle mammal ≈'}. How it is built is a guess from its weight and its family ≈.</p>${
+      byBeat[s.id] || byBreath[s.id] || byDive[s.id] || s.kin || m
+        ? `<p class="src">The same kind: ${[byOne[s.id] && `<a href="#one/${s.id}">its fire, heart and breath as one</a>`, byBeat[s.id] && `<a href="#beat/${s.id}">how slowly its heart beats</a>`, byBreath[s.id] && `<a href="#breath/${s.id}">how seldom it breathes</a>`, byDive[s.id] && `<a href="#dive/${s.id}">how long it can stay under</a>`, byBurn[s.id] && `<a href="#burn/${s.id}">how slowly it burns</a>`, m && `<a href="#animal/${m.id}">how it carries its weight</a>`].filter(Boolean).join(', ')}</p>`
+        : ''
+    }${kinTo(
+      'Sleeps about as long, at another weight',
+      sleepLike(s, 4).map(b => ['sleep/' + b.id, b.c]),
+    )}<p>`,
+    home: sleepField(
+      s,
+      { wt, slept, brainwt, years },
+      L,
+      n => [SL, DV, LU, HB, BU, AN].map(S => S.find(q => q.n === n)).find(Boolean)?.c || n,
+    ),
   });
 }
 function divePage(s) {
@@ -2964,7 +3092,7 @@ function breathPage(s) {
             .join(' and ')
             .replace(/ and (?=.* and )/, ', ')} (${from})`
         : ''
-    }.</p>${s.kin || m || byBeat[s.id] ? `<p class="src">The same kind: ${[byOne[s.id] && `<a href="#one/${s.id}">its fire, heart and breath as one</a>`, byBeat[s.id] && `<a href="#beat/${s.id}">how slowly its heart beats</a>`, s.kin && `<a href="#burn/${s.id}">how slowly it burns</a>`, m && `<a href="#animal/${m.id}">how it carries its weight</a>`].filter(Boolean).join(', ')}</p>` : ''}${kinTo(
+    }.</p>${s.kin || m || byBeat[s.id] ? `<p class="src">The same kind: ${[byOne[s.id] && `<a href="#one/${s.id}">its fire, heart and breath as one</a>`, byBeat[s.id] && `<a href="#beat/${s.id}">how slowly its heart beats</a>`, bySleep[s.id] && `<a href="#sleep/${s.id}">how long it sleeps</a>`, s.kin && `<a href="#burn/${s.id}">how slowly it burns</a>`, m && `<a href="#animal/${m.id}">how it carries its weight</a>`].filter(Boolean).join(', ')}</p>` : ''}${kinTo(
       other ? `About as heavy, but ${s.sea ? 'on land' : 'at sea'}` : 'Nearest in weight',
       near.map(b => ['breath/' + b.id, b.c]),
     )}<p>`,

@@ -485,8 +485,8 @@ input:focus-visible {
   .bk-r li a,
   .bk-r li b,
   .bk-r li .who {
-    font-size: 18px;
-    line-height: 1.12;
+    font-size: 17.4px;
+    line-height: 1.1;
   }
 }
 /* where the tree has less room, its names are shorter and its pictures larger */

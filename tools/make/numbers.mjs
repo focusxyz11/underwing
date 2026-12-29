@@ -8,6 +8,7 @@ import { SM, smallChain } from '../../src/laws/small.js';
 import { BU, burnChain } from '../../src/laws/burn.js';
 import { HB, beatChain } from '../../src/laws/beat.js';
 import { DV, diveChain, GRAM } from '../../src/laws/dive.js';
+import { SL, sleepChain } from '../../src/laws/sleep.js';
 import { OB, oneChain, holds } from '../../src/laws/one.js';
 import { LU, breathChain, OX, AIR1 } from '../../src/laws/breath.js';
 const beg = C => Object.fromEntries(C.k.map(q => [q.id, q.s])),
@@ -427,4 +428,65 @@ def Row.ok (r : Row) : Bool :=
     'Dive',
   );
 }
-console.log('numbers', DV.length, OB.length, LU.length, HB.length, SP.length, AN.length, BD.length, FI.length, SM.length, BU.length);
+{
+  // each as the page prints it: two digits
+  const span = (x, u) => {
+      const [n, e] = two(x / u);
+      return [Math.ceil((n - e) * u * 1e6 - 1e-6), Math.floor((n + e) * u * 1e6 + 1e-6)].map(q => BigInt(q));
+    },
+    // a brain that was weighed can lie exactly between two printed numbers, so its span gets a millionth to spare
+    wide = ([a, b]) => [a - a / 1000000n - 1n, b + b / 1000000n + 1n],
+    three = x => {
+      const n = +x.toPrecision(3),
+        e = 0.5 * 10 ** (Math.floor(Math.log10(x) + 1e-12) - 2);
+      return [Math.ceil((n - e) * 1e6 - 1e-6), Math.floor((n + e) * 1e6 + 1e-6)].map(q => BigInt(q));
+    },
+    R = SL.map(s => {
+      const C = sleepChain(s),
+        p = beg(C),
+        v = C.f(p);
+      return [
+        BigInt(Math.round(s.M * 1e9)),
+        BigInt(Math.round(p.q * 1e6)),
+        BigInt(Math.round(s.h * 100)),
+        BigInt(Math.round(s.y * 10)),
+        ...wide(span(v[1], v[1] >= 995 ? 1e3 : v[1] >= 0.995 ? 1 : 1e-3)),
+        ...span(v[2], v[2] >= 99.5 ? 60 : 1),
+        ...three(v[3]),
+        ...(s.y ? span(v[4], v[4] >= 1.95 ? 1 : 1 / 12) : [0n, 0n]),
+      ];
+    });
+  out(
+    'proofs/numbers/Sleep.lean',
+    `/- ${SL.length} sleepers. Weight in millionths of a gram, the brain of one kilogram in millionths of a gram, the hours slept in a day in hundredths, as they were measured, and the longest life in tenths of a year (0 where nobody knows it); then, each as printed, from lo to hi in millionths: its brain (g), the minutes of sleep that an hour awake costs, the hours slept in a day, and the years slept in its longest life. The span of a brain has a millionth to spare.
+   The law: brain⁴ = one⁴ × weight³; cost × (24 − hours) = 60 × hours; slept × 24 = life × hours. Everything is multiplied out, so nothing is rounded. -/
+namespace Sleep
+structure Row where
+  (M q h y gLo gHi cLo cHi hLo hHi lLo lHi : Nat)
+def U : Nat := 1000000000
+def E : Nat := 1000000
+def Row.ok (r : Row) : Bool :=
+  decide (r.gLo^4 * U^3 ≤ r.q^4 * r.M^3) && decide (r.q^4 * r.M^3 ≤ r.gHi^4 * U^3)
+  && decide (0 < r.h) && decide (r.h < 2400)
+  && decide (r.cLo * (2400 - r.h) ≤ 60 * r.h * E) && decide (60 * r.h * E ≤ r.cHi * (2400 - r.h))
+  && decide (r.hLo ≤ r.h * 10000) && decide (r.h * 10000 ≤ r.hHi)
+  && decide (r.lLo * 24000 ≤ r.y * r.h * E) && decide (r.y * r.h * E ≤ r.lHi * 24000)
+`,
+    R,
+    'Sleep',
+  );
+}
+console.log(
+  'numbers',
+  SL.length,
+  DV.length,
+  OB.length,
+  LU.length,
+  HB.length,
+  SP.length,
+  AN.length,
+  BD.length,
+  FI.length,
+  SM.length,
+  BU.length,
+);
