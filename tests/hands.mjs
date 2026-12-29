@@ -82,14 +82,16 @@ ok(
 );
 await q.click('.br[data-b="insects"] .nm');
 await W(500);
-await q.hover('li[data-l="shake"]');
+await q.hover('li[data-g="light"] h3 a');
 await W(100);
 await q.hover('li[data-l="jump"] .who a');
 await W(500);
 ok(
   'a branch keeps its laws lit on the way to them',
   await J(
-    () => document.querySelector('.br[data-b="insects"]').classList.contains('lit') && document.querySelectorAll('.bk-r li.lit').length > 6,
+    () =>
+      document.querySelector('.br[data-b="insects"]').classList.contains('lit') &&
+      document.querySelectorAll('.bk-r li[data-l].lit').length > 6,
   ),
 );
 await q.click('li[data-l="jump"] .who a');
@@ -107,9 +109,52 @@ ok(
     /GPL/.test(await T('.crn')),
 );
 await go('');
-await q.click('.bk-r li:nth-child(8) a');
+await q.click('li[data-l="damp"] a');
 await W(900);
 ok('a law opens', (await T('.lw-l h1')) === 'Bend with damp');
+// the questions: one lights every branch that any of its laws reaches, and its page pairs a drawing with a life
+await go('');
+await q.hover('li[data-g="hold"] h3 a');
+await W(900);
+ok(
+  'a question lights the branches of all its laws, and its drawing is there',
+  await J(
+    () =>
+      document.querySelectorAll('.br.lit').length > 6 &&
+      document.querySelectorAll('li[data-g="hold"] li.lit').length === 4 &&
+      document.querySelectorAll('li[data-g="move"] li.lit').length === 0 &&
+      [...document.querySelectorAll('.dr svg')].length === document.querySelectorAll('.ask').length,
+  ),
+);
+await q.hover('li[data-l="dry"] a');
+await W(300);
+ok(
+  'the drawing beside a question is that of the law that is touched',
+  (await J(() => document.querySelector('li[data-g="hold"] .dr').dataset.l)) === 'dry',
+);
+await q.click('li[data-g="live"] h3 a');
+await W(1500);
+const pairs = () =>
+  J(() => {
+    const [A, B] = ['#ink', '#blue'].map(s => [...document.querySelectorAll(s + ' .qt')]),
+      top = e => e.querySelector('.qp').getBoundingClientRect();
+    return {
+      h: document.querySelector('.ask h1').innerText,
+      n: [A.length, B.length],
+      level: A.every((a, i) => Math.abs(top(a).top - top(B[i]).top) < 2 && a.dataset.l === B[i].dataset.l),
+      in: [...A, ...B].every(e => e.getBoundingClientRect().bottom <= innerHeight + 1),
+      drawn: B.every(e => e.querySelectorAll('svg path').length > 2 && !e.querySelector('svg text')),
+    };
+  });
+let two = await pairs();
+ok(
+  'a question opens: a life on paper for each drawing on blueprint, side by side',
+  two.h === 'How does it keep going?' && two.n[0] === 7 && two.n[1] === 7 && two.level && two.in && two.drawn,
+  JSON.stringify(two),
+);
+await q.click('#blue .qt[data-l="sleep"]');
+await W(1500);
+ok('and from its drawing to the law, which says where it stands', /How does it keep going\?/.test(await T('.crumb')), await T('.crumb'));
 // a phone: paper above, blueprint beneath, and a fold that can be pulled
 await q.setViewportSize({ width: 390, height: 664 });
 await go('life/suckers/octopus', 3000);

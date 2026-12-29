@@ -6,11 +6,11 @@
 
 **Same trick, many lives.** Living things that never met solve the same problem with the same law. This is a book of those laws, named after a moth with wings like bark and colour beneath: the living thing as you would meet it on one side; how it works, drawn to size from its numbers, on the other, with every handle to pull and the reasoning checked by [Lean](https://lean-lang.org), a proof checker.
 
-![The first page: the tree of life on paper, its laws on blueprint, and threads between them](.github/assets/book.webp)
+![The first page: the tree of life on paper, five questions and their laws on blueprint, and threads between them](.github/assets/book.webp)
 
 **27 laws and 31,730 kinds of life, on 17 branches: 11,009 birds, 10,679 germs, spores and eggs, 8,270 fish, 1,086 animals measured at rest, 94 mammals whose hearts were timed, 97 whose breaths were counted, 23 that dive, 89 whose sleep was measured, 418 trees, 371 animals with measured legs, 104 lives followed step by step, and 1,732 ways to join them.**
 
-- **The first page is the tree of life.** Every branch ends in one of its lives, another one each day. Touch a law, and each branch that uses it shows how: hairs under a gecko, a spider and a fly. Touch a branch, and its laws answer with its lives. The order of the branches is real; their lengths mean nothing.
+- **The first page is the tree of life, and five questions.** Every branch ends in one of its lives, another one each day. On the blueprint each question, such as _How does it hold on?_, stands beside a working drawing, with the laws that answer it. Touch a question and it opens: a life on paper for each drawing on blueprint. Touch a law, and each branch that uses it shows how: hairs under a gecko, a spider and a fly. Touch a branch, and its laws answer with its lives. The order of the branches is real; their lengths mean nothing.
 - **No branch of animals is thin.** Spiders, crabs, sharks, shellfish and sponges each have three lives or more that are followed from molecule to body, with sizes from papers. Some fit their law: three blue tarantulas were measured, and the law comes within a tenth of their blue. Some do not, and the page says so: a giant clam's yellow is 590 nm and the law says 443, and a jumping spider has eighty times more hair tips than the rule asks for. The bodies are portraits ≈.
 
 ![Seventeen lives: tarantulas, a jumping spider, a lobster, a crab, a see-through amphipod, sharks, limpets, a giant clam, a cuttlefish and two glass sponges](.github/assets/branches.webp)

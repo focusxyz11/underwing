@@ -124,6 +124,10 @@ const {
   forms,
   K,
   shape,
+  ASKS,
+  askOf,
+  stepOf,
+  plate,
 } = await load('tests/all.mjs');
 const chains = [...all()];
 const src = ['src', 'src/laws', 'src/chains', 'src/draw', 'src/plan'].flatMap(d =>
@@ -1284,6 +1288,32 @@ test('what is thrown stops where it was seen to stop, and glue holds harder than
   assert.ok(end('dungcannon') <= 0.3 && end('dungcannon') > 0.15);
   const c = chains.find(c => c.id === 'suckers/starfish');
   assert.ok(c.f(begin(c))[1] < 0);
+});
+test('every law stands under one question, and each of its lives has the drawing that shows it, without words', () => {
+  // the first laws are data; the ones with many lives, and the reach, are named in the page
+  const many = [...readFileSync('src/app.js', 'utf8').matchAll(/\{ id: '(\w+)', n: '[^\n]*?(?:many: '(\w+)'|reach: 1)/g)].map(m => [
+      m[1],
+      m[2] || 'reach',
+    ]),
+    ids = [...new Set([...LAWS.map(q => q.id), ...many.map(m => m[0])])];
+  assert.equal(many.length, 11);
+  assert.deepEqual(ASKS.flatMap(a => a.L).sort(), ids.sort());
+  assert.equal(new Set(ASKS.map(a => a.id)).size, ASKS.length);
+  for (const a of ASKS) assert.ok(a.q.endsWith('?') && a.L.length <= 9 && a.L.every(l => askOf(l) === a), a.id);
+  const by = Object.fromEntries(chains.map(c => [c.id, c])),
+    group = Object.fromEntries(many.map(([l, g]) => [g, l])),
+    look = (l, c) => {
+      assert.ok(stepOf(l, c) >= 0, `${l}: ${c.id} has no such step`);
+      const s = plate(l, c);
+      assert.ok(/<path/.test(s) && !/<text|data-k|undefined|NaN/.test(s), `${l}: ${c.id}`);
+    };
+  for (const q of LAWS) if (q.id !== 'stand') for (const a of q.L) look(q.id, by[a.i]);
+  const seen = {};
+  for (const c of chains) {
+    const g = group[c.id.split('/')[0]];
+    if (g && (seen[g] = (seen[g] || 0) + 1) < 40) look(g, c);
+  }
+  assert.equal(Object.keys(seen).length, many.length);
 });
 test('on the first page no picture and no name lies on another, however wide the page', () => {
   for (const [w, h] of [
