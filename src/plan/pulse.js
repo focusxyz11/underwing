@@ -5,19 +5,19 @@ import { cube } from './heat.js';
 import { long } from './many.js';
 import { PACE, LIFE, YEAR, bn, bpm, years } from '../laws/beat.js';
 const G = 9.81;
+// things that anybody has held, and how wide they are
+export const BALLS = [
+  [0.0013, 'a pinhead'],
+  [0.006, 'a peppercorn'],
+  [0.016, 'a marble'],
+  [0.0427, 'a golf ball'],
+  [0.067, 'a tennis ball'],
+  [0.22, 'a football'],
+  [0.65, 'a gym ball'],
+];
 export const low = (g, h) => Math.min(h - 14, g.Y(0) + 32),
   // something that moves in time: for a dozen seconds, then it rests
   often = t => Math.ceil(12 / t),
-  // things that anybody has held, and how wide they are
-  BALLS = [
-    [0.0013, 'a pinhead'],
-    [0.006, 'a peppercorn'],
-    [0.016, 'a marble'],
-    [0.0427, 'a golf ball'],
-    [0.067, 'a tennis ball'],
-    [0.22, 'a football'],
-    [0.65, 'a gym ball'],
-  ],
   litres = V =>
     V >= 995 ? +(V / 1e3).toPrecision(2) + ' m³' : V >= 0.995 ? +V.toPrecision(2) + ' litres' : +(V * 1e3).toPrecision(2) + ' mL';
 export const beat = {

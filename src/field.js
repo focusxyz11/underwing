@@ -389,6 +389,33 @@ export function breathField(s, { wt, rate }, measured = [], name = n => n) {
     ...bodyRows(measured, name),
   ]);
 }
+export function sleepField(s, { wt, slept, brainwt, years }, measured = [], name = n => n) {
+  const [k, t] = KG.reduce((a, b) => (Math.abs(Math.log(b[0] / s.M)) < Math.abs(Math.log(a[0] / s.M)) ? b : a)),
+    r = s.M / k,
+    [, , how, n] = s.of[0],
+    kept = s.s === 0 ? s.of.filter(o => o[1] > 0) : [];
+  return place(null, [
+    ['Kind', s.what],
+    ['Family', s.fam],
+    [
+      'Weight',
+      `${wt(s.M)}, ${r > 0.8 && r < 1.25 ? 'about' : r > 0.1 ? `${+r.toPrecision(2)} times` : `1/${+(1 / r).toPrecision(2)} of`} ${t} ≈`,
+    ],
+    ['Weighed', s.w ? 'no: this is the usual weight of its kind ≈' : ''],
+    ['Asleep', `${slept(s.h)} a day`],
+    ['Where', s.s === 0 ? (s.n === 'Homo sapiens' ? 'at home, without electric light' : 'in the wild') : 'kept by people'],
+    ['Kept', kept.length ? slept(kept[0][0]) : ''],
+    [
+      'How',
+      { brain: 'by the waves of its brain', moves: 'by a sensor that feels it move', watched: 'by watching it' }[how] ||
+        'not said in the table we use',
+    ],
+    ['Animals', n ? String(n) : ''],
+    ['Brain', s.brain ? brainwt(s.brain) : ''],
+    ['Longest life', s.y ? years(s.y) + ', the longest on record' : 'not known here'],
+    ...bodyRows(measured, name),
+  ]);
+}
 export function diveField(s, { wt, timed }, measured = [], name = n => n) {
   const [k, t] = KG.reduce((a, b) => (Math.abs(Math.log(b[0] / s.M)) < Math.abs(Math.log(a[0] / s.M)) ? b : a)),
     r = s.M / k,

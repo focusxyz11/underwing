@@ -1,5 +1,5 @@
 """How mammals are built: the bones of the arm, the tail, the ears, the forearm of a bat, to src/data/build.json.
-Run after burn.py, beat.py and breath.py: python data/make/build.py <folder with the files below>   (needs numpy, pandas and pyreadr)
+Run after burn.py, beat.py, breath.py, dive.py and sleep.py: python data/make/build.py <folder with the files below>   (needs numpy, pandas and pyreadr)
 
   Table_S01.csv      Caleb-M-Gordon/limb-proportions-aquatic-amniotes-2025, input_data/Table_S01.csv (MIT)
                      limb bones of living and fossil animals, measured by Gordon and others 2025
@@ -19,8 +19,8 @@ B = json.load(open('src/data/burn.json')); raw = np.frombuffer(base64.b64decode(
 names = [l.split('\t')[0] for l in B['n'].split('\n')]
 M = {n: 10 ** (raw[i, 0] / 65535 * 12 - 9) for i, n in enumerate(names)}
 fam = {n: B['f'][raw[i, 3]][0] for i, n in enumerate(names) if raw[i, 5] >> 8 == 0}
-# and the animals whose hearts or breaths were measured
-for a in json.load(open('src/data/beat.json'))['a'] + json.load(open('src/data/breath.json'))['a'] + json.load(open('src/data/dive.json'))['a']:
+# and the animals whose hearts, breaths, dives or nights were measured
+for a in json.load(open('src/data/beat.json'))['a'] + json.load(open('src/data/breath.json'))['a'] + json.load(open('src/data/dive.json'))['a'] + json.load(open('src/data/sleep.json'))['a']:
     if a['n'] not in M and a['ord'] not in ('Cetacea', 'Sirenia') and a['n'] != 'Homo sapiens': M[a['n']], fam[a['n']] = a['M'], a['fam']
 P = pyreadr.read_r(RAW + 'pantheria.rda'); P = P[list(P)[0]]
 P['n'] = P.Genus.astype(str) + ' ' + P.Species.astype(str)

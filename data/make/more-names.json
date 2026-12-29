@@ -427,7 +427,7 @@
     }
   },
   "beat": {
-    "as": {
+    "as": {"Tragulus kanchil": "Tragulus javanicus", 
       "Canis familiaris": "Canis lupus",
       "Bos gaurus": "Bos frontalis",
       "Lama pacos": "Lama vicugna"
@@ -443,7 +443,7 @@
       "Bos bison": "Bison bison",
       "Aethalodelphis obliquidens": "Lagenorhynchus obliquidens"
     },
-    "said": {
+    "said": {"Cynopterus sphinx": "Short-nosed Fruit Bat", "Callospermophilus lateralis": "Golden-mantled Ground Squirrel", "Tragulus kanchil": "Lesser Mouse-deer", "Cryptotis parvus": "Least Shrew", "Dendrohyrax arboreus": "Tree Hyrax", 
       "Canis familiaris": "Dog",
       "Felis catus": "Cat",
       "Equus caballus": "Horse",

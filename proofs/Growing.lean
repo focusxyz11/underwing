@@ -407,4 +407,17 @@ theorem stays_twice (o k s : Rat) (hk : k ≠ 0) (hs : s ≠ 0) :
     ∧ o*(s*s*s*s)/((1/2*k)*(s*s*s)) = 2*(o*(s*s*s*s)/(k*(s*s*s))) := by
   refine ⟨?_, ?_, ?_⟩ <;> grind
 
+/-! ## Asleep. r is what an hour awake costs, in hours of sleep; y and h are the years of a life and the hours of a night -/
+
+/-- 24 r / (1 + r) hours asleep pay for the rest of the day exactly, and are always fewer than 24 -/
+theorem the_day_closes (r : Rat) (h : 0 < r) :
+    24*r/(1+r) = r*(24 - 24*r/(1+r)) ∧ 24*r/(1+r) < 24 := by
+  have p : 0 < 1 + r := by grind
+  have q : 1 + r ≠ 0 := by grind
+  refine ⟨by grind, ?_⟩
+  rw [Rat.div_lt_iff p]; grind
+
+/-- twice the life, with the same nights, is exactly twice the time asleep -/
+theorem twice_the_life (y h : Rat) : (2*y)*h/24 = 2*(y*h/24) := by grind
+
 end Growing

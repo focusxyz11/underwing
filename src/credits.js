@@ -38,6 +38,7 @@ const FACE = {
   Breaths: 'breath/tursiops-truncatus',
   Blood: 'one/homo-sapiens',
   Dives: 'dive/leptonychotes-weddellii',
+  Nights: 'sleep/bradypus-variegatus',
   Limbs: 'burn/canis-lupus',
   Tails: 'burn/dipodomys-ordii',
   English: 'burn/camelus-dromedarius',

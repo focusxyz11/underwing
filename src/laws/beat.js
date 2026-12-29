@@ -29,6 +29,14 @@ export const WHAT = {
   Monotremata: () => 'a mammal that lays eggs',
   Diprotodontia: () => 'a marsupial',
   Didelphimorphia: () => 'a marsupial',
+  Dasyuromorphia: () => 'a marsupial',
+  Hyracoidea: () => 'a hyrax',
+  Lagomorpha: () => 'a rabbit or its kin',
+  Erinaceomorpha: () => 'a hedgehog',
+  Cingulata: () => 'an armadillo',
+  Scandentia: () => 'a tree shrew',
+  Afrosoricida: () => 'a tenrec',
+  Chiroptera: () => 'a bat',
 };
 export const HB = D.a.map((a, i) => {
   // one whose fire was measured too is drawn as it is there

@@ -453,6 +453,20 @@ await J(() => {
 });
 await W(400);
 ok('half the fire lasts twice as long', Math.abs((await lasts()) / 2 / 20.35 - 1) < 0.03, await T('.sp.r h1'));
+// a night: found by its name, and with twice the need it grows, but not to twice as long
+await go('law/sleep', 2500);
+await q.fill('#fd', 'lion');
+await W(400);
+await q.keyboard.press('Enter');
+await W(1800);
+const night = async () => parseFloat((await T('.sp.r h1')).match(/([\d.]+) hours/)?.[1]);
+ok('a sleeper can be found, and its day is drawn', (await T('.sp.l h1')) === 'Lion' && (await night()) === 13.5, await T('.sp.r h1'));
+await J(() => {
+  const k = __b.spread.C.k.find(k => k.id === 'k');
+  __b.spread.set('k', Math.log((2 * k.s) / k.a) / Math.log(k.b / k.a));
+});
+await W(400);
+ok('twice the need is a longer night, but never the whole day', (await night()) > 16.5 && (await night()) < 18, await T('.sp.r h1'));
 // every life, and some of the thousands: nothing missing, nothing off the page
 const sweep = await J(async () => {
   window.__hold = 1;
@@ -475,6 +489,7 @@ const sweep = await J(async () => {
     ['breath/', some(__b.MANY.breath.S, 4)],
     ['one/', some(__b.MANY.one.S, 4)],
     ['dive/', some(__b.MANY.dive.S, 2)],
+    ['sleep/', some(__b.MANY.sleep.S, 4)],
   ])
     for (const id of L) {
       location.hash = pre + id;
