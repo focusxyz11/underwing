@@ -496,27 +496,42 @@ def Row.ok (r : Row) : Bool :=
           v[3] >= 99.5
             ? [BigInt(Math.round((Math.round(v[3]) - 0.5) * 1e6)), BigInt(Math.round((Math.round(v[3]) + 0.5) * 1e6))]
             : span(v[3], 1, 1e6);
+      // the first law: how deep the eye is, as a share of its length; or how wide its lenses must at least be
+      const first = s.many
+        ? [BigInt(Math.round(s.D * 10)), 0n, ...span(v[1], 1, 1e3)]
+        : [
+            BigInt(Math.round(s.A * 1000)),
+            BigInt(Math.round((s.f / s.A) * 1000)),
+            ...(v[1] >= 99.5
+              ? span(v[1], 10, 1e7)
+              : (([n, e]) => [BigInt(Math.round((n - e) * 1e6)), BigInt(Math.round((n + e) * 1e6))])([
+                  +v[1].toPrecision(3),
+                  0.5 * 10 ** (Math.floor(Math.log10(v[1]) + 1e-12) - 2),
+                ])),
+          ];
       return s.many
-        ? [1n, BigInt(Math.round(s.a * 1000)), ...wide(aLo, aHi), ...pairs, ...span(v[4], v[4] >= 9.95 ? 10 : 1, 1e9)]
-        : [0n, BigInt(Math.round(s.v * 1000)), ...wide(aLo, aHi), ...pairs, ...span(v[4], v[4] >= 9.95 ? 10 : 1, 1e9)];
+        ? [1n, ...first, BigInt(Math.round(s.a * 1000)), ...wide(aLo, aHi), ...pairs, ...span(v[4], v[4] >= 9.95 ? 10 : 1, 1e9)]
+        : [0n, ...first, BigInt(Math.round(s.v * 1000)), ...wide(aLo, aHi), ...pairs, ...span(v[4], v[4] >= 9.95 ? 10 : 1, 1e9)];
     });
   out(
     'proofs/numbers/Eyes.lean',
-    `/- ${EY.length} eyes. many: 1 for an eye of many lenses. m: what was measured, in thousandths: the angle from one lens to the next (degrees), or else the pairs
+    `/- ${EY.length} eyes. many: 1 for an eye of many lenses. w: the length of the eye in µm, or the width of one lens in tenths of a µm. h: the depth for that length, in thousandths (a guess).
+   dLo to dHi: the depth, or the narrowest lens that light allows, as printed, in nm. m: how sharp it is, in thousandths: the angle from one lens to the next (degrees), or else the pairs
    of stripes that it tells apart in a degree. Then, each as printed, from lo to hi: the angle of one grain in billionths of a degree (its span has one billionth to spare),
    the pairs in a degree in millionths, and the finest stripe at 2 metres in millionths of a µm.
-   The law: angle × 2 × pairs = 1; stripe = 2 m × angle × π ÷ 180. For π stand two fractions, one below it and one above. Everything is multiplied out, so nothing is rounded. -/
+   The laws: depth = share × length; lens² = ¼ µm × radius, where radius = lens ÷ angle; angle × 2 × pairs = 1; stripe = 2 m × angle × π ÷ 180. For π stand two fractions, one below it and one above. Everything is multiplied out, so nothing is rounded. -/
 namespace Eyes
 structure Row where
-  (many m aLo aHi pLo pHi sLo sHi : Nat)
+  (many w h dLo dHi m aLo aHi pLo pHi sLo sHi : Nat)
 -- 333 ÷ 106 < π < 355 ÷ 113
 def Row.ok (r : Row) : Bool :=
   if r.many = 1 then
-    decide (r.aLo ≤ r.m * 1000000) && decide (r.m * 1000000 ≤ r.aHi)
+    decide (r.dLo * r.dLo * r.m * 355 ≤ 4500000000 * r.w * 113) && decide (4500000000 * r.w * 106 ≤ r.dHi * r.dHi * r.m * 333)
+    && decide (r.aLo ≤ r.m * 1000000) && decide (r.m * 1000000 ≤ r.aHi)
     && decide (r.pLo * 2 * r.m ≤ 1000000000) && decide (1000000000 ≤ r.pHi * 2 * r.m)
     && decide (r.sLo * 180000 * 113 ≤ 2000 * 1000000000 * r.m * 355) && decide (2000 * 1000000000 * r.m * 333 ≤ r.sHi * 180000 * 106)
   else
-    decide (0 < r.m)
+    decide (0 < r.m) && decide (r.dLo ≤ r.w * r.h) && decide (r.w * r.h ≤ r.dHi)
     && decide (r.aLo * 2 * r.m ≤ 1000000000000) && decide (1000000000000 ≤ r.aHi * 2 * r.m)
     && decide (r.pLo ≤ r.m * 1000) && decide (r.m * 1000 ≤ r.pHi)
     && decide (r.sLo * 180 * 2 * r.m * 113 ≤ 2000 * 1000000000 * 1000 * 355) && decide (2000 * 1000000000 * 1000 * 333 ≤ r.sHi * 180 * 2 * r.m * 106)

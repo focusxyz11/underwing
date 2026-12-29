@@ -1698,7 +1698,7 @@ const MANY = {
     whole: 'the eyes',
     n: 'eyes',
     its: 'this eye',
-    // of the angle Lean works out the pairs, and the finest stripe
+    // Lean works out the depth or the narrowest lens, the angle, the pairs, and the finest stripe
     sums: 4,
     face: () => spot('see/aquila-audax'),
     num: (i, v, C) => {

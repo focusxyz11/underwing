@@ -625,6 +625,21 @@ test('an eye comes back from the page as sharp as it was measured, and the page 
   assert.ok(likeFly(byEye['homo-sapiens'].v) > 12 && likeFly(byEye['homo-sapiens'].v) < 15);
   assert.ok(EYPICK.length >= 8 && EYPICK.every(q => EY.includes(q.s)));
 });
+test('every number that an eye’s page says Lean worked out has its place in Lean’s table', () => {
+  const t = [...readFileSync('proofs/numbers/Eyes.lean', 'utf8').matchAll(/^⟨([\d,]+)⟩/gm)].map(m => m[1].split(',').map(Number));
+  assert.equal(t.length, EY.length);
+  EY.forEach((s, i) => {
+    const c = eyeChain(s),
+      v = c.f(begin(c)),
+      [many, , , dLo, dHi, , aLo, aHi, pLo, pHi, sLo, sHi] = t[i],
+      inside = (x, a, b, m) => assert.ok(x >= a * (1 - 1e-4) && x <= b * (1 + 1e-4) && b < a * 1.2, `${s.n}, ${m}: ${x} from ${a} to ${b}`);
+    assert.equal(many, +s.many);
+    inside(v[1] * (s.many ? 1e3 : 1e6), dLo, dHi, 'depth or lens');
+    inside(v[2] * 1e9, aLo, aHi, 'angle');
+    inside(v[3] * 1e6, pLo, pHi, 'pairs');
+    inside(v[4] * 1e9, sLo, sHi, 'stripe');
+  });
+});
 test('a page never says awake where a source also counted sleep', () => {
   const dog = LU.find(s => s.id === 'canis-familiaris'),
     all = LU.filter(s => s.of.some(o => o[6]));
