@@ -792,6 +792,217 @@ svg.plate.wd {
 .ph .bk-r.ask .qt i {
   display: block;
 }
+/* one animal whole: the living thing with its parts, and beside it every law that was measured on its kind */
+.wh {
+  padding-top: 0;
+}
+.bk-l.wh h1 {
+  margin-top: 70px;
+  font-size: clamp(34px, 3.7vw, 54px);
+}
+.bk-r.wh h2 {
+  margin-top: 76px;
+}
+.wst {
+  position: absolute;
+  inset: 168px 0 106px;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+.wst .box {
+  position: relative;
+  /* --k: how large, so that its feet stay on the sheet */
+  width: min(116cqw, 100cqh * var(--k));
+  aspect-ratio: 1;
+}
+.wst .big {
+  width: 100%;
+  height: 100%;
+}
+.wst .wee {
+  position: absolute;
+}
+.wh .say {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 30px;
+}
+.prt {
+  position: absolute;
+  width: 0;
+  height: 0;
+  color: #b3401a;
+  font-size: 21px;
+  line-height: 1;
+  text-decoration: none;
+}
+/* the place itself; larger to touch than to see */
+.prt::before {
+  content: '';
+  position: absolute;
+  left: -5px;
+  top: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #b3401a;
+  box-shadow: 0 0 0 2.5px #e6dcc5;
+}
+.prt::after {
+  content: '';
+  position: absolute;
+  inset: -20px;
+}
+.prt span {
+  position: absolute;
+  white-space: nowrap;
+  padding: 1px 6px 3px;
+  border-radius: 9px;
+  background: #e8dfc9f0;
+}
+.prt.l span {
+  right: 9px;
+  top: -12px;
+}
+.prt.r span {
+  left: 9px;
+  top: -12px;
+}
+.prt.u span {
+  right: 1px;
+  bottom: 8px;
+}
+.prt.d span {
+  right: 6px;
+  top: 10px;
+}
+.prt.on {
+  z-index: 2;
+}
+.prt.on span {
+  text-decoration: underline;
+}
+.wst:has(.on) .prt:not(.on) {
+  opacity: 0.3;
+}
+.zz {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 21px;
+  margin: 8px 0 2px;
+}
+.zz input {
+  flex: 0 1 380px;
+}
+.zz b {
+  font-weight: 400;
+  color: #ffd35c;
+}
+.wh .fail b {
+  font-weight: 400;
+  color: #ffd35c;
+}
+.bk-r.wh .qs {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 214px;
+  bottom: 84px;
+  display: grid;
+  grid-template-columns: repeat(var(--c), 1fr);
+  grid-template-rows: repeat(var(--r), minmax(0, 300px));
+  gap: 14px 22px;
+}
+.wh .qc {
+  flex-basis: 82px;
+}
+.wh .qc em {
+  display: block;
+  font-size: 17px;
+  line-height: 1.12;
+}
+.wh .qt b {
+  display: block;
+  color: #ffd35c;
+  font-size: 25px;
+  line-height: 1.15;
+}
+#blue .wh .qt i {
+  display: block;
+  color: #cfe0fb;
+  font-size: 12.5px;
+}
+.wh .qt.bad .qp {
+  opacity: 0.4;
+}
+#blue .wh .qt.bad i {
+  color: #ffd35c;
+}
+.wh .fd {
+  position: absolute;
+  left: 0;
+  bottom: 22px;
+}
+.ph .bk-l.wh {
+  padding-top: 48px;
+}
+.ph .bk-l.wh h1 {
+  margin: 0;
+  font-size: 27px;
+}
+.ph .bk-l.wh .lead {
+  margin: 2px 0 0;
+}
+
+.ph .wst {
+  inset: 104px 0 72px;
+}
+.ph .prt {
+  font-size: 17px;
+}
+.ph .wh .say {
+  bottom: 14px;
+}
+.ph .bk-r.wh h2 {
+  margin: 0;
+}
+.ph .zz {
+  margin: 2px 0;
+  gap: 12px;
+}
+.ph .zz input {
+  flex: 1;
+}
+.ph .zz b {
+  flex: 0 0 84px;
+  white-space: nowrap;
+}
+.ph .bk-r.wh .qs {
+  position: static;
+  display: block;
+  margin-top: 6px;
+}
+.ph .bk-r.wh .qt {
+  flex-direction: row;
+  gap: 16px;
+  height: 96px;
+  border-top: 1px solid #ffffff59;
+  text-align: left;
+}
+.ph .bk-r.wh .qp {
+  flex: 0 0 120px;
+  height: 80px;
+}
+.ph .bk-r.wh .qc {
+  flex: 1;
+}
+.ph .wh .fd {
+  position: static;
+  padding: 12px 0 20px;
+}
 /* where the tree has less room, its names are shorter and its pictures larger */
 @media (max-width: 1240px) {
   .br .nm s {
@@ -3483,6 +3694,19 @@ body.ph[data-v='spread'] #blue .crumb {
 .ph .sp header p {
   font-size: 17px;
   line-height: 1.2;
+}
+.sp.l header .all {
+  position: absolute;
+  right: 28px;
+  top: 0;
+}
+.sp.l h1:has(~ .all) {
+  padding-right: 120px;
+}
+.ph .sp.l header .all {
+  right: 16px;
+  top: 13px;
+  margin: 0;
 }
 .ph .sp.l header p {
   order: 4;

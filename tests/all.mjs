@@ -208,3 +208,7 @@ export { ASKS, askOf, inOrder, stepOf, plate } from '../src/asks.js';
 export { BODY, bodyOf, like } from '../src/bodies.js';
 export { bodyPlan } from '../src/plan/bodies.js';
 export * as SHAPE from '../src/shape.js';
+export { WH, byWhole, wholeId, firstEnd, PART } from '../src/laws/whole.js';
+export { where } from '../src/draw/where.js';
+export { boneChain } from '../src/laws/bones.js';
+export { birdChain } from '../src/laws/birds.js';

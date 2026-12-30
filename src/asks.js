@@ -75,10 +75,8 @@ export const askOf = l => ASKS.find(a => a.L.includes(l)),
       .map(n => C.d.findIndex(d => d[0] === n))
       .find(i => i >= 0) ?? -1;
 // a working drawing with its words and sizes taken off
-export function plate(l, C) {
-  const i = stepOf(l, C),
-    p = Object.fromEntries(C.k.map(k => [k.id, k.s])),
-    v = C.f(p);
+export function plate(l, C, p = Object.fromEntries(C.k.map(k => [k.id, k.s])), i = stepOf(l, C)) {
+  const v = C.f(p);
   return planOf(C, i)(C, i, v, p, 520, 330)
     .svg()
     .replace(/<text[^]*?<\/text>/g, '')

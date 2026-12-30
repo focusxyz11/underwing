@@ -546,6 +546,47 @@ ok(
   await T('.sp.r .st'),
 );
 // an ear: a mouse is found; with half the head, twice the tone is needed for as many waves; under water the sound is sooner there
+// one animal whole: a part on paper is its law on blueprint, and one pull makes all of it bigger
+await go('hear/felis-catus', 2500);
+await q.click('.sp .all a');
+await W(1500);
+ok(
+  'from one law to the whole animal',
+  (await T('.bk-l h1')) === 'Cat' && (await J(() => document.querySelectorAll('.qt[data-g]').length)) === 5,
+);
+ok(
+  'every part of it lies on its ink',
+  await J(() => {
+    const c = document.querySelector('canvas.big'),
+      x = c.getContext('2d');
+    return [...document.querySelectorAll('.prt')].every(e => {
+      const r = c.width * 0.02,
+        d = x.getImageData(
+          (parseFloat(e.style.left) / 100) * c.width - r,
+          (parseFloat(e.style.top) / 100) * c.height - r,
+          2 * r,
+          2 * r,
+        ).data;
+      return d.some((v, i) => i % 4 === 3 && v > 60);
+    });
+  }),
+);
+await q.hover('.prt[data-g="beat"] span');
+ok('a part answers on the blueprint', await J(() => document.querySelector('.qt.on')?.dataset.g === 'beat'));
+const heart = () => T('.qt[data-g="beat"] b'),
+  h0 = await heart();
+await q.fill('.zz input', '500');
+await W(300);
+ok(
+  'a bigger copy has a slower heart',
+  parseFloat(await heart()) < parseFloat(h0) && !(await J(() => document.querySelector('canvas.wee').hidden)),
+);
+await q.fill('#wf', 'burrowing owl');
+await q.keyboard.press('Enter');
+await W(1500);
+await q.fill('.zz input', '900');
+await W(300);
+ok('an owl made too big says so', /Too big/.test(await T('.fail')) && (await J(() => document.querySelectorAll('.qt.bad').length)) === 1);
 await go('law/hear', 2500);
 await q.fill('#fd', 'house mouse');
 await W(400);

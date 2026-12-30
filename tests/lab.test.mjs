@@ -3,6 +3,14 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { load } from '../tools/run.mjs';
 const {
+  boneChain,
+  birdChain,
+  WH,
+  byWhole,
+  wholeId,
+  firstEnd,
+  PART,
+  where,
   EA,
   earChain,
   earField,
@@ -1549,4 +1557,62 @@ test('sound goes round a hard ball as physics says: none goes in, a long wave do
     [16, 0.178],
   ])
     assert.ok(Math.abs(faint(n) - q) < 1.5e-3, `${n}: ${faint(n)}`);
+});
+// one animal whole
+test('an animal stands whole when two laws or more were measured on its kind, and every part lies on its picture', () => {
+  assert.ok(WH.length > 500 && WH[0].laws.length >= 6);
+  assert.equal(new Set(WH.map(w => w.id)).size, WH.length);
+  let bare = 0;
+  for (const w of WH) {
+    assert.ok(w.laws.length > 1 && w.c && w.lo > 0 && w.M >= w.lo, w.n);
+    // from each of its pages one comes to the whole
+    for (const g of w.laws) assert.equal(byWhole[wholeId(w.by[g])], w, `${g}/${w.id}`);
+    const at = where(seen(w.s, w.M));
+    if (!at) bare++;
+    else
+      for (const g of w.laws)
+        assert.ok(
+          at[PART[g].part].every(x => x > 0.03 && x < 0.97),
+          `${w.c}: ${PART[g].part}`,
+        );
+  }
+  assert.ok(bare < 5, `${bare} without places`);
+});
+test('made bigger, every law of a whole animal still answers, and the first limit is the lowest one', () => {
+  const chain = {
+    see: eyeChain,
+    hear: earChain,
+    sleep: sleepChain,
+    beat: beatChain,
+    breath: breathChain,
+    dive: diveChain,
+    burn: burnChain,
+    bird: birdChain,
+    animal: boneChain,
+  };
+  assert.deepEqual(Object.keys(chain), Object.keys(PART));
+  const past = [];
+  for (const w of WH) {
+    const C = Object.fromEntries(w.laws.map(g => [g, chain[g](w.by[g])])),
+      end = firstEnd(C);
+    for (const [g, c] of Object.entries(C)) {
+      const p = Object.fromEntries(c.k.map(k => [k.id, k.s])),
+        // the number that is told, and the drawing beside it
+        i = c.d.findIndex(d => d[0] === PART[g].tell),
+        j = PART[g].draw ? c.d.findIndex(d => d[0] === PART[g].draw) : i;
+      assert.ok(i >= 0 && j >= 0, `${g}: no such step`);
+      for (const z of [1, 2, 20]) {
+        const q = grown(p, c.kd, z);
+        assert.ok(c.f(q).every(Number.isFinite), `${g}/${w.id} at ${z}`);
+        assert.doesNotMatch(plate(PART[g].law, c, q, j) + c.d[i][2](c.f(q)[i], q), /NaN|undefined|Infinity/, `${g}/${w.id} at ${z}`);
+      }
+      // at its limit a copy has just reached it: bone and strength, wing and weight, fire and skin
+      if (PART[g].ends) assert.ok(end.z <= c.f(p)[c.d.findIndex(d => d[0] === 'grown')], `${g}/${w.id}`);
+    }
+    if (!w.laws.some(g => PART[g].ends)) assert.equal(end, null);
+    // the ones past a limit as they live: birds that do not fly, and hummingbirds that our guess of the skin would cook
+    else if (end.z < 1) (past.push(w.c), assert.ok(end.past, w.c));
+  }
+  assert.equal(past.length, 17);
+  for (const c of past) assert.match(c, /Penguin|Kiwi|Ostrich|Emu|Streamertail|Hummingbird|Emerald|Sapphire|Woodstar|Racket-tail|Jacobin/);
 });
