@@ -1,4 +1,4 @@
-/- 194 eyes. many: 1 for an eye of many lenses. w: the length of the eye in µm, or the width of one lens in tenths of a µm. h: the depth for that length, in thousandths (a guess).
+/- 195 eyes. many: 1 for an eye of many lenses. w: the length of the eye in µm, or the width of one lens in tenths of a µm. h: the depth for that length, in thousandths (a guess).
    dLo to dHi: the depth, or the narrowest lens that light allows, as printed, in nm. m: how sharp it is, in thousandths: the angle from one lens to the next (degrees), or else the pairs
    of stripes that it tells apart in a degree. Then, each as printed, from lo to hi: the angle of one grain in billionths of a degree (its span has one billionth to spare),
    the pairs in a degree in millionths, and the finest stripe at 2 metres in millionths of a µm.
@@ -199,6 +199,7 @@ def t0 : List Row := [
 ⟨0,8000,623,4975000,4985000,1690,294999999,305000001,1650000,1750000,9500000000,10500000000⟩,
 ⟨0,3700,547,2015000,2025000,1300,374999999,385000001,1250000,1350000,12500000000,13500000000⟩,
 ⟨0,1600,623,996500,997500,630,784999999,795000001,625000,635000,27500000000,28499999999⟩,
+⟨1,475,0,32500,33500,640,634999999,645000001,775000,785000,21500000001,22500000000⟩,
 ⟨0,9300,643,5975000,5985000,12000,40816325,42553193,11500000,12500000,1450000000,1550000000⟩,
 ⟨0,13700,547,7485000,7495000,4800,94999999,105000001,4750000,4850000,3550000000,3650000000⟩,
 ⟨0,7600,643,4885000,4895000,2400,204999999,215000001,2350000,2450000,7250000000,7350000000⟩,
@@ -214,5 +215,5 @@ def t0 : List Row := [
 ⟨0,6910,643,4435000,4445000,5930,79999999,86956523,5850000,5950000,2850000000,2950000000⟩,
 ⟨0,5220,643,3355000,3365000,7460,64516128,68965519,7450000,7550000,2250000000,2350000000⟩]
 theorem ok0 : t0.all Row.ok = true := by decide +kernel
-theorem how_many : t0.length = 194 := by decide +kernel
+theorem how_many : t0.length = 195 := by decide +kernel
 end Eyes

@@ -89,6 +89,7 @@ import { DV, DVPT, DVPICK, FD, byDive, diveChain, diveLike, linkOf, min as mins,
 import { OB, OBPT, OBPICK, byOne, oneChain, oneLike } from './laws/one.js';
 import { LU, LUPT, LUPICK, FA, LAND, SEA, byBreath, breathChain, breathLike, rate, wait, airOf } from './laws/breath.js';
 import { look, parts } from './looks.js';
+import { PAPER } from './insects.js';
 import { REACH, byReach, reachChain } from './laws/reach.js';
 import {
   trickOf,
@@ -3000,7 +3001,7 @@ function burnPage(s) {
     m = byAn[s.id],
     b = s.bird,
     L = parts(s),
-    from = [...new Set(L.flatMap(q => q[4]))].map(k => href(MEASURED[k])).join(', '),
+    from = [...new Set(L.flatMap(q => q[4]))].map(k => href(MEASURED[k] || [k, PAPER[k]])).join(', '),
     named = n => (BU.find(q => q.n === n) || AN.find(q => q.n === n))?.c || n;
   widePage({
     step: 1,
@@ -3091,7 +3092,7 @@ function beatPage(s) {
 function eyePage(s) {
   document.title = s.c;
   const nx = EY[(s.i + 1) % EY.length],
-    L = s.g === 'mammal' ? parts(s.kin || s) : [],
+    L = s.g === 'mammal' ? parts(s.kin || s) : s.many ? parts(s) : [],
     me = byEye['homo-sapiens'],
     r = s.v / me.v,
     m = byAn[s.id],
@@ -3108,7 +3109,7 @@ function eyePage(s) {
       ? 'Its eye is a ball of small lenses, and each gives one dot of the picture. To see twice as well it needs twice as many in a row, each twice as wide, for a small lens blurs the light. So the eye must be four times as large.'
       : 'One lens throws a picture on the back wall of the eye, and each grain of that wall catches one dot of it. In a longer eye the picture is larger, so more grains share it. Fine grains see more, but each gets less light.',
     seen: `${s.many ? `Each lens is ${eyeUm(s.D)} wide. To see as we do, its eyes would have to be about ${Math.round(likeFly(me.v))} metres in radius ≈.` : `Each grain is ${eyeUm(s.grain)} wide ≈.${s === me ? '' : ` Ours are ${eyeUm(me.grain)}.`}`} On paper: a moth ${SPAN * 100} cm wide, ${AWAY} metres away, with one dot for each ${s.many ? 'lens' : 'grain'}.`,
-    src: `${s.many ? `A lens and the angle to the next one, in ${esc(s.where)}, collected by Heras & Laughlin` : `${s === me ? 'People were asked which stripes they could still see' : s.how === 'seen' ? 'It was asked: it chose stripes over plain grey, or it turned after stripes that moved' : 'It was not asked: its sharpness was worked out from the length of its eye and the cells at the back of it'}. Collected by ${s.g === 'mammal' ? 'Veilleux & Kirk' : 'Caves and others'}`} (${src}). ${s.many ? 'Nobody gave its weight there, so it is drawn by its family ≈, and we do not say how large it is drawn' : s.g === 'mammal' ? 'How it is built is a guess from its weight and its family ≈' : 'How it is built was measured, in museums'}.</p>${
+    src: `${s.many ? `A lens and the angle to the next one, in ${esc(s.where)}, collected by Heras & Laughlin` : `${s === me ? 'People were asked which stripes they could still see' : s.how === 'seen' ? 'It was asked: it chose stripes over plain grey, or it turned after stripes that moved' : 'It was not asked: its sharpness was worked out from the length of its eye and the cells at the back of it'}. Collected by ${s.g === 'mammal' ? 'Veilleux & Kirk' : 'Caves and others'}`} (${src}). ${s.many ? `Nobody gave its weight there. ${L.length ? `Its body goes by the sizes in the table (${[...new Set(L.flatMap(q => q[4]))].map(k => href([k, PAPER[k]])).join(', ')}), and the rest by its family ≈` : 'Its body goes by its family ≈, and we do not say how large it is drawn'}` : s.g === 'mammal' ? 'How it is built is a guess from its weight and its family ≈' : 'How it is built was measured, in museums'}.</p>${
       m || b || s.kin || byBeat[s.id] || byBreath[s.id] || byDive[s.id] || bySleep[s.id]
         ? `<p class="src">The same kind: ${[byOne[s.id] && `<a href="#one/${s.id}">its fire, heart and breath as one</a>`, b && `<a href="#bird/${b.id}">how it stays up</a>`, byBeat[s.id] && `<a href="#beat/${s.id}">how slowly its heart beats</a>`, byBreath[s.id] && `<a href="#breath/${s.id}">how seldom it breathes</a>`, byDive[s.id] && `<a href="#dive/${s.id}">how long it can stay under</a>`, bySleep[s.id] && `<a href="#sleep/${s.id}">how long it sleeps</a>`, byBurn[s.id] && `<a href="#burn/${s.id}">how slowly it burns</a>`, m && `<a href="#animal/${m.id}">how it carries its weight</a>`].filter(Boolean).join(', ')}</p>`
         : ''

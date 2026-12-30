@@ -183,3 +183,30 @@ export const forewing = q => wing(FORE[q.sort], q.F, q.f),
     [0.2, 0.08],
   ],
   ANGLE = [FORE.map(a => a.a), HIND.map(a => a.a)];
+/* insects: a wing from its root to its tip, t from 0 to 1. w: how wide it is there, for its greatest width; e: how far its front edge lies
+   behind the straight line from root to tip. In order: a bee's front and hind wing, a fly's, a dragonfly's front and hind wing.
+   The ink reads the same rows (src/draw/insects.js). veins: from [t, c] to [t, c], c from the front edge to the hind one */
+export const WINGS = [
+  { m: 1.47, p: 0.7, q: 4, r: 0.5, c: [1, 0], b: 0.06, tip: 0.4, n: 5 },
+  { m: 1.51, p: 0.45, q: 2.6, r: 0.6, c: [1, 0], b: 0.05, tip: 0.4, n: 5 },
+  { m: 1.35, p: 0.38, q: 3.2, r: 0.55, c: [1, 0], b: 0.17, tip: 0.4, n: 5 },
+  { m: 1.23, p: 0.3, q: 7, r: 0.5, c: [0.8, 0.2], b: 0.05, tip: 0.55, n: 9 },
+  { m: 1.46, p: 0.22, q: 4.5, r: 0.5, c: [1, -0.38], b: 0.04, tip: 0.55, n: 9 },
+];
+const net = '0,.05,.5,.03 0,.12,.93,.1 0,.24,.96,.26 .5,0,.5,.24 .04,.36,.9,.58 .1,.2,.2,.62 .06,.5,.62,.96';
+export const VEINS = [
+  '0,.1,.6,.05 0,.18,.42,.16 .42,.16,.52,.1 .42,.16,.5,.5 0,.42,.5,.5 .5,.5,.84,.52 .57,.08,.7,.26 .7,.26,.95,.1 .61,.18,.63,.5 .72,.27,.76,.51 .86,.18,.84,.52 0,.5,.34,.84 .4,.48,.44,.8 .44,.8,.7,.72 .7,.72,.68,.51 .34,.84,.44,.8',
+  '0,.12,.55,.05 0,.3,.4,.32 .4,.32,.9,.35 .36,.1,.4,.32 0,.45,.45,.75 .4,.32,.45,.75',
+  '0,.12,.4,.02 .08,.14,.6,.03 .16,.17,.82,.04 .18,.22,.97,.34 .1,.36,.74,.52 .74,.52,.86,.3 .1,.4,.62,.96 .44,.27,.45,.45 .63,.49,.57,.88 0,.6,.34,.95 .2,.08,.2,.4',
+  net,
+  net,
+].map(s => s.split(' ').map(q => q.split(',').map(Number)));
+const wide = (k, t) => k.m * t ** k.p * Math.max(0, 1 - t ** k.q) ** k.r * (k.c[0] + k.c[1] * t),
+  edge = (k, t) => k.tip * (1 - Math.max(0, 1 - t ** k.n) ** 0.5) - k.b * Math.sin(Math.PI * t);
+// one wing, L long and W wide: [out from the root, back from the line to its tip]
+export const insectWing = (i, L, W, n = 40) => {
+  const k = WINGS[i],
+    at = (t, c) => [t * L, W * (edge(k, t) + c * wide(k, t))],
+    T = Array.from({ length: n + 1 }, (_, j) => (1 - Math.cos((j / n) * Math.PI)) / 2);
+  return { out: [...T.map(t => at(t, 0)), ...T.map(t => at(t, 1)).reverse()], veins: VEINS[i].map(v => [at(v[0], v[1]), at(v[2], v[3])]) };
+};

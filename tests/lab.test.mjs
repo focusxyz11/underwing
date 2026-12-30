@@ -3,6 +3,11 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { load } from '../tools/run.mjs';
 const {
+  INSECTS,
+  insect,
+  INSECTPAPER,
+  insectAt,
+  span,
   grown,
   MADE,
   KINDS,
@@ -1417,4 +1422,58 @@ test('on the first page no picture and no name lies on another, however wide the
       }),
     );
   }
+});
+// the insects: all but the moths, which have a drawing of their own
+const SIX = [...BU.filter(s => s.g === 'insect'), ...EY.filter(s => s.many)].filter(s => s.ord !== 'Lepidoptera');
+test('every insect is drawn by its own plan, in ink and from above, as long as its page says', () => {
+  const plans = new Set();
+  for (const s of SIX) {
+    const M = s.M || 1e-4,
+      f = look(s, M),
+      I = insectAt(s, s.M);
+    assert.ok(K[f.k] && f.k !== 'bug' && [...f.s.P, ...f.s.Q, ...f.s.X].every(Number.isFinite), `${s.id}: ${f.k}`);
+    plans.add(f.k);
+    if (!I) {
+      assert.ok(!s.M, s.id);
+      continue;
+    }
+    const X = [...I.A.body, ...I.A.side].flat().map(q => q[0]),
+      long = Math.max(...X) - Math.min(...X);
+    // a snout counts in no length
+    assert.ok(Math.abs(long / I.L - 1) < 0.08 || (s.fam === 'Curculionidae' && long < 1.3 * I.L), `${s.id}: ${long / I.L}`);
+    assert.ok(span(I.A).every(Number.isFinite) && I.A.wings.every(w => w.out.flat().every(Number.isFinite)), s.id);
+    for (const w of I.A.wings.filter(w => w.tip)) {
+      const r = Math.max(...w.out.map(q => Math.hypot(q[0] - w.root[0], q[1] - w.root[1])));
+      assert.ok(r < 1.03 * I.F && r > 0.5 * I.F, `${s.id}: ${r / I.F}`);
+    }
+  }
+  assert.deepEqual([...plans].sort(), ['ant', 'beak', 'bee', 'beetle', 'dragon', 'fly', 'hopper', 'mantis', 'roach', 'winged']);
+});
+test('a wing on blueprint is as wide as it was measured, for the ink reads the same rows', () => {
+  for (const [i, k] of SHAPE.WINGS.entries()) {
+    let w = 0;
+    for (let t = 0; t <= 1; t += 0.001) w = Math.max(w, k.m * t ** k.p * Math.max(0, 1 - t ** k.q) ** k.r * (k.c[0] + k.c[1] * t));
+    assert.ok(Math.abs(w - 1) < 0.02, `${i}: ${w}`);
+  }
+});
+test('what is said of the size of an insect was measured, and by a paper that is named', () => {
+  const by = new Set(INSECTS.flatMap(d => d.by));
+  assert.deepEqual([...by].sort(), Object.keys(INSECTPAPER).sort());
+  const credits = readFileSync('CREDITS.md', 'utf8');
+  for (const k of by) assert.ok(credits.includes(INSECTPAPER[k]), k);
+  // one that was weighed and measured is drawn that long at that weight
+  for (const d of INSECTS.filter(d => d.M && INSECTS.filter(e => e.n === d.n).length === 1)) {
+    const I = insect({ ...d, M: d.M / 1e6 });
+    if (I) assert.ok(Math.abs((I.long(d.M / 1e6) * 1e3) / d.L - 1) < 1e-6, d.n);
+  }
+  const own = SIX.filter(s => parts(s).some(q => !q[2])),
+    kin = SIX.filter(s => !own.includes(s) && s.fam !== 'Cicadidae' && Object.keys(insect(s).from).length),
+    n = L => new Set(L.map(s => s.n)).size,
+    t = readFileSync('README.md', 'utf8');
+  assert.ok(
+    t.includes(
+      `Of the ${n(SIX)} insects that are no moths, ${n(own)} are drawn by sizes of their very kind and ${n(kin)} by those of their kin`,
+    ),
+    `${n(SIX)} ${n(own)} ${n(kin)}`,
+  );
 });

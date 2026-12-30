@@ -1,0 +1,53 @@
+name,family,order,mg,body mm,widest,head wide,pronotum long,pronotum wide,front wing long,front wing wide,hind wing long,hind wing wide,leg 1,leg 2,leg 3,feeler,snout,how many,measured by
+Acheta domesticus,Gryllidae,Orthoptera,700,20.3,,,,,,,,,,,28.7,,,60,Nyongesa & Ahmed 2026
+Aeshna caerulea,Aeshnidae,Odonata,,59.0,7.37,,,,41.6,10.33,41.07,13.24,,,,,,15,Powney 2014
+Aeshna cyanea,Aeshnidae,Odonata,,71.5,7.98,,,,50.13,11.77,49.18,15.01,,,,,,16,Powney 2014
+Aeshna grandis,Aeshnidae,Odonata,,73.5,8.28,,,,48.88,12.37,48.89,15.56,,,,,,16,Powney 2014
+Aeshna isosceles,Aeshnidae,Odonata,,64.0,7.91,,,,44.6,10.63,44.11,13.45,,,,,,16,Powney 2014
+Aeshna juncea,Aeshnidae,Odonata,,72.5,8.27,,,,46.8,11.6,45.69,14.39,,,,,,16,Powney 2014
+Aeshna mixta,Aeshnidae,Odonata,,60.0,7.82,,,,43.19,10.35,42.67,13.35,,,,,,16,Powney 2014
+Anax imperator,Aeshnidae,Odonata,,75.0,8.85,,,,51.18,11.81,50.26,15.08,,,,,,16,Powney 2014
+Aniara sepulchralis,Carabidae,Coleoptera,,12.0,4.48,3.25,2.77,3.11,,,,,7.05,,12.58,,,10,Silva 2023
+Anoplophora glabripennis,Cerambycidae,Coleoptera,,27.5,9.5,,,,,,,,,,,48.8,,,EPPO 2020
+Apis mellifera,Apidae,Hymenoptera,,13.2,3.88,3.74,,,9.0,3.0,6.34,1.74,,,,,,3200,Kang 2025
+Archimandrita tessellata,Blaberidae,Blattodea,6005.0,56.14,,,15.72,25.57,48.84,,,,,,,31.53,,100,Kaźmierczak 2023
+Bibio marci,Bibionidae,Diptera,46,15.5,4.0,,,,10.3,,,,,,,,,,Ristroph 2013
+Blaberus boliviensis,Blaberidae,Blattodea,2240.0,40.86,,,10.85,15.87,34.79,,,,,,,24.98,,100,Kaźmierczak 2023
+Blaberus craniifer,Blaberidae,Blattodea,3060.0,47.37,,,12.52,17.64,46.77,,,,,,,31.65,,100,Kaźmierczak 2023
+Blaberus discoidalis,Blaberidae,Blattodea,2305.0,42.3,,,10.99,16.2,35.48,,,,,,,24.38,,100,Kaźmierczak 2023
+Brachytron pratense,Aeshnidae,Odonata,,58.5,7.24,,,,36.99,8.84,36.38,10.31,,,,,,16,Powney 2014
+Calliphora vicina,Calliphoridae,Diptera,62,10,,,,,9.2,,,,,,,,,,Ristroph 2013
+Drosophila melanogaster,Drosophilidae,Diptera,1.0,2.8,1.0,,,,2.4,,,,,,,,,,Ristroph 2013
+Episyrphus balteatus,Syrphidae,Diptera,21.8,11.3,2.8,,,,9.0,,,,,,,,,,Ristroph 2013
+Eristalis tenax,Syrphidae,Diptera,165.9,14.7,4.5,,,,11.2,,,,,,,,,,Ristroph 2013
+Eublaberus distanti,Blaberidae,Blattodea,4255.0,45.83,,,11.8,16.75,39.36,,,,,,,24.98,,100,Kaźmierczak 2023
+Eublaberus posticus,Blaberidae,Blattodea,3280.0,44.3,,,11.95,16.91,37.13,,,,,,,29.12,,100,Kaźmierczak 2023
+Euponera sikorae,Formicidae,Hymenoptera,,10.93,,,,,,,,,7.19,7.13,9.02,,,,Aibekova 2023
+Formica rufa,Formicidae,Hymenoptera,,7.79,,,,,,,,,7.08,7.24,9.03,,,,Aibekova 2023
+Gigantiops destructor,Formicidae,Hymenoptera,,9.24,,,,,,,,,8.93,10.03,14.7,,,,Aibekova 2023
+Harpegnathos saltator,Formicidae,Hymenoptera,,11.8,,,,,,,,,8.46,7.92,10.91,,,,Aibekova 2023
+Holotrichia oblita,Scarabaeidae,Coleoptera,620,19.3,,,,,,,,,11.7,14.0,16.9,,,551,Zhu 2025
+Leucorrhinia dubia,Libellulidae,Odonata,,33.5,4.13,,,,27.81,7.17,26.73,8.68,,,,,,16,Powney 2014
+Libellula depressa,Libellulidae,Odonata,,43.5,7.6,,,,39.12,8.96,37.65,12.46,,,,,,16,Powney 2014
+Libellula fulva,Libellulidae,Odonata,,43.5,6.69,,,,37.06,8.45,36.68,11.65,,,,,,16,Powney 2014
+Libellula quadrimaculata,Libellulidae,Odonata,,44.0,7.32,,,,37.8,8.54,36.37,11.63,,,,,,16,Powney 2014
+Mantis religiosa,Mantidae,Mantodea,,53.7,,7.8,19.5,,50.2,,43.3,,59.8,41.9,52.8,11.8,,5,Nayem 2025
+Myrmecia nigrocincta,Formicidae,Hymenoptera,,12.25,,,,,,,,,10.15,10.94,14.93,,,,Aibekova 2023
+Nauphoeta cinerea,Blaberidae,Blattodea,500.0,24.59,,,5.63,8.01,18.25,,,,,,,20.31,,100,Kaźmierczak 2023
+Nothomyrmecia macrops,Formicidae,Hymenoptera,,8.66,,,,,,,,,5.34,5.81,7.23,,,,Aibekova 2023
+Odontomachus kuroiwae,Formicidae,Hymenoptera,,8.45,,,,,,,,,7.46,6.9,9.01,,,,Aibekova 2023
+Odontomachus rixosus,Formicidae,Hymenoptera,,11.07,,,,,,,,,8.63,8.22,10.62,,,,Aibekova 2023
+Onymacris plana,Tenebrionidae,Coleoptera,770,18.5,15.2,,,,,,,,,,26.7,,,20,Nicolson 1984; Roberts 2025
+Orthetrum cancellatum,Libellulidae,Odonata,,47.0,6.79,,,,39.85,9.37,38.49,12.55,,,,,,16,Powney 2014
+Orthetrum coerulescens,Libellulidae,Odonata,,40.5,5.19,,,,31.64,8.04,30.5,10.17,,,,,,16,Powney 2014
+Panchlora nivea,Blaberidae,Blattodea,165.0,15.82,,,4.38,5.59,17.35,,,,,,,12.0,,100,Kaźmierczak 2023
+Periplaneta americana,Blattidae,Blattodea,905.0,30.34,,,7.5,9.36,28.01,,,,,,,44.7,,100,Kaźmierczak 2023
+Phoetalia pallida,Blaberidae,Blattodea,185.0,17.09,,,3.56,5.53,14.57,,,,,,,12.11,,100,Kaźmierczak 2023
+Plautia ishigaki,Pentatomidae,Hemiptera,,7.7,5.25,2.3,,,,,,,,,,5.8,,23,Ishikawa & Moriya 2019
+Rhynchophorus,Curculionidae,Coleoptera,,31.7,12.9,,11.4,10.4,,,,,,,,,10.1,,Rozziansha 2021
+Siagona dejeani,Carabidae,Coleoptera,,23.1,,5.07,,,,,,,,,,12.7,,20,Talarico 2011
+Sympetrum danae,Libellulidae,Odonata,,31.5,3.55,,,,24.93,6.88,24.24,8.95,,,,,,16,Powney 2014
+Sympetrum sanguineum,Libellulidae,Odonata,,36.5,3.77,,,,27.02,6.97,26.15,8.86,,,,,,16,Powney 2014
+Sympetrum striolatum,Libellulidae,Odonata,,39.5,4.71,,,,30.43,7.66,29.27,9.82,,,,,,16,Powney 2014
+Tenebrio molitor,Tenebrionidae,Coleoptera,115,15.0,4.5,,,,,,,,,,,,,60,Lima 2025
+Tenodera sinensis,Mantidae,Mantodea,,75.6,,6.8,22.1,5.55,48.7,,,,,,,,,,Shim & Song 2024

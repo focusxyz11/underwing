@@ -332,9 +332,9 @@ const KG = [
 ];
 // what a drawing goes by: the parts that somebody measured
 const bodyRows = (measured, name) =>
-  measured.map(([part, x, near, who]) => {
+  measured.map(([part, x, near, who, , heavy]) => {
     const cm = x >= 0.1 ? Math.round(x * 100) + ' cm' : x >= 0.01 ? +(x * 100).toPrecision(2) + ' cm' : +(x * 1e3).toPrecision(2) + ' mm',
-      kin = typeof who === 'number' ? `${who} ${near > 1 ? 'of its family' : 'close relatives'}` : name(who);
+      kin = typeof who === 'number' ? `${who} ${near > 2 ? 'of its order' : near > 1 ? 'of its family' : 'close relatives'}` : name(who);
     return [
       part,
       near
@@ -343,7 +343,7 @@ const bodyRows = (measured, name) =>
           ? `${cm} of arm and hand, by its bones ≈`
           : typeof who === 'number'
             ? `${cm}, by ${who.toLocaleString('en-US')} that were measured ≈`
-            : `${cm}, measured`,
+            : `${cm}, measured${heavy ? ` on one of ${heavy < 1e-3 ? +(heavy * 1e6).toPrecision(2) + ' mg' : +(heavy * 1e3).toPrecision(2) + ' g'}` : ''}`,
     ];
   });
 export function beatField(s, { wt, bpm, years }, measured = [], name = n => n) {
@@ -432,7 +432,7 @@ export function eyeField(s, { wt, long, ball, um, stripes }, measured = [], name
     ],
     ['Grain', s.many ? '' : `${um(s.grain)} ≈, worked back from how sharply it sees`],
     ['Awake', `${{ day: 'by day', night: 'at night', both: 'by day and by night' }[s.light]}${s.lit === 0 ? ' ≈' : ''}`],
-    ['Weight', s.M ? `${wt(s.M)}, the usual one of its kind` : 'not given'],
+    ['Weight', s.M ? `${wt(s.M)}, the usual one of its kind` : measured.length ? '' : 'not given'],
     ...bodyRows(measured, name),
   ]);
 }
