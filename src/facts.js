@@ -42,6 +42,7 @@ export const GROW = {
   sleep: { M: 3 },
   fish: {},
   see: {},
+  hear: {},
 };
 export const NOTE = {
   bird: '',

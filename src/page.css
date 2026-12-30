@@ -2821,6 +2821,9 @@ body[data-v='spread'] #seam {
 .wd .th.faint {
   opacity: 0.55;
 }
+.wd .th.weak {
+  opacity: 0.3;
+}
 .wd .ce {
   stroke: #cfe0fb;
   stroke-dasharray: 16 4 3 4;

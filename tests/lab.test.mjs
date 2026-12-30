@@ -3,6 +3,16 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { load } from '../tools/run.mjs';
 const {
+  EA,
+  earChain,
+  earField,
+  earLike,
+  EARS,
+  FH,
+  round,
+  faint,
+  usualTone,
+  EAPICK,
   INSECTS,
   insect,
   INSECTPAPER,
@@ -210,6 +220,7 @@ test('every life is on a branch, and every branch has a law, a life drawn whole,
     dive: DV,
     sleep: SL,
     see: EY,
+    hear: EA,
   }))
     for (const s of L) on.add(kinds[k](s));
   for (const b of B) assert.ok(NAMES[b] && on.has(b), b);
@@ -1384,7 +1395,7 @@ test('every law stands under one question, and each of its lives has the drawing
       m[2] || 'reach',
     ]),
     ids = [...new Set([...LAWS.map(q => q.id), ...many.map(m => m[0])])];
-  assert.equal(many.length, 12);
+  assert.equal(many.length, 13);
   assert.deepEqual(ASKS.flatMap(a => a.L).sort(), ids.sort());
   assert.equal(new Set(ASKS.map(a => a.id)).size, ASKS.length);
   for (const a of ASKS) assert.ok(a.q.endsWith('?') && a.L.length <= 9 && a.L.every(l => askOf(l) === a), a.id);
@@ -1476,4 +1487,66 @@ test('what is said of the size of an insect was measured, and by a paper that is
     ),
     `${n(SIX)} ${n(own)} ${n(kin)}`,
   );
+});
+test('an ear comes back from the page as high as it was measured, and only the three in tunnels hear no wave that fits', () => {
+  const near = (a, b, e, m) => assert.ok(Math.abs(a / b - 1) < e, `${m}: ${a}, not ${b}`),
+    lg = Math.log10,
+    rows = readFileSync('data/ears.csv', 'utf8')
+      .trim()
+      .split('\n')
+      .slice(1)
+      .map(l => l.split(','));
+  assert.equal(rows.length, EA.length);
+  for (const [n, med, us, hi, lo] of rows) {
+    const s = EA.find(s => s.n === n),
+      c = earChain(s),
+      p = begin(c),
+      v = c.f(p);
+    near(v[1], +us, 1e-9, n);
+    near(p.f, +hi, 1e-3, n);
+    assert.equal(s.lo, +lo, n);
+    assert.equal(!!s.sea, med === 'water', n);
+    // the waves, counted two ways; and the wave that fits is as long as the way
+    near(v[4], v[0] / v[3], 1e-9, n);
+    near((p.c / (v[2] * 1e3)) * 1, v[0], 1e-9, n);
+    assert.ok(s.dig ? v[4] < 1 : v[4] > 3, `${n}: ${v[4]}`);
+    // half the head and twice the tone: as many waves
+    near(c.f({ ...p, d: p.d / 2, f: p.f * 2 })[4], v[4], 1e-9, n);
+    assert.doesNotMatch(
+      JSON.stringify(earField(s, { wt: String, way: String, tone: String, late: String, waves: String })),
+      /undefined|NaN/,
+      n,
+    );
+    assert.ok(earLike(s, 4).length === 4 && !earLike(s, 4).includes(s), n);
+    assert.ok(
+      EARS(s).every(l => l[1].startsWith('https://doi.org/')),
+      n,
+    );
+  }
+  assert.equal(EA.filter(s => s.dig).length, 3);
+  // the slope again, by a second hand
+  const L = EA.filter(s => !s.dig),
+    [mx, my] = [s => lg(s.t), s => lg(s.f)].map(f => L.reduce((a, s) => a + f(s), 0) / L.length),
+    k = L.reduce((a, s) => a + (lg(s.t) - mx) * (lg(s.f) - my), 0) / L.reduce((a, s) => a + (lg(s.t) - mx) ** 2, 0);
+  near(k, FH.up.power, 5e-3, 'slope');
+  near(lg(usualTone(1000) / usualTone(100)), FH.up.power, 1e-6, 'line');
+  assert.ok(EAPICK.length >= 8 && EAPICK.every(q => EA.includes(q.s)));
+});
+test('sound goes round a hard ball as physics says: none goes in, a long wave does not notice it, and the numbers of another program agree', () => {
+  const T = [0, 0.7, 1.9, Math.PI];
+  for (const k of [0.4, 2, 9, 32]) {
+    // at the skin of a hard ball the air cannot move in or out, so the pressure does not change along the way out
+    const e = 1e-4,
+      [a, b] = round(k, [1, 1 + e], T);
+    a.forEach(([x, y], i) => assert.ok(Math.hypot(b[i][0] - x, b[i][1] - y) / e / k < 0.02 + 3 * e * k, `${k} ${T[i]}`));
+  }
+  for (const [x, y] of round(0.01, [1, 3], T).flat()) assert.ok(Math.abs(Math.hypot(x, y) - 1) < 0.03);
+  // worked out apart, with SciPy
+  for (const [n, q] of [
+    [0.5, 0.672],
+    [1, 0.485],
+    [10, 0.221],
+    [16, 0.178],
+  ])
+    assert.ok(Math.abs(faint(n) - q) < 1.5e-3, `${n}: ${faint(n)}`);
 });
