@@ -10,6 +10,7 @@ import { HB, beatChain } from '../../src/laws/beat.js';
 import { DV, diveChain, GRAM } from '../../src/laws/dive.js';
 import { SL, sleepChain } from '../../src/laws/sleep.js';
 import { EY, eyeChain } from '../../src/laws/see.js';
+import { EA, earChain } from '../../src/laws/hear.js';
 import { OB, oneChain, holds } from '../../src/laws/one.js';
 import { LU, breathChain, OX, AIR1 } from '../../src/laws/breath.js';
 const beg = C => Object.fromEntries(C.k.map(q => [q.id, q.s])),
@@ -540,8 +541,51 @@ def Row.ok (r : Row) : Bool :=
     'Eyes',
   );
 }
+{
+  // whole numbers again: the way in µm is the delay in µs times the metres in a second
+  const span = (x, digits, k) => {
+      const e = 0.5 * 10 ** (Math.floor(Math.log10(x) + 1e-12) - digits + 1),
+        n = +x.toPrecision(digits);
+      return [Math.ceil((n - e) * k - 1e-6), Math.floor((n + e) * k + 1e-6)].map(q => BigInt(q));
+    },
+    R = EA.map(s => {
+      const C = earChain(s),
+        v = C.f(beg(C));
+      return [
+        BigInt(s.dig),
+        BigInt(Math.round(s.t * s.c0)),
+        BigInt(s.c0),
+        BigInt(Math.round(s.f * 1e3)),
+        ...span(v[1], 3, 1e3),
+        ...span(v[2], 3, 1e6),
+        ...span(v[3], 2, 1e9),
+        ...(v[4] >= 9.95 ? [Math.round(v[4]) - 0.5, Math.round(v[4]) + 0.5].map(q => BigInt(Math.round(q * 1e6))) : span(v[4], 2, 1e6)),
+      ];
+    });
+  out(
+    'proofs/numbers/Ears.lean',
+    `/- ${EA.length} mammals that were asked which tones they hear. dig: 1 for the three that live in tunnels. d: the way from ear to ear in µm. c: how many metres sound goes in a second.
+   f: the highest tone in Hz. Then, each as printed, from lo to hi: the delay in thousandths of a µs, the tone that just fits in thousandths of a Hz, the shortest wave in nm,
+   and how many of them fit, in millionths.
+   The laws: delay = way ÷ speed; tone = speed ÷ way; wave = speed ÷ tone; waves = way ÷ wave. And each of those above ground, or in the sea, fits three waves or more, while the three in tunnels fit less than one.
+   Everything is multiplied out, so nothing is rounded. -/
+namespace Ears
+structure Row where
+  (dig d c f tLo tHi oLo oHi wLo wHi nLo nHi : Nat)
+def Row.ok (r : Row) : Bool :=
+  decide (r.tLo * r.c ≤ r.d * 1000) && decide (r.d * 1000 ≤ r.tHi * r.c)
+  && decide (r.oLo * r.d ≤ r.c * 1000000000) && decide (r.c * 1000000000 ≤ r.oHi * r.d)
+  && decide (r.wLo * r.f ≤ r.c * 1000000000) && decide (r.c * 1000000000 ≤ r.wHi * r.f)
+  && decide (r.nLo * r.c ≤ r.d * r.f) && decide (r.d * r.f ≤ r.nHi * r.c)
+  && (if r.dig = 1 then decide (r.d * r.f < r.c * 1000000) else decide (3 * r.c * 1000000 ≤ r.d * r.f))
+`,
+    R,
+    'Ears',
+  );
+}
 console.log(
   'numbers',
+  EA.length,
   EY.length,
   SL.length,
   DV.length,

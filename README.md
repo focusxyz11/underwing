@@ -8,7 +8,7 @@
 
 ![The first page: the tree of life on paper, five questions and their laws on blueprint, and threads between them](.github/assets/book.webp)
 
-**28 laws and 31,758 kinds of life, on 17 branches: 11,009 birds, 10,679 germs, spores and eggs, 8,270 fish, 1,086 animals measured at rest, 94 mammals whose hearts were timed, 97 whose breaths were counted, 23 that dive, 89 whose sleep was measured, 195 with a number for how sharply they see, 418 trees, 371 animals with measured legs, 104 lives followed step by step, and 1,732 ways to join them.**
+**29 laws and 31,765 kinds of life, on 17 branches: 11,009 birds, 10,679 germs, spores and eggs, 8,270 fish, 1,086 animals measured at rest, 94 mammals whose hearts were timed, 97 whose breaths were counted, 23 that dive, 89 whose sleep was measured, 195 with a number for how sharply they see, 70 that were asked how high they hear, 418 trees, 371 animals with measured legs, 104 lives followed step by step, and 1,732 ways to join them.**
 
 - **The first page is the tree of life, and five questions.** Every branch ends in one of its lives, another one each day. On the blueprint each question, such as _How does it hold on?_, stands beside a working drawing, with the laws that answer it. Touch a question and it opens: a life on paper for each drawing on blueprint. Touch a law, and each branch that uses it shows how: hairs under a gecko, a spider and a fly. Touch a branch, and its laws answer with its lives. The order of the branches is real; their lengths mean nothing.
 - **No branch of animals is thin.** Spiders, crabs, sharks, shellfish and sponges each have three lives or more that are followed from molecule to body, with sizes from papers. Some fit their law: three blue tarantulas were measured, and the law comes within a tenth of their blue. Some do not, and the page says so: a giant clam's yellow is 590 nm and the law says 443, and a jumping spider has eighty times more hair tips than the rule asks for. The bodies are portraits ≈.
@@ -57,6 +57,10 @@
 
 ![One moth, two metres away, in as many dots as each eye has grains for it: whole for an eagle and for us, small dots for a cat and a pigeon, a few large ones for a mouse, and four for a honey bee](.github/assets/see.webp)
 
+- **How high does it hear?** 70 mammals that were asked, and one count: how many waves of the highest tone that it hears fit round its head, from ear to ear. A wave longer than the head bends round it, and both ears hear nearly the same. So for as many waves, half the head needs exactly twice the tone. 67 of them hear waves that fit three times or more. The other three live in tunnels: they do not reach one wave, and [they cannot tell where a short sound comes from](https://acousticstoday.org/wp-content/uploads/2016/01/The-Evolution-of-Mammalian-Sound-Localization.pdf). A big head has waves to spare: the highest tone falls as way^−0.40 ± 0.08, not as way^−1, and why is not settled. The waves on the blueprint are worked out for a hard ball, not painted. The weights are the usual ones of each kind.
+
+![Six heads from above, each with the shortest waves that the animal hears, and the animals beside them](.github/assets/hear.webp)
+
 - **Insects you can tell apart.** A bee, a fly, a dragonfly, a mantis, a beetle, a cricket, an ant and a cockroach each have a plan of their own: in ink as they stand, and on blueprint from above, with their sizes. Both take their numbers from one table and their wings from one line. Of the 158 insects that are no moths, 10 are drawn by sizes of their very kind and 129 by those of their kin. The rest is a guess from the family ≈. Where only the weight is known, the length is worked out from it: tried on 19 kinds that were weighed and measured, it was off by a third at most.
 
 ![Six insects on both sheets: a bee, a dragonfly, a mantis, a cockroach, a beetle and a cricket, in ink and from above on blueprint](.github/assets/insects.webp)
@@ -104,7 +108,7 @@
 
 ## What is proved, and what is not
 
-Lean checks the reasoning: what follows from a law, for every fraction one could put in, and the numbers of every tree, animal, bird, fish, small life, fire, heart, breath, body, dive, sleep and eye, worked out again with nothing rounded. The book makes 195 statements about its laws. They rest on 129 proofs, and have only four shapes:
+Lean checks the reasoning: what follows from a law, for every fraction one could put in, and the numbers of every tree, animal, bird, fish, small life, fire, heart, breath, body, dive, sleep, eye and ear, worked out again with nothing rounded. The book makes 199 statements about its laws. They rest on 133 proofs, and have only four shapes:
 
 | Shape                    | How many | The picture                                                                                    |
 | ------------------------ | -------- | ---------------------------------------------------------------------------------------------- |

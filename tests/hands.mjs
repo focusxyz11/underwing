@@ -545,6 +545,25 @@ ok(
   parseFloat((await T('.sp.r .st li:nth-child(4)')).match(/0\.\d+/)) < 0.3,
   await T('.sp.r .st'),
 );
+// an ear: a mouse is found; with half the head, twice the tone is needed for as many waves; under water the sound is sooner there
+await go('law/hear', 2500);
+await q.fill('#fd', 'house mouse');
+await W(400);
+ok('an ear can be found', /House Mouse/.test(await T('.hv')), await T('.hv'));
+await go('hear/felis-catus', 2500);
+const fit = async () => parseFloat((await T('.sp.r .st li:last-child')).match(/([\d.]+) wave/)?.[1]),
+  w0 = await fit(),
+  lines = () => J(() => document.querySelector('.sp.r .stage svg').innerHTML.length);
+await J(() => __b.spread.put('d', __b.spread.C.k[0].s / 2));
+await W(400);
+ok('round half the head fit half as many waves', Math.abs((await fit()) / w0 - 0.5) < 0.03, await fit());
+await J(() => __b.spread.put('f', __b.spread.C.k[2].s * 2));
+await W(400);
+ok('and with twice the tone as many as before', (await fit()) === w0, await fit());
+const l0 = await lines();
+await J(() => __b.spread.put('f', __b.spread.C.k[2].s / 12));
+await W(400);
+ok('the waves round the head are drawn anew', l0 > 1.5 * (await lines()), l0);
 // every life, and some of the thousands: nothing missing, nothing off the page
 const sweep = await J(async () => {
   window.__hold = 1;
@@ -569,6 +588,7 @@ const sweep = await J(async () => {
     ['dive/', some(__b.MANY.dive.S, 2)],
     ['sleep/', some(__b.MANY.sleep.S, 4)],
     ['see/', some(__b.MANY.see.S, 7)],
+    ['hear/', some(__b.MANY.hear.S, 3)],
   ])
     for (const id of L) {
       location.hash = pre + id;

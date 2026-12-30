@@ -436,6 +436,20 @@ export function eyeField(s, { wt, long, ball, um, stripes }, measured = [], name
     ...bodyRows(measured, name),
   ]);
 }
+export function earField(s, { wt, way, tone, late, waves }, measured = [], name = n => n) {
+  return place(null, [
+    ['Kind', s.what],
+    ['Family', s.fam],
+    ['Weight', `${wt(s.M)}, the usual one of its kind`],
+    ['Its ears', `${way(s.d)} apart, ${s.sea ? 'straight through' : 'round'} the head`],
+    ['For sound', late(s.t)],
+    ['Hears', s.lo ? `${tone(s.lo)} to ${tone(s.f)}, as loud as talk` : `up to ${tone(s.f)}; how low, our sources do not say`],
+    ['We hear', s.n === 'Homo sapiens' ? '' : '31 Hz to 17.6 kHz'],
+    ['Waves', `${waves(s.w)} ${s.sea ? 'through' : 'round'} the head`],
+    ['How', s.n === 'Homo sapiens' ? 'people were asked' : 'the animal was asked'],
+    ...bodyRows(measured, name),
+  ]);
+}
 export function diveField(s, { wt, timed }, measured = [], name = n => n) {
   const [k, t] = KG.reduce((a, b) => (Math.abs(Math.log(b[0] / s.M)) < Math.abs(Math.log(a[0] / s.M)) ? b : a)),
     r = s.M / k,

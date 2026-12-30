@@ -75,6 +75,7 @@ for (const c of all()) {
       dive: 'the divers',
       sleep: 'the sleepers',
       see: 'the eyes',
+      hear: 'the ears',
     }[g];
   if (many && c.k === undefined) continue;
   c.l.forEach((l, i) => l.lean && put(l, many || c.id, S => (S.s === 'lim' ? curve(c, i, S) : {}), c));

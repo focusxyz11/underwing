@@ -451,4 +451,19 @@ theorem light_sets_a_floor (D R w t : Rat) (hD : 0 < D) (hR : 0 < R) (hw : 0 ≤
   have q : t*(w/D) ≤ t*t := Rat.mul_le_mul_of_nonneg_left blur (Rat.le_trans a step)
   rw [e]; exact Rat.le_trans p q
 
+/-! ## Hearing. d is the way from ear to ear, c the speed of sound, f a tone -/
+
+/-- twice the way, exactly twice as late at the far ear -/
+theorem twice_the_way_twice_as_late (d c : Rat) : (2*d)/c = 2*(d/c) := by grind
+
+/-- the tone c/d has a wave exactly as long as the way from ear to ear; for half the way it is exactly twice the tone -/
+theorem the_wave_that_fits (d c : Rat) (hd : d ≠ 0) (hc : c ≠ 0) : c/(c/d) = d ∧ c/(d/2) = 2*(c/d) := by
+  constructor <;> grind
+
+/-- twice the tone, exactly half the wave -/
+theorem twice_the_tone_half_the_wave (c f : Rat) : c/(2*f) = (c/f)/2 := by grind
+
+/-- round half the head fit as many waves, if the tone is exactly twice as high -/
+theorem half_the_head_twice_the_tone (d c f : Rat) : (d/2)*(2*f)/c = d*f/c := by grind
+
 end Growing

@@ -84,6 +84,7 @@ import {
   MOTH as SPAN,
   AWAY,
 } from './laws/see.js';
+import { EA, EAPT, EAPICK, FA as FH, byEar, earChain, earLike, earSeen, usualTone, tone, way, late, waves, EARS } from './laws/hear.js';
 import { dots } from './draw/dots.js';
 import { DV, DVPT, DVPICK, FD, byDive, diveChain, diveLike, linkOf, min as mins, timed, lasts } from './laws/dive.js';
 import { OB, OBPT, OBPICK, byOne, oneChain, oneLike } from './laws/one.js';
@@ -104,6 +105,7 @@ import {
   diveField,
   sleepField,
   eyeField,
+  earField,
   homeField,
 } from './field.js';
 import { spread, now as spreadNow } from './spread.js';
@@ -130,6 +132,7 @@ const LAWS = inOrder([
     { id: 'stand', n: 'Stand tall', eq: 'H = 0.79 (E ÷ ρ)^⅓ D^⅔', L: [], many: 'tree' },
     { id: 'carry', n: 'Carry weight', eq: 'width = 5.2 mm × M^0.35', L: [], many: 'animal' },
     { id: 'see', n: 'See sharply', eq: 'angle = grain ÷ depth', L: [], many: 'see' },
+    { id: 'hear', n: 'Hear high', eq: 'waves = way ÷ wave', L: [], many: 'hear' },
     { id: 'fly', n: 'Stay up', eq: 'v = √(2 M g ÷ (ρ S 1.6))', L: [], many: 'bird' },
     { id: 'swim', n: 'Shaped to swim', eq: 'cost = ∛f (1 + 1.5 ÷ f^1.5 + 7 ÷ f³)', L: [], many: 'fish' },
     { id: 'breathe', n: 'Breathe through the skin', eq: 't = r² ÷ 6 D', L: [], many: 'small' },
@@ -571,7 +574,7 @@ const faceOf = who => {
     const g = Object.values(MANY).find(m => m.whole === w);
     if (g) return `<a href="#law/${g.A.id}" title="${g.S.length.toLocaleString('en-US')} ${g.n}">${g.face()}</a>`;
     if (lawOf[w]) return `<a href="#life/${w}" title="${esc(fact[w].n)}">${im(w)}</a>`;
-    if (/^(reach|made|fish|small|burn|beat|breath|one|dive|sleep|see)\//.test(w))
+    if (/^(reach|made|fish|small|burn|beat|breath|one|dive|sleep|see|hear)\//.test(w))
       return `<a href="#${w}"><span class="im"><canvas data-m="${w}"></canvas></span></a>`;
     // a law that joins two lives: the first two that it joins
     const e = EV.find(e => e[0].includes('>' + w.slice(5) + '.'));
@@ -1411,6 +1414,7 @@ const mid = FA => +FA.toPrecision(2),
   };
 // two places, or whole: the number, and half a unit of its last place
 const two = x => [+x.toPrecision(2), 0.5 * 10 ** (Math.floor(Math.log10(x) + 1e-12) - 1)],
+  three = x => [+x.toPrecision(3), 0.5 * 10 ** (Math.floor(Math.log10(x) + 1e-12) - 2)],
   whole2 = x => (x < 9.95 ? two(x) : [Math.round(x), 0.5]);
 // every large group: its lives, its law, its chain, its page, and which of its numbers Lean worked out again
 // how many pairs of stripes in a degree, against the depth of one eye or the radius of the other kind: both in mm
@@ -1475,6 +1479,58 @@ const EYES = {
   ring: i => EY[i].many,
   z: 6,
   lift: 64,
+};
+// the highest tone that it hears, in kHz, against how long a sound needs from ear to ear, in millionths of a second
+const HEARS = {
+  id: 'hear',
+  h: 'Hear high',
+  pre: 'hear/',
+  P: EAPT,
+  S: EA,
+  pick: EAPICK,
+  cell: (j, pl) => spot('hear/' + EAPICK[j].s.id, pl),
+  first: 2,
+  at: [0.7, 0.21],
+  xr: [30, 5000],
+  yr: [0.62, 260],
+  top: 260,
+  // the pictures stand below both lines
+  fit: t => Math.min(usualTone(t), t < 250 ? 1e3 / t : 1e9),
+  lines: [],
+  path: (sx, sy) => {
+    const line = (a, b, f, c) =>
+      `<path class="${c}" d="M${sx(a).toFixed(1)} ${sy(f(a)).toFixed(1)}L${sx(b).toFixed(1)} ${sy(f(b)).toFixed(1)}"/>`;
+    return line(30, 5000, usualTone, 'cv') + line(30, 830, t => 1e3 / t, 'hf');
+  },
+  words: () =>
+    ph
+      ? []
+      : [
+          [31, 8, 'here one wave fits round the head', 'start'],
+          [4900, 17.5, 'the usual', 'end'],
+        ],
+  sub: () =>
+    ph
+      ? 'How high does each animal hear? Touch a dot.'
+      : `${EA.length} mammals that were asked. A wave longer than the head bends round it, and both ears hear nearly the same. To tell the side, a small head must hear high tones. ${FH.up.n} hear waves that fit round the head three times or more. Three that live in tunnels do not reach one.`,
+  find: 'Find an animal',
+  eg: 'mouse, cat, elephant',
+  ax: 'Across: how long a sound needs from ear to ear. Up: the highest tone it hears.',
+  get foot() {
+    return ph
+      ? 'A ring lives in tunnels.'
+      : `A ring lives in tunnels, and cannot tell where a short sound comes from. If every head held as many waves, the slope would be −1. Measured, without the three: ${slope(FH.up).replace('-', '−')}; with relatives counted as relatives ${FH.up.kin.map(x => x.toFixed(1).replace('-', '−')).join(' to ')}. So a big head has waves to spare.`;
+  },
+  pl: s => tone(s.f),
+  of: s => [s.t, s.f],
+  live: s => earSeen(s),
+  say: s => [`${way(s.d)} from ear to ear`, `hears up to ${tone(s.f)}`, `${waves(s.w)} ${s.sea ? 'through' : 'round'} the head`],
+  one: () => 'Press Enter for its page.',
+  big: s => s.t,
+  unit: 'mammals',
+  ring: i => EA[i].dig,
+  z: 8,
+  lift: 30,
 };
 // how many hours awake one hour of sleep pays for, against the weight; at 1 half of each day is slept
 const NIGHTS = {
@@ -1716,6 +1772,26 @@ const MANY = {
       return i === 3 ? (v[4] >= 9.95 ? [...two(v[4] / 10), ' cm'] : [...two(v[4]), ' mm']) : null;
     },
   },
+  hear: {
+    A: HEARS,
+    S: EA,
+    by: byEar,
+    chain: earChain,
+    page: s => earPage(s),
+    whole: 'the ears',
+    n: 'mammals',
+    its: 'this animal',
+    // Lean works out the delay, the tone that fits, the shortest wave and how many of them fit
+    sums: 4,
+    face: () => spot('hear/felis-catus'),
+    num: (i, v) => {
+      const x = v[i + 1];
+      if (i === 0) return x >= 995 ? [...three(x / 1e3), ' ms'] : [...three(x), ' µs'];
+      if (i === 1) return [...three(x), ' kHz'];
+      if (i === 2) return x >= 0.00995 ? [...two(x * 100), ' cm'] : [...two(x * 1e3), ' mm'];
+      return i === 3 ? [...whole2(x), ' waves'] : null;
+    },
+  },
   dive: {
     A: DIVES,
     S: DV,
@@ -1910,20 +1986,22 @@ function cloudPage(A) {
     ).join('');
   document.documentElement.style.setProperty('--lx', at * 100 + '%');
   const dots = `<canvas class="dots"></canvas>`,
-    cap = `<div class="hv" aria-live="polite"></div>`;
+    cap = `<div class="hv" aria-live="polite"></div>`,
+    // the words of the touched dot stand on the sheet that its large picture is on
+    onBlue = ph || A.at?.[0] > 0.6;
   ink.innerHTML =
     crumbs(['The book', '#'], under(A.then ? { id: 'beat' } : A), [A.h]) +
     dots +
     svg(0) +
     pics(0) +
-    (ph ? '' : cap) +
+    (onBlue ? '' : cap) +
     `<div class="lw-l"><h1>${A.h}</h1><p>${A.sub()}</p></div>`;
   blue.innerHTML =
     `<nav class="crumb r">${ph ? '' : (['burn', 'beat', 'breath'].includes(A.id) ? '<a href="#law/one">One body</a><i>/</i>' : '') + '<a href="#bigger">When it gets bigger</a><i>/</i>'}<a href="#law/${nx.id}">Next law: ${esc(nx.n)}</a></nav>` +
     dots +
     svg(1) +
     pics(1) +
-    (ph ? cap : '') +
+    (onBlue ? cap : '') +
     `<div class="lw-r sd"><label class="fd">${A.find} <input id="fd" type="search" list="fl" autocomplete="off" spellcheck="false" placeholder="${A.eg}"><datalist id="fl">${(A.S.length > 999 ? [] : A.S).map(s => `<option value="${esc(s.c)}">${s.c !== s.n ? esc(s.n) : ''}</option>`).join('')}</datalist></label><p class="eq">${A.ax}</p><p class="sm" id="fm">${A.foot}</p></div>`;
   const rr = ph ? W * 0.19 : Math.min(W * 0.115, H * 0.205);
   cloud = {
@@ -3082,12 +3160,31 @@ function beatPage(s) {
             .join(' and ')
             .replace(/ and (?=.* and )/, ', ')} (${from})`
         : ''
-    }.</p>${s.kin || m || byBreath[s.id] ? `<p class="src">The same kind: ${[byOne[s.id] && `<a href="#one/${s.id}">its fire, heart and breath as one</a>`, byBreath[s.id] && `<a href="#breath/${s.id}">how seldom it breathes</a>`, byDive[s.id] && `<a href="#dive/${s.id}">how long it can stay under</a>`, bySleep[s.id] && `<a href="#sleep/${s.id}">how long it sleeps</a>`, byEye[s.id] && `<a href="#see/${s.id}">how sharply it sees</a>`, s.kin && `<a href="#burn/${s.id}">how slowly it burns</a>`, m && `<a href="#animal/${m.id}">how it carries its weight</a>`].filter(Boolean).join(', ')}</p>` : ''}${kinTo(
+    }.</p>${sameKind(s, 'beat')}${kinTo(
       'As many beats in a life, at another weight',
       beatLike(s, 4).map(b => ['beat/' + b.id, b.c]),
     )}<p>`,
     home: beatField(s, { wt, bpm, years }, L, named),
   });
+}
+// the same animal on the pages of other laws
+function sameKind(s, here) {
+  const L = [
+    ['one', byOne, 'its fire, heart and breath as one'],
+    ['bird', byBird, 'how it stays up'],
+    ['beat', byBeat, 'how slowly its heart beats'],
+    ['breath', byBreath, 'how seldom it breathes'],
+    ['dive', byDive, 'how long it can stay under'],
+    ['sleep', bySleep, 'how long it sleeps'],
+    ['see', byEye, 'how sharply it sees'],
+    ['hear', byEar, 'how high it hears'],
+    ['burn', byBurn, 'how slowly it burns'],
+    ['animal', byAn, 'how it carries its weight'],
+  ].flatMap(([k, by, n]) => {
+    const a = k !== here && (k === 'bird' ? s.bird : by[s.id]);
+    return a ? [`<a href="#${k}/${a.id}">${n}</a>`] : [];
+  });
+  return L.length ? `<p class="src">The same kind: ${L.join(', ')}</p>` : '';
 }
 function eyePage(s) {
   document.title = s.c;
@@ -3109,11 +3206,7 @@ function eyePage(s) {
       ? 'Its eye is a ball of small lenses, and each gives one dot of the picture. To see twice as well it needs twice as many in a row, each twice as wide, for a small lens blurs the light. So the eye must be four times as large.'
       : 'One lens throws a picture on the back wall of the eye, and each grain of that wall catches one dot of it. In a longer eye the picture is larger, so more grains share it. Fine grains see more, but each gets less light.',
     seen: `${s.many ? `Each lens is ${eyeUm(s.D)} wide. To see as we do, its eyes would have to be about ${Math.round(likeFly(me.v))} metres in radius ≈.` : `Each grain is ${eyeUm(s.grain)} wide ≈.${s === me ? '' : ` Ours are ${eyeUm(me.grain)}.`}`} On paper: a moth ${SPAN * 100} cm wide, ${AWAY} metres away, with one dot for each ${s.many ? 'lens' : 'grain'}.`,
-    src: `${s.many ? `A lens and the angle to the next one, in ${esc(s.where)}, collected by Heras & Laughlin` : `${s === me ? 'People were asked which stripes they could still see' : s.how === 'seen' ? 'It was asked: it chose stripes over plain grey, or it turned after stripes that moved' : 'It was not asked: its sharpness was worked out from the length of its eye and the cells at the back of it'}. Collected by ${s.g === 'mammal' ? 'Veilleux & Kirk' : 'Caves and others'}`} (${src}). ${s.many ? `Nobody gave its weight there. ${L.length ? `Its body goes by the sizes in the table (${[...new Set(L.flatMap(q => q[4]))].map(k => href([k, PAPER[k]])).join(', ')}), and the rest by its family ≈` : 'Its body goes by its family ≈, and we do not say how large it is drawn'}` : s.g === 'mammal' ? 'How it is built is a guess from its weight and its family ≈' : 'How it is built was measured, in museums'}.</p>${
-      m || b || s.kin || byBeat[s.id] || byBreath[s.id] || byDive[s.id] || bySleep[s.id]
-        ? `<p class="src">The same kind: ${[byOne[s.id] && `<a href="#one/${s.id}">its fire, heart and breath as one</a>`, b && `<a href="#bird/${b.id}">how it stays up</a>`, byBeat[s.id] && `<a href="#beat/${s.id}">how slowly its heart beats</a>`, byBreath[s.id] && `<a href="#breath/${s.id}">how seldom it breathes</a>`, byDive[s.id] && `<a href="#dive/${s.id}">how long it can stay under</a>`, bySleep[s.id] && `<a href="#sleep/${s.id}">how long it sleeps</a>`, byBurn[s.id] && `<a href="#burn/${s.id}">how slowly it burns</a>`, m && `<a href="#animal/${m.id}">how it carries its weight</a>`].filter(Boolean).join(', ')}</p>`
-        : ''
-    }${kinTo(
+    src: `${s.many ? `A lens and the angle to the next one, in ${esc(s.where)}, collected by Heras & Laughlin` : `${s === me ? 'People were asked which stripes they could still see' : s.how === 'seen' ? 'It was asked: it chose stripes over plain grey, or it turned after stripes that moved' : 'It was not asked: its sharpness was worked out from the length of its eye and the cells at the back of it'}. Collected by ${s.g === 'mammal' ? 'Veilleux & Kirk' : 'Caves and others'}`} (${src}). ${s.many ? `Nobody gave its weight there. ${L.length ? `Its body goes by the sizes in the table (${[...new Set(L.flatMap(q => q[4]))].map(k => href([k, PAPER[k]])).join(', ')}), and the rest by its family ≈` : 'Its body goes by its family ≈, and we do not say how large it is drawn'}` : s.g === 'mammal' ? 'How it is built is a guess from its weight and its family ≈' : 'How it is built was measured, in museums'}.</p>${sameKind(s, 'see')}${kinTo(
       'Sees about as sharply, with another eye',
       eyeLike(s, 4).map(b => ['see/' + b.id, b.c]),
     )}<p>`,
@@ -3122,6 +3215,39 @@ function eyePage(s) {
       { wt, long: eyeLong, ball: eyeBall, um: eyeUm, stripes },
       L,
       n => [EY, SL, DV, LU, HB, BU, AN].map(S => S.find(q => q.n === n)).find(Boolean)?.c || n,
+    ),
+  });
+}
+function earPage(s) {
+  document.title = s.c;
+  const nx = EA[(s.i + 1) % EA.length],
+    L = parts(s.kin || s),
+    me = byEar['homo-sapiens'],
+    r = s.f / me.f,
+    u = usualTone(s.t),
+    x = s.f / u;
+  widePage({
+    step: 4,
+    crumbs: crumbs(['The book', '#'], ['Hear high', '#law/hear'], [s.c]),
+    next: ['Next: ' + nx.c, '#hear/' + nx.id],
+    name: s.c,
+    latin: s.c !== s.n ? s.n + '.' : '',
+    tag: `${cap(s.what)}. ${s === me ? `We hear up to ${tone(s.f)}, when we are young.` : `It hears up to ${tone(s.f)}, ${r > 1.12 ? `${+r.toPrecision(2)} times as high as we do` : r > 0.88 ? 'about as high as we do' : 'lower than we do'}.`}`,
+    trick: s.dig
+      ? 'It lives in tunnels, where a sound can come only from the front or from behind. It cannot tell where a short sound comes from. Even the shortest wave that it hears is longer than the way round its head.'
+      : s.sea
+        ? 'Under water sound is four times as fast and goes straight through the head. So its ears are as close in time as those of a weasel, and it needs high tones to tell the side. It also listens for the echo of its own clicks.'
+        : 'A sound from the side is louder in the near ear, if its wave is short enough for the head to throw a shadow. A small head throws one only for high tones. So the smaller the head, the higher it must hear.',
+    seen: `${waves(s.w)} of its highest tone ${s.w < 0.95 ? 'fits' : 'fit'} ${s.sea ? 'through' : 'round'} its head${s.dig ? '' : `; the middle animal here has ${Math.round(FH.up.waves)}`}. A head like this usually hears up to ${tone(+u.toPrecision(2))} ≈, so it hears ${x > 1.12 ? 'higher than its head says' : x < 0.88 ? 'lower than its head says' : 'about as high as its head says'}.`,
+    src: `It was trained to answer when it heard a tone (${EARS(s).map(href).join(', ')}).${s.src.includes('Charlton') ? ' The first says how high it hears, the second how far its ears are apart.' : ''} How it is built is a guess from its weight and its family ≈.</p>${sameKind(s, 'hear')}${kinTo(
+      'Hears about as high, with another head',
+      earLike(s, 4).map(b => ['hear/' + b.id, b.c]),
+    )}<p>`,
+    home: earField(
+      s,
+      { wt, way, tone, late, waves },
+      L,
+      n => [EA, EY, SL, DV, LU, HB, BU, AN].map(S => S.find(q => q.n === n)).find(Boolean)?.c || n,
     ),
   });
 }
@@ -3147,11 +3273,7 @@ function sleepPage(s) {
       ? 'It must come up for air even while it sleeps. So one half of its brain sleeps while the other half wakes and keeps it swimming, and then they change places.'
       : 'While a brain is awake it burns, and burning wears it. Asleep, it mends. A bigger brain burns more slowly in every gram, so an hour awake wears it less, and a shorter night is enough ≈.',
     seen: `An hour awake costs it ${costs(60 * s.cost)} of sleep. The middle one of its weight sleeps ${hours(s.usual)} ≈, so it sleeps ${x > 1.12 ? 'longer than its weight says' : x < 0.88 ? 'less than its weight says' : 'about as its weight says'}.${kept ? ` Where ${s.n === 'Homo sapiens' ? 'there is electric light we' : 'people keep it, it'} sleep${s.n === 'Homo sapiens' ? '' : 's'} ${slept(kept[0])}.` : ''}`,
-    src: `${who ? `Measured by ${esc(who)}` : 'From the table of Savage & West, who collected such measurements'} (${wokeBy(s).map(href).join(', ')})${who ? { brain: ', by the waves of the brain', moves: ', by a sensor that feels every move', watched: ', by watching' }[how] : how === 'genus' ? '; it names only the genus, and that it is this kind is our reading ≈' : ''}.${note ? ` ${note[0]}${note[1].length ? ` (${note[1].map(href).join(', ')})` : ''}` : ''}${old ? ` Not used: ${slept(old[0])} in the older table (${href(paperOf('Savage & West 2007'))}).` : ''}${s.w ? ' No weight is given there, so it has the usual one of its kind ≈.' : ''} ${s.brain ? 'Its brain was weighed' : 'Its brain is lent by its kin or by the middle mammal ≈'}. How it is built is a guess from its weight and its family ≈.</p>${
-      byBeat[s.id] || byBreath[s.id] || byDive[s.id] || s.kin || m
-        ? `<p class="src">The same kind: ${[byOne[s.id] && `<a href="#one/${s.id}">its fire, heart and breath as one</a>`, byBeat[s.id] && `<a href="#beat/${s.id}">how slowly its heart beats</a>`, byBreath[s.id] && `<a href="#breath/${s.id}">how seldom it breathes</a>`, byDive[s.id] && `<a href="#dive/${s.id}">how long it can stay under</a>`, byEye[s.id] && `<a href="#see/${s.id}">how sharply it sees</a>`, byBurn[s.id] && `<a href="#burn/${s.id}">how slowly it burns</a>`, m && `<a href="#animal/${m.id}">how it carries its weight</a>`].filter(Boolean).join(', ')}</p>`
-        : ''
-    }${kinTo(
+    src: `${who ? `Measured by ${esc(who)}` : 'From the table of Savage & West, who collected such measurements'} (${wokeBy(s).map(href).join(', ')})${who ? { brain: ', by the waves of the brain', moves: ', by a sensor that feels every move', watched: ', by watching' }[how] : how === 'genus' ? '; it names only the genus, and that it is this kind is our reading ≈' : ''}.${note ? ` ${note[0]}${note[1].length ? ` (${note[1].map(href).join(', ')})` : ''}` : ''}${old ? ` Not used: ${slept(old[0])} in the older table (${href(paperOf('Savage & West 2007'))}).` : ''}${s.w ? ' No weight is given there, so it has the usual one of its kind ≈.' : ''} ${s.brain ? 'Its brain was weighed' : 'Its brain is lent by its kin or by the middle mammal ≈'}. How it is built is a guess from its weight and its family ≈.</p>${sameKind(s, 'sleep')}${kinTo(
       'Sleeps about as long, at another weight',
       sleepLike(s, 4).map(b => ['sleep/' + b.id, b.c]),
     )}<p>`,
@@ -3194,11 +3316,7 @@ function divePage(s) {
             ? 'Its longest dive is about as long as that lasts at rest ≈.'
             : 'Its longest dive ends well before that is gone ≈.'
     }${seal ? ' Measured: after about 20 minutes acid begins to rise in its blood, the sign that the oxygen runs out.' : ''}`,
-    src: `Blood, muscle and air: ${s.by.map(k => href(linkOf(k))).join(', ')}.${s.dive ? ` The longest dive: ${href(linkOf(s.dive))}.` : ''} ${s.B ? 'Its fire at rest was measured' : 'Its fire is lent by its kin or by the middle mammal ≈'} (${href(FROM_LIFE)}). How it is built is a guess from its weight and its family ≈.</p>${
-      byOne[s.id] || byBreath[s.id] || s.kin || m
-        ? `<p class="src">The same kind: ${[byOne[s.id] && `<a href="#one/${s.id}">its fire, heart and breath as one</a>`, byBreath[s.id] && `<a href="#breath/${s.id}">how seldom it breathes</a>`, byBeat[s.id] && `<a href="#beat/${s.id}">how slowly its heart beats</a>`, byBurn[s.id] && `<a href="#burn/${s.id}">how slowly it burns</a>`, m && `<a href="#animal/${m.id}">how it carries its weight</a>`].filter(Boolean).join(', ')}</p>`
-        : ''
-    }${kinTo(
+    src: `Blood, muscle and air: ${s.by.map(k => href(linkOf(k))).join(', ')}.${s.dive ? ` The longest dive: ${href(linkOf(s.dive))}.` : ''} ${s.B ? 'Its fire at rest was measured' : 'Its fire is lent by its kin or by the middle mammal ≈'} (${href(FROM_LIFE)}). How it is built is a guess from its weight and its family ≈.</p>${sameKind(s, 'dive')}${kinTo(
       'As much oxygen for each kilogram, at another weight',
       diveLike(s, 4).map(b => ['dive/' + b.id, b.c]),
     )}<p>`,
@@ -3267,7 +3385,7 @@ function breathPage(s) {
             .join(' and ')
             .replace(/ and (?=.* and )/, ', ')} (${from})`
         : ''
-    }.</p>${s.kin || m || byBeat[s.id] ? `<p class="src">The same kind: ${[byOne[s.id] && `<a href="#one/${s.id}">its fire, heart and breath as one</a>`, byBeat[s.id] && `<a href="#beat/${s.id}">how slowly its heart beats</a>`, bySleep[s.id] && `<a href="#sleep/${s.id}">how long it sleeps</a>`, byEye[s.id] && `<a href="#see/${s.id}">how sharply it sees</a>`, s.kin && `<a href="#burn/${s.id}">how slowly it burns</a>`, m && `<a href="#animal/${m.id}">how it carries its weight</a>`].filter(Boolean).join(', ')}</p>` : ''}${kinTo(
+    }.</p>${sameKind(s, 'breath')}${kinTo(
       other ? `About as heavy, but ${s.sea ? 'on land' : 'at sea'}` : 'Nearest in weight',
       near.map(b => ['breath/' + b.id, b.c]),
     )}<p>`,
