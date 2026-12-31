@@ -749,12 +749,15 @@ function joinPage(id, c) {
   });
 }
 /* going places */
+// the page that is open, without the numbers in its address
+let opened;
 function go() {
   const h = decodeURIComponent(location.hash.slice(1)),
     [v, ...r] = h.split('/'),
     id = r.join('/'),
     was = view.v;
   let own;
+  opened = h.split('~')[0];
   hov = null;
   if (Object.hasOwn(MANY, v) && MANY[v].by[id]) view = { v: 'spread', id: h, one: MANY[v].by[id], many: MANY[v] };
   else if ((v === 'reach' && byReach[id]) || h === 'law/span') view = { v: 'spread', id: h, reach: byReach[id] || REACH[0] };
@@ -931,7 +934,8 @@ addEventListener('hashchange', go);
 addEventListener('resize', () => {
   // the keyboard of a phone makes the window lower: somebody is typing, so nothing may move
   if (innerWidth === W && (innerHeight === H || document.activeElement?.matches('input:not([type="range"])'))) return;
-  const a = view.v === 'spread' && spreadNow();
+  const a = view.v === 'spread' && spreadNow(),
+    was = opened;
   // its address may still be a moment behind
   if (view.code) {
     clearTimeout(owned.t);
@@ -941,8 +945,8 @@ addEventListener('resize', () => {
     } catch (x) {}
   }
   go();
-  // turned on its side, the page keeps what was pulled
-  const b = a && spreadNow();
+  // turned on its side, the page keeps what was pulled; a page that opened at the same moment has numbers of its own
+  const b = a && was === opened && spreadNow();
   if (!b) return;
   for (const k of ['p', 'step', 'to', 'sel', 'z', 'took']) if (k in a) b[k] = a[k];
   b.C.was = a.C.was;

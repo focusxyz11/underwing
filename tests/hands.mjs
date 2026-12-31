@@ -247,6 +247,20 @@ await q.locator('.back').click();
 await W(300);
 await q.setViewportSize({ width: 1100, height: 700 });
 await go('life/suckers/octopus', 2500);
+// the page turns and the window changes its size in the same moment
+await go('life/hairs/gecko', 2000);
+const other = await J(() => {
+  const own = Object.getOwnPropertyDescriptor(window, 'innerHeight');
+  __b.spread.set(__b.spread.C.k[0].id, 1);
+  Object.defineProperty(window, 'innerHeight', { value: innerHeight - 40, configurable: true });
+  location.hash = 'life/suckers/octopus';
+  dispatchEvent(new Event('resize'));
+  Object.defineProperty(window, 'innerHeight', own);
+  const { C, p } = __b.spread;
+  return [C.k.map(k => k.id).join() === Object.keys(p).join(), C.k.every(k => p[k.id] === k.s)];
+});
+ok('a page that opens while the window changes has its own numbers', other.every(Boolean), String(other));
+await W(1500);
 ok(
   'it can be reported, with its address',
   (await q.getAttribute('.sp .src a[href*="issues/new"]', 'href')).includes('where=%23life%2Fsuckers%2Foctopus'),
