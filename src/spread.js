@@ -257,7 +257,7 @@ export function spread(o) {
   }
   ink.innerHTML =
     o.crumbs +
-    `<section class="sp l"><header><h1>${esc(o.name)}</h1><p class="tag">${o.latin ? `<em>${esc(o.latin)}</em> ` : ''}${esc(o.tag)}</p></header><div class="stage"><canvas></canvas><div class="bar"><i></i><span></span></div></div><p class="cap"></p><div class="lad"><div class="ru"></div><svg aria-hidden="true"></svg></div>${
+    `<section class="sp l"><header><h1>${esc(o.name)}</h1><p class="tag">${o.latin ? `<em>${esc(o.latin)}</em> ` : ''}${esc(o.tag)}</p>${o.all ? `<p class="all"><a href="${o.all[0]}">${esc(o.all[1])}</a></p>` : ''}</header><div class="stage"><canvas></canvas><div class="bar"><i></i><span></span></div></div><p class="cap"></p><div class="lad"><div class="ru"></div><svg aria-hidden="true"></svg></div>${
       o.low ||
       `<div class="info"><div><h3>The trick</h3><p>${esc(o.trick)}</p><h3>In this one</h3><p>${o.rich ? o.seen : esc(o.seen)}</p><p class="src">${o.src} <a href="${o.wrong}" target="_blank" rel="noopener">Something wrong here?</a></p></div>${o.home}</div>`
     }</section>`;
