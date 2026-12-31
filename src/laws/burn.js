@@ -75,7 +75,8 @@ export const BU = D.n.split('\n').map((t, i) => {
   s.ref = D.r[num(i, 4)];
   s.t = x & 255 ? ((x & 255) - 1) / 4 : null;
   s.warm = s.g === 'mammal' || s.g === 'bird';
-  s.bird = s.g === 'bird' ? byBird[s.id] : null;
+  // a name in -i and one in -ii are one name (rule 33.4 of zoology's code)
+  s.bird = s.g === 'bird' ? byBird[s.id] || byBird[s.id.replace(/ii?$/, e => (e === 'i' ? 'ii' : 'i'))] : null;
   if (s.bird && s.c === s.n) s.c = s.bird.c;
   s.what = what(s);
   s.fire = s.B / s.M ** 0.75;

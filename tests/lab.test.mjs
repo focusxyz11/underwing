@@ -3,6 +3,11 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { load } from '../tools/run.mjs';
 const {
+  INKS,
+  EYE,
+  marks,
+  COAT,
+  MARKS,
   boneChain,
   birdChain,
   WH,
@@ -1613,6 +1618,27 @@ test('made bigger, every law of a whole animal still answers, and the first limi
     // the ones past a limit as they live: birds that do not fly, and hummingbirds that our guess of the skin would cook
     else if (end.z < 1) (past.push(w.c), assert.ok(end.past, w.c));
   }
-  assert.equal(past.length, 17);
+  assert.equal(past.length, 18);
   for (const c of past) assert.match(c, /Penguin|Kiwi|Ostrich|Emu|Streamertail|Hummingbird|Emerald|Sapphire|Woodstar|Racket-tail|Jacobin/);
+});
+// what sets a family apart
+test('every beast that walks has the marks of its family, and no mark is kept for a family that is not here', () => {
+  const all = [WH, BU, HB, BR, DV, SL, EY, EA].flat().map(s => s.s || s),
+    names = new Set(all.filter(s => s.fam && !s.bird).flatMap(s => [s.n, s.n.replace(' ', '_'), s.n.split(' ')[0], s.fam, s.ord]));
+  // the few that are like nothing else have a drawing of their own already
+  const own = /^(Pilosa|Cingulata|Pholidota|Monotremata|Tubulidentata)$/;
+  for (const s of all) {
+    if (!s.fam || s.bird) continue;
+    const f = seen(s, s.M);
+    if (f.k !== 'walk' || /^(Squamata|Testudines|Crocodylia)$/.test(s.ord)) continue;
+    const Y = f.s.Y;
+    assert.ok(Y.every(Number.isFinite), s.n);
+    assert.ok(own.test(s.ord) || Y[0] > 0, `${s.n} (${s.fam}, ${s.ord}) has no marks`);
+  }
+  for (const [n, m] of Object.entries(MARKS)) assert.ok(m.length === 4 && EYE[m[0]] && m[1] < 7 && m[2] < 4 && m[3] < 5, n);
+  // the drawing knows every head that the table names
+  assert.equal(EYE.length, 1 + Math.max(...Object.values(MARKS).map(m => m[0])));
+  assert.match(INKS.walk.src, /own4\.x/);
+  const unused = [...Object.keys(MARKS), ...Object.keys(COAT)].filter(n => n && !names.has(n));
+  assert.deepEqual(unused, []);
 });

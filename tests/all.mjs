@@ -212,3 +212,6 @@ export { WH, byWhole, wholeId, firstEnd, PART } from '../src/laws/whole.js';
 export { where } from '../src/draw/where.js';
 export { boneChain } from '../src/laws/bones.js';
 export { birdChain } from '../src/laws/birds.js';
+export { MARKS, COAT, marks } from '../src/looks.js';
+export { EYE } from '../src/draw/where.js';
+export { K as INKS } from '../src/draw/sem.js';

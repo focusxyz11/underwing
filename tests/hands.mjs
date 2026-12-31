@@ -10,6 +10,9 @@ const ok = (n, c, x = '') => (c || bad++, console.log(c ? 'ok   ' : 'FAIL ', n, 
 const go = async (h, ms = 1800) => (await J(h => void (location.hash = h), h), await W(ms));
 await q.goto(at);
 await W(1500);
+// a pen that does not draw leaves an empty sheet and says nothing, so each one is tried
+const broken = await J(() => __b.broken());
+ok('every pen draws', !broken.length, broken.join(' | '));
 // the cover: where to begin, and a name under every drawing, with room for both on a computer and on a phone
 const cover = () =>
   J(() => {
@@ -244,6 +247,20 @@ await q.locator('.back').click();
 await W(300);
 await q.setViewportSize({ width: 1100, height: 700 });
 await go('life/suckers/octopus', 2500);
+// the page turns and the window changes its size in the same moment
+await go('life/hairs/gecko', 2000);
+const other = await J(() => {
+  const own = Object.getOwnPropertyDescriptor(window, 'innerHeight');
+  __b.spread.set(__b.spread.C.k[0].id, 1);
+  Object.defineProperty(window, 'innerHeight', { value: innerHeight - 40, configurable: true });
+  location.hash = 'life/suckers/octopus';
+  dispatchEvent(new Event('resize'));
+  Object.defineProperty(window, 'innerHeight', own);
+  const { C, p } = __b.spread;
+  return [C.k.map(k => k.id).join() === Object.keys(p).join(), C.k.every(k => p[k.id] === k.s)];
+});
+ok('a page that opens while the window changes has its own numbers', other.every(Boolean), String(other));
+await W(1500);
 ok(
   'it can be reported, with its address',
   (await q.getAttribute('.sp .src a[href*="issues/new"]', 'href')).includes('where=%23life%2Fsuckers%2Foctopus'),
@@ -569,6 +586,20 @@ ok(
         ).data;
       return d.some((v, i) => i % 4 === 3 && v > 60);
     });
+  }),
+);
+ok(
+  'its eye is dark, and lies where the page says',
+  await J(() => {
+    const c = document.querySelector('canvas.big'),
+      e = document.querySelector('.prt[data-g="see"]'),
+      r = c.width * 0.004,
+      d = c
+        .getContext('2d')
+        .getImageData((parseFloat(e.style.left) / 100) * c.width - r, (parseFloat(e.style.top) / 100) * c.height - r, 2 * r, 2 * r).data;
+    let n = 0;
+    for (let i = 3; i < d.length; i += 4) n += d[i] / 255;
+    return n / (d.length / 4) > 0.7;
   }),
 );
 await q.hover('.prt[data-g="beat"] span');
