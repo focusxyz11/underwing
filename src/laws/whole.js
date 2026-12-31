@@ -8,11 +8,13 @@ import { DV } from './dive.js';
 import { SL } from './sleep.js';
 import { EY } from './see.js';
 import { EA } from './hear.js';
+import { NO } from './smell.js';
 /* the law, the part of the body that it is about, the step whose number says it best, and the one whose drawing does, if it is another.
    ends: what happens to a copy that is too large by this law; past: what to say of an animal that is past it as it lives */
 export const PART = {
   see: { law: 'see', part: 'eye', tell: 'sharp' },
   hear: { law: 'hear', part: 'ear', tell: 'count' },
+  smell: { law: 'smell', part: 'nose', tell: 'reach' },
   sleep: { law: 'sleep', part: 'brain', tell: 'day' },
   beat: { law: 'beat', part: 'heart', tell: 'rate' },
   breath: { law: 'breath', part: 'lungs', tell: 'rate' },
@@ -34,9 +36,9 @@ export const PART = {
   },
   animal: { law: 'carry', part: 'leg', tell: 'share', draw: 'limb', ends: 'its bones would break under it' },
 };
-const G = { see: EY, hear: EA, sleep: SL, beat: HB, breath: LU, dive: DV, burn: BU, bird: BD, animal: AN },
+const G = { see: EY, hear: EA, smell: NO, sleep: SL, beat: HB, breath: LU, dive: DV, burn: BU, bird: BD, animal: AN },
   // the names that the later lists give are the ones that people use
-  CALL = ['hear', 'see', 'sleep', 'beat', 'breath', 'dive', 'burn', 'bird', 'animal'],
+  CALL = ['hear', 'smell', 'see', 'sleep', 'beat', 'breath', 'dive', 'burn', 'bird', 'animal'],
   M = new Map();
 for (const [g, S] of Object.entries(G))
   for (const s of S) {

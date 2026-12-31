@@ -6,7 +6,7 @@ import { where } from './draw/where.js';
 import { grown } from './facts.js';
 const TOP = 1.3, // the slider ends at 10^1.3, twenty times as long
   // which way the word of a part stands from its place
-  SIDE = { eye: 'l', ear: 'r', brain: 'u', heart: 'd', lungs: 'r', blood: 'r', fire: 'r', wing: 'u', leg: 'r' },
+  SIDE = { eye: 'l', ear: 'r', nose: 'l', brain: 'u', heart: 'd', lungs: 'r', blood: 'r', fire: 'r', wing: 'u', leg: 'r' },
   few = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
 export function wholePage(w, o) {
   const { ink, blue, LAWS, MANY, crumbs, esc, cap, wt, draw, next, find, ph } = o,

@@ -1,0 +1,70 @@
+name,scent,value,unit,from
+Mus musculus,ethanoic acid,-3.52,log ppm,"Can Güven & Laska 2012, table 1"
+Mus musculus,propanoic acid,-4.52,log ppm,"Can Güven & Laska 2012, table 1"
+Mus musculus,butanoic acid,-5.52,log ppm,"Can Güven & Laska 2012, table 1"
+Mus musculus,pentanoic acid,-3.00,log ppm,"Can Güven & Laska 2012, table 1"
+Mus musculus,hexanoic acid,-2.52,log ppm,"Can Güven & Laska 2012, table 1"
+Mus musculus,heptanoic acid,-2.52,log ppm,"Can Güven & Laska 2012, table 1"
+Mus musculus,octanoic acid,-1.52,log ppm,"Can Güven & Laska 2012, table 1"
+Homo sapiens,ethanoic acid,-2.04,log ppm,"Can Güven & Laska 2012, figure 7"
+Homo sapiens,propanoic acid,-3.04,log ppm,"Can Güven & Laska 2012, figure 7"
+Homo sapiens,butanoic acid,-4.01,log ppm,"Can Güven & Laska 2012, figure 7"
+Homo sapiens,pentanoic acid,-4.49,log ppm,"Can Güven & Laska 2012, figure 7"
+Homo sapiens,hexanoic acid,-2.66,log ppm,"Can Güven & Laska 2012, figure 7"
+Homo sapiens,heptanoic acid,-2.44,log ppm,"Can Güven & Laska 2012, figure 7"
+Homo sapiens,octanoic acid,-4.99,log ppm,"Can Güven & Laska 2012, figure 7"
+Ateles geoffroyi,propanoic acid,-0.42,log ppm,"Can Güven & Laska 2012, figure 7"
+Ateles geoffroyi,butanoic acid,-3.81,log ppm,"Can Güven & Laska 2012, figure 7"
+Ateles geoffroyi,pentanoic acid,-2.12,log ppm,"Can Güven & Laska 2012, figure 7"
+Ateles geoffroyi,hexanoic acid,-3.48,log ppm,"Can Güven & Laska 2012, figure 7"
+Ateles geoffroyi,heptanoic acid,-4.73,log ppm,"Can Güven & Laska 2012, figure 7"
+Macaca nemestrina,propanoic acid,-1.44,log ppm,"Can Güven & Laska 2012, figure 7"
+Macaca nemestrina,butanoic acid,-4.82,log ppm,"Can Güven & Laska 2012, figure 7"
+Macaca nemestrina,pentanoic acid,-3.66,log ppm,"Can Güven & Laska 2012, figure 7"
+Macaca nemestrina,hexanoic acid,-2.00,log ppm,"Can Güven & Laska 2012, figure 7"
+Macaca nemestrina,heptanoic acid,-0.74,log ppm,"Can Güven & Laska 2012, figure 7"
+Saimiri sciureus,propanoic acid,-0.43,log ppm,"Can Güven & Laska 2012, figure 7"
+Saimiri sciureus,butanoic acid,-1.32,log ppm,"Can Güven & Laska 2012, figure 7"
+Saimiri sciureus,pentanoic acid,-1.67,log ppm,"Can Güven & Laska 2012, figure 7"
+Saimiri sciureus,hexanoic acid,-3.43,log ppm,"Can Güven & Laska 2012, figure 7"
+Saimiri sciureus,heptanoic acid,-3.75,log ppm,"Can Güven & Laska 2012, figure 7"
+Canis familiaris,ethanoic acid,-0.66,log ppm,"Can Güven & Laska 2012, figure 7"
+Canis familiaris,propanoic acid,-2.44,log ppm,"Can Güven & Laska 2012, figure 7"
+Canis familiaris,butanoic acid,-3.89,log ppm,"Can Güven & Laska 2012, figure 7"
+Canis familiaris,pentanoic acid,-2.47,log ppm,"Can Güven & Laska 2012, figure 7"
+Canis familiaris,hexanoic acid,-3.23,log ppm,"Can Güven & Laska 2012, figure 7"
+Canis familiaris,heptanoic acid,-4.02,log ppm,"Can Güven & Laska 2012, figure 7"
+Canis familiaris,octanoic acid,-4.75,log ppm,"Can Güven & Laska 2012, figure 7"
+Desmodus rotundus,propanoic acid,-0.81,log ppm,"Can Güven & Laska 2012, figure 7"
+Desmodus rotundus,butanoic acid,-2.38,log ppm,"Can Güven & Laska 2012, figure 7"
+Desmodus rotundus,pentanoic acid,-2.17,log ppm,"Can Güven & Laska 2012, figure 7"
+Carollia perspicillata,ethanoic acid,-0.49,log ppm,"Can Güven & Laska 2012, figure 7"
+Carollia perspicillata,propanoic acid,-1.86,log ppm,"Can Güven & Laska 2012, figure 7"
+Carollia perspicillata,butanoic acid,-2.20,log ppm,"Can Güven & Laska 2012, figure 7"
+Carollia perspicillata,pentanoic acid,-2.02,log ppm,"Can Güven & Laska 2012, figure 7"
+Erinaceus europaeus,ethanoic acid,-2.84,log ppm,"Can Güven & Laska 2012, figure 7"
+Erinaceus europaeus,propanoic acid,-3.96,log ppm,"Can Güven & Laska 2012, figure 7"
+Erinaceus europaeus,butanoic acid,-4.44,log ppm,"Can Güven & Laska 2012, figure 7"
+Erinaceus europaeus,pentanoic acid,-3.87,log ppm,"Can Güven & Laska 2012, figure 7"
+Enhydra lutris,ethanoic acid,-8.27,log mol/L,Hammock 2005
+Enhydra lutris,butanoic acid,-9.53,log mol/L,Hammock 2005
+Enhydra lutris,hexanoic acid,-8.98,log mol/L,Hammock 2005
+Enhydra lutris,octanoic acid,-9.38,log mol/L,Hammock 2005
+Mus musculus,2-propylthietane,7.5e+08,molecules/cm3,Sarrafchi and others 2013
+Mus musculus,"2,2-dimethylthietane",7.5e+06,molecules/cm3,Sarrafchi and others 2013
+Mus musculus,3-mercapto-3-methylbutan-1-ol,2.5e+07,molecules/cm3,Sarrafchi and others 2013
+Mus musculus,3-mercapto-3-methylbutyl formate,7.5e+07,molecules/cm3,Sarrafchi and others 2013
+Mus musculus,3-methyl-1-butanethiol,7.5e+05,molecules/cm3,Sarrafchi and others 2013
+Mus musculus,methyl-2-phenylethyl sulfide,7.5e+06,molecules/cm3,Sarrafchi and others 2013
+Homo sapiens,2-propylthietane,2.6e+09,molecules/cm3,Sarrafchi and others 2013
+Homo sapiens,"2,2-dimethylthietane",3.0e+10,molecules/cm3,Sarrafchi and others 2013
+Homo sapiens,3-mercapto-3-methylbutan-1-ol,1.1e+09,molecules/cm3,Sarrafchi and others 2013
+Homo sapiens,3-mercapto-3-methylbutyl formate,3.2e+06,molecules/cm3,Sarrafchi and others 2013
+Homo sapiens,3-methyl-1-butanethiol,9.1e+08,molecules/cm3,Sarrafchi and others 2013
+Homo sapiens,methyl-2-phenylethyl sulfide,8.1e+08,molecules/cm3,Sarrafchi and others 2013
+Ateles geoffroyi,2-propylthietane,2.0e+08,molecules/cm3,Sarrafchi and others 2013
+Ateles geoffroyi,"2,2-dimethylthietane",2.7e+08,molecules/cm3,Sarrafchi and others 2013
+Ateles geoffroyi,3-mercapto-3-methylbutan-1-ol,5.1e+08,molecules/cm3,Sarrafchi and others 2013
+Ateles geoffroyi,3-mercapto-3-methylbutyl formate,1.4e+08,molecules/cm3,Sarrafchi and others 2013
+Ateles geoffroyi,3-methyl-1-butanethiol,7.0e+07,molecules/cm3,Sarrafchi and others 2013
+Ateles geoffroyi,methyl-2-phenylethyl sulfide,3.2e+07,molecules/cm3,Sarrafchi and others 2013

@@ -571,9 +571,8 @@ ok(
   'from one law to the whole animal',
   (await T('.bk-l h1')) === 'Cat' && (await J(() => document.querySelectorAll('.qt[data-g]').length)) === 5,
 );
-ok(
-  'every part of it lies on its ink',
-  await J(() => {
+const partsLie = () =>
+  J(() => {
     const c = document.querySelector('canvas.big'),
       x = c.getContext('2d');
     return [...document.querySelectorAll('.prt')].every(e => {
@@ -586,8 +585,8 @@ ok(
         ).data;
       return d.some((v, i) => i % 4 === 3 && v > 60);
     });
-  }),
-);
+  });
+ok('every part of it lies on its ink', await partsLie());
 ok(
   'its eye is dark, and lies where the page says',
   await J(() => {
@@ -636,6 +635,40 @@ const l0 = await lines();
 await J(() => __b.spread.put('f', __b.spread.C.k[2].s / 12));
 await W(400);
 ok('the waves round the head are drawn anew', l0 > 1.5 * (await lines()), l0);
+// a nose: found by name; a hundred times finer smells the drop ten times as far; four times the wind, half as far; and a dog is asked whole
+await go('law/smell', 2500);
+await q.fill('#fd', 'dog');
+await W(400);
+ok('a nose can be found', /Dog/.test(await T('.hv')), await T('.hv'));
+await go('smell/canis-familiaris', 2500);
+const metres = async () => {
+    const [, x, u] = (await T('.sp.r .st li:nth-child(4) b')).match(/([\d.]+) (km|m|cm)/);
+    return x * { km: 1e3, m: 1, cm: 0.01 }[u];
+  },
+  m0 = await metres();
+await J(() => __b.spread.put('K', __b.spread.C.k[0].s / 100));
+await W(400);
+ok('a nose a hundred times finer smells it ten times as far', Math.abs((await metres()) / m0 / 10 - 1) < 0.03, await metres());
+await J(() => (__b.spread.put('K', __b.spread.C.k[0].s), __b.spread.put('u', 12)));
+await W(400);
+ok('in four times the wind it smells it half as far', Math.abs((await metres()) / m0 / 0.5 - 1) < 0.03, await metres());
+await q.click('.sp .all a');
+await W(1500);
+ok(
+  'its nose lies at the front of its head',
+  await J(() => {
+    const at = g => parseFloat(document.querySelector(`.prt[data-g="${g}"]`).style.left);
+    return at('smell') < at('hear');
+  }),
+);
+{
+  const off = [];
+  for (const id of await J(() => __b.MANY.smell.S.map(s => s.id))) {
+    await go('whole/' + id, 1500);
+    if (!(await partsLie())) off.push(id);
+  }
+  ok('every nose lies on its face', !off.length, off.join(' '));
+}
 // every life, and some of the thousands: nothing missing, nothing off the page
 const sweep = await J(async () => {
   window.__hold = 1;
@@ -661,6 +694,7 @@ const sweep = await J(async () => {
     ['sleep/', some(__b.MANY.sleep.S, 4)],
     ['see/', some(__b.MANY.see.S, 7)],
     ['hear/', some(__b.MANY.hear.S, 3)],
+    ['smell/', some(__b.MANY.smell.S, 1)],
   ])
     for (const id of L) {
       location.hash = pre + id;

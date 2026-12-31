@@ -105,6 +105,10 @@ export const PULL = {
   // twice the need: the cost doubles, and the night grows, but it never fills the day
   'awake × cost = asleep': [p => ({ k: 2 * p.k }), (v, w) => v[3] < 24 && near(v[3] / (24 - v[3]), (2 * w[3]) / (24 - w[3]))],
   'life × share asleep': [p => ({ y: 2 * p.y }), 2],
+  'each metre = source ÷ wind': [p => ({ u: 2 * p.u }), 1 / 2],
+  'area = each ÷ needed': [p => ({ K: p.K / 2 }), 2],
+  'way = √(area': [p => ({ K: p.K / 100 }), 10],
+  'time = way ÷ wind': [p => ({ u: 4 * p.u }), 1 / 8],
   'depth = share × length': [p => ({ A: 2 * p.A }), 2],
   'angle = grain ÷ depth': [p => ({ A: 2 * p.A }), 1 / 2],
   // whatever the lens, never below the floor that light sets for this radius
@@ -247,6 +251,10 @@ export const SHAPE = {
   the_wave_that_fits: X(1 / 2, 2),
   twice_the_tone_half_the_wave: X(2, 1 / 2),
   half_the_head_twice_the_tone: X(1 / 2, 2),
+  twice_the_wind_half_the_scent: X(2, 1 / 2),
+  half_as_much_over_twice_the_area: X(1 / 2, 2),
+  a_hundred_times_finer_ten_times_as_far: X(100, 10),
+  four_times_the_wind: X(4, 1 / 8),
   light_sets_a_floor: LIM(1, 'D', p => floor(p.A)),
   eight_for_sixteen: X(16, 8),
   half_for_each: X(16, 1 / 2),

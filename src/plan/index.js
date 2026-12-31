@@ -15,6 +15,7 @@ import { dive } from './dive.js';
 import { sleep } from './sleep.js';
 import { see } from './see.js';
 import { hear } from './hear.js';
+import { smell } from './smell.js';
 import * as built from './built.js';
 import { forms } from '../lives.js';
 const of = {
@@ -42,6 +43,7 @@ const of = {
     sleep,
     see,
     hear,
+    smell,
   },
   own = {
     'branches/oak': sap,

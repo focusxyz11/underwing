@@ -43,6 +43,7 @@ export const GROW = {
   fish: {},
   see: { A: 1, D: 1 },
   hear: { d: 1 },
+  smell: {},
 };
 export const NOTE = {
   bird: '',
@@ -64,6 +65,7 @@ export const NOTE = {
   breath: 'Made bigger, it breathes as seldom as a real one of that size would.',
   see: 'Made bigger, its eye grows with it, and the grains stay as fine as they are.',
   hear: 'Made bigger, its head grows with it, and it hears the same tones as before.',
+  smell: 'Made bigger, its nose stays as fine as it is, so it smells the drop from as far as before.',
   burn: 'Made bigger, it burns as a real one of that size would.',
   shot: 'The drag rule holds only while it is small and slow.',
   gastube: 'A copy keeps its shape, so it bears the same pressure at every size.',

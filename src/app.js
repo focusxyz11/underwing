@@ -87,6 +87,23 @@ import {
 import { EA, EAPT, EAPICK, FA as FH, byEar, earChain, earLike, earSeen, usualTone, tone, way, late, waves, EARS } from './laws/hear.js';
 import { WH, byWhole, wholeId, PART as PARTS } from './laws/whole.js';
 import { wholePage } from './whole.js';
+import {
+  NO,
+  NOPT,
+  NOPICK,
+  FA as FN,
+  byNose,
+  smellChain,
+  smellLike,
+  noseSeen,
+  NOSES,
+  SCENTS,
+  OURS,
+  reach,
+  thin,
+  count,
+  far,
+} from './laws/smell.js';
 import { dots } from './draw/dots.js';
 import { DV, DVPT, DVPICK, FD, byDive, diveChain, diveLike, linkOf, min as mins, timed, lasts } from './laws/dive.js';
 import { OB, OBPT, OBPICK, byOne, oneChain, oneLike } from './laws/one.js';
@@ -108,6 +125,7 @@ import {
   sleepField,
   eyeField,
   earField,
+  noseField,
   homeField,
 } from './field.js';
 import { spread, now as spreadNow } from './spread.js';
@@ -135,6 +153,7 @@ const LAWS = inOrder([
     { id: 'carry', n: 'Carry weight', eq: 'width = 5.2 mm × M^0.35', L: [], many: 'animal' },
     { id: 'see', n: 'See sharply', eq: 'angle = grain ÷ depth', L: [], many: 'see' },
     { id: 'hear', n: 'Hear high', eq: 'waves = way ÷ wave', L: [], many: 'hear' },
+    { id: 'smell', n: 'Smell far', eq: 'distance = √(scent ÷ (wind × needed))', L: [], many: 'smell' },
     { id: 'fly', n: 'Stay up', eq: 'v = √(2 M g ÷ (ρ S 1.6))', L: [], many: 'bird' },
     { id: 'swim', n: 'Shaped to swim', eq: 'cost = ∛f (1 + 1.5 ÷ f^1.5 + 7 ÷ f³)', L: [], many: 'fish' },
     { id: 'breathe', n: 'Breathe through the skin', eq: 't = r² ÷ 6 D', L: [], many: 'small' },
@@ -576,7 +595,7 @@ const faceOf = who => {
     const g = Object.values(MANY).find(m => m.whole === w);
     if (g) return `<a href="#law/${g.A.id}" title="${g.S.length.toLocaleString('en-US')} ${g.n}">${g.face()}</a>`;
     if (lawOf[w]) return `<a href="#life/${w}" title="${esc(fact[w].n)}">${im(w)}</a>`;
-    if (/^(reach|made|fish|small|burn|beat|breath|one|dive|sleep|see|hear)\//.test(w))
+    if (/^(reach|made|fish|small|burn|beat|breath|one|dive|sleep|see|hear|smell)\//.test(w))
       return `<a href="#${w}"><span class="im"><canvas data-m="${w}"></canvas></span></a>`;
     // a law that joins two lives: the first two that it joins
     const e = EV.find(e => e[0].includes('>' + w.slice(5) + '.'));
@@ -1562,6 +1581,45 @@ const HEARS = {
   z: 8,
   lift: 30,
 };
+// how far away it smells one and the same drop, in metres, against how finely it smells: one molecule of the scent in so many of the air
+const SMELLS = {
+  id: 'smell',
+  h: 'Smell far',
+  pre: 'smell/',
+  P: NOPT,
+  S: NO,
+  pick: NOPICK,
+  cell: (j, pl) => spot('smell/' + NOPICK[j].s.id, pl),
+  first: 0,
+  at: [0.7, 0.21],
+  xr: [4e6, 1.6e12],
+  yr: [0.03, 300],
+  top: 300,
+  fit: x => reach(thin(1) / x),
+  lines: [[1, 'cv']],
+  words: () => (ph ? [] : [[2.2e7, reach(thin(1) / 2.2e7) * 7, 'a hundred times finer: ten times as far', 'start']]),
+  sub: () =>
+    ph
+      ? 'From how far does each animal smell the same drop? Touch a dot.'
+      : `${NO.length} mammals that were asked, and one drop that smells of rancid butter. The wind carries the scent, and it spreads to the side and up. At twice the distance it fills four times the area. So the finest nose here needs ${Math.round(FN.finer / 1e3).toLocaleString('en-US')},000 times less than the dullest, but smells the drop only ${Math.round(Math.sqrt(FN.finer) / 10) * 10} times as far.`,
+  find: 'Find an animal',
+  eg: 'dog, mouse, human',
+  ax: 'Across: how finely it smells, one molecule of the scent in so many of the air. Up: how far away it smells the drop.',
+  get foot() {
+    return ph
+      ? 'The noses were measured, the metres worked out ≈.'
+      : `The noses were measured; the metres are worked out from them, for a drop and a wind that we chose ≈, so all lie on one line. No nose is best at everything: of ${FN.both} scents that both were asked for, people smell ${FN.people} better than mice do.`;
+  },
+  pl: s => far(s.r),
+  of: s => [thin(s.K), s.r],
+  live: s => noseSeen(s),
+  say: s => [`smells 1 in ${count(thin(s.K))}`, `the same drop from ${far(s.r)} ≈`],
+  one: () => 'Press Enter for its page.',
+  big: s => s.K,
+  unit: 'mammals',
+  z: 8,
+  lift: 30,
+};
 // how many hours awake one hour of sleep pays for, against the weight; at 1 half of each day is slept
 const NIGHTS = {
   id: 'sleep',
@@ -1820,6 +1878,26 @@ const MANY = {
       if (i === 1) return [...three(x), ' kHz'];
       if (i === 2) return x >= 0.00995 ? [...two(x * 100), ' cm'] : [...two(x * 1e3), ' mm'];
       return i === 3 ? [...whole2(x), ' waves'] : null;
+    },
+  },
+  smell: {
+    A: SMELLS,
+    S: NO,
+    by: byNose,
+    chain: smellChain,
+    page: s => nosePage(s),
+    whole: 'the noses',
+    n: 'mammals',
+    its: 'this animal',
+    // Lean works out what each metre of wind holds, the area, the distance and the time
+    sums: 4,
+    face: () => spot('smell/mus-musculus'),
+    num: (i, v) => {
+      const x = v[i + 1];
+      if (i === 0) return [...two(x / 1e15), ' million billion'];
+      if (i === 1) return x >= 0.0995 ? [...two(x), ' m²'] : [...two(x * 1e4), ' cm²'];
+      if (i === 2) return x >= 0.995 ? [...two(x), ' m'] : [...two(x * 100), ' cm'];
+      return i === 3 ? [...two(x), ' s'] : null;
     },
   },
   dive: {
@@ -3255,6 +3333,41 @@ function earPage(s) {
       { wt, way, tone, late, waves },
       L,
       n => [EA, EY, SL, DV, LU, HB, BU, AN].map(S => S.find(q => q.n === n)).find(Boolean)?.c || n,
+    ),
+  });
+}
+function nosePage(s) {
+  document.title = s.c;
+  const nx = NO[(s.i + 1) % NO.length],
+    L = parts(s.kin || s),
+    me = byNose['homo-sapiens'],
+    r = s.r / me.r,
+    fine = me.K / s.K,
+    both = s.all.filter(q => me.all.some(m => m[0] === q[0])),
+    won = both.filter(q => q[1] > me.all.find(m => m[0] === q[0])[1]).length;
+  widePage({
+    step: 3,
+    crumbs: crumbs(['The book', '#'], ['Smell far', '#law/smell'], [s.c]),
+    next: ['Next: ' + nx.c, '#smell/' + nx.id],
+    name: s.c,
+    latin: s.c !== s.n ? s.n + '.' : '',
+    tag: `${cap(s.what)}. ${s === me ? `We smell a drop of rancid butter’s acid from ${far(s.r)} ≈.` : `It smells a drop of rancid butter’s acid from ${far(s.r)} ≈, ${r > 1.12 ? `${+r.toPrecision(2)} times as far as we do` : r > 0.88 ? 'about as far as we do' : `and we from ${far(me.r)}`}.`}`,
+    trick:
+      'The wind takes the scent along, and on its way it spreads to the side and up. At twice the distance it fills four times the area, so it is four times as thin. A nose that is a hundred times finer therefore smells only ten times as far.',
+    seen: `One molecule of the scent in ${count(thin(s.K))} of the air is enough for ${s === me ? 'us' : 'it'}.${
+      s === me
+        ? ''
+        : ` ${fine > 1.2 ? `It needs ${count(fine)} times less than we do` : fine < 0.83 ? `It needs ${count(1 / fine)} times as much as we do` : 'It needs about as much as we do'}.`
+    }${s === me ? ` Of the ${FN.both} scents that mice were asked for too, we smell ${FN.people} better than they do.` : won === both.length ? ` We smell all ${won} scents better that both were asked for.` : won ? ` No nose is best at everything: of ${both.length} scents that both were asked for, we smell ${won} better.` : ` It smells all ${both.length} scents better that both were asked for.`}`,
+    src: `${s === me ? 'People were asked which of a few bottles held the scent' : 'It was trained to choose the bottle that held the scent'}, fainter and fainter (${NOSES(s).map(href).join(', ')}).${s.src.includes('figure 7') ? ' Those numbers were read off a drawing.' : ''} The drop and the wind are ours ≈, and nobody tested how far away it smells. How it is built is a guess from its weight and its family ≈.</p>${kinTo(
+      'Smells it from about as far',
+      smellLike(s, 4).map(b => ['smell/' + b.id, b.c]),
+    )}<p>`,
+    home: noseField(
+      s,
+      { wt, count, far, reach, SCENTS, OURS },
+      L,
+      n => [NO, EA, EY, SL, DV, LU, HB, BU, AN].map(S => S.find(q => q.n === n)).find(Boolean)?.c || n,
     ),
   });
 }
