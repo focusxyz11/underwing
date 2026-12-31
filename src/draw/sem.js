@@ -1,6 +1,6 @@
 // One small program per structure. Each living thing is drawn from its own numbers: v = value on the axis, a..d = shape.
 export const HEAD = `#extension GL_OES_standard_derivatives:enable
-precision highp float;uniform vec2 res;uniform vec4 P;uniform vec4 Q;uniform vec3 cam;uniform vec4 tint;uniform float zoom;uniform float seed;
+precision highp float;uniform vec2 res;uniform vec4 P;uniform vec4 Q;uniform vec3 cam;uniform vec4 tint;uniform vec4 own4;uniform float zoom;uniform float seed;
 float h1(float n){return fract(sin(n*127.1+seed*.137)*43758.5453);}
 float h2(vec2 p){p=fract(p*vec2(.1031,.1030)+seed*.0131);p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*1.7+p.y*13.1);}
 vec2 h22(vec2 p){return vec2(h2(p),h2(p+37.7));}
@@ -219,7 +219,7 @@ export function sem(cv, o = {}) {
     g.linkProgram(p);
     if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(p));
     const u = {};
-    for (const n of ['res', 'P', 'Q', 'cam', 'tint', 'zoom', 'seed']) u[n] = g.getUniformLocation(p, n);
+    for (const n of ['res', 'P', 'Q', 'cam', 'tint', 'own4', 'zoom', 'seed']) u[n] = g.getUniformLocation(p, n);
     return (pr[k] = { p, u });
   };
   return {
@@ -244,6 +244,7 @@ export function sem(cv, o = {}) {
       g.uniform4fv(u.Q, s.Q || [0, 0, 0, 0]);
       g.uniform3f(u.cam, c[0] + dx, Math.max(0.05, Math.min(1.5, c[1] + dy)), c[2]);
       g.uniform4fv(u.tint, s.tint || [0, 0, 0, 0]);
+      g.uniform4fv(u.own4, s.Y || [0, 0, 0, 0]);
       g.uniform1f(u.zoom, zoom * (s.zoom || 1));
       g.uniform1f(u.seed, s.seed || 1);
       g.drawArrays(g.TRIANGLES, 0, 3);

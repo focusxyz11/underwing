@@ -3,12 +3,26 @@
 import { K } from './sem.js';
 const frac = x => x - Math.floor(x);
 // each gives points in the drawing's own space: x to the tail, y up, z to the side that we see
+// the eye on each kind of head (face in src/draw/beasts.js): towards the nose, up, to the side, in shares of the head
+export const EYE = [
+    [0.4, 0.18, 0.76],
+    [0.29, 0.24, 0.53],
+    [0.76, 0.15, 0.53],
+    [0.86, 0.05, 0.34],
+    [0.62, 0.16, 0.72],
+    [0.42, 0.22, 0.74],
+    [0.42, 0.22, 0.64],
+    [0.58, 0.16, 0.54],
+    [0.36, 0.26, 0.65],
+    [0.36, 0.58, 0.66],
+  ],
+  // how far that head is bent down
+  BENT = [0, 0.46, 0, 0, 0, 0.1, 0.1, 0.14, 0.3, 0.3];
 const PARTS = {
   // the numbers mean the same as in K.walk (src/draw/beasts.js)
-  walk({ P, Q, X }) {
+  walk({ P, Q, X, Y }) {
     const [a, b, g, w] = P,
       [n, na, r, s] = Q,
-      T = Math.abs(X[1]),
       e = Math.abs(X[0]),
       ape = w >= 6.5,
       hang = !ape && w >= 5.5,
@@ -19,33 +33,33 @@ const PARTS = {
       on = (f, u) => [fw[0] * f + up[0] * u, fw[1] * f + up[1] * u],
       nb = on(0.8 * a, 0.22 * b),
       hc = [nb[0] - Math.cos(na) * (n + r * 0.55), nb[1] + Math.sin(na) * (n + r * 0.55)],
-      gy = fm === 5 ? -1.05 * b : fm === 4 ? -0.95 * b : -(0.5 * b + g) - (fm === 2 ? 0.62 * a : 0),
-      tb = on(-0.9 * a, 0.12 * b),
-      x0 = hc[0] - r * 1.1 - s;
-    let x1 = Math.max(tb[0] + (fm === 2 ? 0.8 : 0.92) * T, a),
-      y1 = Math.max(b, hc[1] + 0.9 * r + e * 0.9);
-    if (X[1] < -0.01) {
-      x1 = Math.max(tb[0] + 0.42 * T, a);
-      y1 = Math.max(y1, tb[1] + 0.92 * T);
-    }
-    const mx = (x0 + x1) / 2,
-      my = (gy + y1) / 2,
+      gy = fm === 5 ? -1.05 * b : fm === 4 ? -0.95 * b : -(0.5 * b + g) - (fm === 2 ? 0.62 * a : 0);
+    const [marks, mx, my] = Y,
       put = (x, y, z) => [x - mx, hang ? my - y : y - my, z],
+      hd = marks % 10,
+      [c, k] = [Math.cos(BENT[hd]), Math.sin(BENT[hd])],
+      face = ([f, u, z]) => put(hc[0] - (c * f + k * u) * r, hc[1] + (c * u - k * f) * r, z * r),
       z = b * 0.8,
       sh = on(0.6 * a, -0.3 * b),
+      hp = on(-0.56 * a, -0.14 * b),
       up1 = fm === 3 && X[0] > 0;
     return {
-      eye: put(hc[0] - 0.4 * r, hc[1] + 0.18 * r, 0.76 * r),
+      eye: face(EYE[hd]),
       ear:
         e > 0.05 * r
           ? put(hc[0] + (up1 ? 0.22 : 0.34) * r, hc[1] + (up1 ? 0.1 * r + 0.3 * e : 0.62 * r + 0.42 * e), 0.6 * r)
           : put(hc[0] + 0.45 * r, hc[1] + 0.1 * r, 0.75 * r),
-      brain: put(hc[0] + 0.02 * r, hc[1] + 0.72 * r, 0.4 * r),
+      brain: face([-0.05, 0.72, 0.35]),
       heart: put(...on(0.5 * a, -0.3 * b), z),
       lungs: put(...on(0.3 * a, 0.25 * b), z),
       fire: put(...on(-0.3 * a, -0.1 * b), z),
       blood: put(...on(-0.05 * a, 0.15 * b), z),
-      leg: fm === 5 ? put(-0.42 * a, -0.9 * b, z) : put(sh[0] + 0.04 * g, sh[1] + (gy - sh[1]) * (fm === 1 ? 0.93 : 0.62), 0.52 * z),
+      leg:
+        fm === 2
+          ? put(hp[0] - 0.31 * b + 0.1 * g, (hp[1] + gy) / 2 - 0.05 * g, 0.9 * z)
+          : fm === 5
+            ? put(-0.42 * a, -0.9 * b, z)
+            : put(sh[0] + 0.04 * g, sh[1] + (gy - sh[1]) * (fm === 1 ? 0.93 : 0.62), 0.52 * z),
       ground: put(0, gy, 0),
     };
   },

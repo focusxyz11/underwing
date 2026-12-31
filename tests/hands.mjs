@@ -10,6 +10,9 @@ const ok = (n, c, x = '') => (c || bad++, console.log(c ? 'ok   ' : 'FAIL ', n, 
 const go = async (h, ms = 1800) => (await J(h => void (location.hash = h), h), await W(ms));
 await q.goto(at);
 await W(1500);
+// a pen that does not draw leaves an empty sheet and says nothing, so each one is tried
+const broken = await J(() => __b.broken());
+ok('every pen draws', !broken.length, broken.join(' | '));
 // the cover: where to begin, and a name under every drawing, with room for both on a computer and on a phone
 const cover = () =>
   J(() => {
@@ -569,6 +572,20 @@ ok(
         ).data;
       return d.some((v, i) => i % 4 === 3 && v > 60);
     });
+  }),
+);
+ok(
+  'its eye is dark, and lies where the page says',
+  await J(() => {
+    const c = document.querySelector('canvas.big'),
+      e = document.querySelector('.prt[data-g="see"]'),
+      r = c.width * 0.004,
+      d = c
+        .getContext('2d')
+        .getImageData((parseFloat(e.style.left) / 100) * c.width - r, (parseFloat(e.style.top) / 100) * c.height - r, 2 * r, 2 * r).data;
+    let n = 0;
+    for (let i = 3; i < d.length; i += 4) n += d[i] / 255;
+    return n / (d.length / 4) > 0.7;
   }),
 );
 await q.hover('.prt[data-g="beat"] span');

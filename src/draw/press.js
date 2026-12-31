@@ -12,7 +12,7 @@ const TAIL = `
 #else
 #define DEEP(a) (a)
 #endif
-vec3 nor(vec3 p,float t){vec2 e=vec2(1,-1)*max(.0012,t*.0007);return normalize(e.xyy*map(p+e.xyy)+e.yyx*map(p+e.yyx)+e.yxy*map(p+e.yxy)+e.xxx*map(p+e.xxx));}
+vec3 nor(vec3 p,float t){float h=max(.0012,t*.0007);vec3 n=vec3(0.);for(int i=0;i<4;i++){vec3 e=i==0?vec3(1,-1,-1):i==1?vec3(-1,-1,1):i==2?vec3(-1,1,-1):vec3(1);n+=e*map(p+e*h);}return normalize(n);}
 void main(){vec2 u=(gl_FragCoord.xy*2.-res)/min(res.x,res.y);float cy=cos(cam.y),sy=sin(cam.y),cx=cos(cam.x),sx=sin(cam.x);
  vec3 f=normalize(vec3(-cy*sx,-sy,-cy*cx)),r=normalize(cross(f,vec3(0,1,0))),q=cross(r,f),ro=-f*cam.z,rd=normalize(f*2.6*zoom+u.x*r+u.y*q);
  float t=max(0.,cam.z-7.5),d=0.;bool hit=false;for(int i=0;i<150;i++){vec3 p=ro+rd*t;d=map(p);if(d<.0009*t){hit=true;break;}t+=d*.95;if(t>cam.z+16.)break;}
@@ -111,6 +111,7 @@ export function press(cv, o = {}) {
     f('Q', ...(s.Q || [0, 0, 0, 0]));
     f('cam', c[0] + dx, Math.max(0.05, Math.min(1.5, c[1] + dy)), c[2]);
     f('tint', ...(s.X || [0, 0, 0, 0]));
+    f('own4', ...(s.Y || [0, 0, 0, 0]));
     f('zoom', s.zoom || 1);
     f('seed', s.seed || 1);
     g.drawArrays(g.TRIANGLES, 0, 3);

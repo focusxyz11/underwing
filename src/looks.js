@@ -40,13 +40,13 @@ const FAMILY = {
   Rhinocerotidae: [0, 1.55, 0.95, 0.5, 0.0, 0.46, 0.62, 0.3, 0.7, 0.06, 6, 0.1],
   Hippopotamidae: [0, 1.75, 0.7, 0.3, 0.05, 0.62, 0.72, 0.13, 0.35, 0.09, 1, 0],
   Tapiridae: [0, 1.5, 1.1, 0.4, 0.2, 0.48, 0.66, 0.28, 0, 0.1, 1, 0.3],
-  Suidae: [0, 1.55, 1.0, 0.3, 0.0, 0.54, 0.85, -0.4, 0.8, 0.06, 1, 0],
+  Suidae: [0, 1.55, 1.0, 0.3, 0.0, 0.58, 0.85, -0.5, 0.8, 0.06, 1, 0],
   Giraffidae: by(DEER, { 1: 1.2, 2: 2.6, 3: 1.6, 4: 0.95, 8: 1.1, 9: 0.06 }),
   Bovidae: by(DEER, { 3: 1.1, 10: 7.42 }),
   Castoridae: [1, 1.5, 0.35, 0.1, 0.1, 0.56, 0.36, 0.16, 1.2, 0.36, 0, 0.5],
   Herpestidae: by(CIVET, { 1: 2.4, 2: 0.75, 7: 0.17, 8: 2.4, 9: 0.18 }),
   Camelidae: [0, 1.3, 1.95, 1.9, 0.85, 0.4, 0.62, -0.32, 0.8, 0.12, 0, 0],
-  Equidae: [0, 1.4, 1.8, 1.35, 0.85, 0.5, 0.78, -0.62, 1.8, 0.14, 1, 0.1],
+  Equidae: [0, 1.4, 1.8, 1.35, 0.85, 0.5, 0.78, -0.46, 1.8, 0.14, 1, 0.1],
   Tragulidae: by(DEER, { 2: 1.5, 3: 0.5, 7: 0.5, 11: 0.4 }),
   Cricetidae: by(MOUSE, { 7: 0.42, 8: 2.0 }),
   Sciuridae: [1, 1.45, 0.45, 0.2, 0.35, 0.58, 0.3, 0.34, -2.4, 0.32, 0, 0.5],
@@ -61,13 +61,13 @@ const FAMILY = {
   Talpidae: by(DIG, { 6: 0.75 }),
   Chrysochloridae: by(DIG, { 8: 0 }),
   Notoryctidae: by(DIG, { 8: 0.3 }),
-  Caviidae: [1, 1.4, 0.6, 0.2, 0.3, 0.6, 0.45, 0.3, 0, 0.1, 0, 0.3],
+  Caviidae: [1, 1.4, 0.6, 0.2, 0.3, 0.6, 0.22, 0.3, 0, 0.1, 0, 0.3],
   Cuniculidae: [0, 1.45, 0.75, 0.2, 0.2, 0.52, 0.5, 0.28, 0, 0.1, 1, 0.5],
   Dasyproctidae: [0, 1.5, 1.05, 0.3, 0.4, 0.46, 0.55, 0.36, 0, 0.1, 1, 0.6],
   Chinchillidae: by(MOUSE, { 7: 0.75, 8: 1.4, 9: 0.2 }),
   Erethizontidae: [1, 1.35, 0.5, 0.1, 0.1, 0.5, 0.4, 0.1, 1.3, 0.24, 2, 0.3],
   Hystricidae: [1, 1.3, 0.55, 0.15, 0.1, 0.52, 0.45, 0.2, 0.4, 0.2, 2, 0.4],
-  Leporidae: [1, 1.4, 0.55, 0.2, 0.7, 0.55, 0.36, 1.6, 0.35, 0.26, 0, 0.7],
+  Leporidae: [1, 1.4, 0.55, 0.2, 0.7, 0.55, 0.28, -1.5, 0.35, 0.26, 0, 0.7],
   Ochotonidae: [1, 1.3, 0.3, 0.05, 0.2, 0.62, 0.3, 0.4, 0, 0.1, 0, 0.3],
   Soricidae: by(MOUSE, { 1: 1.5, 5: 0.5, 6: 0.85, 7: 0.18, 8: 1.8, 11: 0.2 }),
   Erinaceidae: [1, 1.25, 0.28, 0.1, 0, 0.52, 0.6, 0.28, 0.1, 0.06, 2, 0.1],
@@ -129,6 +129,10 @@ const GENUS = {
       .split(' ')
       .map(g => [g, by(FAMILY.Sciuridae, { 7: 0.16, 8: 1.1, 9: 0.18 })]),
   ),
+  Vulpes: by(DOG, { 2: 1.45, 6: 0.62, 8: 2.2, 9: 0.27 }),
+  Papio: by(MONKEY, { 6: 1.0, 8: 2.0 }),
+  Panthera: by(CAT, { 7: 0.3 }),
+  ...Object.fromEntries('Mesocricetus Cricetulus Phodopus Cricetus'.split(' ').map(g => [g, by(MOUSE, { 6: 0.26, 7: 0.4, 8: 0.3 })])),
   Lynx: by(CAT, { 7: -0.46, 8: 0.4 }),
   Camelus: by(FAMILY.Camelidae, { 10: 0.2 }),
   Zapus: JERBOA,
@@ -149,17 +153,70 @@ const GENUS = {
   Capra: by(DEER, { 1: 1.5, 2: 1.6, 3: 0.85, 4: 0.8, 7: -0.4, 8: -0.3, 10: 7.45 }),
   Oreamnos: by(DEER, { 1: 1.5, 2: 1.4, 3: 0.7, 4: 0.7, 7: -0.36, 10: 7.35 }),
   Gazella: by(DEER, { 3: 1.35, 10: 7.42 }),
-  Bos: [0, 1.45, 1.5, 0.6, 0.35, 0.5, 0.7, 0.4, 1.5, 0.07, 8.45, 0],
+  Bos: [0, 1.45, 1.5, 0.6, 0.35, 0.56, 0.7, 0.4, 1.5, 0.07, 8.45, 0],
   Ovibos: [0, 1.4, 0.95, 0.4, 0.0, 0.52, 0.6, 0.2, 0, 0.1, 12.3, 0],
 };
 // a kind that is not built like the rest of its genus
 const KIND = {
-  'Vulpes zerda': by(DOG, { 7: -1.05 }),
+  'Equus asinus': by(FAMILY.Equidae, { 7: -0.8, 8: 1.5 }),
+  'Vulpes zerda': by(DOG, { 2: 1.45, 6: 0.55, 7: -1.05, 8: 2.2, 9: 0.27 }),
   'Ovis canadensis': by(DEER, { 1: 1.45, 2: 1.7, 3: 0.8, 4: 0.7, 7: -0.3, 8: 0.3, 10: 9.5 }),
   'Capra ibex': by(DEER, { 1: 1.5, 2: 1.5, 3: 0.8, 4: 0.75, 7: -0.36, 8: 0.3, 10: 7.92 }),
   'Bos grunniens': [0, 1.45, 1.1, 0.5, 0.1, 0.5, 0.66, 0.3, 1.4, 0.2, 12.5, 0],
   'Bubalus bubalis': [0, 1.5, 1.35, 0.6, 0.25, 0.5, 0.75, 0.4, 1.4, 0.07, 8.8, 0],
 };
+// what sets a family apart whatever its size ≈: [head, feet, neck, tail]; what each number means stands beside K.walk (src/draw/beasts.js).
+// The genus is asked first, then the family, then the order
+export const MARKS = Object.fromEntries(
+  Object.entries({
+    // one hoof, a mane and a tail of long hair; two hooves; cattle with a dewlap and a tuft
+    '1 2 1 1': 'Equidae',
+    '1 2 1 2': 'Equus_asinus',
+    '1 1 0 0': 'Artiodactyla',
+    '1 1 2 2': 'Bos Bubalus Ovibos',
+    '1 1 0 2': 'Camelus Giraffidae Connochaetes',
+    '8 1 0 2': 'Suidae',
+    '1 3 0 0': 'Tapiridae',
+    '0 5 0 2': 'Elephantidae Rhinocerotidae',
+    '9 5 0 0': 'Hippopotamidae',
+    // a short face and hidden claws; a long one with a ruff; all other beasts of prey walk on their palms
+    '2 3 0 0': 'Felidae',
+    '7 3 3 0': 'Canidae Hyaenidae',
+    '7 3 3 3': 'Vulpes',
+    '7 0 0 0': 'Carnivora Didelphimorphia Dasyuromorphia Scandentia',
+    '2 0 0 0': 'Phocidae Otariidae Odobenidae',
+    // a naked face that looks ahead, and hands; the others have a wet nose and the eyes of the night
+    '3 4 0 0': 'Cercopithecidae Cebidae Atelidae Aotidae Hominidae',
+    '4 4 0 0': 'Primates',
+    '4 0 0 0': 'Diprotodontia',
+    '7 4 0 0': 'Phascolarctidae',
+    '1 0 0 0': 'Macropodidae Potoroidae',
+    // teeth that gnaw; a plume, a tuft, a paddle; spades to dig with
+    '5 0 0 0':
+      'Rodentia Lagomorpha Hyracoidea Vombatidae Marmota Cynomys Urocitellus Ictidomys Xerospermophilus Otospermophilus Ammospermophilus',
+    '5 0 0 3': 'Sciuridae Gliridae Chinchillidae',
+    '5 0 0 2': 'Dipodidae Pedetidae Dipodomys Microdipodops Notomys',
+    '5 0 0 4': 'Castoridae',
+    '5 6 0 0': 'Geomyidae Bathyergidae Spalacidae Ctenomyidae Aplodontiidae',
+    // a long nose that smells its way, and small eyes
+    '6 0 0 0': 'Soricomorpha Afrosoricida Erinaceomorpha Eulipotyphla Macroscelidea Peramelemorphia',
+    '6 6 0 0': 'Talpidae Chrysochloridae Notoryctidae',
+  }).flatMap(([k, w]) => w.split(' ').map(n => [n, k.split(' ').map(Number)])),
+);
+const PLAIN = [0, 0, 0, 0];
+// coats by which everybody knows an animal, drawn as shade: 1 stripes, 2 a mask and a ringed tail, 3 a white back, 4 a striped face, 5 spots, 6 a ringed tail
+export const COAT = Object.fromEntries(
+  [
+    '',
+    'Panthera tigris,Hyaena hyaena',
+    'Procyon',
+    'Mephitis,Spilogale',
+    'Meles,Taxidea',
+    'Panthera onca,Acinonyx,Leopardus,Genetta,Crocuta',
+    'Lemur,Bassariscus,Ailurus',
+  ].flatMap((w, i) => w.split(',').map(n => [n, i])),
+);
+export const marks = s => MARKS[s.n.replace(' ', '_')] || MARKS[s.n.split(' ')[0]] || MARKS[s.fam] || MARKS[s.ord] || PLAIN;
 // whales, dolphins and sea cows: depth, beak, fin on the back and where, flipper, how blunt the head, half the tail (shares of half the length); grooves, baleen, paddle ≈
 const DOLPHIN = [0.2, 0.17, 0.2, 0.0, 0.26, 0.6, 0.27, 0, 0, 0],
   SEA = {
@@ -241,6 +298,7 @@ const fit = (w, h) => Math.min(5.75 / w, 5.2 / h),
       zoom: zoom * (o.zoom || 1),
       seed: (o.seed || 3) % 97,
       ...(o.cam ? { cam: o.cam } : {}),
+      ...(o.Y ? { Y: o.Y } : {}),
     },
   });
 // s: a kind (n, fam, ord, g, L where its length is known, bird where its sizes are); M: what it weighs now, in kg
@@ -361,6 +419,7 @@ export function look(s, M, o = {}) {
   }
   const b = own(e),
     m = sizesOf(s),
+    Y = marks(s),
     z = Math.cbrt(M / s.M),
     a = e * b,
     pt = st === 2 ? -0.92 : st === 7 ? -0.5 : st === 3 || st === 6 ? -0.2 : st === 1 ? -0.06 : 0,
@@ -374,10 +433,11 @@ export function look(s, M, o = {}) {
     at = [0, 1].map(i => fw[i] * 0.8 * a + up[i] * 0.22 * b),
     hc = [at[0] - Math.cos(na) * (n + r * 0.55) * b, at[1] + Math.sin(na) * (n + r * 0.55) * b],
     foot = st === 5 ? -1.05 * b : st === 4 ? -0.95 * b : -(0.5 + g) * b - (st === 2 ? 0.62 * a : 0),
-    tail = [0, 1].map(i => -fw[i] * 0.9 * a + up[i] * 0.12 * b),
-    x0 = hc[0] - (r * 1.1 + sn) * b,
-    x1 = Math.max(tail[0] + (T0 < 0 ? 0.42 : st === 2 ? 0.8 : 0.92) * T * b, a),
-    y1 = Math.max(b, hc[1] + (0.9 * r + ear * 0.9) * b, T0 < 0 ? tail[1] + 0.92 * T * b : 0),
+    tail = [0, 1].map(i => -fw[i] * 0.9 * a + up[i] * (Y[1] === 1 || Y[1] === 2 ? 0.42 : 0.12) * b),
+    x0 = hc[0] - Math.max(r * 1.1 + sn, Math.floor(co) === 5 ? 1.95 * r : 0) * b, // as far as its nose, or its tusks
+    x1 = Math.max(tail[0] + (T0 < 0 ? 0.42 : Y[3] === 1 || Y[3] === 2 ? 0.25 : st === 2 ? 0.8 : 0.92) * T * b, a),
+    horn = [0, 0, 2.76, 1.4][Math.max(0, Math.floor(co) - 5)] || 0,
+    y1 = Math.max(b, hc[1] + (0.9 * r + ear * 0.9) * b, hc[1] + (0.72 + horn * (co % 1)) * r * b, T0 < 0 ? tail[1] + 0.92 * T * b : 0),
     q = fit(x1 - x0, y1 - foot);
   return done(
     'walk',
@@ -385,6 +445,15 @@ export function look(s, M, o = {}) {
     [a * q, b * q, g * b * q, st + Math.min(0.49, hb / 2)],
     [n * b * q, na, r * b * q, sn * b * q],
     [Math.sign(ear0 || 1) * ear * b * q, Math.sign(T0 || 1) * T * b * q, tt * b * q, co],
-    st === 4 ? { cam: [-0.5, 0.62, 11], ...o } : o,
+    {
+      ...(st === 4 ? { cam: [-0.5, 0.62, 11] } : {}),
+      ...o,
+      Y: [
+        Y[0] + 10 * Y[1] + 100 * Y[2] + 1000 * Y[3],
+        ((x0 + x1) / 2) * q,
+        ((foot + y1) / 2) * q,
+        COAT[s.n] || COAT[s.n.split(' ')[0]] || 0,
+      ],
+    },
   );
 }

@@ -3402,6 +3402,16 @@ try {
 go();
 requestAnimationFrame(tick);
 window.__b = {
+  // every pen, tried: those that do not draw, and why
+  broken: () =>
+    Object.keys(P.K).flatMap(k => {
+      try {
+        P.warm(k);
+        return [];
+      } catch (e) {
+        return [e.message];
+      }
+    }),
   BU,
   picks: () => [PICK, BPICK, DPICK].map(L => L.map(q => q.s.id)),
   trees: SP,
