@@ -104,6 +104,23 @@ import {
   count,
   far,
 } from './laws/smell.js';
+import {
+  WA,
+  WAPT,
+  WAPICK,
+  FK as FW,
+  byWalk,
+  walkChain,
+  walkLike,
+  walkSeen,
+  FILMS,
+  usual,
+  legs,
+  time as strideTime,
+  pace,
+  down,
+} from './laws/walk.js';
+import { amble } from './amble.js';
 import { dots } from './draw/dots.js';
 import { DV, DVPT, DVPICK, FD, byDive, diveChain, diveLike, linkOf, min as mins, timed, lasts } from './laws/dive.js';
 import { OB, OBPT, OBPICK, byOne, oneChain, oneLike } from './laws/one.js';
@@ -126,6 +143,7 @@ import {
   eyeField,
   earField,
   noseField,
+  walkField,
   homeField,
 } from './field.js';
 import { spread, now as spreadNow } from './spread.js';
@@ -153,6 +171,7 @@ const LAWS = inOrder([
     { id: 'carry', n: 'Carry weight', eq: 'width = 5.2 mm × M^0.35', L: [], many: 'animal' },
     { id: 'see', n: 'See sharply', eq: 'angle = grain ÷ depth', L: [], many: 'see' },
     { id: 'hear', n: 'Hear high', eq: 'waves = way ÷ wave', L: [], many: 'hear' },
+    { id: 'walk', n: 'Walk on a swinging leg', eq: 'stride ∝ √ leg', L: [], many: 'walk' },
     { id: 'smell', n: 'Smell far', eq: 'distance = √(scent ÷ (wind × needed))', L: [], many: 'smell' },
     { id: 'fly', n: 'Stay up', eq: 'v = √(2 M g ÷ (ρ S 1.6))', L: [], many: 'bird' },
     { id: 'swim', n: 'Shaped to swim', eq: 'cost = ∛f (1 + 1.5 ÷ f^1.5 + 7 ÷ f³)', L: [], many: 'fish' },
@@ -595,7 +614,7 @@ const faceOf = who => {
     const g = Object.values(MANY).find(m => m.whole === w);
     if (g) return `<a href="#law/${g.A.id}" title="${g.S.length.toLocaleString('en-US')} ${g.n}">${g.face()}</a>`;
     if (lawOf[w]) return `<a href="#life/${w}" title="${esc(fact[w].n)}">${im(w)}</a>`;
-    if (/^(reach|made|fish|small|burn|beat|breath|one|dive|sleep|see|hear|smell)\//.test(w))
+    if (/^(reach|made|fish|small|burn|beat|breath|one|dive|sleep|see|hear|smell|walk)\//.test(w))
       return `<a href="#${w}"><span class="im"><canvas data-m="${w}"></canvas></span></a>`;
     // a law that joins two lives: the first two that it joins
     const e = EV.find(e => e[0].includes('>' + w.slice(5) + '.'));
@@ -632,7 +651,7 @@ function whole(w) {
     cap,
     wt,
     ph,
-    draw: (e, f) => P && P.has(f.k) && mini2(e, f, 1),
+    draw: (e, f) => P && P.has(f.k) && (mini2(e, f, 1), stroll(e, f)),
     one: byOne[w.id],
     look: w => beatSeen(w.s, w.M),
     next: WH[(w.i + 1) % WH.length],
@@ -690,6 +709,7 @@ function widePage(o) {
   const c = view.C;
   document.title = o.name;
   c.among = o.among;
+  c.thick ||= (i, p, v) => (c.frame?.(i, p, v)?.gait ? ' Touch it: it walks, or it stands.' : '');
   const w = view.one && byWhole[wholeId(view.one)];
   spread({
     // one animal has a page where all of its laws stand together
@@ -705,8 +725,10 @@ function widePage(o) {
     draw: (e, i, q, v, fast) => {
       const f = P && c.frame(i, q, v);
       if (!f || !P.has(f.k)) return;
-      mini2(e, f, 1, fast);
+      const large = e.closest('.stage');
+      if (!large || amble.on?.e !== e) mini2(e, f, 1, fast);
       if (f.dots) dots(e, f.dots);
+      if (large) stroll(e, f, fast);
     },
     ...o,
   });
@@ -1581,6 +1603,45 @@ const HEARS = {
   z: 8,
   lift: 30,
 };
+// how long one stride lasts, in seconds, against how long the hind leg is, in metres
+const WALKS = {
+  id: 'walk',
+  h: 'Walk on a swinging leg',
+  pre: 'walk/',
+  P: WAPT,
+  S: WA,
+  pick: WAPICK,
+  cell: (j, pl) => spot('walk/' + WAPICK[j].s.id, pl),
+  first: 0,
+  at: [0.33, 0.175],
+  xr: [0.11, 4.2],
+  yr: [0.17, 4.6],
+  top: 4.6,
+  fit: usual,
+  lines: [[1, 'cv']],
+  words: () => (ph ? [] : [[0.14, usual(0.14) * 1.9, 'four times the leg: twice the time', 'start']]),
+  sub: () =>
+    ph
+      ? 'How long does each animal take for one stride? Touch a dot.'
+      : `${WA.length - 1} kinds of mammal, filmed when they walked as they liked, and people. A leg hangs from the hip like a weight on a string: four times as long, it swings half as often. Muscles hurry it, and by about the same share in all of them. So a cat hurries and an elephant strolls.`,
+  find: 'Find an animal',
+  eg: 'giraffe, cat, human',
+  ax: 'Across: how long its hind leg is. Up: how long one stride lasts.',
+  get foot() {
+    return ph
+      ? 'A dot is the middle of its films.'
+      : `The line is the swing of a leg, hurried as the middle walker does. Measured, the stride grows as leg^${FW.byleg[0].toFixed(2)}, somewhere between ${FW.byleg[1].toFixed(2)} and ${FW.byleg[2].toFixed(2)}; a swing says 0.5. Where nobody measured the leg of a kind, it is lent by its bones or its relatives ≈.`;
+  },
+  pl: s => strideTime(s.T),
+  of: s => [s.L, s.T],
+  live: s => walkSeen(s),
+  say: s => [`a leg of ${legs(s.L)}${s.lv ? ' ≈' : ''}`, `one stride in ${strideTime(s.T)}`],
+  one: () => 'Press Enter for its page.',
+  big: s => s.L,
+  unit: 'mammals',
+  z: 8,
+  lift: 30,
+};
 // how far away it smells one and the same drop, in metres, against how finely it smells: one molecule of the scent in so many of the air
 const SMELLS = {
   id: 'smell',
@@ -1879,6 +1940,20 @@ const MANY = {
       if (i === 2) return x >= 0.00995 ? [...two(x * 100), ' cm'] : [...two(x * 1e3), ' mm'];
       return i === 3 ? [...whole2(x), ' waves'] : null;
     },
+  },
+  walk: {
+    A: WALKS,
+    S: WA,
+    by: byWalk,
+    chain: walkChain,
+    page: s => strollPage(s),
+    whole: 'the walkers',
+    n: 'walkers',
+    its: 'this walker',
+    // Lean works out the free swing, the time in the air, the stride and the fastest walk
+    sums: 4,
+    face: () => spot('walk/equus-quagga'),
+    num: (i, v) => [...two(v[i + 1]), i ? ' s' : ' m/s'],
   },
   smell: {
     A: SMELLS,
@@ -2278,6 +2353,22 @@ const mini2 = (e, f, pen, fast) => {
   e.height = m.c.height;
   e.getContext('2d').drawImage(m.c, 0, 0);
 };
+// one moment of a walk, on the canvas that all small pictures share; and the animal at rest
+const moment = (f, w, d) => {
+    const m = getMini();
+    m.f = f;
+    m.p.shoot(0, f.k, f.s, Math.round(w * d));
+    m.p.S[0].A[0] = m.p.S[0].A[1] = 1;
+    m.p.S[0].R = [w / 2, w / 2, w / 2, 0];
+    m.p.S[1].A[0] = 0;
+    m.p.print({ w, h: w, dpr: d, only: 1, solo: 1 });
+    return m.c;
+  },
+  stroll = (e, f, fast) => {
+    clearTimeout(e.soon);
+    if (amble.on?.e === e || !f.gait) amble.go(e, f);
+    else if (!fast) e.soon = setTimeout(() => e.isConnected && amble.go(e, f, moment, (e, f) => mini2(e, f, 1)), 500);
+  };
 const zText = z => (z < 1.05 ? 'as they are' : (z < 9.95 ? +z.toFixed(1) : Math.round(z).toLocaleString('en-US')) + ' times bigger');
 function biggerPage() {
   const built = view.built,
@@ -3336,6 +3427,35 @@ function earPage(s) {
     ),
   });
 }
+function strollPage(s) {
+  document.title = s.c;
+  const nx = WA[(s.i + 1) % WA.length],
+    L = parts(s.kin || s),
+    me = byWalk['homo-sapiens'],
+    r = s.T / me.T,
+    x = s.T / usual(s.L);
+  widePage({
+    step: 4,
+    crumbs: crumbs(['The book', '#'], ['Walk on a swinging leg', '#law/walk'], [s.c]),
+    next: ['Next: ' + nx.c, '#walk/' + nx.id],
+    name: s.c,
+    latin: s.c !== s.n ? s.n + '.' : '',
+    tag: `${cap(s.what)}. ${s === me ? `One of our strides, two steps, lasts ${strideTime(s.T)}.` : `One stride lasts ${strideTime(s.T)}, ${r > 1.06 ? `${+r.toPrecision(2)} times as long as ours` : r > 0.94 ? 'about as long as ours' : `and ours ${strideTime(me.T)}`}.`}`,
+    trick:
+      'A leg hangs from the hip like a weight on a string. Short ones swing fast and long ones slowly: four times the length, twice the time. Walking in step with that swing costs little, for its weight does much of the work. Muscles only hurry it.',
+    seen: `Its leg needs ${+s.q.toPrecision(2)} of the time that it would take if it only hung; the middle walker needs ${FW.q[0].toFixed(2)}. For a leg this long the stride is ${x > 1.12 ? 'slow' : x < 0.88 ? 'quick' : 'about as it should be'}. Each foot is on the ground ${down(s.d)} of the time.`,
+    src: `${s === me ? 'Ten men walked at their own pace past a light gate' : `Timed on ${s.k > 1 ? `${s.k} films` : 'a film'} of animals that walked as they liked`} (${FILMS(s).map(href).join(', ')}). On this page it walks at that pace. The order of its feet is the usual one for ${s.ord === 'Primates' ? (s === me ? 'people' : 'monkeys and apes') : 'its kind of animal'}, and how far they reach is worked out from its weight ≈. How it is built is a guess from its weight and its family ≈.</p>${kinTo(
+      'Steps at about the same pace',
+      walkLike(s, 4).map(b => ['walk/' + b.id, b.c]),
+    )}<p>`,
+    home: walkField(
+      s,
+      { wt, legs, time: strideTime, pace, down },
+      L,
+      n => [WA, EA, EY, SL, DV, LU, HB, BU, AN].map(S => S.find(q => q.n === n)).find(Boolean)?.c || n,
+    ),
+  });
+}
 function nosePage(s) {
   document.title = s.c;
   const nx = NO[(s.i + 1) % NO.length],
@@ -3553,6 +3673,7 @@ window.__b = {
     return spreadNow();
   },
   mini: (...a) => mini2(...a),
+  amble,
   pic: (c, i, q, v) => (c.frame ? c.frame(i, q, v) : dive(c, i, v, q)),
   view: () => view,
   whole: i => wholeFrame(i),

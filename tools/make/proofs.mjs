@@ -8,7 +8,23 @@ const take = (s, kind, only) => {
     if (!only || only.includes(m[2])) P[m[2]] = (m[1] + kind + ' ' + m[2] + m[3]).trim();
 };
 for (const f of ['Laws', 'Joins', 'ValuesFit', 'Growing']) take(read(f + '.lean'), 'theorem');
-for (const f of ['Trees', 'Bones', 'Birds', 'Fish', 'Small', 'Burn', 'Beat', 'Breath', 'Body', 'Dive', 'Sleep', 'Eyes', 'Ears', 'Noses']) {
+for (const f of [
+  'Trees',
+  'Bones',
+  'Birds',
+  'Fish',
+  'Small',
+  'Burn',
+  'Beat',
+  'Breath',
+  'Body',
+  'Dive',
+  'Sleep',
+  'Eyes',
+  'Ears',
+  'Noses',
+  'Walks',
+]) {
   const s = read(`numbers/${f}.lean`),
     n = +s.match(/theorem how_many[^=]*= (\d+)/)[1];
   P['num_' + f] =

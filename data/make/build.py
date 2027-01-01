@@ -24,7 +24,12 @@ for a in json.load(open('src/data/beat.json'))['a'] + json.load(open('src/data/b
     if a['n'] not in M and a['ord'] not in ('Cetacea', 'Sirenia') and a['n'] != 'Homo sapiens': M[a['n']], fam[a['n']] = a['M'], a['fam']
 P = pyreadr.read_r(RAW + 'pantheria.rda'); P = P[list(P)[0]]
 P['n'] = P.Genus.astype(str) + ' ' + P.Species.astype(str)
+WAS = {'Eudorcas': 'Gazella', 'Nanger': 'Gazella', 'Parahyaena': 'Hyaena'}  # PanTHERIA has older names
 kg = {**{n: g / 1e3 for n, g in zip(P.n, P.AdultBodyMass_g) if g > 0}, **M}
+# and the walkers, at the weight of those on film
+for n in sorted({r['name'] for r in csv.DictReader(open('data/walks.csv'))} - {*M, 'Homo sapiens'}):
+    M[n] = float(np.exp(np.mean([np.log(float(r['kg'])) for r in csv.DictReader(open('data/walks.csv')) if r['name'] == n])))
+    fam[n] = str(P[P.Genus == WAS.get(n.split()[0], n.split()[0])].Family.iloc[0]).strip(); kg[n] = M[n]
 FAM = {**dict(zip(P.n, P.Family.astype(str))), **fam}; ORD = dict(zip(P.Family.astype(str), P.Order.astype(str)))
 # a camel or llama that nobody named more closely lends its proportions
 kg['Camelid sp'], FAM['Camelid sp'] = 1, 'Camelidae'

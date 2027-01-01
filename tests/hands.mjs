@@ -569,7 +569,7 @@ await q.click('.sp .all a');
 await W(1500);
 ok(
   'from one law to the whole animal',
-  (await T('.bk-l h1')) === 'Cat' && (await J(() => document.querySelectorAll('.qt[data-g]').length)) === 5,
+  (await T('.bk-l h1')) === 'Cat' && (await J(() => document.querySelectorAll('.qt[data-g]').length)) === 6,
 );
 const partsLie = () =>
   J(() => {
@@ -669,6 +669,55 @@ ok(
   }
   ok('every nose lies on its face', !off.length, off.join(' '));
 }
+// a walk: found by name; four times the leg, twice the stride; on paper the animal walks by the same number, until it is touched
+await go('law/walk', 2500);
+await q.fill('#fd', 'giraffe');
+await W(400);
+ok('a walker can be found', /Giraffe/.test(await T('.hv')), await T('.hv'));
+await go('walk/equus-quagga', 2500);
+const strideNow = async () => parseFloat(await T('.sp.r .st li:nth-child(5) b')),
+  pace0 = await strideNow();
+await J(() => __b.spread.put('L', __b.spread.C.k[0].s * 4));
+await W(400);
+ok('with a leg four times as long a stride lasts twice as long', Math.abs((await strideNow()) / pace0 / 2 - 1) < 0.06, await strideNow());
+await J(() => (__b.spread.put('L', __b.spread.C.k[0].s), __b.spread.put('g', 1.62)));
+await W(400);
+const moon = await strideNow();
+await q.click('.sp.r .st li:nth-child(3) button');
+await W(400);
+ok('on the Moon it strolls', /on the Moon/.test(await T('.sp.r')) && Math.abs(moon / pace0 / Math.sqrt(9.80665 / 1.62) - 1) < 0.06, moon);
+// this screen is too slow to let it walk by itself, so the test is patient
+const inkNow = () =>
+    J(
+      () =>
+        document.querySelector('.sp.l .stage canvas').toDataURL().length +
+        '|' +
+        document.querySelector('.sp.l .stage canvas').toDataURL().slice(20000, 20400),
+    ),
+  atRest = (await J(() => __b.amble.stop(true)), await W(600), await inkNow());
+await J(() => (__b.amble.patient = true));
+await q.click('.sp.l .stage canvas');
+await W(4000);
+const walks = await J(() => __b.amble.on && { T: __b.amble.on.f.gait.T, t: __b.amble.on.t });
+ok(
+  'touched, it walks, as slowly as the page says',
+  walks && Math.abs(walks.T / (await strideNow()) - 1) < 0.06 && (await inkNow()) !== atRest,
+  JSON.stringify(walks),
+);
+await q.click('.sp.l .stage canvas');
+await W(900);
+ok(
+  'touched again, it stands',
+  !(await J(() => !!__b.amble.on)) &&
+    (await J(() => document.querySelector('.sp.l .stage canvas').getAttribute('aria-pressed'))) === 'false',
+);
+await J(() => (__b.amble.patient = false));
+await q.click('.sp .all a');
+await W(1500);
+ok(
+  'its hip lies on its ink, behind its heart',
+  (await partsLie()) && (await J(() => parseFloat(document.querySelector('.prt[data-g="walk"]').style.left) > 50)),
+);
 // every life, and some of the thousands: nothing missing, nothing off the page
 const sweep = await J(async () => {
   window.__hold = 1;
@@ -695,6 +744,7 @@ const sweep = await J(async () => {
     ['see/', some(__b.MANY.see.S, 7)],
     ['hear/', some(__b.MANY.hear.S, 3)],
     ['smell/', some(__b.MANY.smell.S, 1)],
+    ['walk/', some(__b.MANY.walk.S, 12)],
   ])
     for (const id of L) {
       location.hash = pre + id;

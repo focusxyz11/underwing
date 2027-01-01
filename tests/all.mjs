@@ -43,7 +43,9 @@ import '../src/draw/scales.js';
 import '../src/draw/kin.js';
 import { EA, earChain, earLike, EARS, FA as FH, usualTone, EAPICK } from '../src/laws/hear.js';
 import { round, faint } from '../src/laws/round.js';
-import { earField, noseField } from '../src/field.js';
+import { earField, noseField, walkField } from '../src/field.js';
+import { WA, WAPICK, FK as FW, SHARE, FILMS, loose, usual, legs, time, pace, down, walkChain, walkLike } from '../src/laws/walk.js';
+import { gaitOf, foot, LIFT } from '../src/gait.js';
 import {
   NO,
   NOPICK,
@@ -85,6 +87,7 @@ export function* all() {
   for (const s of EY) yield eyeChain(s);
   for (const s of EA) yield earChain(s);
   for (const s of NO) yield smellChain(s);
+  for (const s of WA) yield walkChain(s);
   for (const m of MADE) yield madeChain(m);
   for (const r of REACH) yield reachChain(r);
 }
@@ -234,3 +237,4 @@ export { birdChain } from '../src/laws/birds.js';
 export { MARKS, COAT, marks } from '../src/looks.js';
 export { EYE } from '../src/draw/where.js';
 export { K as INKS } from '../src/draw/sem.js';
+export { WA, WAPICK, FW, SHARE, FILMS, loose, usual, legs, time, pace, down, walkChain, walkLike, walkField, gaitOf, foot, LIFT };

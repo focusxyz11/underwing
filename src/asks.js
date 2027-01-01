@@ -11,8 +11,8 @@ export const ASKS = [
   {
     id: 'move',
     q: 'How does it move?',
-    say: 'To leap, to sink slowly, to fly or to swim, a body works with air, water or its own damp skin, and it pays for every push.',
-    L: ['jump', 'damp', 'fall', 'float', 'fly', 'slip', 'swim'],
+    say: 'To walk, to leap, to sink slowly, to fly or to swim, a body works with its own weight, with air or with water, and it pays for every push.',
+    L: ['walk', 'jump', 'damp', 'fall', 'float', 'fly', 'slip', 'swim'],
   },
   {
     id: 'light',
@@ -40,6 +40,7 @@ const SHOW = {
   suck: 'self',
   dry: 'drop',
   shake: 'clump',
+  walk: 'stride',
   jump: 'self',
   damp: 'open ribbon',
   fall: 'fall2',

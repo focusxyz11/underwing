@@ -6,6 +6,7 @@ import { stand } from './laws/birds.js';
 import { winged, BODY } from './bodies.js';
 import { insect, inkOf } from './insects.js';
 import BUILD from './data/build.json';
+import { gaitOf } from './gait.js';
 const PI43 = (4 / 3) * Math.PI,
   SEAROUND = 3.1; // the volume of a whale: this × half its length³ × (depth ÷ length)², measured on its drawing
 // stance (0 on its toes, 1 crouched, 2 upright, 3 long arms, 4 legs out to the side, 5 fins, 6 hanging, 7 on its knuckles), length of the trunk, legs, neck, how
@@ -291,6 +292,8 @@ const fit = (w, h) => Math.min(5.75 / w, 5.2 / h),
   done = (k, q, P, Q, X, o, zoom = 1.12) => ({
     k,
     q,
+    // how it steps, and how long its legs are on the drawing
+    ...(o.gait ? { gait: { ...o.gait[0], leg: o.gait[1] } } : {}),
     s: {
       P,
       Q: Q || [0, 0, 0, 0],
@@ -349,7 +352,7 @@ export function look(s, M, o = {}) {
     // as tall as the middle person of its weight, 22 kg for each m²; made bigger, it keeps its shape
     const H = Math.sqrt(s.M / 22) * Math.cbrt(M / s.M),
       q = 5 / H;
-    return done('person', q, [5, 0, 0, 0], 0, 0, o);
+    return done('person', q, [5, 0, 0, 0], 0, 0, { ...o, gait: [gaitOf(s, M), 0.47 * 5] });
   }
   const slim = LEGLESS[s.fam];
   if (slim) {
@@ -447,6 +450,10 @@ export function look(s, M, o = {}) {
     [Math.sign(ear0 || 1) * ear * b * q, Math.sign(T0 || 1) * T * b * q, tt * b * q, co],
     {
       ...(st === 4 ? { cam: [-0.5, 0.62, 11] } : {}),
+      // what hops, swims, hangs or crawls does not walk like this
+      ...(s.warm !== false && (st < 2 || st === 3 || st > 6)
+        ? { gait: [gaitOf(s, M), (fw[1] * 0.6 * a - up[1] * 0.3 * b - foot) * q] }
+        : {}),
       ...o,
       Y: [
         Y[0] + 10 * Y[1] + 100 * Y[2] + 1000 * Y[3],

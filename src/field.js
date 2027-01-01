@@ -449,6 +449,27 @@ export function earField(s, { wt, way, tone, late, waves }, measured = [], name 
     ...bodyRows(measured, name),
   ]);
 }
+export function walkField(s, { wt, legs, time, pace, down }, measured = [], name = n => n) {
+  const me = s.n === 'Homo sapiens';
+  return place(null, [
+    ['Kind', s.what],
+    ['Family', s.fam],
+    ['Weight', `${wt(s.M)}${me ? '' : ', the usual one of its kind'}`],
+    ['Hind leg', legs(s.L) + (s.lv ? ' ≈' : ', measured')],
+    [
+      'One stride',
+      `${time(s.T)}${s.to[1] / s.to[0] > 1.04 ? `; from film to film ${time(s.to[0]).replace(' s', '')} to ${time(s.to[1])}` : ''}`,
+    ],
+    ['A foot is down', `${down(s.d)} of the time`],
+    ['Its steps', `${Math.round((60 / s.T) * (me ? 2 : 4))} footfalls a minute`],
+    ['On stiff legs', `up to ${pace(s.top)} ≈`],
+    ['Filmed', me ? 'ten men, in a laboratory' : s.k > 1 ? `${s.k} times` : 'once'],
+    ...bodyRows(
+      measured.filter(m => m[0] !== 'Legs'),
+      name,
+    ),
+  ]);
+}
 export function noseField(s, { wt, count, far, reach, SCENTS, OURS }, measured = [], name = n => n) {
   const by = k =>
     s.all

@@ -33,6 +33,23 @@ const {
   smellChain,
   smellLike,
   noseField,
+  WA,
+  WAPICK,
+  FW,
+  SHARE,
+  FILMS,
+  loose,
+  usual,
+  legs,
+  time,
+  pace,
+  down,
+  walkChain,
+  walkLike,
+  walkField,
+  gaitOf,
+  foot,
+  LIFT,
   earChain,
   earField,
   earLike,
@@ -251,6 +268,7 @@ test('every life is on a branch, and every branch has a law, a life drawn whole,
     see: EY,
     hear: EA,
     smell: NO,
+    walk: WA,
   }))
     for (const s of L) on.add(kinds[k](s));
   for (const b of B) assert.ok(NAMES[b] && on.has(b), b);
@@ -1433,7 +1451,7 @@ test('every law stands under one question, and each of its lives has the drawing
       m[2] || 'reach',
     ]),
     ids = [...new Set([...LAWS.map(q => q.id), ...many.map(m => m[0])])];
-  assert.equal(many.length, 14);
+  assert.equal(many.length, 15);
   assert.deepEqual(ASKS.flatMap(a => a.L).sort(), ids.sort());
   assert.equal(new Set(ASKS.map(a => a.id)).size, ASKS.length);
   for (const a of ASKS) assert.ok(a.q.endsWith('?') && a.L.length <= 9 && a.L.every(l => askOf(l) === a), a.id);
@@ -1690,6 +1708,7 @@ test('made bigger, every law of a whole animal still answers, and the first limi
     dive: diveChain,
     burn: burnChain,
     bird: birdChain,
+    walk: walkChain,
     animal: boneChain,
   };
   assert.deepEqual(Object.keys(chain), Object.keys(PART));
@@ -1720,7 +1739,7 @@ test('made bigger, every law of a whole animal still answers, and the first limi
 });
 // what sets a family apart
 test('every beast that walks has the marks of its family, and no mark is kept for a family that is not here', () => {
-  const all = [WH, BU, HB, BR, DV, SL, EY, EA, NO].flat().map(s => s.s || s),
+  const all = [WH, BU, HB, BR, DV, SL, EY, EA, NO, WA].flat().map(s => s.s || s),
     names = new Set(all.filter(s => s.fam && !s.bird).flatMap(s => [s.n, s.n.replace(' ', '_'), s.n.split(' ')[0], s.fam, s.ord]));
   // the few that are like nothing else have a drawing of their own already
   const own = /^(Pilosa|Cingulata|Pholidota|Monotremata|Tubulidentata)$/;
@@ -1738,4 +1757,77 @@ test('every beast that walks has the marks of its family, and no mark is kept fo
   assert.match(INKS.walk.src, /own4\.x/);
   const unused = [...Object.keys(MARKS), ...Object.keys(COAT)].filter(n => n && !names.has(n));
   assert.deepEqual(unused, []);
+});
+
+test('a walker comes back from the page as it was filmed, and its leg as it was measured', () => {
+  const near = (a, b, e, m) => assert.ok(Math.abs(a / b - 1) < e, `${m}: ${a}, not ${b}`),
+    read = f =>
+      readFileSync(f, 'utf8')
+        .trim()
+        .split('\n')
+        .slice(1)
+        .map(l => l.split(',')),
+    gm = a => Math.exp(a.reduce((t, x) => t + Math.log(x), 0) / a.length),
+    films = read('data/walks.csv'),
+    hung = read('data/legs.csv').filter(r => r[3]);
+  assert.equal(films.length - 1, FW.films);
+  // each film in itself: both times together are one stride
+  for (const r of films) assert.ok(Math.abs((+r[4] + +r[5]) * r[2] - 1) < 0.05, r.join());
+  assert.equal(hung.length, FW.legs);
+  near(hung.reduce((t, r) => t + (9.80665 * (r[4] / 2 / Math.PI) ** 2) / (r[3] / 100), 0) / hung.length, SHARE, 6e-3, 'share');
+  for (const s of WA) {
+    const mine = films.filter(r => r[0] === s.n),
+      c = walkChain(s),
+      p = begin(c),
+      v = c.f(p);
+    assert.equal(mine.length, s.k, s.n);
+    near(gm(mine.map(r => 1 / r[2])), s.T, 6e-3, s.n);
+    near(mine.reduce((t, r) => t + +r[3], 0) / mine.length, s.d, 2e-3, s.n);
+    near(v[4], s.T, 1e-9, s.n);
+    near(v[3], s.T * (1 - s.d), 1e-9, s.n);
+    const own = hung.find(r => r[0] === s.n && r[1]);
+    if (own) (near((own[3] / 100) * Math.cbrt(s.M / own[1]), s.L, 6e-3, s.n), assert.equal(s.lv, 0));
+    for (const i of c.d.keys())
+      for (const k of c.k)
+        for (const z of [k.a, k.b]) {
+          const q = { ...p, [k.id]: z },
+            u = c.f(q);
+          assert.ok(u.every(Number.isFinite), s.id);
+          for (const [w, h] of [
+            [644, 342],
+            [344, 208],
+          ])
+            assert.doesNotMatch(planOf(c, i)(c, i, u, q, w, h).svg(), /NaN|undefined|Infinity/, `${s.id} ${i} ${k.id}`);
+        }
+    assert.doesNotMatch(JSON.stringify(walkField(s, { wt: String, legs, time, pace, down })), /undefined|NaN|null/, s.id);
+    assert.ok(FILMS(s).every(l => l[1].startsWith('https://')));
+    assert.equal(walkLike(s, 4).length, 4);
+  }
+  assert.equal(WAPICK.length, 12);
+  // the power of the leg, by hand
+  const X = WA.map(s => Math.log(s.L)),
+    Y = WA.map(s => Math.log(s.T)),
+    m = a => a.reduce((t, x) => t + x, 0) / a.length;
+  near(X.reduce((t, x, i) => t + (x - m(X)) * (Y[i] - m(Y)), 0) / X.reduce((t, x) => t + (x - m(X)) ** 2, 0), FW.byleg[0], 0.01, 'power');
+  near(usual(4) / usual(1), 2, 1e-9, 'line');
+  near(loose(1), Math.PI * Math.sqrt(0.48 / 9.80665), 1e-9, 'swing');
+});
+test('a foot that carries does not slip, and each animal steps in its own time', () => {
+  for (const d of [0.5, 0.57, 0.66, 0.75, 0.9]) {
+    // on the ground it goes back as evenly as the ground does, and stays down
+    for (let u = 0; u < d - 0.01; u += 0.01) {
+      const [a, b] = [foot(u, d), foot(u + 0.005, d)];
+      assert.ok(Math.abs((b[0] - a[0]) / 0.005 - 2 / d) < 1e-6);
+      assert.equal(a[1], 0);
+    }
+    // it leaves and lands without a jump, and is in the air for the rest
+    for (const u of [0, d]) assert.ok(Math.hypot(...foot(u - 1e-7, d).map((x, i) => x - foot(u + 1e-7, d)[i])) < 1e-4, `${d} ${u}`);
+    for (let u = d + 0.01; u < 0.995; u += 0.01) assert.ok(foot(u, d)[1] > 0 && foot(u, d)[1] <= LIFT);
+  }
+  for (const s of WA) assert.equal(gaitOf(s, s.M).T, s.T);
+  // one that nobody filmed: by its weight, and eight times the weight, √2 times as long
+  const mouse = { n: 'Mus musculus', ord: 'Rodentia', M: 0.02 };
+  assert.ok(Math.abs(gaitOf(mouse, 0.16).T / gaitOf(mouse, 0.02).T - Math.SQRT2) < 1e-9);
+  // the one mouse that was filmed elsewhere took 0.3 s ≈
+  assert.ok(Math.abs(gaitOf(mouse, 0.02).T - 0.3) < 0.08);
 });

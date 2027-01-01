@@ -6,7 +6,7 @@ import { where } from './draw/where.js';
 import { grown } from './facts.js';
 const TOP = 1.3, // the slider ends at 10^1.3, twenty times as long
   // which way the word of a part stands from its place
-  SIDE = { eye: 'l', ear: 'r', nose: 'l', brain: 'u', heart: 'd', lungs: 'r', blood: 'r', fire: 'r', wing: 'u', leg: 'r' },
+  SIDE = { eye: 'l', ear: 'r', nose: 'l', brain: 'u', heart: 'd', lungs: 'r', blood: 'r', fire: 'r', wing: 'u', leg: 'r', hip: 'r' },
   few = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
 export function wholePage(w, o) {
   const { ink, blue, LAWS, MANY, crumbs, esc, cap, wt, draw, next, find, ph } = o,
@@ -65,9 +65,9 @@ export function wholePage(w, o) {
         clash = q => {
           e.className = 'prt ' + q;
           const r = word.getBoundingClientRect();
-          return a.filter(b => b !== e && hit(r, dot(b))).length + done.filter(d => hit(r, d)).length;
+          return a.filter(b => b !== e && hit(r, dot(b))).length + 3 * done.filter(d => hit(r, d)).length;
         },
-        by = [mine, ...'lrud'].map(q => [clash(q), q]);
+        by = [mine, ...'lrudvh'].map(q => [clash(q), q]);
       e.className = 'prt ' + by.reduce((m, q) => (q[0] < m[0] ? q : m))[1];
       done.push(word.getBoundingClientRect());
     }
