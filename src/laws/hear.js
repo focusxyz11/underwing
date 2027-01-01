@@ -1,6 +1,7 @@
 // How high an animal hears: 70 mammals that were asked. One number decides it: how many waves of the highest tone that it hears fit round its head.
 // A wave longer than the head bends round it, and then both ears hear nearly the same. So a small head must hear high tones to tell the side.
 import D from '../data/ear.json';
+import { ear } from '../data/sums.js';
 import { slug, spreadOut } from './pack.js';
 import { byBurn, wt } from './burn.js';
 import { byBeat, seen, WHAT } from './beat.js';
@@ -142,10 +143,7 @@ export function earChain(s) {
       },
     ],
     lim: [],
-    f: p => {
-      const t = p.d / p.c;
-      return [p.d, t * 1e6, 1e-3 / t, p.c / (p.f * 1e3), (p.d * p.f * 1e3) / p.c];
-    },
+    f: ear, // written once, in proofs/Sums.lean
     frame: () => seen(s, s.M),
   };
 }

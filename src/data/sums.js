@@ -5,3 +5,12 @@ export const bone = p => {
   const ratio = (press / p.st);
   return [p.Ms, force, press, (ratio * 100), (1 / ratio)];
 };
+export const ear = p => {
+  const delay = (p.d / p.c);
+  return [p.d, (delay * 1000000), ((1 / 1000) / delay), (p.c / (p.f * 1000)), (((p.d * p.f) * 1000) / p.c)];
+};
+export const eye = p => {
+  const depth = (p.q * p.A);
+  const angle = (((p.g / 1000) / depth) / (Math.PI / 180));
+  return [p.A, depth, angle, (1 / (2 * angle)), (((p.x * 1000) * angle) * (Math.PI / 180))];
+};
