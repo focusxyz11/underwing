@@ -1030,6 +1030,10 @@ svg.plate.wd {
   stroke: currentColor;
   stroke-width: 2.6;
 }
+.plot .cv.soft {
+  stroke-width: 0.8;
+  opacity: 0.6;
+}
 .plot .ax {
   stroke: #ffffff80;
 }
@@ -1465,10 +1469,6 @@ input::-moz-range-thumb {
   .sd .eq {
     font-size: 14px !important;
   }
-}
-.im.dk {
-  background-image: url(dpicks.webp);
-  background-size: 500% 400%;
 }
 .im.lt {
   background-image: none;
@@ -3713,7 +3713,7 @@ body.ph[data-v='spread'] #blue .crumb {
 }
 .ph .sp.l header .all {
   right: 16px;
-  top: 13px;
+  top: 46px;
   margin: 0;
 }
 .ph .sp.l header p {

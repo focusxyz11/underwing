@@ -711,6 +711,18 @@ ok(
   !(await J(() => !!__b.amble.on)) &&
     (await J(() => document.querySelector('.sp.l .stage canvas').getAttribute('aria-pressed'))) === 'false',
 );
+// a bird walks on two legs, and its chart has a line for each
+await go('walk/aptenodytes-forsteri', 1500);
+await J(() => __b.amble.on || document.querySelector('.sp.l .stage canvas').click());
+await W(2500);
+const waddle = await J(() => __b.amble.on && { k: __b.amble.on.f.k, lag: __b.amble.on.f.gait.lag, T: __b.amble.on.f.gait.T });
+ok(
+  'a penguin walks on two legs, in its own time',
+  waddle && waddle.k === 'birdAir' && waddle.lag === 0.5 && waddle.T === 0.869 && /left foot/.test(await T('.sp.r')),
+  JSON.stringify(waddle),
+);
+await J(() => __b.amble.stop(true));
+await go('walk/equus-quagga', 1500);
 await J(() => (__b.amble.patient = false));
 await q.click('.sp .all a');
 await W(1500);

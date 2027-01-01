@@ -1,6 +1,7 @@
 // 11,009 kinds of bird, each drawn and calculated from its own measurements. One law: how fast must it go to stay up?
 import D from '../data/birds.json';
-import '../draw/birds.js';
+import { standsAt } from '../draw/birds.js';
+import { gaitOf, goes } from '../gait.js';
 import { times } from './trees.js';
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const RHO = 1.225,
@@ -11,6 +12,10 @@ export const slow = (M, S) => Math.sqrt((2 * M * G1) / (S * RHO * CL)),
   cruise = (M, S) => 4.3 * ((M * G1) / S) ** 0.31,
   need = (M, v = VFLY) => (2 * M * G1) / (RHO * CL * v * v);
 export const area = (WS, WL, S1) => (Math.PI / 2) * WL * S1 + (WS - 2 * WL) * S1;
+// what sets a family apart beyond its measured sizes: a neck for its genus ≈, a flat beak, flippers; those that run have no tail to speak of
+const NECK = { Cygnus: 2.9, Coscoroba: 2.4, Anser: 1.8, Branta: 1.8, Cereopsis: 1.6 },
+  FLAT = s => s.fam === 'Anatidae' && !/^(Mergus|Mergellus|Lophodytes)/.test(s.n),
+  RUNS = new Set(['Struthionidae', 'Rheidae', 'Casuariidae']);
 export const IND = D.ind,
   BD = (() => {
     const b = atob(D.b),
@@ -39,9 +44,9 @@ export const IND = D.ind,
         n: s,
         c: e || s,
         fam: F[0],
-        nk: F[1],
+        nk: NECK[s.split(' ')[0]] || (F[0] === 'Anatidae' ? 1.45 : F[1]),
         an: F[2],
-        fm: F[3],
+        fm: F[3] + (FLAT({ n: s, fam: F[0] }) ? 4 : 0) + (F[0] === 'Spheniscidae' ? 8 : 0),
         src: (f >> 9) & 3,
         no: !!((f >> 11) & 1),
         inf: !!((f >> 12) & 1),
@@ -95,8 +100,9 @@ export function stand(s, o = {}) {
     a = 2 * b,
     rh = hr * b,
     ta = s.TA * k,
-    WL = s.stub ? b * 0.05 : s.WL * k,
-    T = s.stub ? 0 : s.T * k,
+    // a flipper is as long as half its span
+    WL = s.stub ? b * 0.05 : (s.fm > 7 ? Math.max(s.WL, 0.52 * s.WS) : s.WL) * k,
+    T = s.stub || RUNS.has(s.fam) ? 0 : s.T * k,
     BL = s.BL * k,
     u = [-Math.cos(ph), Math.sin(ph)],
     v = [Math.sin(ph), Math.cos(ph)],
@@ -111,7 +117,7 @@ export function stand(s, o = {}) {
     td = mixn([-u[0], -u[1]], [1, -0.12], 0.45),
     wd = mixn([-u[0], -u[1]], [1, -0.1], 0.3),
     sh = [u[0] * 0.58 * a + v[0] * 0.16 * b, u[1] * 0.58 * a + v[1] * 0.16 * b],
-    gy = -(0.75 * b + ta * 0.94 + Math.min(ta * 0.55, b * 1.6));
+    gy = standsAt(b, ph, ta);
   const X = [hc[0] - rh - BL, -a, -u[0] * 0.72 * a + td[0] * T, sh[0] + wd[0] * WL, a * 0.9 * Math.cos(ph)],
     Y = [hc[1] + rh, gy, -u[1] * 0.72 * a + td[1] * T, sh[1] + wd[1] * WL, b],
     x0 = Math.min(...X),
@@ -122,6 +128,8 @@ export function stand(s, o = {}) {
   return {
     k: o.air ? 'birdAir' : 'bird',
     q,
+    // from the knee to the ground, in the drawing's own size
+    ...(o.air && goes(s) ? { gait: { ...gaitOf(s, M), leg: (-gy - 0.52 * b) * q } } : {}),
     s: {
       P: [b * q, ph, BL * q, s.BD * k * q],
       Q: [ta * q, WL * q, (s.stub ? b * 0.05 : s.S1 * k) * q, Math.max(0.02, T * q)],
@@ -243,7 +251,7 @@ export function birdChain(s) {
     },
     frame(i, p, v) {
       const n = c.d[i][0];
-      if (n === 'self') return stand(like(p));
+      if (n === 'self') return stand(like(p), { air: goes(s) });
       if (s.stub) return stand(like(p), { cam: [-0.8, 0.3, 11] });
       const w = like(p);
       if (n === 'wing') return wings(w, { cam: [-1.571, 1.45, 11], lift: 0.03 });

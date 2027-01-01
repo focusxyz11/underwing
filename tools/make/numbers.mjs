@@ -628,20 +628,26 @@ def Row.ok (r : Row) : Bool :=
     R = WA.map(s => {
       const C = walkChain(s),
         v = C.f(beg(C));
-      return [Math.round(s.L * 1e3), Math.round(s.T * 1e3), Math.round(s.d * 1e3), ...[2, 3, 4, 1].flatMap(i => span(v[i], 1e6))];
+      return [
+        Math.round(s.its.share * 100),
+        Math.round(s.L * 1e3),
+        Math.round(s.T * 1e3),
+        Math.round(s.d * 1e3),
+        ...[2, 3, 4, 1].flatMap(i => span(v[i], 1e6)),
+      ];
     });
   out(
     'proofs/numbers/Walks.lean',
-    `/- ${WA.length} walkers. L: the hind leg in mm; T: one stride in ms; d: how much of it a foot is on the ground, in thousandths.
+    `/- ${WA.length} walkers, mammals and birds. S: its leg swings like a weight on a string this many hundredths of its length; L: the leg in mm; T: one stride in ms; d: how much of it a foot is on the ground, in thousandths.
    Then, each as printed, from lo to hi: half a free swing, the time in the air and the stride, in millionths of a second, and the fastest walk in millionths of a metre a second.
-   The laws: half a swing = π √(0.48 L ÷ g); in the air = T (1 − d); stride = in the air ÷ (1 − d); fastest² = g L; g is 9.80665 m/s².
+   The laws: half a swing = π √(S L ÷ 100 g); in the air = T (1 − d); stride = in the air ÷ (1 − d); fastest² = g L; g is 9.80665 m/s².
    Everything is multiplied out, so nothing is rounded. 333 ÷ 106 < π < 355 ÷ 113 -/
 namespace Walks
 structure Row where
-  (L T d fLo fHi aLo aHi sLo sHi vLo vHi : Nat)
+  (S L T d fLo fHi aLo aHi sLo sHi vLo vHi : Nat)
 def Row.ok (r : Row) : Bool :=
-  decide (r.fLo * r.fLo * 980665 * (106 * 106) ≤ 48 * r.L * 1000000000000 * (333 * 333))
-  && decide (48 * r.L * 1000000000000 * (355 * 355) ≤ r.fHi * r.fHi * 980665 * (113 * 113))
+  decide (r.fLo * r.fLo * 980665 * (106 * 106) ≤ r.S * r.L * 1000000000000 * (333 * 333))
+  && decide (r.S * r.L * 1000000000000 * (355 * 355) ≤ r.fHi * r.fHi * 980665 * (113 * 113))
   && decide (r.aLo ≤ r.T * (1000 - r.d)) && decide (r.T * (1000 - r.d) ≤ r.aHi)
   && decide (r.sLo * (1000 - r.d) ≤ 1000 * (r.T * (1000 - r.d))) && decide (1000 * (r.T * (1000 - r.d)) ≤ r.sHi * (1000 - r.d))
   && decide (r.vLo * r.vLo ≤ 980665 * r.L * 10000) && decide (980665 * r.L * 10000 ≤ r.vHi * r.vHi) && decide (r.d < 1000)

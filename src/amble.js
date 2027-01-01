@@ -24,7 +24,7 @@ const LINES = [
 ];
 function ground(c, on, W) {
   // how far out its feet stand on the side that we see
-  const side = on.f.k === 'walk' ? on.f.s.P[1] : 0.7,
+  const side = on.f.k === 'walk' ? on.f.s.P[1] : on.f.k === 'person' ? 0.7 : 0.6 * on.f.s.P[0],
     span = 8.4;
   c.lineWidth = Math.max(1, W / 560);
   c.lineCap = 'round';

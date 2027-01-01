@@ -2,7 +2,7 @@
 import { IDS, lone, open, begin, stopAt, BR } from '../src/chains/splice.js';
 import { SP, treeChain } from '../src/laws/trees.js';
 import { AN, boneChain } from '../src/laws/bones.js';
-import { BD, birdChain } from '../src/laws/birds.js';
+import { BD, byBird, birdChain } from '../src/laws/birds.js';
 import { grown } from '../src/facts.js';
 import { FI, fishChain, within, BEST, cost } from '../src/laws/fish.js';
 import { BU, BUPICK, burnChain, FITS, MAMMAL, COLD } from '../src/laws/burn.js';
@@ -235,6 +235,9 @@ export { where } from '../src/draw/where.js';
 export { boneChain } from '../src/laws/bones.js';
 export { birdChain } from '../src/laws/birds.js';
 export { MARKS, COAT, marks } from '../src/looks.js';
+export { byBird };
+export { standsAt } from '../src/draw/birds.js';
+export { byWalk } from '../src/laws/walk.js';
 export { EYE } from '../src/draw/where.js';
 export { K as INKS } from '../src/draw/sem.js';
 export { WA, WAPICK, FW, SHARE, FILMS, loose, usual, legs, time, pace, down, walkChain, walkLike, walkField, gaitOf, foot, LIFT };

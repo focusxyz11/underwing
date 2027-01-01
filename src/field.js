@@ -455,13 +455,13 @@ export function walkField(s, { wt, legs, time, pace, down }, measured = [], name
     ['Kind', s.what],
     ['Family', s.fam],
     ['Weight', `${wt(s.M)}${me ? '' : ', the usual one of its kind'}`],
-    ['Hind leg', legs(s.L) + (s.lv ? ' ≈' : ', measured')],
+    [s.bird ? 'Its leg, straight' : 'Hind leg', legs(s.L) + (s.lv ? ' ≈' : ', measured')],
     [
       'One stride',
       `${time(s.T)}${s.to[1] / s.to[0] > 1.04 ? `; from film to film ${time(s.to[0]).replace(' s', '')} to ${time(s.to[1])}` : ''}`,
     ],
     ['A foot is down', `${down(s.d)} of the time`],
-    ['Its steps', `${Math.round((60 / s.T) * (me ? 2 : 4))} footfalls a minute`],
+    ['Its steps', `${Math.round((60 / s.T) * (me || s.bird ? 2 : 4))} footfalls a minute`],
     ['On stiff legs', `up to ${pace(s.top)} ≈`],
     ['Filmed', me ? 'ten men, in a laboratory' : s.k > 1 ? `${s.k} times` : 'once'],
     ...bodyRows(

@@ -5,6 +5,9 @@ import { load } from '../tools/run.mjs';
 const {
   INKS,
   EYE,
+  byBird,
+  byWalk,
+  standsAt,
   marks,
   COAT,
   MARKS,
@@ -1002,7 +1005,8 @@ test('pulling a bird’s weight leaves its wings, beak and legs as long as they 
         return s.stub ? [f.Q[0] * m] : [f.Q[0] * m, f.Q[1] * m, f.P[2] * m];
       },
       p = begin(c),
-      real = s.stub ? [s.TA] : [s.TA, s.WL, s.BL],
+      // a flipper is drawn half as long as the span
+      real = s.stub ? [s.TA] : [s.TA, s.fm > 7 ? Math.max(s.WL, 0.52 * s.WS) : s.WL, s.BL],
       near = (got, z, how) =>
         got.forEach((x, i) => assert.ok(Math.abs(x / real[i] / z - 1) < 1e-6, `${c.id} ${how}: ${x} m, not ${real[i] * z}`));
     near(size(p), 1, 'as it is');
@@ -1734,8 +1738,9 @@ test('made bigger, every law of a whole animal still answers, and the first limi
     // the ones past a limit as they live: birds that do not fly, and hummingbirds that our guess of the skin would cook
     else if (end.z < 1) (past.push(w.c), assert.ok(end.past, w.c));
   }
-  assert.equal(past.length, 18);
-  for (const c of past) assert.match(c, /Penguin|Kiwi|Ostrich|Emu|Streamertail|Hummingbird|Emerald|Sapphire|Woodstar|Racket-tail|Jacobin/);
+  assert.equal(past.length, 22);
+  for (const c of past)
+    assert.match(c, /Rhea|Cassowary|Penguin|Kiwi|Ostrich|Emu|Streamertail|Hummingbird|Emerald|Sapphire|Woodstar|Racket-tail|Jacobin/);
 });
 // what sets a family apart
 test('every beast that walks has the marks of its family, and no mark is kept for a family that is not here', () => {
@@ -1769,8 +1774,13 @@ test('a walker comes back from the page as it was filmed, and its leg as it was 
         .map(l => l.split(',')),
     gm = a => Math.exp(a.reduce((t, x) => t + Math.log(x), 0) / a.length),
     films = read('data/walks.csv'),
-    hung = read('data/legs.csv').filter(r => r[3]);
-  assert.equal(films.length - 1, FW.films);
+    all = read('data/legs.csv').filter(r => r[3]),
+    hung = all.filter(r => r[4]);
+  assert.equal(films.length - 1, FW.films + FW.bird.films);
+  assert.equal(
+    FW.films,
+    WA.filter(s => !s.bird).reduce((t, s) => t + s.k, -1),
+  );
   // each film in itself: both times together are one stride
   for (const r of films) assert.ok(Math.abs((+r[4] + +r[5]) * r[2] - 1) < 0.05, r.join());
   assert.equal(hung.length, FW.legs);
@@ -1785,8 +1795,9 @@ test('a walker comes back from the page as it was filmed, and its leg as it was 
     near(mine.reduce((t, r) => t + +r[3], 0) / mine.length, s.d, 2e-3, s.n);
     near(v[4], s.T, 1e-9, s.n);
     near(v[3], s.T * (1 - s.d), 1e-9, s.n);
-    const own = hung.find(r => r[0] === s.n && r[1]);
-    if (own) (near((own[3] / 100) * Math.cbrt(s.M / own[1]), s.L, 6e-3, s.n), assert.equal(s.lv, 0));
+    const own = all.filter(r => r[0] === s.n && (r[1] || s.bird));
+    if (own.length) (near(gm(own.map(r => (r[3] / 100) * (r[1] ? Math.cbrt(s.M / r[1]) : 1))), s.L, 6e-3, s.n), assert.equal(s.lv, 0));
+    else if (s.bird) assert.ok(s.lv === 6 || s.fam === 'Spheniscidae', s.n);
     for (const i of c.d.keys())
       for (const k of c.k)
         for (const z of [k.a, k.b]) {
@@ -1805,10 +1816,47 @@ test('a walker comes back from the page as it was filmed, and its leg as it was 
   }
   assert.equal(WAPICK.length, 12);
   // the power of the leg, by hand
-  const X = WA.map(s => Math.log(s.L)),
-    Y = WA.map(s => Math.log(s.T)),
-    m = a => a.reduce((t, x) => t + x, 0) / a.length;
-  near(X.reduce((t, x, i) => t + (x - m(X)) * (Y[i] - m(Y)), 0) / X.reduce((t, x) => t + (x - m(X)) ** 2, 0), FW.byleg[0], 0.01, 'power');
+  const m = a => a.reduce((t, x) => t + x, 0) / a.length,
+    both = (S, k, F) => {
+      const X = S.map(s => Math.log(s[k])),
+        Y = S.map(s => Math.log(s.T)),
+        sum = (A, B) => A.reduce((t, x, i) => t + (x - m(A)) * (B[i] - m(B)), 0);
+      return F(sum(X, Y), sum(X, X), sum(Y, Y));
+    },
+    power = (xy, xx) => xy / xx,
+    tells = (xy, xx, yy) => xy ** 2 / xx / yy,
+    beasts = WA.filter(s => !s.bird),
+    birds = WA.filter(s => s.bird),
+    B = FW.bird;
+  near(both(beasts, 'L', power), FW.byleg[0], 0.01, 'power');
+  near(both(birds, 'L', power), B.byleg[0], 0.012, 'power of the birds');
+  near(
+    both(
+      birds.filter(s => !s.lv),
+      'L',
+      power,
+    ),
+    B.own[1],
+    0.012,
+    'of their own legs',
+  );
+  // in birds the leg tells more than twice as much as the weight
+  near(both(birds, 'L', tells), B.tells[0], 0.012, 'leg');
+  near(both(birds, 'M', tells), B.tells[1], 0.02, 'weight');
+  assert.ok(B.tells[0] > 2 * B.tells[1]);
+  // what the page says of two of them: as heavy, the leg less than half as long, and two strides for one
+  const [pen, emu] = [byWalk['aptenodytes-forsteri'], byWalk['dromaius-novaehollandiae']];
+  assert.ok(pen.M > emu.M && pen.L < emu.L / 2 && emu.T / pen.T > 2 && emu.T / pen.T < 2.3);
+  // a leg cut up and weighed, and put together again: an emu's
+  let [at, turn, pull] = [0, 0, 0];
+  for (const [kg, l, c, i] of [
+    [2.7, 0.25, 0.33, 0.0166],
+    [3, 0.42, 0.29, 0.0306],
+    [0.7, 0.41, 0.38, 0.0093],
+  ])
+    ((turn += kg * (at + c * l) ** 2 + i), (pull += kg * (at + c * l)), (at += l));
+  near((turn + 0.3 * at * at) / (pull + 0.3 * at) / at, B.cut[0], 0.01, 'emu');
+  near((B.cut[0] + B.cut[1]) / 2, B.share, 0.011, 'share of the birds');
   near(usual(4) / usual(1), 2, 1e-9, 'line');
   near(loose(1), Math.PI * Math.sqrt(0.48 / 9.80665), 1e-9, 'swing');
 });
@@ -1832,6 +1880,28 @@ test('a foot that carries does not slip, and each animal steps in its own time',
   assert.ok(Math.abs(gaitOf(mouse, 0.02).T - 0.3) < 0.08);
 });
 
+test('a bird walks only if its family was seen to, each foot half a stride after the other, and none sinks into the ground', () => {
+  const on = (s, M = s.M) => look({ bird: s }, M);
+  for (const n of FW.bird.fams)
+    assert.ok(
+      WA.some(s => s.bird && s.fam === n),
+      n,
+    );
+  for (const s of BD) {
+    const g = on(s).gait;
+    assert.equal(!!g, FW.bird.fams.includes(s.fam), s.n);
+    if (!g) continue;
+    assert.ok(g.T > 0.2 && g.T < 2.5 && g.lag === 0.5 && g.leg > 0.2, `${s.n} ${g.T}`);
+    // eight times the weight, √2 times as long
+    assert.ok(Math.abs(on(s, 8 * s.M).gait.T / g.T - Math.SQRT2) < 1e-9, s.n);
+  }
+  assert.equal(on(byBird['passer-domesticus']).gait, undefined);
+  for (const s of BD) {
+    const { P, Q } = on(s).s;
+    assert.ok(-standsAt(P[0], P[1], Q[0]) > P[0] * Math.hypot(2 * Math.sin(P[1]), Math.cos(P[1])), s.n);
+  }
+});
+
 test('the README counts the mammals that are drawn on legs, their families and their coats as they are', () => {
   const on = new Map(
     [BU, HB, LU, DV, SL, EY, EA, NO, WA]
@@ -1845,9 +1915,12 @@ test('the README counts the mammals that are drawn on legs, their families and t
   assert.ok(t.includes(`${a.filter(s => COAT[s.n] || COAT[s.n.split(' ')[0]]).length} of them also have their coat`));
   // and what it says of the walkers
   const [n, p, lo, hi] = FW.own;
-  assert.equal(n, WA.filter(s => !s.lv).length);
+  assert.equal(n, WA.filter(s => !s.bird && !s.lv).length);
   assert.ok(t.includes(`the ${n} kinds whose own leg was measured give only ${p}, between ${lo} and ${hi}`));
   assert.ok(t.includes(`for ${WA.filter(s => s.lv > 2).length} of the ${WA.length} the length of the leg`));
-  const q = WA.map(s => s.q);
+  const B = FW.bird;
+  assert.ok(t.includes(`in birds as leg^${B.byleg[0]}, between ${B.byleg[1].toFixed(2)} and ${B.byleg[2]}`));
+  assert.ok(t.includes(`${WA.length} timed as they walk`) && t.includes(`${WH.length} kinds were measured for two laws or more`));
+  const q = WA.filter(s => !s.bird).map(s => s.q);
   assert.ok(Math.abs(Math.min(...q) - FW.ends[0]) < 6e-3 && Math.abs(Math.max(...q) - FW.ends[1]) < 1.1e-2);
 });
