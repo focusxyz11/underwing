@@ -874,6 +874,14 @@ svg.plate.wd {
   right: 1px;
   bottom: 8px;
 }
+.prt.v span {
+  left: -4px;
+  bottom: 9px;
+}
+.prt.h span {
+  right: 10px;
+  bottom: 1px;
+}
 .prt.d span {
   right: 6px;
   top: 10px;

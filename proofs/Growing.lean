@@ -482,4 +482,23 @@ theorem a_hundred_times_finer_ten_times_as_far (m K c x : Rat) (h : c*x^2 = m/K)
 theorem four_times_the_wind (m K c x u : Rat) (h : c*x^2 = m/(u*K)) : c*(x/2)^2 = m/(4*u*K) ∧ (x/2)/(4*u) = (x/u)/8 := by
   constructor <;> grind
 
+/-! ## Walking. L is the length of a leg, g how hard the ground pulls, t the time of a swing, k a number that is the same for every leg;
+    a leg that hangs swings by k·L = g·t². A body that goes over a stiff leg at the speed v needs v²/L of the pull -/
+
+/-- a leg four times as long takes exactly twice as long for its swing -/
+theorem four_times_the_leg_twice_the_swing (k L g t : Rat) (law : k*L = g*t^2) : k*(4*L) = g*(2*t)^2 := by grind
+
+/-- to bring the same leg forward in half the time takes exactly four times the pull -/
+theorem four_times_the_pull_half_the_time (k L g t : Rat) (law : k*L = g*t^2) : k*L = (4*g)*(t/2)^2 := by grind
+
+/-- a is the time in the air and s its share of the stride: half the share makes the stride exactly twice as long -/
+theorem half_the_share_in_the_air_twice_the_stride (a s : Rat) : a/(s/2) = 2*(a/s) := by grind
+
+/-- its weight holds it on the arc exactly as long as v² is no more than g·L; with four times the leg, exactly up to twice the speed -/
+theorem four_times_the_leg_twice_as_fast (v g L : Rat) (hL : 0 < L) :
+    (v^2/L ≤ g ↔ v^2 ≤ g*L) ∧ (v^2 = g*L → (2*v)^2 = g*(4*L)) := by
+  constructor
+  · exact div_most hL
+  · intro h; grind
+
 end Growing

@@ -42,6 +42,8 @@ const FACE = {
   Eyes: 'see/felis-catus',
   Ears: 'hear/mus-musculus',
   Noses: 'smell/mus-musculus',
+  Walks: 'walk/giraffa-camelopardalis',
+  Hind: 'walk/equus-quagga',
   Insects: 'see/apis-mellifera',
   Limbs: 'burn/canis-lupus',
   Tails: 'burn/dipodomys-ordii',

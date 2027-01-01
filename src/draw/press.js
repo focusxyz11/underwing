@@ -112,6 +112,7 @@ export function press(cv, o = {}) {
     f('cam', c[0] + dx, Math.max(0.05, Math.min(1.5, c[1] + dy)), c[2]);
     f('tint', ...(s.X || [0, 0, 0, 0]));
     f('own4', ...(s.Y || [0, 0, 0, 0]));
+    f('gait', ...(s.W || [0, 0, 0, 0]));
     f('zoom', s.zoom || 1);
     f('seed', s.seed || 1);
     g.drawArrays(g.TRIANGLES, 0, 3);

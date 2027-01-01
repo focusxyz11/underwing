@@ -73,7 +73,8 @@ const PARTS = {
           ? put(hp[0] - 0.31 * b + 0.1 * g, (hp[1] + gy) / 2 - 0.05 * g, 0.9 * z)
           : fm === 5
             ? put(-0.42 * a, -0.9 * b, z)
-            : put(sh[0] + 0.04 * g, sh[1] + (gy - sh[1]) * (fm === 1 ? 0.93 : 0.62), 0.52 * z),
+            : put(sh[0] + 0.04 * g, sh[1] + (gy - sh[1]) * (fm === 1 ? 0.93 : 0.36), 0.52 * z),
+      hip: put(hp[0] - 0.05 * a, hp[1] + 0.1 * b, z),
       ground: put(0, gy, 0),
     };
   },
@@ -127,8 +128,9 @@ const PARTS = {
       heart: put(-0.06, 0.745, 0.03),
       lungs: put(-0.04, 0.775, 0.06),
       fire: put(-0.05, 0.62, 0.04),
-      blood: put(-0.02, 0.5, 0.17),
+      blood: put(-0.035, 0.4, 0.07),
       leg: put(-0.03, 0.3, 0.06),
+      hip: put(0.006, 0.52, 0.1),
       ground: put(0, 0, 0),
     };
   },
@@ -148,12 +150,10 @@ const PARTS = {
     };
   },
 };
-// on a square picture: from 0 to 1, from its upper left corner. The same eye as in press.js
-export function where(f) {
-  const s = f?.s,
-    at = s && PARTS[f.k]?.(s);
-  if (!at) return null;
-  const c = s.cam || K[f.k].cam,
+// where a point of the drawing's own space lies on a square picture: from 0 to 1, from its upper left corner. The same eye as in press.js
+export function project(f) {
+  const s = f.s,
+    c = s.cam || K[f.k].cam,
     [sx, cx, sy, cy] = [Math.sin(c[0]), Math.cos(c[0]), Math.sin(c[1]), Math.cos(c[1])],
     F = [-cy * sx, -sy, -cy * cx],
     n = Math.hypot(F[2], F[0]),
@@ -161,10 +161,17 @@ export function where(f) {
     U = [R[1] * F[2] - R[2] * F[1], R[2] * F[0] - R[0] * F[2], R[0] * F[1] - R[1] * F[0]],
     dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
     k = 2.6 * (s.zoom || 1);
-  return Object.fromEntries(
-    Object.entries(at).map(([o, p]) => {
+  return {
+    ground: PARTS[f.k]?.(s).ground?.[1],
+    of: p => {
       const d = dot(p, F) + c[2];
-      return [o, [0.5 + (dot(p, R) / d) * k * 0.5, 0.5 - (dot(p, U) / d) * k * 0.5]];
-    }),
-  );
+      return [0.5 + (dot(p, R) / d) * k * 0.5, 0.5 - (dot(p, U) / d) * k * 0.5];
+    },
+  };
+}
+export function where(f) {
+  const at = f?.s && PARTS[f.k]?.(f.s);
+  if (!at) return null;
+  const { of } = project(f);
+  return Object.fromEntries(Object.entries(at).map(([o, p]) => [o, of(p)]));
 }
