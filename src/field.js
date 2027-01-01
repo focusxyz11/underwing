@@ -449,6 +449,26 @@ export function earField(s, { wt, way, tone, late, waves }, measured = [], name 
     ...bodyRows(measured, name),
   ]);
 }
+export function noseField(s, { wt, count, far, reach, SCENTS, OURS }, measured = [], name = n => n) {
+  const by = k =>
+    s.all
+      .filter(q => q[0] !== OURS && SCENTS[q[0]][2] === k)
+      .map(([i, K]) => [SCENTS[i][1], reach(K, i)])
+      .sort((a, b) => b[1] - a[1])
+      .map(([n, r]) => `${n} ${far(r)}`)
+      .join(', ');
+  return place(null, [
+    ['Kind', s.what],
+    ['Family', s.fam],
+    ['Weight', `${wt(s.M)}, the usual one of its kind`],
+    ['It needs', `${count(s.K)} molecules in a cubic centimetre`],
+    ['Rancid butter', `${far(s.r)} ≈`],
+    ['Other scents', by('acid') && by('acid') + ' ≈'],
+    ['Its hunters', by('hunter') && by('hunter') + ' ≈'],
+    ['How', s.n === 'Homo sapiens' ? 'people were asked' : 'the animal was asked'],
+    ...bodyRows(measured, name),
+  ]);
+}
 export function diveField(s, { wt, timed }, measured = [], name = n => n) {
   const [k, t] = KG.reduce((a, b) => (Math.abs(Math.log(b[0] / s.M)) < Math.abs(Math.log(a[0] / s.M)) ? b : a)),
     r = s.M / k,

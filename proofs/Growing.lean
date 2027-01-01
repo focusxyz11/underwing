@@ -466,4 +466,20 @@ theorem twice_the_tone_half_the_wave (c f : Rat) : c/(2*f) = (c/f)/2 := by grind
 /-- round half the head fit as many waves, if the tone is exactly twice as high -/
 theorem half_the_head_twice_the_tone (d c f : Rat) : (d/2)*(2*f)/c = d*f/c := by grind
 
+/-! ## Smelling. m is what the wind carries in each metre, u the wind, K the faintest scent that the nose still tells, x a distance;
+    near its source a scent spreads like a cone, so x metres on it fills an area of c·x² -/
+
+/-- twice the wind, exactly half the scent in each metre of it -/
+theorem twice_the_wind_half_the_scent (N u : Rat) : N/(2*u) = (N/u)/2 := by grind
+
+/-- a nose that needs half as much still smells it when it is spread over exactly twice the area -/
+theorem half_as_much_over_twice_the_area (m K : Rat) : m/(K/2) = 2*(m/K) := by grind
+
+/-- where the scent fills the area m/K at the distance x, a nose a hundred times finer smells it at exactly ten times x -/
+theorem a_hundred_times_finer_ten_times_as_far (m K c x : Rat) (h : c*x^2 = m/K) : c*(10*x)^2 = m/(K/100) := by grind
+
+/-- four times the wind reaches a nose only half as far away, and gets there in an eighth of the time -/
+theorem four_times_the_wind (m K c x u : Rat) (h : c*x^2 = m/(u*K)) : c*(x/2)^2 = m/(4*u*K) ∧ (x/2)/(4*u) = (x/u)/8 := by
+  constructor <;> grind
+
 end Growing

@@ -11,6 +11,7 @@ import { DV, diveChain, GRAM } from '../../src/laws/dive.js';
 import { SL, sleepChain } from '../../src/laws/sleep.js';
 import { EY, eyeChain } from '../../src/laws/see.js';
 import { EA, earChain } from '../../src/laws/hear.js';
+import { NO, smellChain } from '../../src/laws/smell.js';
 import { OB, oneChain, holds } from '../../src/laws/one.js';
 import { LU, breathChain, OX, AIR1 } from '../../src/laws/breath.js';
 const beg = C => Object.fromEntries(C.k.map(q => [q.id, q.s])),
@@ -583,8 +584,43 @@ def Row.ok (r : Row) : Bool :=
     'Ears',
   );
 }
+{
+  // each as printed, two digits, from lo to hi
+  const span = (x, k) => {
+      const e = 0.5 * 10 ** (Math.floor(Math.log10(x) + 1e-12) - 1),
+        n = +x.toPrecision(2);
+      return [Math.ceil((n - e) * k - 1e-6), Math.floor((n + e) * k + 1e-6)].map(q => BigInt(q));
+    },
+    R = NO.map(s => {
+      const C = smellChain(s),
+        v = C.f(beg(C));
+      return [BigInt(s.K), ...span(v[1], 1), ...span(v[2], 1e6), ...span(v[3], 1e3), ...span(v[4], 1e6)];
+    });
+  out(
+    'proofs/numbers/Noses.lean',
+    `/- ${NO.length} mammals that were asked how faint a scent they still smell. K: molecules of butanoic acid in a cubic centimetre. The drop gives off a millionth of a gram in a second,
+   a mole of the acid weighs 88.11 grams and holds 6.02214 × 10²³ molecules, and the wind blows at 3 metres in a second.
+   Then, each as printed, from lo to hi: the molecules in a metre of wind, the area in mm², the distance in mm, the time in thousandths of a ms.
+   The laws: in a metre = given off ÷ wind; area = in a metre ÷ needed; π × 0.0048 × distance² = area; time = distance ÷ wind.
+   Everything is multiplied out, so nothing is rounded. 333 ÷ 106 < π < 355 ÷ 113 -/
+namespace Noses
+structure Row where
+  (K mLo mHi aLo aHi xLo xHi tLo tHi : Nat)
+-- given off × 88.11 g × 100: 6.02214 × 10¹⁷ × 100
+def G : Nat := 60221400000000000000
+def Row.ok (r : Row) : Bool :=
+  decide (r.mLo * 8811 * 3 ≤ G) && decide (G ≤ r.mHi * 8811 * 3)
+  && decide (r.aLo * 8811 * 3 * r.K ≤ G) && decide (G ≤ r.aHi * 8811 * 3 * r.K)
+  && decide (48 * 355 * (r.xLo * r.xLo) * 8811 * 3 * r.K ≤ 10000 * 113 * G) && decide (10000 * 106 * G ≤ 48 * 333 * (r.xHi * r.xHi) * 8811 * 3 * r.K)
+  && decide (48 * 355 * (3 * r.tLo * (3 * r.tLo)) * 8811 * 3 * r.K ≤ 10000 * 113 * G * 1000000) && decide (10000 * 106 * G * 1000000 ≤ 48 * 333 * (3 * r.tHi * (3 * r.tHi)) * 8811 * 3 * r.K)
+`,
+    R,
+    'Noses',
+  );
+}
 console.log(
   'numbers',
+  NO.length,
   EA.length,
   EY.length,
   SL.length,

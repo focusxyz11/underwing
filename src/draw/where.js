@@ -16,6 +16,19 @@ export const EYE = [
     [0.36, 0.26, 0.65],
     [0.36, 0.58, 0.66],
   ],
+  // the tip of its nose: towards the nose with no snout, how much of the snout is added to that, up
+  NOSE = [
+    [0.85, 1, -0.24],
+    [1.06, 0.7, -0.1],
+    [0.76, 1, -0.06],
+    [0.97, 0.62, -0.22],
+    [0.98, 1, -0.19],
+    [0.9, 1, -0.13],
+    [0.89, 1, -0.13],
+    [1.02, 0.8, -0.14],
+    [0.96, 0.38, -0.18],
+    [1.16, 0.19, 0.12],
+  ],
   // how far that head is bent down
   BENT = [0, 0.46, 0, 0, 0, 0.1, 0.1, 0.14, 0.3, 0.3];
 const PARTS = {
@@ -45,6 +58,7 @@ const PARTS = {
       up1 = fm === 3 && X[0] > 0;
     return {
       eye: face(EYE[hd]),
+      nose: face([NOSE[hd][0] + (NOSE[hd][1] * s) / r, NOSE[hd][2], 0.05]),
       ear:
         e > 0.05 * r
           ? put(hc[0] + (up1 ? 0.22 : 0.34) * r, hc[1] + (up1 ? 0.1 * r + 0.3 * e : 0.62 * r + 0.42 * e), 0.6 * r)
@@ -107,6 +121,7 @@ const PARTS = {
     const put = (x, y, z) => [x * H, (y - 0.5) * H, z * H];
     return {
       eye: put(-0.055, 0.942, 0.03),
+      nose: put(-0.082, 0.915, 0),
       ear: put(-0.004, 0.935, 0.055),
       brain: put(-0.012, 0.99, 0.02),
       heart: put(-0.06, 0.745, 0.03),
@@ -117,11 +132,12 @@ const PARTS = {
       ground: put(0, 0, 0),
     };
   },
-  bat({ P: [a, b, H, C] }) {
+  bat({ P: [a, b, H, C], Q }) {
     const r = 0.62 * b,
       h = [-1.12 * a - 0.45 * b, 0.22 * b];
     return {
       eye: [h[0] - 0.55 * r, h[1] + 0.32 * r, 0.55 * r],
+      nose: [h[0] - 1.05 * r - Q[1], h[1] - 0.1 * r, 0],
       ear: [h[0] + 0.15 * r, h[1] + 0.9 * r, 0.75 * r],
       brain: [h[0] + 0.1 * r, h[1] + 0.95 * r, 0],
       heart: [-0.4 * a, b, 0.1 * b],

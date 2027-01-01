@@ -57,6 +57,7 @@ export const kinds = {
   dive: () => 'mammals',
   sleep: () => 'mammals',
   hear: () => 'mammals',
+  smell: () => 'mammals',
   see: s => ({ mammal: 'mammals', bird: 'birds', insect: 'insects' })[s.g],
   small: s => (s.g === 'spore' ? 'fungi' : s.g === 'egg' ? 'insects' : s.kind === 'an archaeon' ? 'archaea' : 'bacteria'),
 };

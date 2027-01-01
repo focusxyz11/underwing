@@ -17,6 +17,22 @@ const {
   PART,
   where,
   EA,
+  NO,
+  NOPICK,
+  FN,
+  NOSES,
+  SCENTS,
+  OURS,
+  FILL,
+  WIDE,
+  TALL,
+  reach,
+  thin,
+  count,
+  far,
+  smellChain,
+  smellLike,
+  noseField,
   earChain,
   earField,
   earLike,
@@ -234,6 +250,7 @@ test('every life is on a branch, and every branch has a law, a life drawn whole,
     sleep: SL,
     see: EY,
     hear: EA,
+    smell: NO,
   }))
     for (const s of L) on.add(kinds[k](s));
   for (const b of B) assert.ok(NAMES[b] && on.has(b), b);
@@ -1170,6 +1187,14 @@ test('the book says whose work it is: every row has a drawing, a source and its 
 test('what is said of the proofs is what was proved', () => {
   const t = readFileSync('README.md', 'utf8');
   assert.ok(t.includes(`makes ${CL.L.length} statements`) && t.includes(`rest on ${new Set(CL.L.map(o => o.lean)).size} proofs`));
+  // and the table beneath them, shape by shape
+  for (const [k, n] of [
+    ['x', 'So many times more'],
+    ['lim', 'Never past this'],
+    ['until', 'It holds until here'],
+    ['add', 'The parts make the whole'],
+  ])
+    assert.match(t, new RegExp(`\\| ${n} +\\| ${CL.L.filter(o => o.s === k).length} `), n);
 });
 test('the lives and joins are as many as the first lines say', () => {
   const t = readFileSync('README.md', 'utf8'),
@@ -1408,7 +1433,7 @@ test('every law stands under one question, and each of its lives has the drawing
       m[2] || 'reach',
     ]),
     ids = [...new Set([...LAWS.map(q => q.id), ...many.map(m => m[0])])];
-  assert.equal(many.length, 13);
+  assert.equal(many.length, 14);
   assert.deepEqual(ASKS.flatMap(a => a.L).sort(), ids.sort());
   assert.equal(new Set(ASKS.map(a => a.id)).size, ASKS.length);
   for (const a of ASKS) assert.ok(a.q.endsWith('?') && a.L.length <= 9 && a.L.every(l => askOf(l) === a), a.id);
@@ -1564,6 +1589,77 @@ test('sound goes round a hard ball as physics says: none goes in, a long wave do
     assert.ok(Math.abs(faint(n) - q) < 1.5e-3, `${n}: ${faint(n)}`);
 });
 // one animal whole
+test('a nose comes back from the page as fine as it was measured, and the metres are what a second sum gives', () => {
+  const near = (a, b, e, m) => assert.ok(Math.abs(a / b - 1) < e, `${m}: ${a}, not ${b}`),
+    // names with a comma stand in quotes
+    rows = readFileSync('data/noses.csv', 'utf8')
+      .trim()
+      .split('\n')
+      .slice(1)
+      .map(l => [...l.matchAll(/(?:^|,)(?:"([^"]*)"|([^,]*))/g)].map(m => m[1] ?? m[2])),
+    // cm³ of a mole of air at 25 °C, from the gas law
+    MOLE = ((8.31446 * 298.15) / 101325) * 1e6,
+    NA = 6.02214076e23,
+    to = { 'log ppm': v => (10 ** v * 1e-6 * NA) / MOLE, 'log mol/L': v => (10 ** v * NA) / 1000, 'molecules/cm3': v => v };
+  assert.equal(rows.length, FN.tests);
+  assert.equal(
+    NO.reduce((t, s) => t + s.all.length, 0),
+    rows.length,
+  );
+  const names = JSON.parse(readFileSync('src/data/nose.json', 'utf8')).scents;
+  assert.equal(names.length, 13);
+  for (const s of NO) {
+    const mine = rows.filter(r => r[0] === s.n),
+      own = mine.find(r => r[1] === 'butanoic acid');
+    near(to[own[3]](+own[2]), s.K, 6e-3, s.n);
+    for (const [, K] of s.all)
+      assert.ok(
+        mine.some(r => Math.abs(to[r[3]](+r[2]) / K - 1) < 6e-3),
+        `${s.n} ${K}`,
+      );
+    const c = smellChain(s),
+      p = begin(c),
+      v = c.f(p);
+    // the plume as engineers write it: C = Q ÷ (π u σy σz) on the ground, straight behind the source, in grams in a cubic metre
+    const x = v[3],
+      C = 1e-6 / (Math.PI * 3 * (0.08 * x) * (0.06 * x));
+    near((C / 88.11) * NA * 1e-6, s.K, 1e-3, s.n);
+    near(v[4] * 3, x, 1e-9, s.n);
+    near(v[2], (Math.PI * WIDE * x * TALL * x) / 2, 1e-9, s.n);
+    near(reach(s.K), x, 1e-9, s.n);
+    // the whole rule, with its bend, moves none of them by more than 3 in a hundred
+    const bent = y => (Math.PI * 0.08 * 0.06 * y * y) / Math.sqrt((1 + 1e-4 * y) * (1 + 1.5e-3 * y));
+    assert.ok(bent(x * 1.03) > v[2] && bent(x) <= v[2], s.n);
+    for (const i of c.d.keys())
+      for (const k of c.k)
+        for (const z of [k.a, k.b]) {
+          const q = { ...p, [k.id]: z },
+            u = c.f(q);
+          assert.ok(u.every(Number.isFinite), s.id);
+          for (const [w, h] of [
+            [644, 342],
+            [344, 208],
+          ])
+            assert.doesNotMatch(planOf(c, i)(c, i, u, q, w, h).svg(), /NaN|undefined|Infinity/, `${s.id} ${i} ${k.id}`);
+        }
+    assert.doesNotMatch(JSON.stringify(noseField(s, { wt: String, count, far, reach, SCENTS, OURS })), /undefined|NaN|null/, s.id);
+    assert.ok(
+      NOSES(s).every(l => l[1].startsWith('https://')),
+      s.id,
+    );
+    assert.equal(smellLike(s, 4).length, 4);
+  }
+  const K = NO.map(s => s.K);
+  near(Math.max(...K) / Math.min(...K), FN.finer, 1e-2, 'finest and dullest');
+  // the finest smells it as many times farther as the root of that
+  near(Math.max(...NO.map(s => s.r)) / Math.min(...NO.map(s => s.r)), Math.sqrt(FN.finer), 1e-2, 'reach');
+  assert.equal(NOPICK.length, NO.length);
+  const of = n => Object.fromEntries(NO.find(s => s.n === n).all),
+    [m, h] = [of('Mus musculus'), of('Homo sapiens')],
+    both = Object.keys(m).filter(i => h[i]);
+  assert.deepEqual([both.length, both.filter(i => h[i] < m[i]).length], [FN.both, FN.people]);
+  near(thin(1), NA / MOLE, 1e-3, 'air');
+});
 test('an animal stands whole when two laws or more were measured on its kind, and every part lies on its picture', () => {
   assert.ok(WH.length > 500 && WH[0].laws.length >= 6);
   assert.equal(new Set(WH.map(w => w.id)).size, WH.length);
@@ -1587,6 +1683,7 @@ test('made bigger, every law of a whole animal still answers, and the first limi
   const chain = {
     see: eyeChain,
     hear: earChain,
+    smell: smellChain,
     sleep: sleepChain,
     beat: beatChain,
     breath: breathChain,
@@ -1623,7 +1720,7 @@ test('made bigger, every law of a whole animal still answers, and the first limi
 });
 // what sets a family apart
 test('every beast that walks has the marks of its family, and no mark is kept for a family that is not here', () => {
-  const all = [WH, BU, HB, BR, DV, SL, EY, EA].flat().map(s => s.s || s),
+  const all = [WH, BU, HB, BR, DV, SL, EY, EA, NO].flat().map(s => s.s || s),
     names = new Set(all.filter(s => s.fam && !s.bird).flatMap(s => [s.n, s.n.replace(' ', '_'), s.n.split(' ')[0], s.fam, s.ord]));
   // the few that are like nothing else have a drawing of their own already
   const own = /^(Pilosa|Cingulata|Pholidota|Monotremata|Tubulidentata)$/;

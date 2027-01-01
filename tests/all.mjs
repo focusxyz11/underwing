@@ -43,7 +43,24 @@ import '../src/draw/scales.js';
 import '../src/draw/kin.js';
 import { EA, earChain, earLike, EARS, FA as FH, usualTone, EAPICK } from '../src/laws/hear.js';
 import { round, faint } from '../src/laws/round.js';
-import { earField } from '../src/field.js';
+import { earField, noseField } from '../src/field.js';
+import {
+  NO,
+  NOPICK,
+  FA as FN,
+  NOSES,
+  SCENTS,
+  OURS,
+  FILL,
+  WIDE,
+  TALL,
+  reach,
+  thin,
+  count,
+  far,
+  smellChain,
+  smellLike,
+} from '../src/laws/smell.js';
 import { INSECTS, insect, PAPER as INSECTPAPER } from '../src/insects.js';
 import { insectAt, span } from '../src/plan/insects.js';
 import KIN from '../src/data/kin.json';
@@ -67,11 +84,13 @@ export function* all() {
   for (const s of SL) yield sleepChain(s);
   for (const s of EY) yield eyeChain(s);
   for (const s of EA) yield earChain(s);
+  for (const s of NO) yield smellChain(s);
   for (const m of MADE) yield madeChain(m);
   for (const r of REACH) yield reachChain(r);
 }
 export const LAWS = D.laws,
   ORDER = LAWS.flatMap(q => q.L.map(a => a.i));
+export { NO, NOPICK, FN, NOSES, SCENTS, OURS, FILL, WIDE, TALL, reach, thin, count, far, smellChain, smellLike, noseField };
 export { EA, earChain, earField, earLike, EARS, FH, round, faint, usualTone, EAPICK };
 export { INSECTS, insect, INSECTPAPER, insectAt, span };
 export {
