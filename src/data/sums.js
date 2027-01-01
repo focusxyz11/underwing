@@ -14,3 +14,7 @@ export const eye = p => {
   const angle = (((p.g / 1000) / depth) / (Math.PI / 180));
   return [p.A, depth, angle, (1 / (2 * angle)), (((p.x * 1000) * angle) * (Math.PI / 180))];
 };
+export const fly = p => {
+  const angle = (Math.max(((p.D / 1000) / p.A), ((1 / 4) / p.D)) / (Math.PI / 180));
+  return [p.A, Math.sqrt((((1 / 4) * p.A) * 1000)), angle, (1 / (2 * angle)), (((p.x * 1000) * angle) * (Math.PI / 180))];
+};

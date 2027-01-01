@@ -168,6 +168,8 @@ const {
   eyeChain,
   eyeLike,
   least,
+  finest,
+  LIGHT,
   likeFly,
   EYETABLE,
   airOf,
@@ -683,7 +685,9 @@ test('an eye comes back from the page as sharp as it was measured, and the page 
     near(slope(EY.filter(s => s.g === g)), f.power, 5e-3, g);
   // the best lens is the one that the first law names, and nothing beats it
   for (const R of [0.2, 1, 15]) {
-    const l = Math.sqrt(0.25e3 * R);
+    const l = finest(R);
+    // the half wave in Lean's sum is half of the wave that the page names
+    near(l, Math.sqrt((LIGHT / 2) * 1e3 * R), 1e-12, 'lens');
     for (const k of [0.5, 0.9, 1.1, 2]) assert.ok(least(R, l * k) > least(R, l));
   }
   assert.ok(likeFly(byEye['homo-sapiens'].v) > 12 && likeFly(byEye['homo-sapiens'].v) < 15);
