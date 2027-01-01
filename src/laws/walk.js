@@ -138,7 +138,7 @@ export function walkChain(s) {
         eq: 'stride = air time ÷ its share',
         w: 'the rest of the time the foot stands and carries',
         lean: 'half_the_share_in_the_air_twice_the_stride',
-        proves: 'If its feet are in the air for half as large a share of the time, the same swing makes the stride exactly twice as long.',
+        proves: 'The same swing at half the share in the air makes a stride exactly twice as long.',
         assume: `How long a foot stands was measured on the same films${s.k > 1 ? `, ${s.k} of them for this kind` : ''}, of animals that chose their own pace. Over all ${FK.stride.n} kinds the stride grows as leg^${FK.byleg[0].toFixed(2)}, somewhere between ${FK.byleg[1].toFixed(2)} and ${FK.byleg[2].toFixed(2)}; a pure swing says 0.5. By weight it grows as weight^${pm(FK.stride)}, and with relatives counted as relatives ${FK.stride.kin.map(x => x.toFixed(2)).join(' to ')}.`,
         src,
         take: null,
