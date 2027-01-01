@@ -1,5 +1,6 @@
 // 245 living animals and 126 dinosaurs, each drawn and calculated from its own measured leg bones. One law: how thick must a leg be?
 import B from '../data/bones.json';
+import { bone } from '../data/sums.js';
 import '../draw/bones.js';
 import { times } from './trees.js';
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)),
@@ -194,12 +195,7 @@ export function boneChain(s) {
       },
     ],
     lim: [[2, v => v[3] > 100, 'standing still would crush it']],
-    f: p => {
-      const F = (p.Ms * G0) / p.lg,
-        q = F / ((Math.PI / 4) * p.Dw * p.Dw * (1 - p.kv * p.kv)),
-        r = q / p.st;
-      return [p.Ms, F, q, r * 100, 1 / r];
-    },
+    f: bone, // written once, in proofs/Sums.lean
     frame(i, p, v) {
       const n = c.d[i][0];
       if (n === 'cut') return { k: 'ring', s: { P: [cl(p.kv, 0.02, 0.95), 0, 0, 0], Q: [0, 0, 0, 0] } };
