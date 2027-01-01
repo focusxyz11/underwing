@@ -1470,10 +1470,6 @@ input::-moz-range-thumb {
     font-size: 14px !important;
   }
 }
-.im.dk {
-  background-image: url(dpicks.webp);
-  background-size: 500% 400%;
-}
 .im.lt {
   background-image: none;
   background-size: 100% 100%;

@@ -998,7 +998,6 @@ const cell = (c, j, pl) =>
     `<span class="im ${c}" style="background-position:${(j % 5) * 25}% ${(((Math.floor(j / 5) + (pl ? 2 : 0)) / 3) * 100).toFixed(3)}%"></span>`,
   pk = (j, pl) => cell('pk', j, pl),
   bk = (j, pl) => cell('bk', j, pl),
-  dk = (j, pl) => cell('dk', j, pl),
   ti = (s, pl) =>
     `<span class="im tr${pl ? ' p' : ''}" style="background-position:${((s.i % 21) * 5).toFixed(3)}% ${((Math.floor(s.i / 21) / 19) * 100).toFixed(3)}%"></span>`,
   bi = (s, pl) =>
@@ -1088,7 +1087,7 @@ const BIRDS = {
   P: BPT,
   S: BD,
   pick: DPICK,
-  cell: dk,
+  cell: (j, pl) => spot('bird/' + DPICK[j].s.id, pl),
   first: 4,
   xr: [0.0012, 170],
   yr: [0.00055, 2.4],
@@ -1760,7 +1759,7 @@ const MANY = {
     whole: 'birds',
     n: 'birds',
     its: 'this bird',
-    face: () => dk(5),
+    face: () => spot('bird/' + DPICK[5].s.id),
     num: (i, v) => (i === 1 ? [...whole2(v[2]), ' m/s'] : i === 2 ? [...two(v[3]), ' times its size'] : null),
   },
   fish: {
