@@ -1,6 +1,7 @@
 // How sharply an eye sees: 91 mammals, 94 birds and 10 insects. One angle decides it: how wide a grain is, against how deep the eye is.
 // We have one lens and a deep eye. An insect has thousands of lenses on a ball, and light itself will not let them be small.
 import D from '../data/eye.json';
+import { eye } from '../data/sums.js';
 import { slug, spreadOut } from './pack.js';
 import { byBird } from './birds.js';
 import { byBurn, wt } from './burn.js';
@@ -187,11 +188,7 @@ export function eyeChain(s) {
           },
           ...laws,
         ],
-        f: p => {
-          const f = p.q * p.A,
-            t = p.g / 1e3 / f / DEG;
-          return [p.A, f, t, 1 / (2 * t), p.x * 1e3 * t * DEG];
-        },
+        f: eye, // written once, in proofs/Sums.lean
       };
   const c = {
     kd: 'see',
