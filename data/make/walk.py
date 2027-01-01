@@ -4,7 +4,7 @@
 
 data/walks.csv holds one row for each film: 161 of 77 kinds of mammal that walked as they liked, in the wild or in a zoo, timed on film by Lees and others
 2016 (10.1038/srep28825, table S1, CC BY); and ten men at their own pace, by Sun and others 2018 (10.7717/peerj.5517, table 2, CC BY). Their names are the book's own.
-data/legs.csv holds one row for each leg: 44 hind legs that were measured, weighed and swung, by Kilbourne & Hoffman 2015 (Zenodo 4965150, CC0);
+data/legs.csv holds one row for each kind: the hind legs of 44 kinds, for many of them the mean of several animals, measured, weighed and swung by Kilbourne & Hoffman 2015 (Zenodo 4965150, CC0);
 and the speed and the Froude number of 36 kinds on film, by Catavitello and others 2018 (10.7554/eLife.38190, table 1, CC BY), from which
 the height of the hip follows: v² ÷ (g × Froude). With a Froude number below 0.05 rounding alone moves it by more than a tenth, so those are left out.
 
@@ -62,12 +62,15 @@ for n, V in sorted(W.items()):
     A.append(dict(n=n, c=CALL.get(n) or name(n), fam=k.fam, ord=k.ord, M=R(M), L=R(L, 3), lv=lv, T=R(1 / f, 3), d=R(d, 3), k=len(V), to=[R(1 / max(v[1] for v in V), 3), R(1 / min(v[1] for v in V), 3)]))
 T = pd.DataFrame(A)
 T['half'] = math.pi * np.sqrt(SHARE * T.L / G); T['air'] = T['T'] * (1 - T.d); T['q'] = T.air / T.half
-F = dict(share=SHARE, off=R(float(np.std(swing)), 2), legs=len(swing), lo=R(min(l[2] for l in legs if l[4] == 'limb'), 2), hi=R(max(l[2] for l in legs if l[4] == 'limb'), 2), arm=ARM, films=sum(a['k'] for a in A) - 1,
-         stride=fit(T, T['T']), air=fit(T, T.air), q=per(T.q), d=per(T.d))
+F = dict(share=SHARE, off=R(float(np.std(swing)), 2), span=[R(min(swing), 2), R(max(swing), 2)], legs=len(swing), lo=R(min(l[2] for l in legs if l[4] == 'limb'), 2), hi=R(max(l[2] for l in legs if l[4] == 'limb'), 2), arm=ARM, films=sum(a['k'] for a in A) - 1,
+         stride=fit(T, T['T']), air=fit(T, T.air), q=per(T.q), ends=[R(T.q.min(), 2), R(T.q.max(), 2)], d=per(T.d))
 b = lambda y, x: np.polyfit(np.log10(x), np.log10(y), 1)
 F['rule'] = [R(10 ** b(T['T'], T.M)[1], 3), F['stride']['power']]; F['leg'] = [R(10 ** b([l[3] for l in legs if l[4] == 'limb' and l[5]], [l[2] for l in legs if l[4] == 'limb' and l[5]])[1], 3), R(b([l[3] for l in legs if l[4] == 'limb' and l[5]], [l[2] for l in legs if l[4] == 'limb' and l[5]])[0], 3)]
 x, y = np.log10(T.L.values), np.log10(T['T'].values); g = np.random.default_rng(1).integers(0, len(T), (5000, len(T)))  # drawn again and again from the same walkers
 F['byleg'] = [R(v, 2) for v in (np.polyfit(x, y, 1)[0], *np.quantile([np.polyfit(x[i], y[i], 1)[0] for i in g], [.025, .975]))]
+# the same with only those walkers whose own leg was measured
+x, y = x[(T.lv == 0).values], y[(T.lv == 0).values]; g = np.random.default_rng(1).integers(0, len(x), (5000, len(x)))
+F['own'] = [len(x)] + [R(v, 2) for v in (np.polyfit(x, y, 1)[0], *np.quantile([np.polyfit(x[i], y[i], 1)[0] for i in g], [.025, .975]))]
 # how fast a walk is when nobody hurries: the Froude number, by weight ≈
 C = [(num(r['kg']), num(r['froude'])) for r in csv.DictReader(open('data/legs.csv')) if r['froude']]
 F['fr'] = [R(10 ** b([c[1] for c in C], [c[0] for c in C])[1], 2), R(b([c[1] for c in C], [c[0] for c in C])[0], 2)]

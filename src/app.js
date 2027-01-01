@@ -1623,14 +1623,14 @@ const WALKS = {
   sub: () =>
     ph
       ? 'How long does each animal take for one stride? Touch a dot.'
-      : `${WA.length - 1} kinds of mammal, filmed when they walked as they liked, and people. A leg hangs from the hip like a weight on a string: four times as long, it swings half as often. Muscles hurry it, and by about the same share in all of them. So a cat hurries and an elephant strolls.`,
+      : `${WA.length - 1} kinds of mammal, filmed when they walked as they liked, and people. A leg hangs from the hip like a weight on a string: four times as long, it swings half as often. Muscles hurry it: the middle walker needs about two thirds of that time. So a cat hurries and an elephant strolls.`,
   find: 'Find an animal',
   eg: 'giraffe, cat, human',
   ax: 'Across: how long its hind leg is. Up: how long one stride lasts.',
   get foot() {
     return ph
       ? 'A dot is the middle of its films.'
-      : `The line is the swing of a leg, hurried as the middle walker does. Measured, the stride grows as leg^${FW.byleg[0].toFixed(2)}, somewhere between ${FW.byleg[1].toFixed(2)} and ${FW.byleg[2].toFixed(2)}; a swing says 0.5. Where nobody measured the leg of a kind, it is lent by its bones or its relatives ≈.`;
+      : `The line is the swing of a leg, hurried as the middle walker does. Measured, the stride grows as leg^${FW.byleg[0].toFixed(2)}, somewhere between ${FW.byleg[1].toFixed(2)} and ${FW.byleg[2].toFixed(2)}; a swing says 0.5. The ${FW.own[0]} whose own leg was measured give ${FW.own[1].toFixed(2)}. Where nobody measured the leg of a kind, it is lent by its bones or its relatives ≈.`;
   },
   pl: s => strideTime(s.T),
   of: s => [s.L, s.T],

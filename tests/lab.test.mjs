@@ -1831,3 +1831,23 @@ test('a foot that carries does not slip, and each animal steps in its own time',
   // the one mouse that was filmed elsewhere took 0.3 s ≈
   assert.ok(Math.abs(gaitOf(mouse, 0.02).T - 0.3) < 0.08);
 });
+
+test('the README counts the mammals that are drawn on legs, their families and their coats as they are', () => {
+  const on = new Map(
+    [BU, HB, LU, DV, SL, EY, EA, NO, WA]
+      .flat()
+      .filter(s => s.g === 'mammal' && s.M && look(s.kin || s, s.M).k === 'walk')
+      .map(s => [s.n, s]),
+  );
+  const a = [...on.values()],
+    t = readFileSync('README.md', 'utf8');
+  assert.ok(t.includes(`${a.length} kinds of mammal in ${new Set(a.map(s => s.fam)).size} families are drawn`), `${a.length}`);
+  assert.ok(t.includes(`${a.filter(s => COAT[s.n] || COAT[s.n.split(' ')[0]]).length} of them also have their coat`));
+  // and what it says of the walkers
+  const [n, p, lo, hi] = FW.own;
+  assert.equal(n, WA.filter(s => !s.lv).length);
+  assert.ok(t.includes(`the ${n} kinds whose own leg was measured give only ${p}, between ${lo} and ${hi}`));
+  assert.ok(t.includes(`for ${WA.filter(s => s.lv > 2).length} of the ${WA.length} the length of the leg`));
+  const q = WA.map(s => s.q);
+  assert.ok(Math.abs(Math.min(...q) - FW.ends[0]) < 6e-3 && Math.abs(Math.max(...q) - FW.ends[1]) < 1.1e-2);
+});
