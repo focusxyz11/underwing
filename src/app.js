@@ -1618,19 +1618,23 @@ const WALKS = {
   yr: [0.17, 4.6],
   top: 4.6,
   fit: usual,
-  lines: [[1, 'cv']],
-  words: () => (ph ? [] : [[0.14, usual(0.14) * 1.9, 'four times the leg: twice the time', 'start']]),
+  lines: [
+    [1, 'cv'],
+    [usual(1, FW.bird) / usual(1), 'cv soft'],
+  ],
+  ring: i => !!WA[i].bird,
+  words: () => (ph ? [] : [[0.14, usual(0.14) * 3.7, 'four times the leg: twice the time', 'start']]),
   sub: () =>
     ph
       ? 'How long does each animal take for one stride? Touch a dot.'
-      : `${WA.length - 1} kinds of mammal, filmed when they walked as they liked, and people. A leg hangs from the hip like a weight on a string: four times as long, it swings half as often. Muscles hurry it: the middle walker needs about two thirds of that time. So a cat hurries and an elephant strolls.`,
+      : `${WA.filter(s => !s.bird).length - 1} kinds of mammal and ${FW.bird.n} of bird, filmed when they walked as they liked, and people. A leg hangs from the hip like a weight on a string: four times as long, it swings half as often. An emperor penguin is as heavy as an emu, but its leg is not half as long, and it takes two strides while the emu takes one.`,
   find: 'Find an animal',
-  eg: 'giraffe, cat, human',
-  ax: 'Across: how long its hind leg is. Up: how long one stride lasts.',
+  eg: 'giraffe, penguin, human',
+  ax: 'Across: how long its hind leg is. Up: how long one stride lasts. Rings: birds.',
   get foot() {
     return ph
-      ? 'A dot is the middle of its films.'
-      : `The line is the swing of a leg, hurried as the middle walker does. Measured, the stride grows as leg^${FW.byleg[0].toFixed(2)}, somewhere between ${FW.byleg[1].toFixed(2)} and ${FW.byleg[2].toFixed(2)}; a swing says 0.5. The ${FW.own[0]} whose own leg was measured give ${FW.own[1].toFixed(2)}. Where nobody measured the leg of a kind, it is lent by its bones or its relatives ≈.`;
+      ? 'A dot is the middle of its films. Rings are birds.'
+      : `The line is the swing of a leg, hurried as the middle walker does. Measured, the stride grows as leg^${FW.byleg[0].toFixed(2)}, somewhere between ${FW.byleg[1].toFixed(2)} and ${FW.byleg[2].toFixed(2)}; a swing says 0.5. The ${FW.own[0]} whose own leg was measured give ${FW.own[1].toFixed(2)}. The thin line is the same for birds: they give ${FW.bird.byleg[0].toFixed(2)}, between ${FW.bird.byleg[1].toFixed(2)} and ${FW.bird.byleg[2].toFixed(2)}. Where nobody measured the leg of a kind, it is lent by its bones or its relatives ≈.`;
   },
   pl: s => strideTime(s.T),
   of: s => [s.L, s.T],
@@ -1638,7 +1642,7 @@ const WALKS = {
   say: s => [`a leg of ${legs(s.L)}${s.lv ? ' ≈' : ''}`, `one stride in ${strideTime(s.T)}`],
   one: () => 'Press Enter for its page.',
   big: s => s.L,
-  unit: 'mammals',
+  unit: 'walkers',
   z: 8,
   lift: 30,
 };
@@ -3433,7 +3437,8 @@ function strollPage(s) {
     L = parts(s.kin || s),
     me = byWalk['homo-sapiens'],
     r = s.T / me.T,
-    x = s.T / usual(s.L);
+    x = s.T / usual(s.L, s.its),
+    b = s.bird;
   widePage({
     step: 4,
     crumbs: crumbs(['The book', '#'], ['Walk on a swinging leg', '#law/walk'], [s.c]),
@@ -3443,8 +3448,8 @@ function strollPage(s) {
     tag: `${cap(s.what)}. ${s === me ? `One of our strides, two steps, lasts ${strideTime(s.T)}.` : `One stride lasts ${strideTime(s.T)}, ${r > 1.06 ? `${+r.toPrecision(2)} times as long as ours` : r > 0.94 ? 'about as long as ours' : `and ours ${strideTime(me.T)}`}.`}`,
     trick:
       'A leg hangs from the hip like a weight on a string. Short ones swing fast and long ones slowly: four times the length, twice the time. Walking in step with that swing costs little, for its weight does much of the work. Muscles only hurry it.',
-    seen: `Its leg needs ${+s.q.toPrecision(2)} of the time that it would take if it only hung; the middle walker needs ${FW.q[0].toFixed(2)}. For a leg this long the stride is ${x > 1.12 ? 'slow' : x < 0.88 ? 'quick' : 'about as it should be'}. Each foot is on the ground ${down(s.d)} of the time.`,
-    src: `${s === me ? 'Ten men walked at their own pace past a light gate' : `Timed on ${s.k > 1 ? `${s.k} films` : 'a film'} of animals that walked as they liked`} (${FILMS(s).map(href).join(', ')}). On this page it walks at that pace. The order of its feet is the usual one for ${s.ord === 'Primates' ? (s === me ? 'people' : 'monkeys and apes') : 'its kind of animal'}, and how far they reach is worked out from its weight ≈. How it is built is a guess from its weight and its family ≈.</p>${kinTo(
+    seen: `Its leg needs ${+s.q.toPrecision(2)} of the time that it would take if it only hung; the middle ${b ? 'bird' : 'walker'} needs ${s.its.q[0].toFixed(2)}. For a${b ? ' bird with a' : ''} leg this long the stride is ${x > 1.12 ? 'slow' : x < 0.88 ? 'quick' : 'about as it should be'}. Each foot is on the ground ${down(s.d)} of the time.`,
+    src: `${s === me ? 'Ten men walked at their own pace past a light gate' : `Timed on ${s.k > 1 ? `${s.k} films` : 'a film'} of animals that walked as they liked`} (${FILMS(s).map(href).join(', ')}). On this page it walks at that pace. ${b ? 'How far its feet reach is a guess ≈. Its beak, wing, tail and foot bone are as long as they were measured; its neck and its stance are guesses from its family ≈.' : `The order of its feet is the usual one for ${s.ord === 'Primates' ? (s === me ? 'people' : 'monkeys and apes') : 'its kind of animal'}, and how far they reach is worked out from its weight ≈. How it is built is a guess from its weight and its family ≈.`}</p>${kinTo(
       'Steps at about the same pace',
       walkLike(s, 4).map(b => ['walk/' + b.id, b.c]),
     )}<p>`,

@@ -1,6 +1,7 @@
 // Where the eye, the ear, the heart and the legs of a drawn animal lie on the paper: from the same numbers as its drawing, for each sort of body.
 // A body without a row here is drawn all the same; its parts just cannot be touched on paper.
 import { K } from './sem.js';
+import { standsAt } from './birds.js';
 const frac = x => x - Math.floor(x);
 // each gives points in the drawing's own space: x to the tail, y up, z to the side that we see
 // the eye on each kind of head (face in src/draw/beasts.js): towards the nose, up, to the side, in shares of the head
@@ -92,7 +93,7 @@ const PARTS = {
       hc = [0, 1].map(i => nb[i] + nd[i] * (X[0] * b + rh * 0.75)),
       wd = unit(...mix([-u[0], -u[1]], [1, -0.1], 0.3)),
       sh = on(0.58 * a, 0.16 * b),
-      gy = -(0.75 * b + Q[0] * 0.94 + Math.min(Q[0] * 0.55, b * 1.6)),
+      gy = standsAt(b, ph, Q[0]),
       put = (x, y, z) => [x - X[2], y - X[3], z];
     return {
       eye: put(hc[0] - 0.42 * rh, hc[1] + 0.14 * rh, 0.88 * rh),
@@ -103,6 +104,7 @@ const PARTS = {
       fire: put(...on(0.45 * a, -0.5 * b), 0.8 * b),
       wing: put(sh[0] + wd[0] * Q[1] * 0.42, sh[1] + wd[1] * Q[1] * 0.42, b),
       leg: put(-0.08 * b, (gy - 0.52 * b) / 2, 0.34 * b),
+      hip: put(-0.05 * b, -0.4 * b, 0.8 * b),
       ground: put(0, gy, 0),
     };
   },

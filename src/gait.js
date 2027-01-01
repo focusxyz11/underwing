@@ -6,6 +6,7 @@ export const FW = D.fit,
   own = Object.fromEntries(D.a.map(a => [a.n, a]));
 // s: a kind; M: what it weighs now, in kg. A copy takes longer: its leg is longer as the cube root of its weight, and its time goes with the root of that
 export function gaitOf(s, M) {
+  if (s.TA) return twoLegs(s, M);
   const a = own[s.n],
     m = a ? a.M : s.M || M,
     grown = Math.cbrt(M / m),
@@ -23,6 +24,20 @@ export function gaitOf(s, M) {
     // after the hind foot lands the fore foot of the same side, a quarter of a stride later; in monkeys and apes that of the other side ≈
     lag: s.ord === 'Primates' ? 0.75 : 0.25,
   };
+}
+// A bird on its two legs, one half a stride behind the other; only if somebody saw its family walk: many small ones hop, and nobody timed them
+const FB = FW.bird,
+  seenToWalk = new Set(FB.fams);
+export const goes = s => seenToWalk.has(s.fam);
+function twoLegs(s, M) {
+  const a = own[s.n],
+    m = a ? a.M : s.M,
+    grown = Math.cbrt(M / m),
+    L = (a ? a.L : FB.leg[0] * s.TA ** FB.leg[1] * s.M ** FB.leg[2]) * grown,
+    d = a ? a.d : FB.d[0],
+    // by the line of the birds: the swing of its leg, hurried as the middle bird does
+    T = a ? a.T * Math.sqrt(grown) : (Math.PI * Math.sqrt((FB.share * L) / G) * FB.q[0]) / (1 - d);
+  return { T, d, own: !!a, A: 0.4, lag: 0.5 };
 }
 // where one foot is: how far behind its place under the body, and how high, both for a reach of 1. u: how much of its stride has gone since it landed
 export function foot(u, d) {

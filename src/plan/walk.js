@@ -1,6 +1,6 @@
 // Walking, as working drawings: a leg that hangs, how it swings by itself, how muscles hurry it, when each foot is down, and the arc over a stiff leg.
 import { page, Sheet, say, hv, cl, rect, NARROW } from './kit.js';
-import { SHARE, legs, pace, time, down } from '../laws/walk.js';
+import { legs, pace, time, down } from '../laws/walk.js';
 import { often, BALLS, low } from './pulse.js';
 const rad = Math.PI / 180;
 // a leg of length L that hangs from x, y, bent a little at knee and heel, as an outline
@@ -23,6 +23,34 @@ function limb(g, L, c = 'ob', x = 0, y = 0) {
   if (c === 'ob') g.hatch(A, 45, 9);
   return g.path(A, c, true).circ(x, y, 0.05 * L, c);
 }
+// a bird's leg laid in one line: a thick thigh and shin, the heel high up, a thin bone down to the toes
+function shank(g, L, c = 'ob', x = 0, y = 0) {
+  const A = [
+    [-0.12, 0],
+    [-0.13, -0.16],
+    [-0.085, -0.29],
+    [-0.1, -0.4],
+    [-0.035, -0.62],
+    [-0.035, -0.69],
+    [-0.018, -0.74],
+    [-0.018, -0.955],
+    [-0.17, -0.985],
+    [-0.17, -1],
+    [0.07, -1],
+    [0.07, -0.985],
+    [0.018, -0.955],
+    [0.018, -0.74],
+    [0.035, -0.69],
+    [0.035, -0.62],
+    [0.075, -0.4],
+    [0.065, -0.29],
+    [0.11, -0.16],
+    [0.12, 0],
+  ].map(q => [x + q[0] * L, y + q[1] * L]);
+  if (c === 'ob') g.hatch(A, 45, 9);
+  return g.path(A, c, true).circ(x, y, 0.05 * L, c);
+}
+const legOf = C => (C.walker.bird ? shank : limb);
 const swing = (g, T, a, x, y, draw) => {
   g.o += `<g class="swing" style="--t:${T.toFixed(4)}s;--n:${often(T)};--a:${a}deg;transform-origin:${g.X(x).toFixed(1)}px ${g.Y(y).toFixed(1)}px">`;
   draw();
@@ -32,6 +60,7 @@ export const walk = {
   // the leg, somebody beside it, and the legs of all the others
   leg(C, i, v, p, w, h) {
     const L = p.L,
+      SHARE = C.walker.its.share,
       man = L > 0.3,
       ball = man ? null : BALLS.reduce((m, q) => (Math.abs(Math.log(q[0] / (L * 0.5))) < Math.abs(Math.log(m[0] / (L * 0.5))) ? q : m)),
       side = man ? 1.7 : L * 0.9,
@@ -47,7 +76,7 @@ export const walk = {
       ),
       x = -L * 0.4 - side * 0.5;
     g.ground(-L * 0.45 - side * 0.8, L * 0.8);
-    limb(g, L, 'ob', 0, L);
+    legOf(C)(g, L, 'ob', 0, L);
     if (man) g.person(x, 0);
     else {
       g.circ(x, ball[0] / 2, ball[0] / 2, 'gh');
@@ -62,6 +91,8 @@ export const walk = {
   // it hangs and swings by itself: from behind to in front takes half of a whole swing
   free(C, i, v, p, w, h) {
     const L = p.L,
+      SHARE = C.walker.its.share,
+      limb = legOf(C),
       a = 24,
       g = new Sheet(
         w,
@@ -102,6 +133,7 @@ export const walk = {
   // left the leg that only hangs, right the one that walks, each in its own time
   air(C, i, v, p, w, h) {
     const L = 1,
+      limb = legOf(C),
       a = 24,
       g = new Sheet(
         w,
@@ -135,7 +167,7 @@ export const walk = {
   stride(C, i, v, p, w, h) {
     const g = page(w, h),
       s = C.walker,
-      two = s.n === 'Homo sapiens',
+      two = s.bird || s.n === 'Homo sapiens',
       lag = s.ord === 'Primates' ? 0.75 : 0.25,
       F = two
         ? [
