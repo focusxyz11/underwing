@@ -1,6 +1,7 @@
 // How an animal steps: how long one stride lasts, how long each foot stays down, in which order they land and how far they reach.
 // From films of its own kind where there are any; otherwise from its weight, by the line through all of them ≈.
 import D from './data/walk.json';
+import { stride } from './data/sums.js';
 export const FW = D.fit,
   G = 9.80665,
   own = Object.fromEntries(D.a.map(a => [a.n, a]));
@@ -36,7 +37,7 @@ function twoLegs(s, M) {
     L = (a ? a.L : FB.leg[0] * s.TA ** FB.leg[1] * s.M ** FB.leg[2]) * grown,
     d = a ? a.d : FB.d[0],
     // by the line of the birds: the swing of its leg, hurried as the middle bird does
-    T = a ? a.T * Math.sqrt(grown) : (Math.PI * Math.sqrt((FB.share * L) / G) * FB.q[0]) / (1 - d);
+    T = a ? a.T * Math.sqrt(grown) : stride({ L, g: G, share: FB.share, q: FB.q[0], d })[4];
   return { T, d, own: !!a, A: 0.4, lag: 0.5 };
 }
 // where one foot is: how far behind its place under the body, and how high, both for a reach of 1. u: how much of its stride has gone since it landed

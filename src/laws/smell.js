@@ -1,6 +1,7 @@
 // How far away an animal smells the same scent: ten mammals that were asked. One number is its own: the faintest scent that it still tells from clean air.
 // A scent spreads to the side and up while the wind carries it. At twice the distance it fills four times the area, so a much finer nose reaches only a little farther.
 import D from '../data/nose.json';
+import { scent } from '../data/sums.js';
 import { slug, spreadOut } from './pack.js';
 import { byBurn, wt } from './burn.js';
 import { byBeat, seen, WHAT } from './beat.js';
@@ -33,11 +34,13 @@ export const NOSES = s => [
   ...(s.src === 'Hammock 2005' ? [OTTER] : [MICE]),
   ...(s.all.some(q => SCENTS[q[0]][2] === 'hunter') ? [FOX] : []),
 ];
-// molecules in a second, from millionths of a gram in a second
-const many = (q, i = OURS) => ((q * 1e-6) / SCENTS[i][0]) * MOL;
+// what the sum in proofs/Sums.lean needs besides the handles: which scent it is, and how a scent spreads
+const spreads = i => ({ gram: SCENTS[i][0], mole: MOL, side: SIDE, up: UP }),
+  // molecules in a second, from millionths of a gram in a second
+  many = (q, i = OURS) => scent({ K: 1, q, u: 1, ...spreads(i) })[1];
 // one molecule of the scent in so many of the air: 25 °C, 24,465 cm³ in a mole
 export const thin = K => MOL / 24465 / K;
-export const reach = (K, i = OURS, q = Q0, u = U0) => Math.sqrt(many(q, i) / u / (K * 1e6) / FILL);
+export const reach = (K, i = OURS, q = Q0, u = U0) => scent({ K, q, u, ...spreads(i) })[3];
 export const NO = D.a.map((a, i) => {
   const id = slug(a.n),
     s = { ...a, i, id, g: 'mammal', warm: true };
@@ -148,12 +151,7 @@ export function smellChain(s) {
       },
     ],
     lim: [],
-    f: p => {
-      const m = many(p.q) / p.u,
-        a = m / (p.K * 1e6),
-        x = Math.sqrt(a / FILL);
-      return [p.K, m, a, x, x / p.u];
-    },
+    f: p => scent({ ...p, ...spreads(OURS) }), // written once, in proofs/Sums.lean
     frame: () => seen(s, s.M),
   };
 }

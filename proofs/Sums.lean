@@ -58,6 +58,19 @@ theorem most_div {a b c : K} (hb : 0 < b) : a ≤ c / b ↔ a * b ≤ c := by
   · intro h; have := OrderedRing.mul_le_mul_of_nonneg_right h (Std.le_of_lt hb); grind
   · intro h; refine Std.not_lt.mp fun g => ?_; have := OrderedRing.mul_lt_mul_of_pos_right g hb; grind
 
+/-- two numbers from 0 up with the same square are the same number -/
+theorem same_square {a b : K} (ha : 0 ≤ a) (hb : 0 ≤ b) (h : a * a = b * b) : a = b := by
+  rcases Std.lt_trichotomy a b with g | g | g
+  · have := OrderedRing.mul_le_mul_of_nonneg_left (Std.le_of_lt g) ha
+    have := OrderedRing.mul_lt_mul_of_pos_right g (Std.lt_of_le_of_lt ha g); grind
+  · exact g
+  · have := OrderedRing.mul_le_mul_of_nonneg_left (Std.le_of_lt g) hb
+    have := OrderedRing.mul_lt_mul_of_pos_right g (Std.lt_of_le_of_lt hb g); grind
+
+/-- what stands under the root grows c times c times: the root grows c times -/
+theorem root_grows (q : At K) {x y c : K} (hx : q.roots x) (hy : q.roots y) (hc : 0 ≤ c) (h : y = c * c * x) : q.root y = c * q.root x :=
+  same_square hy.1 (OrderedRing.mul_nonneg hc hx.1) (by have := hx.2; have := hy.2; grind)
+
 /-! ## A leg bone that carries its share. Ms: weight, lg: legs that share, Dw: bone width, kv: hollow inside, st: strength of bone -/
 namespace Bone
 def D : E := .v "Dw"
@@ -173,9 +186,6 @@ theorem wider_grains_undo_it (q : At K) (z : K) (hz : z ≠ 0) :
   simp only [pairs, angle, depth, degree, div_at, E.at, At.pull, String.reduceEq, ite_true, ite_false]; grind
 end Eye
 
-#eval IO.println (page "bone" [Bone.force, Bone.press, Bone.ratio] [.v "Ms", Bone.force, Bone.press, Bone.share, Bone.falls])
-#eval IO.println (page "ear" [Ear.delay] [.v "d", Ear.micros, Ear.fits, Ear.wave, Ear.waves])
-#eval IO.println (page "eye" [Eye.depth, Eye.angle] [.v "A", Eye.depth, Eye.angle, Eye.pairs, Eye.stripe])
 /-! ## How sharply an eye of many lenses sees. A: the radius of the ball in mm, D: the width of a lens in µm, x: how far away it looks, in metres.
     Half a wave of green light is a quarter of a µm -/
 namespace Fly
@@ -187,15 +197,6 @@ def blur : E := halfWave / .v "D"
 def angle : E := .as "angle" (.larger step blur / degree)
 def pairs : E := .n 1 1 / (.n 2 1 * angle)
 def stripe : E := .v "x" * .n 1000 1 * angle * degree
-
-/-- two numbers from 0 up with the same square are the same number -/
-theorem same_square {a b : K} (ha : 0 ≤ a) (hb : 0 ≤ b) (h : a * a = b * b) : a = b := by
-  rcases Std.lt_trichotomy a b with g | g | g
-  · have := OrderedRing.mul_le_mul_of_nonneg_left (Std.le_of_lt g) ha
-    have := OrderedRing.mul_lt_mul_of_pos_right g (Std.lt_of_le_of_lt ha g); grind
-  · exact g
-  · have := OrderedRing.mul_le_mul_of_nonneg_left (Std.le_of_lt g) hb
-    have := OrderedRing.mul_lt_mul_of_pos_right g (Std.lt_of_le_of_lt hb g); grind
 
 /-- the lens that light allows: its square is half a wave times the radius, both in µm -/
 theorem lens_squared (q : At K) (hr : q.roots (1 / 4 * (q.p "A" * 1000))) :
@@ -293,5 +294,137 @@ example : ∃ q : At Rat, 0 < q.p "A" ∧ q.roots (1 / 4 * (q.p "A" * 1000)) ∧
   ⟨⟨fun _ => 2 / 5, 1, fun x => if x = 100 then 10 else 20⟩, by unfold At.roots; decide +kernel⟩
 end Fly
 
+/-! ## How far away a scent is smelled. K: molecules that the nose needs in a cm³, q: what the source gives off, in millionths of a gram a second, u: wind in metres a second,
+    gram: what a mole of the scent weighs, mole: molecules in a mole, side and up: how wide and how high the scent has spread, for each metre of the way -/
+namespace Scent
+def each : E := .as "each" (.v "q" * .n 1 1000000 / .v "gram" * .v "mole" / .v "u")
+def area : E := .as "area" (each / (.v "K" * .n 1000000 1))
+def under : E := area / (.pi * .v "side" * .v "up")
+def way : E := .as "way" (.root under)
+def soon : E := way / .v "u"
+
+theorem each_at (q : At K) : each.at q = q.p "q" / 1000000 / q.p "gram" * q.p "mole" / q.p "u" := by
+  simp only [each, div_at, E.at]; grind
+theorem under_at (q : At K) : under.at q = q.p "q" / 1000000 / q.p "gram" * q.p "mole" / q.p "u" / (q.p "K" * 1000000) / (q.pi * q.p "side" * q.p "up") := by
+  rw [← each_at]; simp only [under, area, div_at, E.at]; grind
+
+/-- nothing is lost on the way: what the wind carries past in a second weighs what the source gave off in a second -/
+theorem nothing_is_lost (q : At K) (hu : q.p "u" ≠ 0) (hg : q.p "gram" ≠ 0) (hm : q.p "mole" ≠ 0) :
+    each.at q * q.p "u" / q.p "mole" * q.p "gram" * 1000000 = q.p "q" := by
+  rw [each_at]; grind
+
+/-- spread over this area, each cubic centimetre holds exactly what the nose needs. A metre of wind over a square metre holds a million of them -/
+theorem just_enough (q : At K) (hK : q.p "K" ≠ 0) : area.at q * (q.p "K" * 1000000) = each.at q := by
+  have e : area.at q = each.at q / (q.p "K" * 1000000) := by simp only [area, div_at, E.at]; grind
+  rw [e]; generalize each.at q = m at *; grind
+
+/-- at that distance the scent has spread over exactly this area: π times its width to one side times its height -/
+theorem spread_that_far (q : At K) (hr : q.roots (under.at q)) (hp : q.pi ≠ 0) (hs : q.p "side" ≠ 0) (hu : q.p "up" ≠ 0) :
+    q.pi * (q.p "side" * way.at q) * (q.p "up" * way.at q) = area.at q := by
+  have e : way.at q * way.at q = area.at q / (q.pi * q.p "side" * q.p "up") := hr.2
+  generalize way.at q = x at *; generalize area.at q = a at *; grind
+
+/-- the wind brings it there in the time that the air itself needs -/
+theorem as_fast_as_the_wind (q : At K) (hu : q.p "u" ≠ 0) : soon.at q * q.p "u" = way.at q := by
+  show way.at q / q.p "u" * q.p "u" = _
+  generalize way.at q = x; grind
+
+/-- a nose a hundred times finer smells the same drop at exactly ten times the distance -/
+theorem a_hundred_times_finer (q : At K) (h : q.roots (under.at q)) (h' : q.roots (under.at (q.pull "K" (q.p "K" / 100)))) :
+    way.at (q.pull "K" (q.p "K" / 100)) = 10 * way.at q :=
+  root_grows q h h' (by grind) (by rw [under_at, under_at]; simp only [At.pull, String.reduceEq, ite_true, ite_false]; grind)
+
+/-- in four times the wind it smells the drop from half as far, an eighth of the time after it fell -/
+theorem four_times_the_wind (q : At K) (h : q.roots (under.at q)) (h' : q.roots (under.at (q.pull "u" (4 * q.p "u")))) :
+    way.at (q.pull "u" (4 * q.p "u")) = way.at q / 2 ∧ soon.at (q.pull "u" (4 * q.p "u")) = soon.at q / 8 := by
+  have e : way.at (q.pull "u" (4 * q.p "u")) = 1 / 2 * way.at q :=
+    root_grows q h h' (by grind) (by rw [under_at, under_at]; simp only [At.pull, String.reduceEq, ite_true, ite_false]; grind)
+  refine ⟨by rw [e]; grind, ?_⟩
+  show way.at (q.pull "u" (4 * q.p "u")) / (q.pull "u" (4 * q.p "u")).p "u" = way.at q / q.p "u" / 8
+  rw [e]; simp only [At.pull, ite_true]; generalize way.at q = x; grind
+/-- there are numbers that fit all of these at once -/
+example : ∃ q : At Rat, q.roots (under.at q) ∧ q.roots (under.at (q.pull "K" (q.p "K" / 100))) ∧ q.roots (under.at (q.pull "u" (4 * q.p "u"))) ∧ way.at q = 1 :=
+  ⟨⟨fun h => if h = "q" then 1000000 else if h = "K" then 1 / 1000000 else 1, 1, fun x => if x = 100 then 10 else if x = 1 then 1 else 1 / 2⟩,
+    by unfold At.roots; decide +kernel⟩
+end Scent
+
+/-! ## How long a stride lasts. L: length of the leg in metres, g: how hard the ground pulls, share: it swings like a weight on a string this much of its length,
+    q: what it takes in the air for each second that it would only hang, d: share of the time that the foot is down -/
+namespace Stride
+def arc : E := .v "g" * .v "L"
+def top : E := .root arc
+def under : E := .v "share" * .v "L" / .v "g"
+def free : E := .as "free" (.pi * .root under)
+def air : E := .as "air" (free * .v "q")
+def whole : E := air / (.n 1 1 - .v "d")
+
+theorem whole_at (q : At K) : whole.at q = free.at q * q.p "q" / (1 - q.p "d") := by
+  simp only [whole, air, div_at, sub_at, E.at]; grind
+
+/-- the top speed is the very last at which the weight can hold the body on its arc: that needs v² ÷ leg, and the ground gives g -/
+theorem weight_holds_it (q : At K) (hL : 0 < q.p "L") (hr : q.roots (arc.at q)) (v : K) (hv : 0 ≤ v) :
+    v * v / q.p "L" ≤ q.p "g" ↔ v ≤ top.at q := by
+  have e : top.at q * top.at q = q.p "g" * q.p "L" := hr.2
+  have z : 0 ≤ top.at q := hr.1
+  generalize top.at q = t at *
+  have c : v * v / q.p "L" * q.p "L" = v * v := by grind
+  constructor
+  · intro h; have := OrderedRing.mul_le_mul_of_nonneg_right h (Std.le_of_lt hL)
+    refine Std.not_lt.mp fun n => ?_
+    have := OrderedRing.mul_le_mul_of_nonneg_left (Std.le_of_lt n) z
+    have := OrderedRing.mul_lt_mul_of_pos_right n (Std.lt_of_le_of_lt z n); grind
+  · intro h; refine Std.not_lt.mp fun n => ?_
+    have := OrderedRing.mul_lt_mul_of_pos_right n hL
+    have := OrderedRing.mul_le_mul_of_nonneg_left h hv
+    have := OrderedRing.mul_le_mul_of_nonneg_right h z; grind
+
+/-- a leg that only hangs swings like a weight on a string: half a swing, times itself, is π times π times the string, shared by the pull -/
+theorem like_a_weight_on_a_string (q : At K) (hg : q.p "g" ≠ 0) (hr : q.roots (under.at q)) :
+    free.at q * free.at q * q.p "g" = q.pi * q.pi * (q.p "share" * q.p "L") := by
+  have e : q.root (under.at q) * q.root (under.at q) = q.p "share" * q.p "L" / q.p "g" := hr.2
+  show q.pi * q.root (under.at q) * (q.pi * q.root (under.at q)) * _ = _
+  generalize q.root (under.at q) = r at *; grind
+
+/-- a leg four times as long: twice the top speed, twice the swing and twice the stride -/
+theorem four_times_the_leg (q : At K) (ha : q.roots (arc.at q)) (ha' : q.roots (arc.at (q.pull "L" (4 * q.p "L"))))
+    (hu : q.roots (under.at q)) (hu' : q.roots (under.at (q.pull "L" (4 * q.p "L")))) :
+    top.at (q.pull "L" (4 * q.p "L")) = 2 * top.at q ∧ free.at (q.pull "L" (4 * q.p "L")) = 2 * free.at q ∧
+    whole.at (q.pull "L" (4 * q.p "L")) = 2 * whole.at q := by
+  have f : free.at (q.pull "L" (4 * q.p "L")) = 2 * free.at q := by
+    have := root_grows q (c := 2) hu hu' (by grind) (by simp only [under, div_at, E.at, At.pull, String.reduceEq, ite_true, ite_false]; grind)
+    show q.pi * q.root _ = 2 * (q.pi * q.root _)
+    rw [this]; grind
+  refine ⟨root_grows q ha ha' (by grind) (by simp only [arc, mul_at, E.at, At.pull, String.reduceEq, ite_true, ite_false]; grind), f, ?_⟩
+  rw [whole_at, whole_at, f]; simp only [At.pull, String.reduceEq, ite_false]; grind
+
+/-- muscles that hurry the leg do what a harder pull would: q times q times the harder one is the pull of the ground -/
+theorem hurry_is_a_harder_pull (q : At K) (hq : 0 < q.p "q") (hu : q.roots (under.at q))
+    (hu' : q.roots (under.at (q.pull "g" (q.p "g" / (q.p "q" * q.p "q"))))) :
+    free.at (q.pull "g" (q.p "g" / (q.p "q" * q.p "q"))) = air.at q := by
+  have := root_grows q (c := q.p "q") hu hu' (Std.le_of_lt hq) (by simp only [under, div_at, E.at, At.pull, String.reduceEq, ite_true, ite_false]; grind)
+  show q.pi * q.root _ = q.pi * q.root _ * q.p "q"
+  rw [this]; grind
+
+/-- the time in the air and the time on the ground make up the whole stride, and nothing is left over -/
+theorem air_and_ground (q : At K) (hd : q.p "d" ≠ 1) : air.at q + q.p "d" * whole.at q = whole.at q := by
+  have e : whole.at q = air.at q / (1 - q.p "d") := by simp only [whole, div_at, sub_at, E.at]; grind
+  rw [e]; generalize air.at q = a; grind
+
+/-- half the share in the air makes the stride exactly twice as long -/
+theorem half_the_share_in_the_air (q : At K) : whole.at (q.pull "d" (1 - (1 - q.p "d") / 2)) = 2 * whole.at q := by
+  rw [whole_at, whole_at]
+  show free.at q * _ / _ = _
+  simp only [At.pull, String.reduceEq, ite_true, ite_false]; generalize free.at q = f; grind
+/-- there are numbers that fit all of these at once -/
+example : ∃ q : At Rat, 0 < q.p "q" ∧ q.roots (arc.at q) ∧ q.roots (arc.at (q.pull "L" (4 * q.p "L"))) ∧ q.roots (under.at q) ∧
+    q.roots (under.at (q.pull "L" (4 * q.p "L"))) ∧ q.roots (under.at (q.pull "g" (q.p "g" / (q.p "q" * q.p "q")))) ∧ free.at q = 1 :=
+  ⟨⟨fun h => if h = "q" then 1 / 2 else 1, 1, fun x => if x = 4 then 2 else if x = 1 then 1 else 1 / 2⟩, by unfold At.roots; decide +kernel⟩
+end Stride
+
+#eval IO.println (page "bone" [Bone.force, Bone.press, Bone.ratio] [.v "Ms", Bone.force, Bone.press, Bone.share, Bone.falls])
+#eval IO.println (page "ear" [Ear.delay] [.v "d", Ear.micros, Ear.fits, Ear.wave, Ear.waves])
+#eval IO.println (page "eye" [Eye.depth, Eye.angle] [.v "A", Eye.depth, Eye.angle, Eye.pairs, Eye.stripe])
 #eval IO.println (page "fly" [Fly.angle] [.v "A", Fly.finest, Fly.angle, Fly.pairs, Fly.stripe])
+#eval IO.println (page "scent" [Scent.each, Scent.area, Scent.way] [.v "K", Scent.each, Scent.area, Scent.way, Scent.soon])
+#eval IO.println (page "stride" [Stride.free, Stride.air] [.v "L", Stride.top, Stride.free, Stride.air, Stride.whole])
 end Sums
