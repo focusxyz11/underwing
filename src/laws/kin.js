@@ -52,7 +52,7 @@ export const kinds = {
     ({ mammal: 'mammals', bird: 'birds', reptile: 'reptiles', insect: 'insects', spider: 'spiders' })[s.g] ||
     (s.ord === 'Isopoda' ? 'crabs' : 'insects'),
   beat: s => s.g + 's',
-  breath: () => 'mammals',
+  breath: s => s.g + 's',
   one: () => 'mammals',
   dive: () => 'mammals',
   sleep: () => 'mammals',

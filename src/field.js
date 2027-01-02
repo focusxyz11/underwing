@@ -385,9 +385,16 @@ export function breathField(s, { wt, rate }, measured = [], name = n => n) {
       `${wt(s.M)}, ${r > 0.8 && r < 1.25 ? 'about' : r > 0.1 ? `${+r.toPrecision(2)} times` : `1/${+(1 / r).toPrecision(2)} of`} ${t} ≈`,
     ],
     ['Weighed', s.w ? 'no: this is the usual weight of its kind ≈' : ''],
-    ['Lives', s.sea ? 'in the sea' : 'on land, or in and out of the water'],
+    ['Lives', s.bird ? '' : s.sea ? 'in the sea' : 'on land, or in and out of the water'],
     ['Breath', rate(s.f)],
-    ['State', used.some(o => o[6]) ? 'grown and calm; some were asleep' : ['awake, calm, grown', 'awake'][s.s]],
+    [
+      'State',
+      used.some(o => o[6])
+        ? 'grown and calm; some were asleep'
+        : s.bird
+          ? ['at rest', 'awake, with a mask or a wire on'][s.s]
+          : ['awake, calm, grown', 'awake'][s.s],
+    ],
     ['Animals', N ? `${N.toLocaleString('en-US')} counted` : ''],
     ['Each day', `${n(s.f * 1440)} breaths`],
     ...bodyRows(measured, name),

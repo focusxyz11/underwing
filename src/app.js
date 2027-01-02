@@ -128,7 +128,7 @@ import { amble } from './amble.js';
 import { dots } from './draw/dots.js';
 import { DV, DVPT, DVPICK, FD, byDive, diveChain, diveLike, linkOf, min as mins, timed, lasts } from './laws/dive.js';
 import { OB, OBPT, OBPICK, byOne, oneChain, oneLike } from './laws/one.js';
-import { LU, LUPT, LUPICK, FA, LAND, SEA, byBreath, breathChain, breathLike, rate, wait, airOf } from './laws/breath.js';
+import { LU, LUPT, LUPICK, FA, LAND, SEA, WORLD, byBreath, breathChain, breathLike, rate, wait, airOf } from './laws/breath.js';
 import { look, parts } from './looks.js';
 import { PAPER } from './insects.js';
 import { REACH, byReach, reachChain } from './laws/reach.js';
@@ -1338,31 +1338,35 @@ const BREATHS = {
   pick: LUPICK,
   cell: (j, pl) => spot('breath/' + LUPICK[j].s.id, pl),
   first: 1,
-  xr: [2e-2, 1.6e5],
+  xr: [2.4e-3, 1.6e5],
   yr: [0.02, 500],
   top: 400,
   fit: x => (60 / LAND) * x ** 0.25,
-  // the middle one on land, and at sea
+  // the middle one on land, at sea, and among birds
   lines: [
     [1, 'cv'],
     [LAND / SEA, 'cv'],
+    [LAND / WORLD.bird.pace, 'cv soft'],
   ],
   words: () =>
     ph
       ? []
       : [
-          [2.4e-2, 0.72, 'the middle on land', 'start'],
-          [1.2, 11, 'the middle at sea', 'start'],
+          [3.4e-3, 0.115, 'the middle on land', 'start'],
+          [3.4e-3, 1.15, 'the middle bird', 'start'],
+          [3.4e-3, 3.1, 'the middle at sea', 'start'],
         ],
   sub: () =>
-    `${LU.length} mammals, from a shrew to a fin whale. ${ph ? 'How long until the next breath? Touch a dot.' : 'Sixteen times the weight, half as many breaths, on land and at sea. But at sea they take a seventh as many, each about three times as deep ≈.'}`,
-  find: 'Find a mammal',
-  eg: 'dolphin, human, shrew',
-  ax: 'Across: weight. Up: time between breaths.',
+    `${LU.filter(s => !s.bird).length} mammals, from a shrew to a fin whale, and ${LU.filter(s => s.bird).length} birds. ${ph ? 'How long until the next breath? Touch a dot.' : 'Sixteen times the weight, half as many breaths. At sea it is a seventh as many as on land, each three times as deep ≈; in a bird a third as many, twice as deep, and in big birds still fewer.'}`,
+  find: 'Find an animal',
+  eg: 'dolphin, human, ostrich',
+  get ax() {
+    return 'Across: weight. Up: time between breaths.' + (ph ? '' : ' Rings: birds.');
+  },
   get foot() {
     return ph
-      ? 'A ring lives in the sea.'
-      : `A ring lives in the sea. Measured slope: ${slope(FA.land)} on land, ${slope(FA.sea)} at sea; the rule says −0.25. With relatives counted as relatives it is ${FA.land.kin.map(x => x.toFixed(2).replace('-', '−')).join(' to ')} on land, so it is not settled. The mouse is missing: we found no count of a calm one that anybody may use.`;
+      ? 'Rings: birds.'
+      : `Measured slope: ${slope(FA.land)} on land, ${slope(FA.sea)} at sea, ${slope(FA.bird.rate)} in birds; the rule says −0.25. With relatives counted as relatives it is ${FA.land.kin.map(x => x.toFixed(2).replace('-', '−')).join(' to ')} on land, so it is not settled. In birds it does not fit: many big ones live on water, and those breathe seldom.`;
   },
   pl: s => wait(60 / s.f),
   of: s => [s.M, 60 / s.f],
@@ -1370,12 +1374,12 @@ const BREATHS = {
   say: s => [
     `${s.what}, weighs ${wt(s.M)}`,
     `it breathes ${rate(s.f)}`,
-    `${s.r > 1.1 ? `${+s.r.toPrecision(2)} times as often as` : s.r < 0.9 ? `${+(1 / s.r).toPrecision(2)} times less often than` : 'as often as'} the middle ${s.sea ? 'at sea' : 'on land'}`,
+    `${s.r > 1.1 ? `${+s.r.toPrecision(2)} times as often as` : s.r < 0.9 ? `${+(1 / s.r).toPrecision(2)} times less often than` : 'as often as'} the middle ${s.bird ? 'bird' : s.sea ? 'at sea' : 'on land'}`,
   ],
   one: () => 'Press Enter for its page.',
   big: s => s.M,
-  unit: 'mammals',
-  ring: i => LU[i].sea,
+  unit: 'chests',
+  ring: i => !!LU[i].bird,
   z: 6,
 };
 // fire, heart and breath as one machine: how long a beat takes against how long a breath takes
@@ -1389,8 +1393,11 @@ const ONES = {
   pick: OBPICK,
   cell: (j, pl) => spot('one/' + OBPICK[j].s.id, pl),
   first: 0,
-  xr: [0.13, 16],
-  yr: [0.25, 260],
+  xr: [0.06, 16],
+  // on a phone the hummingbird, the lowest of all, must still stand on the paper
+  get yr() {
+    return [ph ? 0.06 : 0.25, 260];
+  },
   top: 230,
   fit: x => FA.beats.at * x,
   // as many beats to a breath: the middle on land, and at sea
@@ -1402,22 +1409,22 @@ const ONES = {
     ph
       ? []
       : [
-          [0.145, 1.6, `the middle on land: ${+FA.beats.at.toPrecision(2)} beats`, 'start'],
-          [0.145, 2.95, `the middle at sea: ${+FA.dive.at.toPrecision(2)} beats to a breath`, 'start'],
+          [0.068, 0.9, `the middle on land: ${+FA.beats.at.toPrecision(2)} beats`, 'start'],
+          [0.068, 1.45, `the middle at sea: ${+FA.dive.at.toPrecision(2)} beats to a breath`, 'start'],
         ],
   sub: () =>
     ph
       ? 'Air comes in, blood carries it, the fire uses it. Touch a dot, then pull the animal bigger.'
-      : `Air comes in, blood carries it, the fire uses it: three laws in one body. When the fire slows, breath and heart slow with it. ${OB.length} mammals whose hearts and breaths were both counted. Open one, and pull it bigger.`,
-  find: 'Find a mammal',
-  eg: 'dolphin, human, cow',
+      : `Air comes in, blood carries it, the fire uses it: three laws in one body. When the fire slows, breath and heart slow with it. ${OB.filter(s => !s.bird).length} mammals and ${OB.filter(s => s.bird).length} birds whose hearts and breaths were both counted. Open one, and pull it bigger.`,
+  find: 'Find an animal',
+  eg: 'dolphin, human, ostrich',
   get ax() {
-    return ph ? 'Across: one beat. Up: one breath.' : 'Across: time between heartbeats. Up: time between breaths.';
+    return ph ? 'Across: one beat. Up: one breath.' : 'Across: time between heartbeats. Up: time between breaths. Rings: birds.';
   },
   get foot() {
     return ph
-      ? 'A ring lives in the sea.'
-      : 'A ring lives in the sea. Along a line, heart and breath slow down by the same share. The dots lie wide around it, for kinds differ in how deep they breathe: a line is the middle, not a law without exceptions.';
+      ? 'Rings: birds.'
+      : 'Along a line, heart and breath slow down by the same share. The dots lie wide around it, for kinds differ in how deep they breathe: a line is the middle, not a law without exceptions.';
   },
   pl: s => `${+s.hb.toPrecision(2)} beats a breath`,
   of: s => [60 / s.h, 60 / s.f],
@@ -1429,8 +1436,8 @@ const ONES = {
   ],
   one: () => 'Press Enter for its page.',
   big: s => s.M,
-  unit: 'mammals',
-  ring: i => OB[i].sea,
+  unit: 'bodies',
+  ring: i => !!OB[i].bird,
   z: 9,
 };
 // the longest dive of each kind that was measured, against how long its oxygen would last a calm fire
@@ -1837,7 +1844,7 @@ const MANY = {
     chain: breathChain,
     page: s => breathPage(s),
     whole: 'the breaths',
-    n: 'mammals',
+    n: 'animals',
     its: 'this animal',
     sums: 4,
     face: () => spot('breath/tursiops-truncatus'),
@@ -1857,7 +1864,7 @@ const MANY = {
     chain: oneChain,
     page: s => onePage(s),
     whole: 'the bodies',
-    n: 'mammals',
+    n: 'animals',
     its: 'this animal',
     sums: 5,
     face: () => spot('one/homo-sapiens'),
@@ -3589,40 +3596,48 @@ function onePage(s) {
     tag: `${cap(s.what)}. Its heart beats ${+s.hb.toPrecision(2)} times in each breath.`,
     trick:
       'Lungs take oxygen out of the air, blood carries it round, and the fire uses it: all three must be even. A bigger body burns more slowly in every part, so chest and heart may slow down by the same share. Pull it bigger: the pipes stay, and only the time changes.',
-    seen: `Of the oxygen in a breath it keeps about ${v[2] >= 9.95 ? Math.round(v[2]) : +v[2].toPrecision(2)}%, and each litre of its blood gives up about ${Math.round(v[3])} mL ≈. ${s.sea ? 'Animals of the sea keep more of each breath: a fifth, in the middle ≈.' : 'On land the middle one keeps a twelfth of it ≈.'}`,
-    src: `Measured in this kind: ${and(has)}. The rest is lent by its kin or by the middle animal ≈. The breaths: ${airOf(s).map(href).join(', ')}. The heart: ${srcOf(b).map(href).join(', ')}. These were other animals on other days, so the sums join kinds, not one single body.</p><p class="src">One law at a time: ${[`<a href="#beat/${s.id}">how slowly its heart beats</a>`, `<a href="#breath/${s.id}">how seldom it breathes</a>`, s.kin && `<a href="#burn/${s.id}">how slowly it burns</a>`, m && `<a href="#animal/${m.id}">how it carries its weight</a>`].filter(Boolean).join(', ')}</p>${kinTo(
+    seen: `Of the oxygen in a breath it keeps about ${v[2] >= 9.95 ? Math.round(v[2]) : +v[2].toPrecision(2)}%, and each litre of its blood gives up about ${Math.round(v[3])} mL ≈. ${s.bird ? 'In the lungs of a bird air flows one way, so the middle one keeps about a sixth of the oxygen ≈, where a mammal of the land keeps a twelfth.' : s.sea ? 'Animals of the sea keep more of each breath: a fifth, in the middle ≈.' : 'On land the middle one keeps a twelfth of it ≈.'}`,
+    src: `Measured in this kind: ${and(has)}. The rest is lent by ${s.bird ? 'the middle bird' : 'its kin or by the middle animal'} ≈. The breaths: ${airOf(s).map(href).join(', ')}. The heart: ${srcOf(b).map(href).join(', ')}. These were other animals on other days, so the sums join kinds, not one single body.</p><p class="src">One law at a time: ${[`<a href="#beat/${s.id}">how slowly its heart beats</a>`, `<a href="#breath/${s.id}">how seldom it breathes</a>`, s.kin && `<a href="#burn/${s.id}">how slowly it burns</a>`, m && `<a href="#animal/${m.id}">how it carries its weight</a>`, s.bird && s.bird.v <= VFLY && `<a href="#bird/${s.id}">how it flies</a>`].filter(Boolean).join(', ')}</p>${kinTo(
       'As many beats to a breath, at another weight',
       oneLike(s, 4).map(b => ['one/' + b.id, b.c]),
     )}<p>`,
-    home: breathField(s, { wt, rate }, parts(s.kin || s), n => [LU, HB, BU, AN].map(S => S.find(q => q.n === n)).find(Boolean)?.c || n),
+    home: breathField(
+      s,
+      { wt, rate },
+      s.bird ? [] : parts(s.kin || s),
+      n => [LU, HB, BU, AN].map(S => S.find(q => q.n === n)).find(Boolean)?.c || n,
+    ),
   });
 }
 function breathPage(s) {
   document.title = s.c;
   const nx = LU[(s.i + 1) % LU.length],
-    L = parts(s.kin || s),
+    L = s.bird ? [] : parts(s.kin || s),
     from = [...new Set(L.flatMap(q => q[4]))].map(k => href(MEASURED[k])).join(', '),
     named = n => [LU, HB, BU, AN].map(S => S.find(q => q.n === n)).find(Boolean)?.c || n,
-    where = s.sea ? 'at sea' : 'on land',
+    { where } = s.its,
     who = [...new Set(s.of.filter(o => o[2] === s.s).map(o => o[3]))],
     also = s.of.filter(o => o[2] !== s.s),
     [other, near] = breathLike(s, 4);
+  const them = { [WORLD.land.where]: 'mammals of the land', [WORLD.sea.where]: 'at sea', [WORLD.bird.where]: 'birds' };
   widePage({
     step: 2,
     crumbs: crumbs(['The book', '#'], ['Breathe slowly', '#law/breath'], [s.c]),
     next: ['Next: ' + nx.c, '#breath/' + nx.id],
     name: s.c,
     latin: s.c !== s.n ? s.n + '.' : '',
-    tag: `${cap(s.what)}. It breathes ${s.r > 1.45 ? 'often for' : s.r < 0.69 ? 'seldom for' : 'about as often as'} a ${s.sea ? 'sea' : 'land'} mammal of its weight.`,
-    trick: s.sea
-      ? 'Air is only at the top, and the food is below. So they come up a seventh as often as a land animal of their weight, and take breaths about three times as deep. A bigger one still breathes less often than a small one, by the same rule as on land.'
-      : 'A big body burns slowly in every part, so it can take its time. A bigger chest takes in more with each breath, and breathes less often. On land a heart beats about four times for each breath, in a small body and in a big one.',
+    tag: `${cap(s.what)}. It breathes ${s.r > 1.45 ? 'often for' : s.r < 0.69 ? 'seldom for' : 'about as often as'} a ${s.bird ? 'bird' : s.sea ? 'sea mammal' : 'land mammal'} of its weight.`,
+    trick: s.bird
+      ? 'A bird breathes slowly and deeply: about a third as often as a land mammal of its weight, and twice as deep. Thin sacs beside the lungs work as bellows and push the air through in one direction, in both halves of a breath. So fresh air is there all the time, and it can keep more of the oxygen.'
+      : s.sea
+        ? 'Air is only at the top, and the food is below. So they come up a seventh as often as a land animal of their weight, and take breaths about three times as deep. A bigger one still breathes less often than a small one, by the same rule as on land.'
+        : 'A big body burns slowly in every part, so it can take its time. A bigger chest takes in more with each breath, and breathes less often. On land a heart beats about four times for each breath, in a small body and in a big one.',
     seen: `It breathes about ${(+(s.f * 1440).toPrecision(2)).toLocaleString('en-US')} times a day, ${s.f < 1 ? `with ${wait(60 / s.f)} from one breath to the next` : `one breath each ${wait(60 / s.f)}`}. ${
       s.h
-        ? `Its heart beats ${+(s.h / s.f).toPrecision(2)} times in that time; the middle one ${where} beats ${+(s.sea ? FA.dive.at : FA.beats.at).toPrecision(2)} times.`
+        ? `Its heart beats ${+(s.h / s.f).toPrecision(2)} times in that time; the middle one ${where} beats ${+s.its.beats.at.toPrecision(2)} times.`
         : 'Its pulse is not in our sources.'
     }`,
-    src: `Its breaths were counted by ${esc(who.join(', '))} (${airOf(s).map(href).join(', ')})${s.of.some(o => o[2] === s.s && o[6]) ? `, grown and calm. ${esc(s.of.find(o => o[6])[3])} counted at home and through the night, so some of their animals were asleep, and awake it may be a little faster ≈` : s.s === 0 ? ', awake and calm' : ', awake; whether it was calm is not said ≈'}.${s.w ? ' No weight is given there, so it has the usual one of its kind ≈.' : ''}${
+    src: `Its breaths were counted by ${s.bird ? airOf(s).map(href).join(', ') : `${esc(who.join(', '))} (${airOf(s).map(href).join(', ')})`}${s.of.some(o => o[2] === s.s && o[6]) ? `, grown and calm. ${esc(s.of.find(o => o[6])[3])} counted at home and through the night, so some of their animals were asleep, and awake it may be a little faster ≈` : s.bird ? (s.s === 0 ? ', at rest' : ', awake, with a mask or a wire on, so it may breathe a little faster than one left alone ≈') : s.s === 0 ? ', awake and calm' : ', awake; whether it was calm is not said ≈'}.${s.w ? ' No weight is given there, so it has the usual one of its kind ≈.' : ''}${
       also.length
         ? ` Not used: ${also.map(o => `${rate(o[1])} at ${wt(o[0])}, ${o[2] === 2 ? 'a young one' : 'not said to be calm'} (${esc(o[3])})`).join('; ')}.`
         : ''
@@ -3633,7 +3648,7 @@ function breathPage(s) {
             .replace(/ and (?=.* and )/, ', ')} (${from})`
         : ''
     }.</p>${kinTo(
-      other ? `About as heavy, but ${s.sea ? 'on land' : 'at sea'}` : 'Nearest in weight',
+      other ? `About as heavy, but ${them[other.where]}` : 'Nearest in weight',
       near.map(b => ['breath/' + b.id, b.c]),
     )}<p>`,
     home: breathField(s, { wt, rate }, L, named),

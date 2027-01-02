@@ -1,8 +1,8 @@
 // One body: the lungs bring oxygen, the blood carries it round, the fire uses it. In rest the three are even, so one of them says what the
-// others must do. 43 mammals whose pulse and breaths were both counted.
+// others must do. 43 mammals and eight birds whose pulse and breaths were both counted.
 import { MAMMAL, wt, watt } from './burn.js';
-import { byBeat, seen, BLOOD, PACE, COLLECTED, FROM_LIFE, srcOf, FB } from './beat.js';
-import { LU, FA, LAND, SEA, SHALLOW, DEEP, OX, AIR1, wait, airOf } from './breath.js';
+import { byBeat, seen, PACE, COLLECTED, FROM_LIFE, srcOf } from './beat.js';
+import { LU, FA, OX, AIR1, wait, airOf } from './breath.js';
 import { byDive, linkOf, CARRY, GRAM } from './dive.js';
 import { spreadOut } from './pack.js';
 // what a litre of its own blood holds, where that was measured, and else a litre of ours (≈)
@@ -28,10 +28,15 @@ const PI = ['Pittman 2011', 'https://www.ncbi.nlm.nih.gov/books/NBK54103/'];
 export function oneChain(s) {
   const own = s.B > 0,
     b = s.heart,
-    sv = b.v ? b.v[0] : BLOOD,
+    bird = !!s.bird,
+    // the middle of its group: hearts, and breaths
+    H = b.its,
+    A = s.its,
+    BF = H.F.fire,
+    sv = b.v ? b.v[0] : H.blood,
     hold = holds(s),
     mine = !!byDive[s.id],
-    air0 = s.v ? s.v[0] : s.sea ? DEEP : SHALLOW,
+    air0 = s.v ? s.v[0] : A.deep,
     wide = (v, p) => {
       const f = seen(s, p.M);
       return 8.46 / f.s.zoom / f.q;
@@ -56,10 +61,10 @@ export function oneChain(s) {
         n: 'fire',
         a: 0.3,
         b: 30,
-        s: own ? s.B / s.M ** 0.75 : s.lent ? s.lent[0] : MAMMAL,
+        s: own ? s.B / s.M ** 0.75 : bird ? BF[0] * s.M ** (BF[1] - 0.75) : s.lent ? s.lent[0] : MAMMAL,
         log: 1,
         l: 0,
-        f: v => `fire ${n2(v / MAMMAL)}× the middle one${own ? '' : ' ≈'}`,
+        f: v => `fire ${n2(v / MAMMAL)}× the middle ${bird ? 'mammal’s' : 'one'}${own ? '' : ' ≈'}`,
       },
       {
         id: 'v',
@@ -89,7 +94,7 @@ export function oneChain(s) {
         s: s.h * s.M ** 0.25,
         log: 1,
         l: 3,
-        f: v => `heart ${n2(v / PACE)}× the middle one`,
+        f: v => `heart ${n2(v / H.pace)}× the middle ${bird ? 'bird’s' : 'one'}`,
       },
       {
         id: 'c',
@@ -99,7 +104,7 @@ export function oneChain(s) {
         s: s.pace,
         log: 1,
         l: 4,
-        f: v => `breathes ${n2(v / (s.sea ? SEA : LAND))}× as often`,
+        f: v => `breathes ${n2(v / A.pace)}× as often`,
       },
     ],
     d: [
@@ -117,8 +122,8 @@ export function oneChain(s) {
         lean: 'eight_for_sixteen',
         proves:
           'Sixteen times the weight asks for exactly eight times the oxygen, so each kilogram asks for half as much, if the power is ¾.',
-        assume: `That the power is ¾, and that each millilitre of oxygen gives ${AIR1} J. The power is not settled: mammals alone give 0.72 to 0.78.${lent}`,
-        src: [FROM_LIFE],
+        assume: `That the power is ¾, and that each millilitre of oxygen gives ${AIR1} J. The power is not settled: ${bird ? `birds alone give ${H.F.fire[1].toFixed(2)}` : 'mammals alone give 0.72 to 0.78'}.${lent}`,
+        src: [...(bird ? srcOf(b) : [FROM_LIFE])],
         take: 'an animal at rest, with an empty stomach',
         now: (v, p) => `${watt(p.w * p.M ** 0.75)} × 60 s ÷ ${AIR1} J = ${gas(v[1])}`,
       },
@@ -128,7 +133,7 @@ export function oneChain(s) {
         lean: 'same_share_kept',
         proves: 'Eight times the fire and eight times the air: the share of the oxygen that is kept is exactly the same at every weight.',
         assume: `That what the lungs take in is what the fire uses, as it is in rest, and that ${n3(OX * 100)}% of the air is oxygen.${lent}`,
-        src: [COLLECTED.H, ...airOf(s)],
+        src: [...(bird ? [] : [COLLECTED.H]), ...airOf(s)],
         take: 'an animal at rest',
         now: (v, p) => `${gas(v[1])} ÷ (${n3(OX * 100)}% of ${gas(p.v * p.M * (p.c / p.M ** 0.25))} of air) = ${whole(v[2])}%`,
       },
@@ -139,18 +144,22 @@ export function oneChain(s) {
         proves:
           'If blood and fire are even at one weight, they are even at every weight, with nothing changed but the pace. A small body and a big one run on the same deal.',
         assume: `That what the blood gives up is what the fire uses, as it is in rest. ${mine ? (s.id === 'homo-sapiens' ? `A litre of human blood can hold ${CARRY} mL of oxygen.` : `A litre of its blood can hold ${Math.round(hold)} mL of oxygen, of ours ${CARRY}.`) : `A litre of human blood can hold ${CARRY} mL of oxygen; its own was not in our sources, so we take that ≈.`} The fire, the pulse and the blood of one beat were measured apart from each other. For a human they come to 48 mL, about what doctors find: a quarter of what the blood holds.${lent}`,
-        src: [...(mine ? byDive[s.id].by.map(linkOf) : [PI]), COLLECTED.H, ...srcOf(b)],
+        src: [...(mine ? byDive[s.id].by.map(linkOf) : [PI]), ...(bird ? [] : [COLLECTED.H]), ...srcOf(b)],
         take: 'an animal at rest',
         now: (v, p) => `${gas(v[1])} ÷ ${gas(p.sv * p.M * (p.h / p.M ** 0.25))} of blood = ${gas(v[3])} from each litre`,
       },
       {
         eq: '1 ÷ breaths',
-        w: `with ${n2(s.hb)} heartbeats in it, at every weight: a big body plays the same tune, slower`,
+        w: bird
+          ? `with ${n2(s.hb)} heartbeats in it: by this rule a big body plays the same tune, slower`
+          : `with ${n2(s.hb)} heartbeats in it, at every weight: a big body plays the same tune, slower`,
         lean: 'all_twice_as_long',
         proves:
           'Sixteen times the weight: a heartbeat, a breath, and the time in which the fire uses up its own weight in fuel all last exactly twice as long.',
-        assume: `The three powers, −¼, −¼ and ¾. Measured they are ${[FB.rate, s.sea ? FA.sea : FA.land].map(f => `${f.power.toFixed(2).replace('-', '−')} ± ${f.sure.toFixed(2)}`).join(' for the heart and ')} for breaths ${s.sea ? 'at sea' : 'on land'}. In the middle a breath holds ${n2(FA.beats.at)} beats on land (${FA.beats.n} kinds, eight in ten between ${FA.beats.span.map(n2).join(' and ')}) and ${n2(FA.dive.at)} at sea (${FA.dive.n} kinds, ${FA.dive.span.map(n2).join(' to ')}). So kinds differ much, but not by their weight.`,
-        src: [...airOf(s), ...srcOf(b), FROM_LIFE],
+        assume: bird
+          ? `The three powers, −¼, −¼ and ¾. In birds they are ${[H.F.rate, A.F].map(f => `${f.power.toFixed(2).replace('-', '−')} ± ${f.sure.toFixed(2)}`).join(' for the heart and ')} for the breaths. So real big birds breathe still less often than this, with more beats in each breath: in the middle ${n2(A.beats.at)}, and only ${A.beats.n} kinds were counted for both ≈.`
+          : `The three powers, −¼, −¼ and ¾. Measured they are ${[H.F.rate, A.F].map(f => `${f.power.toFixed(2).replace('-', '−')} ± ${f.sure.toFixed(2)}`).join(' for the heart and ')} for breaths ${s.sea ? 'at sea' : 'on land'}. In the middle a breath holds ${n2(FA.beats.at)} beats on land (${FA.beats.n} kinds, eight in ten between ${FA.beats.span.map(n2).join(' and ')}) and ${n2(FA.dive.at)} at sea (${FA.dive.n} kinds, ${FA.dive.span.map(n2).join(' to ')}). So kinds differ much, but not by their weight.`,
+        src: [...airOf(s), ...srcOf(b), ...(bird ? [] : [FROM_LIFE])],
         take: 'an animal at rest',
         now: (v, p) => `60 s ÷ ${n2(p.c / p.M ** 0.25)} = ${wait(v[4])}`,
       },
@@ -187,16 +196,26 @@ export function oneChain(s) {
 }
 const lg = Math.log10,
   best = (a, f) => a.reduce((x, y) => (f(y) > f(x) ? y : x)),
-  FIRST = [byOne['homo-sapiens'], best(OB, s => s.f), best(OB, s => s.M), byOne['elephas-maximus'], byOne['tursiops-truncatus']];
+  FIRST = [
+    byOne['homo-sapiens'],
+    best(OB, s => s.f),
+    best(OB, s => s.M),
+    byOne['elephas-maximus'],
+    byOne['tursiops-truncatus'],
+    byOne['struthio-camelus'],
+    byOne['columba-livia'],
+  ];
 export const OBPICK = spreadOut(
   [...FIRST, ...OB],
   s => [2 * lg(s.h), lg(s.f)],
   [
     [FIRST[0], 'you'],
-    [FIRST[1], 'the fastest breath'],
+    [FIRST[1], 'the fastest'],
     [FIRST[2], 'the heaviest'],
     [FIRST[3], ''],
     [FIRST[4], ''],
+    [FIRST[5], ''],
+    [FIRST[6], ''],
   ],
   8,
 );

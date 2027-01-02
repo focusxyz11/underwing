@@ -136,6 +136,7 @@ const {
   FA,
   LAND,
   SEA,
+  WORLD,
   SHALLOW,
   DEEP,
   breathChain,
@@ -479,19 +480,20 @@ test('every breath goes by the calmest state it was counted in, the young do not
         [mx, my] = [X, Y].map(a => a.reduce((p, q) => p + q, 0) / a.length);
       return X.reduce((p, x, i) => p + (x - mx) * (Y[i] - my), 0) / X.reduce((p, x) => p + (x - mx) ** 2, 0);
     };
-  assert.equal(LU.length, 97);
+  const birds = LU.filter(s => s.bird);
+  assert.deepEqual([LU.length, birds.length], [126, 29]);
   for (const s of LU) {
     const S = Math.min(...s.of.map(o => o[2])),
       L = s.of.filter(o => o[2] === S);
     assert.ok(s.s === S && S < 2, s.id);
     near(s.M, gm(L.map(o => o[0])), 1e-3, s.id);
     near(s.f, gm(L.map(o => o[1])), 1e-3, s.id);
-    assert.ok(airOf(s).length && airOf(s).every(a => /^https:\/\/doi\.org\/10\.\d+\/\S+$/.test(a[1])), s.id);
+    assert.ok(airOf(s).length && airOf(s).every(a => /^https:\/\/(doi\.org\/10\.\d+\/|the-eis\.com\/)\S+$/.test(a[1])), s.id);
     assert.doesNotMatch(JSON.stringify(breathField(s, { wt: String, rate: String })), /undefined|NaN/, s.id);
     const [, L4] = breathLike(s, 4);
     assert.ok(L4.length >= 2 && !L4.includes(s), s.id);
   }
-  const land = LU.filter(s => !s.sea),
+  const land = LU.filter(s => !s.sea && !s.bird),
     sea = LU.filter(s => s.sea);
   for (const [k, L] of [
     ['land', land],
@@ -511,6 +513,29 @@ test('every breath goes by the calmest state it was counted in, the young do not
   assert.ok(Math.abs(beats(land) - FA.beats.at) < 0.6 && Math.abs(beats(sea) - FA.dive.at) < 3 && Math.abs(FA.dive.at - 30) < 2);
   for (const k of ['beats', 'dive']) assert.ok(Math.abs(FA[k].power) < FA[k].sure, k);
   for (const k of ['air', 'deep']) assert.ok(Math.abs(FA[k].power - 1) < FA[k].sure, k);
+  // the birds, held against their own middle. The rule does not hold for them, and the pages say so: they slow down by more than −¼, and a big
+  // one has more beats in a breath. At one kilogram a third of the breaths of a land mammal, twice as deep
+  const B = FA.bird,
+    aired = birds.filter(s => s.v),
+    timed = birds.filter(s => s.h);
+  assert.deepEqual([B.rate.n, B.air.n, B.beats.n], [birds.length, aired.length, timed.length]);
+  assert.ok(Math.abs(fit(birds, s => s.f) - B.rate.power) < 0.002 && Math.abs(fit(timed, s => s.h / s.f) - B.beats.power) < 0.002);
+  assert.ok(B.rate.power + B.rate.sure < -0.25 && B.beats.power > B.beats.sure && Math.abs(B.air.power - 1) < B.air.sure);
+  near(gm(birds.map(s => s.f * s.M ** 0.25)), B.rate.at, 2e-3);
+  assert.ok(Math.abs(B.rate.at / LAND - 1 / 3) < 0.04 && Math.abs(B.air.at / SHALLOW - 2) < 0.15);
+  for (const s of birds) {
+    assert.ok(s.its === WORLD.bird && !s.sea, s.id);
+    assert.match(breathChain(s).l[0].assume, /In birds we do not find it/);
+    const d = breathChain(s).d.map(q => q[2](1));
+    assert.deepEqual([d[2].includes('≈'), d[4].includes('≈')], [!s.v, !s.h], s.id);
+  }
+  // the little penguin was asked what it keeps of the oxygen, 53 in a hundred, and the sum meets it; the middle bird keeps a sixth
+  const kept = s => breathChain(s).f(begin(breathChain(s)))[5];
+  assert.ok(Math.abs(kept(birds.find(s => s.id === 'eudyptula-minor')) - 53.2) < 5);
+  // the Adélie penguin is less lucky: 0.0112 mL of oxygen for each gram a minute, out of 7.8 breaths of 96.3 mL, is 29 in a hundred; the sum says 38
+  const adelie = (100 * 0.0112 * 4007) / (7.8 * 96.3 * 0.2095);
+  assert.ok(Math.round(adelie) === 29 && Math.round(kept(birds.find(s => s.id === 'pygoscelis-adeliae'))) === 38);
+  assert.ok(Math.abs(mid(birds.map(kept)) - 100 / 6) < 1.7, 'kept ' + mid(birds.map(kept)));
   // a second hand works out the human: 15 breaths of 500 mL, and what is kept of the oxygen in 7.5 litres
   const c = breathChain(LU.find(s => s.id === 'homo-sapiens')),
     p = begin(c),
@@ -543,7 +568,7 @@ test('the pump is as wide as one breath asks, and moves in time with the chest',
 test('fire, heart and breath are one body: what the lungs take, what the blood gives and what the fire uses are the same oxygen', () => {
   const near = (a, b, e = 1e-9, m = '') => assert.ok(Math.abs(a / b - 1) < e, `${m}: ${a}, not ${b}`),
     mid = L => [...L].sort((a, b) => a - b)[L.length >> 1];
-  assert.equal(OB.length, 43);
+  assert.deepEqual([OB.length, OB.filter(s => s.bird).length], [51, 8]);
   const S = OB.map(s => {
     const c = oneChain(s),
       p = begin(c),
@@ -572,7 +597,7 @@ test('fire, heart and breath are one body: what the lungs take, what the blood g
   assert.ok(Math.abs(you[1] - 250) < 20 && Math.abs(you[3] / CARRY - 0.25) < 0.03, you.join());
   // what the pages say of the middle ones: a twelfth on land, a fifth at sea
   const kept = f => mid(S.filter(a => f(a.s)).map(a => a.v[2]));
-  assert.ok(Math.abs(kept(s => !s.sea) - 100 / 12) < 1.2, 'land ' + kept(s => !s.sea));
+  assert.ok(Math.abs(kept(s => !s.sea && !s.bird) - 100 / 12) < 1.2, 'land ' + kept(s => !s.sea && !s.bird));
   assert.ok(Math.abs(kept(s => s.sea) - 20) < 3, 'sea ' + kept(s => s.sea));
   assert.ok(OBPICK.length >= 8 && OBPICK.every(q => OB.includes(q.s)));
 });

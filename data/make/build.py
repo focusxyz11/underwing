@@ -21,13 +21,13 @@ M = {n: 10 ** (raw[i, 0] / 65535 * 12 - 9) for i, n in enumerate(names)}
 fam = {n: B['f'][raw[i, 3]][0] for i, n in enumerate(names) if raw[i, 5] >> 8 == 0}
 # and the animals whose hearts, breaths, dives, nights, eyes or ears were measured
 for a in json.load(open('src/data/beat.json'))['a'] + json.load(open('src/data/breath.json'))['a'] + json.load(open('src/data/dive.json'))['a'] + json.load(open('src/data/sleep.json'))['a'] + json.load(open('src/data/ear.json'))['a'] + [a for a in json.load(open('src/data/eye.json'))['a'] if a['g'] == 'mammal']:
-    if a['n'] not in M and a['ord'] not in ('Cetacea', 'Sirenia') and a['n'] != 'Homo sapiens': M[a['n']], fam[a['n']] = a['M'], a['fam']
+    if a['n'] not in M and a.get('g') != 'bird' and a['ord'] not in ('Cetacea', 'Sirenia') and a['n'] != 'Homo sapiens': M[a['n']], fam[a['n']] = a['M'], a['fam']
 P = pyreadr.read_r(RAW + 'pantheria.rda'); P = P[list(P)[0]]
 P['n'] = P.Genus.astype(str) + ' ' + P.Species.astype(str)
 WAS = {'Eudorcas': 'Gazella', 'Nanger': 'Gazella', 'Parahyaena': 'Hyaena'}  # PanTHERIA has older names
 kg = {**{n: g / 1e3 for n, g in zip(P.n, P.AdultBodyMass_g) if g > 0}, **M}
 # and the walkers, at the weight of those on film
-for n in sorted({r['name'] for r in csv.DictReader(open('data/walks.csv'))} - {*M, 'Homo sapiens'}):
+for n in sorted({r['name'] for r in csv.DictReader(open('data/walks.csv')) if (P.Genus == WAS.get(r['name'].split()[0], r['name'].split()[0])).any()} - {*M, 'Homo sapiens'}):  # the birds are not in PanTHERIA
     M[n] = float(np.exp(np.mean([np.log(float(r['kg'])) for r in csv.DictReader(open('data/walks.csv')) if r['name'] == n])))
     fam[n] = str(P[P.Genus == WAS.get(n.split()[0], n.split()[0])].Family.iloc[0]).strip(); kg[n] = M[n]
 FAM = {**dict(zip(P.n, P.Family.astype(str))), **fam}; ORD = dict(zip(P.Family.astype(str), P.Order.astype(str)))

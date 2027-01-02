@@ -4,7 +4,7 @@ import { Sheet, page, say, hv, cl, rect, NARROW } from './kit.js';
 import { cube } from './heat.js';
 import { long } from './many.js';
 import { low, often, BALLS, litres } from './pulse.js';
-import { LAND, SEA, SHALLOW, DEEP, OX } from '../laws/breath.js';
+import { SHALLOW, LAND, WORLD, OX } from '../laws/breath.js';
 // how full a chest is, through one breath, a guess ≈: at sea they blow and fill up at once, and then hold it
 export const chest = sea =>
   sea
@@ -58,7 +58,7 @@ export const breath = {
     g.o += '</g>';
     g.note(8, h - y - H - 8, 'full', 'start').note(8, h - y + 18, 'empty', 'start');
     g.label(w / 2, 20, say(C, i, v, p), 'out');
-    const f0 = (C.air.sea ? SEA : LAND) / p.M ** 0.25,
+    const f0 = C.air.its.pace / p.M ** 0.25,
       r = v[1] / f0;
     g.label(cl(w * 0.22, 66, w), h - 14, weighs(C, p), 'hot', 'M');
     g.label(
@@ -103,21 +103,24 @@ export const breath = {
     g.label(w - 100, 16, hv(C, 'v', p) + ' for each kg', 'hot', 'v');
     return g;
   },
-  // how often against how deep: the field between is the air of one minute. Dashed: the middle one on land, and at sea
+  // how often against how deep: the field between is the air of one minute. Dashed: the middle one on land, and at sea or among birds
   minute(C, i, v, p, w, h) {
     const g = page(w, h),
+      far = C.air.bird ? WORLD.bird : WORLD.sea,
+      [fx, fy] = [far.pace / LAND, far.deep / SHALLOW],
       x = p.c / LAND,
       y = p.v / SHALLOW,
       a = Math.min(84, w * 0.16),
       b = 46,
       kx = (w - a - 40) / Math.max(1.12, x * 1.04),
-      ky = (h - b - 40) / Math.max((DEEP / SHALLOW) * 1.06, y * 1.04),
+      ky = (h - b - 40) / Math.max(fy * 1.06, y * 1.04),
       R = (q, r) => [a, b, q * kx, r * ky];
     g.line([a, b], [w - 20, b], 'di').line([a, b], [a, h - 24], 'di');
-    g.box(...R(1, 1), 'gh').box(...R(SEA / LAND, DEEP / SHALLOW), 'gh');
+    g.box(...R(1, 1), 'gh').box(...R(fx, fy), 'gh');
     g.box(...R(x, y), 'ob out', 45, 8);
-    g.note(a + kx - 6, h - (b + ky) - 8, 'the middle on land', 'end');
-    g.note(a + (SEA / LAND) * kx + 6, h - (b + (DEEP / SHALLOW) * ky) + 14, 'the middle at sea', 'start');
+    // the two names keep apart: in birds the land's is under its line, since the bird's box stands close beside
+    g.note(a + kx - 6, h - (b + ky) + (C.air.bird ? 14 : -8), C.air.bird ? 'the middle land mammal' : 'the middle on land', 'end');
+    g.note(a + fx * kx + 6, h - (b + fy * ky) + 14, C.air.bird ? 'the middle bird' : 'the middle at sea', 'start');
     g.label(w * 0.5, 16, say(C, i, v, p).replace(' ≈', '') + ' a minute ≈', 'out');
     g.label(cl(w * 0.22, 66, w), h - 14, litres(v[2] / 1e3) + ' deep', 'hot', 'v');
     g.label(cl(w * 0.7, 0, w - 100), h - 14, `${+v[1].toPrecision(2)} breaths a minute`, 'hot', 'c');
