@@ -147,7 +147,7 @@ npm run prove    # Lean reads every proof (needs Lean 4.37.1, no library)
 
 After a change to a law, a proof or one of the first 104 lives, `npm run make` works out the joins, the law pages, the limits and the tables for Lean. The trees, animals and birds are read from their raw databases by the scripts in `data/make/`, and the drawings in `assets/` are not redrawn.
 
-Six sums are written only once, in `proofs/Sums.lean`: the leg bone's, the ear's, the nose's, the stride's, and those of an eye with one lens and of an eye with many. Lean proves what they do and then prints them for the page, with `sh proofs/check.sh write`, and `npm run prove` stops if the two ever differ. The others are still written twice, and tests hold them together at some values.
+Nine sums are written only once, in `proofs/Sums.lean`: the leg bone's, the ear's, the nose's, the stride's, the heartbeat's, the breath's, the diver's, and those of an eye with one lens and of an eye with many. Lean proves what they do and then prints them for the page, with `sh proofs/check.sh write`, and `npm run prove` stops if the two ever differ. The others are still written twice, and tests hold them together at some values.
 
 **Add a life:** its numbers and paper in `src/lives.js`, and where it lives in `data/homes.json`. **Add a law:** its chain in `src/chains/` or `src/laws/`, and a theorem in `proofs/`. The tests say what is missing. **Found something wrong?** [Open an issue](../../issues/new/choose): a number, a paper or a drawing.
 

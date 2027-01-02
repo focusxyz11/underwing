@@ -1,5 +1,6 @@
 // How often a mammal breathes at rest: 97 kinds, from a shrew to a fin whale. One law on land and at sea, but at sea a seventh of the breaths.
 import D from '../data/breath.json';
+import { breath } from '../data/sums.js';
 import { slug, spreadOut } from './pack.js';
 import { MAMMAL, wt, watt, byBurn } from './burn.js';
 import { byBeat, seen, WHAT, COLLECTED, PACE } from './beat.js';
@@ -184,11 +185,7 @@ export function breathChain(s) {
       },
     ],
     lim: [[5, v => v[5] > 100, 'more oxygen than there is in that air: it must breathe deeper or more often']],
-    f: p => {
-      const f = p.c / p.M ** 0.25,
-        V = p.v * p.M;
-      return [p.M, f, V, V * f, p.h / p.M ** 0.25 / f, (100 * p.w * p.M ** 0.75) / (((V * f) / 60) * OX * AIR1)];
-    },
+    f: p => breath({ ...p, ox: OX, energy: AIR1 }), // written once, in proofs/Sums.lean
     frame(i, p) {
       const n = c.d[i][0];
       return seen(s, p.M, n === 'rate' || n === 'kept' ? { cam: [-0.75, 0.2, 11] } : {});

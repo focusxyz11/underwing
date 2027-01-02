@@ -29,3 +29,23 @@ export const stride = p => {
   const air = (free * p.q);
   return [p.L, Math.sqrt((p.g * p.L)), free, air, (air / (1 - p.d))];
 };
+export const beat = p => {
+  const quarter = Math.sqrt(Math.sqrt(p.M));
+  const rate = (p.c / quarter);
+  const gap = (60 / rate);
+  return [p.M, rate, gap, (p.sv * p.M), (((p.w * ((quarter * quarter) * quarter)) / p.M) * gap), ((p.N / rate) / p.year)];
+};
+export const breath = p => {
+  const quarter = Math.sqrt(Math.sqrt(p.M));
+  const rate = (p.c / quarter);
+  const air = (p.v * p.M);
+  const minute = (air * rate);
+  return [p.M, rate, air, minute, ((p.h / quarter) / rate), (((100 * p.w) * ((quarter * quarter) * quarter)) / (((minute / 60) * p.ox) * p.energy))];
+};
+export const dive = p => {
+  const quarter = Math.sqrt(Math.sqrt(p.M));
+  const hold = (p.hb * p.gram);
+  const blood = (((hold * p.b) * p.M) / 1000);
+  const aboard = (blood + (p.r * p.M));
+  return [p.M, hold, blood, aboard, (aboard / (((60 * p.w) * ((quarter * quarter) * quarter)) / p.energy))];
+};

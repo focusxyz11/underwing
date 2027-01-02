@@ -14,11 +14,12 @@ inductive E where
   | pi
   | n (top bottom : Nat)
   | as (name : String) (e : E)
-  | mul (a b : E) | div (a b : E) | sub (a b : E)
+  | mul (a b : E) | div (a b : E) | sub (a b : E) | add (a b : E)
   | root (a : E) | larger (a b : E)
 instance : Mul E := ⟨.mul⟩
 instance : Div E := ⟨.div⟩
 instance : Sub E := ⟨.sub⟩
+instance : Add E := ⟨.add⟩
 
 /- K is any kind of number that can be added, multiplied, divided and put in order by the usual rules: fractions are, and so are the real numbers -/
 variable {K : Type} [Field K] [LE K] [LT K] [Std.LawfulOrderLT K] [Std.IsLinearOrder K] [OrderedRing K] [DecidableLE K]
@@ -36,7 +37,7 @@ def At.roots (q : At K) (x : K) : Prop := 0 ≤ q.root x ∧ q.root x * q.root x
 /-- what a sum is worth, exactly -/
 def E.at (q : At K) : E → K
   | .v h => q.p h | .pi => q.pi | .n a b => (a : K) / (b : K) | .as _ e => e.at q
-  | .mul a b => a.at q * b.at q | .div a b => a.at q / b.at q | .sub a b => a.at q - b.at q
+  | .mul a b => a.at q * b.at q | .div a b => a.at q / b.at q | .sub a b => a.at q - b.at q | .add a b => a.at q + b.at q
   | .root a => q.root (a.at q) | .larger a b => if a.at q ≤ b.at q then b.at q else a.at q
 theorem mul_at (a b : E) (q : At K) : (a * b).at q = a.at q * b.at q := rfl
 theorem div_at (a b : E) (q : At K) : (a / b).at q = a.at q / b.at q := rfl
@@ -45,7 +46,7 @@ theorem sub_at (a b : E) (q : At K) : (a - b).at q = a.at q - b.at q := rfl
 /-- the same sum as the page runs it -/
 def E.js : E → String
   | .v h => "p." ++ h | .pi => "Math.PI" | .n a 1 => toString a | .n a b => s!"({a} / {b})" | .as s _ => s
-  | .mul a b => s!"({a.js} * {b.js})" | .div a b => s!"({a.js} / {b.js})" | .sub a b => s!"({a.js} - {b.js})"
+  | .mul a b => s!"({a.js} * {b.js})" | .div a b => s!"({a.js} / {b.js})" | .sub a b => s!"({a.js} - {b.js})" | .add a b => s!"({a.js} + {b.js})"
   | .root a => s!"Math.sqrt({a.js})" | .larger a b => s!"Math.max({a.js}, {b.js})"
 /-- its steps one below the other, and the numbers that the page prints -/
 def page (name : String) (steps show_ : List E) : String :=
@@ -70,6 +71,31 @@ theorem same_square {a b : K} (ha : 0 ≤ a) (hb : 0 ≤ b) (h : a * a = b * b) 
 /-- what stands under the root grows c times c times: the root grows c times -/
 theorem root_grows (q : At K) {x y c : K} (hx : q.roots x) (hy : q.roots y) (hc : 0 ≤ c) (h : y = c * c * x) : q.root y = c * q.root x :=
   same_square hy.1 (OrderedRing.mul_nonneg hc hx.1) (by have := hx.2; have := hy.2; grind)
+
+/-! ## The weight to the power ¼: its root, taken twice. Three of these multiplied are the power ¾. M: weight in kg -/
+/-- at x, root can be taken twice: that gives the number whose fourth power is x -/
+def At.quarters (q : At K) (x : K) : Prop := q.roots x ∧ q.roots (q.root x)
+def quarter : E := .as "quarter" (.root (.root (.v "M")))
+def threeQuarters : E := quarter * quarter * quarter
+
+theorem quarter_pos (q : At K) (hM : 0 < q.p "M") (h : q.quarters (q.p "M")) : 0 < quarter.at q := by
+  have z : 0 ≤ quarter.at q := h.2.1
+  refine Std.lt_of_le_of_ne z fun e => ?_
+  have a : quarter.at q * quarter.at q = q.root (q.p "M") := h.2.2
+  have b := h.1.2
+  rw [← a, ← e] at b; grind
+/-- four quarters multiplied make the whole weight -/
+theorem four_quarters (q : At K) (h : q.quarters (q.p "M")) : quarter.at q * (quarter.at q * quarter.at q * quarter.at q) = q.p "M" := by
+  have a : quarter.at q * quarter.at q = q.root (q.p "M") := h.2.2
+  have b := h.1.2
+  rw [← a] at b; grind
+/-- an animal z × z × z × z times as heavy -/
+def At.heavier (q : At K) (z : K) : At K := q.pull "M" (z * z * (z * z) * q.p "M")
+/-- its quarter is exactly z times as large: for sixteen times the weight, twice -/
+theorem quarter_grows (q : At K) (z : K) (hz : 0 < z) (h : q.quarters (q.p "M")) (h' : q.quarters (z * z * (z * z) * q.p "M")) :
+    quarter.at (q.heavier z) = z * quarter.at q :=
+  have hz := Std.le_of_lt hz
+  root_grows q h.2 h'.2 hz (root_grows q h.1 h'.1 (OrderedRing.mul_nonneg hz hz) rfl)
 
 /-! ## A leg bone that carries its share. Ms: weight, lg: legs that share, Dw: bone width, kv: hollow inside, st: strength of bone -/
 namespace Bone
@@ -421,10 +447,147 @@ example : ∃ q : At Rat, 0 < q.p "q" ∧ q.roots (arc.at q) ∧ q.roots (arc.at
   ⟨⟨fun h => if h = "q" then 1 / 2 else 1, 1, fun x => if x = 4 then 2 else if x = 1 then 1 else 1 / 2⟩, by unfold At.roots; decide +kernel⟩
 end Stride
 
+/-! ## How fast a heart beats. c: beats a minute of one like it that weighs 1 kg, sv: blood in each beat in mL for each kg,
+    w: fire in watts of one like it that weighs 1 kg, N: beats in a life, year: minutes in a year -/
+namespace Beat
+def rate : E := .as "rate" (.v "c" / quarter)
+def gap : E := .as "gap" (.n 60 1 / rate)
+def blood : E := .v "sv" * .v "M"
+def joule : E := .v "w" * threeQuarters / .v "M" * gap
+def life : E := .v "N" / rate / .v "year"
+
+theorem rate_at (q : At K) : rate.at q = q.p "c" / quarter.at q := rfl
+theorem gap_at (q : At K) : gap.at q = 60 / rate.at q := by simp only [gap, div_at, E.at]; grind
+
+/-- z × z × z × z times the weight beats exactly z times as slowly: sixteen times the weight, half as often -/
+theorem slower_by_the_quarter (q : At K) (z : K) (hz : 0 < z) (h : q.quarters (q.p "M")) (h' : q.quarters (z * z * (z * z) * q.p "M")) :
+    rate.at (q.heavier z) = rate.at q / z := by
+  rw [rate_at, rate_at, quarter_grows q z hz h h']; simp only [At.heavier, At.pull, String.reduceEq, ite_false]; generalize quarter.at q = r; grind
+
+/-- that many beats, with that wait between them, fill exactly one minute -/
+theorem beats_fill_the_minute (q : At K) (h : rate.at q ≠ 0) : rate.at q * gap.at q = 60 := by
+  rw [gap_at]; generalize rate.at q = r at *; grind
+
+/-- what a heart moves in a minute keeps step with the fire, whatever the weight -/
+theorem blood_keeps_up (q : At K) (hM : 0 < q.p "M") (hw : q.p "w" ≠ 0) (h : q.quarters (q.p "M")) :
+    blood.at q * rate.at q / (q.p "w" * threeQuarters.at q) = q.p "sv" * q.p "c" / q.p "w" := by
+  have f := four_quarters q h; have p := quarter_pos q hM h
+  have b : blood.at q = q.p "sv" * q.p "M" := rfl
+  have e : threeQuarters.at q = quarter.at q * quarter.at q * quarter.at q := rfl
+  rw [b, e, rate_at, ← f]; generalize quarter.at q = r at *; grind
+
+/-- one beat brings each kilogram the same, in an animal of any weight: the weight falls out of the sum -/
+theorem same_each_beat (q : At K) (hM : 0 < q.p "M") (hc : q.p "c" ≠ 0) (h : q.quarters (q.p "M")) :
+    joule.at q = 60 * q.p "w" / q.p "c" := by
+  have f := four_quarters q h; have p := quarter_pos q hM h
+  have e : joule.at q = q.p "w" * (quarter.at q * quarter.at q * quarter.at q) / q.p "M" * gap.at q := rfl
+  rw [e, gap_at, rate_at, ← f]; generalize quarter.at q = r at *; grind
+
+/-- beating at that rate through that many years, the heart has beaten exactly its number of beats -/
+theorem life_is_its_beats (q : At K) (h : rate.at q ≠ 0) (hy : q.p "year" ≠ 0) : rate.at q * (life.at q * q.p "year") = q.p "N" := by
+  have e : life.at q = q.p "N" / rate.at q / q.p "year" := rfl
+  rw [e]; generalize rate.at q = r at *; grind
+
+/-- there are numbers that fit: an animal of 1 kg and one of 16 kg -/
+example : ∃ q : At Rat, 0 < q.p "M" ∧ q.quarters (q.p "M") ∧ q.quarters (2 * 2 * (2 * 2) * q.p "M") ∧ rate.at q = 240 :=
+  ⟨⟨fun h => if h = "c" then 240 else 1, 1, fun x => if x = 16 then 4 else if x = 4 then 2 else 1⟩, by unfold At.quarters At.roots; decide +kernel⟩
+end Beat
+
+/-! ## How often it breathes. c: breaths a minute of one like it that weighs 1 kg, v: air in each breath in mL for each kg, h: beats a minute of its heart at 1 kg,
+    w: fire in watts at 1 kg, ox: share of oxygen in the air, energy: joules from each mL of oxygen -/
+namespace Breath
+def rate : E := .as "rate" (.v "c" / quarter)
+def air : E := .as "air" (.v "v" * .v "M")
+def minute : E := .as "minute" (air * rate)
+def beats : E := .v "h" / quarter / rate
+def kept : E := .n 100 1 * .v "w" * threeQuarters / (minute / .n 60 1 * .v "ox" * .v "energy")
+
+theorem rate_at (q : At K) : rate.at q = q.p "c" / quarter.at q := rfl
+theorem minute_at (q : At K) : minute.at q = q.p "v" * q.p "M" * (q.p "c" / quarter.at q) := rfl
+theorem kept_at (q : At K) : kept.at q = 100 * q.p "w" * (quarter.at q * quarter.at q * quarter.at q) / (minute.at q / 60 * q.p "ox" * q.p "energy") := by
+  simp only [kept, threeQuarters, div_at, E.at]; grind
+
+/-- z × z × z × z times the weight breathes exactly z times as slowly -/
+theorem slower_by_the_quarter (q : At K) (z : K) (hz : 0 < z) (h : q.quarters (q.p "M")) (h' : q.quarters (z * z * (z * z) * q.p "M")) :
+    rate.at (q.heavier z) = rate.at q / z := by
+  rw [rate_at, rate_at, quarter_grows q z hz h h']; simp only [At.heavier, At.pull, String.reduceEq, ite_false]; generalize quarter.at q = r; grind
+
+/-- a breath z times as deep, taken z times less often, moves exactly the same air -/
+theorem deep_and_slow (q : At K) (z : K) (hz : z ≠ 0) : minute.at ((q.pull "v" (z * q.p "v")).pull "c" (q.p "c" / z)) = minute.at q := by
+  rw [minute_at, minute_at]
+  show _ * _ * (_ / quarter.at q) = _
+  simp only [At.pull, String.reduceEq, ite_true, ite_false]; generalize quarter.at q = r; grind
+
+/-- each breath holds the same number of heartbeats, in an animal of any weight -/
+theorem same_beats_each_breath (q : At K) (hM : 0 < q.p "M") (hc : q.p "c" ≠ 0) (h : q.quarters (q.p "M")) : beats.at q = q.p "h" / q.p "c" := by
+  have p := quarter_pos q hM h
+  have e : beats.at q = q.p "h" / quarter.at q / rate.at q := rfl
+  rw [e, rate_at]; generalize quarter.at q = r at *; grind
+
+/-- the oxygen that it keeps of a minute's air, burned in that minute, gives exactly its fire -/
+theorem what_it_keeps_is_its_fire (q : At K) (hm : minute.at q ≠ 0) (ho : q.p "ox" ≠ 0) (he : q.p "energy" ≠ 0) :
+    kept.at q / 100 * (minute.at q * q.p "ox") * q.p "energy" = q.p "w" * threeQuarters.at q * 60 := by
+  have e : threeQuarters.at q = quarter.at q * quarter.at q * quarter.at q := rfl
+  rw [kept_at, e]; generalize minute.at q = m at *; generalize quarter.at q = r; grind
+
+/-- it keeps the same share of the oxygen, in an animal of any weight -/
+theorem same_share_kept (q : At K) (hM : 0 < q.p "M") (hc : q.p "c" ≠ 0) (hv : q.p "v" ≠ 0) (ho : q.p "ox" ≠ 0) (he : q.p "energy" ≠ 0)
+    (h : q.quarters (q.p "M")) : kept.at q = 6000 * q.p "w" / (q.p "v" * q.p "c" * q.p "ox" * q.p "energy") := by
+  have f := four_quarters q h; have p := quarter_pos q hM h
+  rw [kept_at, minute_at, ← f]; generalize quarter.at q = r at *; grind
+end Breath
+
+/-! ## How long one breath lasts a diver. hb: grams of red stuff in a litre of blood, gram: mL of oxygen that each holds, b: mL of blood for each kg,
+    r: mL of oxygen in muscle and lungs for each kg, w: fire in watts at 1 kg, energy: joules from each mL of oxygen -/
+namespace Dive
+def hold : E := .as "hold" (.v "hb" * .v "gram")
+def blood : E := .as "blood" (hold * .v "b" * .v "M" / .n 1000 1)
+def aboard : E := .as "aboard" (blood + .v "r" * .v "M")
+def last : E := aboard / (.n 60 1 * .v "w" * threeQuarters / .v "energy")
+
+theorem blood_at (q : At K) : blood.at q = q.p "hb" * q.p "gram" * q.p "b" * q.p "M" / 1000 := by simp only [blood, hold, div_at, E.at]; grind
+theorem aboard_at (q : At K) : aboard.at q = blood.at q + q.p "r" * q.p "M" := rfl
+theorem last_at (q : At K) : last.at q = aboard.at q / (60 * q.p "w" * (quarter.at q * quarter.at q * quarter.at q) / q.p "energy") := by
+  simp only [last, threeQuarters, div_at, E.at]; grind
+
+/-- each gram of the red stuff in all its blood is full. Blood is counted in mL, the red stuff in grams for a litre -/
+theorem every_gram_is_full (q : At K) : blood.at q = q.p "gram" * (q.p "hb" * (q.p "b" * q.p "M" / 1000)) := by rw [blood_at]; grind
+
+/-- z times the weight takes along exactly z times the oxygen, if it is built the same -/
+theorem as_much_more_aboard (q : At K) (z : K) : aboard.at (q.pull "M" (z * q.p "M")) = z * aboard.at q := by
+  rw [aboard_at, aboard_at, blood_at, blood_at]; simp only [At.pull, String.reduceEq, ite_true, ite_false]; grind
+
+/-- when the time is up, the fire has used exactly what was aboard: minutes × 60 × watts are the joules of that oxygen -/
+theorem used_to_the_last (q : At K) (hM : 0 < q.p "M") (hw : q.p "w" ≠ 0) (he : q.p "energy" ≠ 0) (h : q.quarters (q.p "M")) :
+    last.at q * 60 * (q.p "w" * threeQuarters.at q) = aboard.at q * q.p "energy" := by
+  have p := quarter_pos q hM h
+  have e : threeQuarters.at q = quarter.at q * quarter.at q * quarter.at q := rfl
+  have n : quarter.at q * quarter.at q * quarter.at q ≠ 0 := by have := OrderedRing.mul_pos (OrderedRing.mul_pos p p) p; grind
+  rw [last_at, e]; generalize quarter.at q * quarter.at q * quarter.at q = t at *; generalize aboard.at q = a; grind
+
+/-- z × z × z × z times the weight stays under exactly z times as long: sixteen times the weight, twice -/
+theorem longer_by_the_quarter (q : At K) (z : K) (hz : 0 < z) (h : q.quarters (q.p "M"))
+    (h' : q.quarters (z * z * (z * z) * q.p "M")) : last.at (q.heavier z) = z * last.at q := by
+  have a : aboard.at (q.heavier z) = z * z * (z * z) * aboard.at q := as_much_more_aboard q _
+  rw [last_at, last_at, a, quarter_grows q z hz h h']; simp only [At.heavier, At.pull, String.reduceEq, ite_false]
+  generalize quarter.at q = r; generalize aboard.at q = s
+  have d : 60 * q.p "w" * (z * r * (z * r) * (z * r)) / q.p "energy" = z * z * z * (60 * q.p "w" * (r * r * r) / q.p "energy") := by grind
+  rw [d]; generalize 60 * q.p "w" * (r * r * r) / q.p "energy" = b; grind
+
+/-- with half the fire it lasts exactly twice as long -/
+theorem half_the_fire (q : At K) : last.at (q.pull "w" (q.p "w" / 2)) = 2 * last.at q := by
+  rw [last_at, last_at]
+  show aboard.at q / (_ * (quarter.at q * quarter.at q * quarter.at q) / _) = _
+  simp only [At.pull, String.reduceEq, ite_true, ite_false]; generalize quarter.at q * quarter.at q * quarter.at q = t; generalize aboard.at q = a; grind
+end Dive
+
 #eval IO.println (page "bone" [Bone.force, Bone.press, Bone.ratio] [.v "Ms", Bone.force, Bone.press, Bone.share, Bone.falls])
 #eval IO.println (page "ear" [Ear.delay] [.v "d", Ear.micros, Ear.fits, Ear.wave, Ear.waves])
 #eval IO.println (page "eye" [Eye.depth, Eye.angle] [.v "A", Eye.depth, Eye.angle, Eye.pairs, Eye.stripe])
 #eval IO.println (page "fly" [Fly.angle] [.v "A", Fly.finest, Fly.angle, Fly.pairs, Fly.stripe])
 #eval IO.println (page "scent" [Scent.each, Scent.area, Scent.way] [.v "K", Scent.each, Scent.area, Scent.way, Scent.soon])
 #eval IO.println (page "stride" [Stride.free, Stride.air] [.v "L", Stride.top, Stride.free, Stride.air, Stride.whole])
+#eval IO.println (page "beat" [quarter, Beat.rate, Beat.gap] [.v "M", Beat.rate, Beat.gap, Beat.blood, Beat.joule, Beat.life])
+#eval IO.println (page "breath" [quarter, Breath.rate, Breath.air, Breath.minute] [.v "M", Breath.rate, Breath.air, Breath.minute, Breath.beats, Breath.kept])
+#eval IO.println (page "dive" [quarter, Dive.hold, Dive.blood, Dive.aboard] [.v "M", Dive.hold, Dive.blood, Dive.aboard, Dive.last])
 end Sums
