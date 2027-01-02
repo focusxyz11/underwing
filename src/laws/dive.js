@@ -1,6 +1,7 @@
 // How long one breath lasts: the oxygen that a body takes along, in blood, muscle and lungs, against the fire that uses it.
 // 23 mammals that dive, from a mole of 51 g to a sperm whale, and beside most of them the longest dive that anybody measured.
 import D from '../data/dive.json';
+import { dive } from '../data/sums.js';
 import { slug, spreadOut } from './pack.js';
 import { MAMMAL, wt, byBurn } from './burn.js';
 import { byBeat, seen, WHAT, FROM_LIFE } from './beat.js';
@@ -48,7 +49,7 @@ export const DV = D.a.map((a, i) => {
 export const byDive = Object.fromEntries(DV.map(s => [s.id, s]));
 // minutes that a store lasts: mL for each kg, W of one kilogram, kg
 export function lasts(store, w, M) {
-  return (store * M) / ((60 * w * M ** 0.75) / AIR1);
+  return dive({ M, hb: 0, b: 0, r: store, w, gram: GRAM, energy: AIR1 })[4];
 }
 export const DVPT = (() => {
   // only what was measured is a dot
@@ -160,12 +161,7 @@ export function diveChain(s) {
       },
     ],
     lim: [],
-    f: p => {
-      const hold = p.hb * GRAM,
-        blood = (hold * p.b * p.M) / 1e3,
-        all = blood + p.r * p.M;
-      return [p.M, hold, blood, all, all / ((60 * p.w * p.M ** 0.75) / AIR1)];
-    },
+    f: p => dive({ ...p, gram: GRAM, energy: AIR1 }), // written once, in proofs/Sums.lean
     frame(i, p) {
       const n = c.d[i][0];
       return seen(s, p.M, n === 'hold' || n === 'all' ? { cam: [-0.75, 0.2, 11] } : {});

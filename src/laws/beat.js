@@ -1,5 +1,6 @@
 // How fast a heart beats at rest: 94 mammals, from a mouse to a blue whale. One law: sixteen times the weight, half as many beats.
 import D from '../data/beat.json';
+import { beat } from '../data/sums.js';
 import { slug, spreadOut } from './pack.js';
 import { byBurn, MAMMAL, wt, watt } from './burn.js';
 import { look } from '../looks.js';
@@ -195,11 +196,7 @@ export function beatChain(s) {
       },
     ],
     lim: [],
-    f: p => {
-      const f = p.c / p.M ** 0.25,
-        t = 60 / f;
-      return [p.M, f, t, p.sv * p.M, ((p.w * p.M ** 0.75) / p.M) * t, p.N / f / YEAR];
-    },
+    f: p => beat({ ...p, year: YEAR }), // written once, in proofs/Sums.lean
     frame(i, p) {
       const n = c.d[i][0];
       return seen(s, p.M, n === 'rate' || n === 'joule' ? { cam: [-0.75, 0.2, 11] } : {});
