@@ -3,7 +3,7 @@
 import { Sheet, page, say, hv, cl, rect, oval, NARROW } from './kit.js';
 import { cube } from './heat.js';
 import { long } from './many.js';
-import { PACE, LIFE, YEAR, bn, bpm, years } from '../laws/beat.js';
+import { YEAR, bn, bpm, years } from '../laws/beat.js';
 const G = 9.81;
 // things that anybody has held, and how wide they are
 export const BALLS = [
@@ -78,8 +78,8 @@ export const beat = {
     g.o += `<g class="run" style="--t:${T.toFixed(4)}s;--n:${often(T)};--x:${(-T * k).toFixed(2)}px">`;
     g.path(P, 'ob');
     g.o += '</g>';
-    // the middle mammal of its weight
-    const f0 = PACE / p.M ** 0.25,
+    // the middle one of its group and weight
+    const f0 = C.beat.its.pace / p.M ** 0.25,
       r = v[1] / f0;
     g.label(w / 2, 22, say(C, i, v, p), 'out');
     g.label(cl(w * 0.24, 70, w), h - 14, hv(C, 'M', p).replace('weighs ', ''), 'hot', 'M');
@@ -180,10 +180,11 @@ export const beat = {
     g.note(w / 2, h - 8, 'one beat could lift all of it this high');
     return g;
   },
-  // its long life in years, and beside it that of the middle mammal of its weight
+  // its long life in years, and beside it that of the middle mammal or bird of its weight
   life(C, i, v, p, w, h) {
     const g = page(w, h),
-      y0 = LIFE / (PACE / p.M ** 0.25) / YEAR,
+      { life: N, pace: P, n: kind } = C.beat.its,
+      y0 = N / (P / p.M ** 0.25) / YEAR,
       top = Math.max(v[5], y0) * 1.12,
       step = [0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].find(q => top / q <= 9) || 2000,
       L = 26,
@@ -196,7 +197,7 @@ export const beat = {
     g.note(R, h - (b - 50), 'years', 'end');
     g.box(L, a, X(v[5]) - L, H, 'ob out', 45, 7).box(L, b, X(y0) - L, H * 0.7, 'gh');
     g.label(cl(X(v[5]) - 60, 80, w - 80), h - a - H / 2, say(C, i, v, p), 'out');
-    g.note(L + 8, h - b - H * 0.35 + 5, 'the middle mammal of its weight: ' + years(y0) + ' ≈', 'start');
+    g.note(L + 8, h - b - H * 0.35 + 5, `the middle ${kind} of its weight: ` + years(y0) + ' ≈', 'start');
     g.label(cl(w * 0.3, 90, w), h - a - H - 30, bn(p.N) + ' beats', 'hot', 'N');
     g.label(cl(w * 0.74, 0, w - 110), h - a - H - 30, bpm(v[1]), '');
     return g;

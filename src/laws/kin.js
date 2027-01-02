@@ -51,7 +51,7 @@ export const kinds = {
   burn: s =>
     ({ mammal: 'mammals', bird: 'birds', reptile: 'reptiles', insect: 'insects', spider: 'spiders' })[s.g] ||
     (s.ord === 'Isopoda' ? 'crabs' : 'insects'),
-  beat: () => 'mammals',
+  beat: s => s.g + 's',
   breath: () => 'mammals',
   one: () => 'mammals',
   dive: () => 'mammals',

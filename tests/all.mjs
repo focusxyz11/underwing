@@ -6,7 +6,7 @@ import { BD, byBird, birdChain } from '../src/laws/birds.js';
 import { grown } from '../src/facts.js';
 import { FI, fishChain, within, BEST, cost } from '../src/laws/fish.js';
 import { BU, BUPICK, burnChain, FITS, MAMMAL, COLD } from '../src/laws/burn.js';
-import { HB, HBPICK, FB, LIFE, PACE, beatChain, beatLike, seen } from '../src/laws/beat.js';
+import { HB, HBPICK, FB, LIFE, PACE, beatChain, beatLike, seen, srcOf, doing } from '../src/laws/beat.js';
 import { DV, DVPICK, FD, byDive, diveChain, diveLike, lasts, LINK } from '../src/laws/dive.js';
 import { SL, SLPICK, FS, bySleep, sleepChain, sleepLike, asleep, PAPER, paperOf, NOTES } from '../src/laws/sleep.js';
 import {
@@ -166,6 +166,8 @@ export {
   sizesOf,
   burnField,
   HB,
+  srcOf,
+  doing,
   HBPICK,
   FB,
   LIFE,

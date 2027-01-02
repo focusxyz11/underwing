@@ -1,7 +1,7 @@
 """What beat.py and breath.py share: names, grown weights, longest lives and fires (PanTHERIA), and a fit with relatives counted as relatives.
 
 RAW holds, as for burn.py: pantheria.rda, mdd.csv (English names), mammal.tre."""
-import collections, csv, json, re, sys, warnings
+import base64, collections, csv, json, re, sys, warnings
 import numpy as np, pandas as pd, pyreadr
 from scipy.linalg import cholesky, solve_triangular
 from scipy.optimize import minimize_scalar
@@ -39,15 +39,31 @@ src = open('data/make/kin.py').read()
 kin = dict(np=np, re=re, csv=csv, collections=collections, cholesky=cholesky, solve_triangular=solve_triangular, minimize_scalar=minimize_scalar, IN=RAW)
 exec(src[src.index('class Tree:'):src.index('def plants')] + src[src.index('def two'):src.index('def singles')], kin)
 tr = kin['nexus'](RAW + 'mammal.tre'); tip = {'_'.join(k.split('_')[:2]): i for k, i in tr.tip.items()}; old = {v: k for k, v in now.items()}
+TREE = tr, tip, {}
 
 
-def fit(Q, y):
+def fit(Q, y, tree=None):
     """the power, how sure, how far a kind stands from it, and the power with relatives counted as relatives (the two ways of kin.py)"""
     x, y = np.log10(Q.M.values), np.log10(np.asarray(y, float)); a, b = np.polyfit(x, y, 1); r = y - a * x - b
-    K = [(i, z) for i, n in enumerate(Q.n) if (z := next((z.replace(' ', '_') for z in map(str, [n, old.get(n, ''), kin['NEW'].get(n, ''), N['tree'].get(n, '')]) if z.replace(' ', '_') in tip), None))]
+    tr, tip, also = tree or TREE
+    K = [(i, z) for i, n in enumerate(Q.n) if (z := next((z.replace(' ', '_') for z in map(str, [n, old.get(n, ''), kin['NEW'].get(n, ''), N['tree'].get(n, ''), *also.get(n, [])]) if z.replace(' ', '_') in tip), None))]
     C = tr.past(tr.place([tip[z] for _, z in K])); I = [i for i, _ in K]
     s = np.sign(a); two = kin['kinds'](C, x[I], s * y[I])
     return dict(n=len(Q), power=round(float(a), 3), sure=round(float(1.96 * r.std(ddof=2) / np.sqrt(((x - x.mean()) ** 2).sum())), 3), off=round(float(10 ** r.std(ddof=2)), 2), related=len(I), kin=[round(float(s * v), 3) for v in two])
+
+
+def birdtree():
+    """the family tree of the birds, and the names it has for those of the book"""
+    t = kin['nexus'](RAW + 'bird.nex'); also = collections.defaultdict(list)
+    for q in csv.DictReader(open(RAW + 'bird_names.csv')):
+        for z in re.split('[;,]', q['Birdlife_name'] or ''): also[z.strip()].append(q['SCI_NAME'])
+    return t, {'_'.join(k.split('_')[:2]): i for k, i in t.tip.items()}, also
+
+
+def packed(path, cols, k):
+    """the rows of a table that is kept as 16-bit numbers; k: one pair of ends for each of the first columns"""
+    J = json.load(open(path)); raw = np.frombuffer(base64.b64decode(J['b']), '<u2').reshape(-1, cols)
+    return J, raw, lambda i, j: 10 ** ((k or J['r'])[j][0] + raw[i, j] / 65535 * ((k or J['r'])[j][1] - (k or J['r'])[j][0]))
 
 
 # the middle, and the span that holds eight in ten
