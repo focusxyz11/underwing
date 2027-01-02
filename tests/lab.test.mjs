@@ -121,6 +121,8 @@ const {
   COLD,
   burnField,
   HB,
+  srcOf,
+  doing,
   HBPICK,
   FB,
   LIFE,
@@ -374,7 +376,8 @@ test('every heart goes by the calmest state it was measured in, and the law, the
   const near = (a, b, e = 1e-9, m = '') => assert.ok(Math.abs(a / b - 1) < e, `${m}: ${a}, not ${b}`),
     gm = L => Math.exp(L.reduce((a, x) => a + Math.log(x), 0) / L.length),
     lg = Math.log10;
-  assert.equal(HB.length, 94);
+  const birds = HB.filter(s => s.bird);
+  assert.deepEqual([HB.length, birds.length], [126, 32]);
   for (const s of HB) {
     const S = Math.min(...s.of.map(o => o[2])),
       L = s.of.filter(o => o[2] === S);
@@ -383,7 +386,7 @@ test('every heart goes by the calmest state it was measured in, and the law, the
     near(s.f, gm(L.map(o => o[1])), 1e-3, s.id);
     assert.ok(!s.beats || !s.young, s.id);
   }
-  const A = HB.filter(s => s.s < 2 && !s.young),
+  const A = HB.filter(s => s.s < 2 && !s.young && !s.bird),
     fit = (L, y) => {
       const X = L.map(s => lg(s.M)),
         Y = L.map(s => lg(y(s))),
@@ -416,6 +419,32 @@ test('every heart goes by the calmest state it was measured in, and the law, the
   near(v[2], 60 / 69.65);
   near(v[3], 1.096 * 72.5);
   near(v[5], 122.5);
+  // the birds, held against their own middle: −¼ is within what was found, they beat less often than a mammal of their weight, and only the
+  // six whose fire was measured say what a beat brings
+  const FL = FB.bird,
+    old = birds.filter(s => s.beats),
+    hot = birds.filter(s => s.B);
+  for (const [k, L, y] of [
+    ['rate', birds, s => s.f],
+    ['life', old, s => s.beats],
+    ['joule', hot, s => s.B / (s.f / 60)],
+  ]) {
+    assert.equal(FL[k].n, L.length, k);
+    assert.ok(Math.abs(fit(L, y) - FL[k].power) < 0.002, `${k} of birds: ${fit(L, y)}`);
+  }
+  near(FL.rate.at, gm(birds.map(s => s.pace)), 1e-3);
+  assert.ok(Math.abs(FL.rate.power + 0.25) < FL.rate.sure && FL.rate.at < 0.75 * FB.rate.at && FL.life.at > 1.5 * LIFE);
+  near(old.filter(s => s.beats > FL.life.at / 2 && s.beats < 2 * FL.life.at).length / old.length, FL.life.near, 0.02);
+  // each has a source to go to and says what the bird was doing; what was not measured on it carries a ≈
+  for (const s of birds) {
+    assert.ok(srcOf(s).every(q => /^https:/.test(q[1])) && doing(s) && s.its.n === 'bird', s.id);
+    const d = beatChain(s).d.map(q => q[2](1));
+    assert.deepEqual(
+      [3, 4, 5].map(i => d[i].includes('≈')),
+      [!s.v, !s.B, !s.beats],
+      s.id,
+    );
+  }
   for (const s of HB) assert.ok(beatLike(s, 4).length === 4 && beatLike(s, 4).every(b => b !== s && b.beats), s.id);
   assert.ok(HBPICK.length >= 8 && HBPICK.every(p => HB.includes(p.s)));
 });
@@ -1742,7 +1771,7 @@ test('made bigger, every law of a whole animal still answers, and the first limi
     // the ones past a limit as they live: birds that do not fly, and hummingbirds that our guess of the skin would cook
     else if (end.z < 1) (past.push(w.c), assert.ok(end.past, w.c));
   }
-  assert.equal(past.length, 22);
+  assert.equal(past.length, 23);
   for (const c of past)
     assert.match(c, /Rhea|Cassowary|Penguin|Kiwi|Ostrich|Emu|Streamertail|Hummingbird|Emerald|Sapphire|Woodstar|Racket-tail|Jacobin/);
 });

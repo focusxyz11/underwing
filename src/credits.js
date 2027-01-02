@@ -35,6 +35,7 @@ const FACE = {
   Fig: 'reach/fig',
   Fires: 'burn/mus-musculus',
   Hearts: 'beat/elephas-maximus',
+  Pulse: 'beat/columba-livia',
   Breaths: 'breath/tursiops-truncatus',
   Blood: 'one/homo-sapiens',
   Dives: 'dive/leptonychotes-weddellii',

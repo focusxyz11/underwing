@@ -346,7 +346,7 @@ const bodyRows = (measured, name) =>
             : `${cm}, measured${heavy ? ` on one of ${heavy < 1e-3 ? +(heavy * 1e6).toPrecision(2) + ' mg' : +(heavy * 1e3).toPrecision(2) + ' g'}` : ''}`,
     ];
   });
-export function beatField(s, { wt, bpm, years }, measured = [], name = n => n) {
+export function beatField(s, { wt, bpm, years, how }, measured = [], name = n => n) {
   const [k, t] = KG.reduce((a, b) => (Math.abs(Math.log(b[0] / s.M)) < Math.abs(Math.log(a[0] / s.M)) ? b : a)),
     r = s.M / k,
     n = x => (+x.toPrecision(2)).toLocaleString('en-US');
@@ -359,8 +359,12 @@ export function beatField(s, { wt, bpm, years }, measured = [], name = n => n) {
     ],
     ['Grown', s.young ? `its kind weighs about ${wt(s.own)}, so it may have been young ≈` : ''],
     ['Pulse', bpm(s.f)],
-    ['State', ['awake, at rest, grown', 'awake', 'under drugs'][s.s]],
-    ['Measured', s.of.length > 1 ? `${s.of.length} times, by different people or in different states` : 'once'],
+    ['Weighed', s.of.some(o => o[5]) ? 'no: this is the usual weight of its kind ≈' : ''],
+    ['State', s.bird ? how : ['awake, at rest, grown', 'awake', 'under drugs'][s.s]],
+    [
+      'Measured',
+      s.of.length > 1 ? `${s.of.length} times, ${s.bird ? 'on different birds' : 'by different people or in different states'}` : 'once',
+    ],
     ['Each hour', `${n(s.f * 60)} beats`],
     ['Longest life', s.y ? years(s.y) + ', the longest on record' : 'not known here'],
     ...bodyRows(measured, name),
