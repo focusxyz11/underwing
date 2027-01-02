@@ -18,3 +18,14 @@ export const fly = p => {
   const angle = (Math.max(((p.D / 1000) / p.A), ((1 / 4) / p.D)) / (Math.PI / 180));
   return [p.A, Math.sqrt((((1 / 4) * p.A) * 1000)), angle, (1 / (2 * angle)), (((p.x * 1000) * angle) * (Math.PI / 180))];
 };
+export const scent = p => {
+  const each = ((((p.q * (1 / 1000000)) / p.gram) * p.mole) / p.u);
+  const area = (each / (p.K * 1000000));
+  const way = Math.sqrt((area / ((Math.PI * p.side) * p.up)));
+  return [p.K, each, area, way, (way / p.u)];
+};
+export const stride = p => {
+  const free = (Math.PI * Math.sqrt(((p.share * p.L) / p.g)));
+  const air = (free * p.q);
+  return [p.L, Math.sqrt((p.g * p.L)), free, air, (air / (1 - p.d))];
+};

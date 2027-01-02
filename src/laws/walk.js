@@ -1,6 +1,7 @@
 // How long one stride lasts: 77 kinds of mammal and 31 of bird on film, and people. One length decides it: the leg. It hangs from the hip like a weight on a string,
 // and the time of its swing grows with the square root of its length. On stiff legs the same root says how fast it can walk at most.
 import D from '../data/walk.json';
+import { stride } from '../data/sums.js';
 import { slug, spreadOut } from './pack.js';
 import { byBurn, wt } from './burn.js';
 import { byBeat, seen, WHAT } from './beat.js';
@@ -29,7 +30,7 @@ const LEES = ['Lees and others 2016', 'https://doi.org/10.1038/srep28825'],
   USHER = ['Usherwood 2005', 'https://doi.org/10.1098/rsbl.2005.0312'];
 export const FILMS = s => [s.n === 'Homo sapiens' ? SUN : LEES];
 // half a swing of a leg that only hangs, from behind to in front, in seconds; share: it swings like a weight on a string this much of its length
-export const loose = (L, g = G, share = SHARE) => Math.PI * Math.sqrt((share * L) / g);
+export const loose = (L, g = G, share = SHARE) => stride({ L, g, share, q: 1, d: 0 })[2];
 export const WA = D.a.map((a, i) => {
   const id = slug(a.n),
     s = { g: 'mammal', ...a, i, id, warm: true };
@@ -42,7 +43,7 @@ export const WA = D.a.map((a, i) => {
   s.what = s.bird ? 'a bird' : (WHAT[a.ord] || (() => 'an animal'))(s);
   // what the leg needs in the air, against what it would need if it only hung
   s.q = (a.T * (1 - a.d)) / loose(a.L, G, s.its.share);
-  s.top = Math.sqrt(G * a.L);
+  s.top = stride({ L: a.L, g: G, share: s.its.share, q: s.q, d: a.d })[1];
   return s;
 });
 export const byWalk = Object.fromEntries(WA.map(s => [s.id, s]));
@@ -58,7 +59,7 @@ export const legs = m => (m >= 0.995 ? n2(m) + ' m' : m >= 0.00995 ? n2(m * 100)
   pace = v => `${v >= 0.995 ? n2(v) : n2(v).toFixed(2)} m/s`,
   down = d => Math.round(d * 100) + '%',
   // the stride of the middle walker with a leg of this length: of a mammal, or of a bird
-  usual = (L, F = FK) => (loose(L, G, F.share) * F.q[0]) / (1 - F.d[0]);
+  usual = (L, F = FK) => stride({ L, g: G, share: F.share, q: F.q[0], d: F.d[0] })[4];
 const WORLDS = [
   [1.62, 'on the Moon'],
   [3.71, 'on Mars'],
@@ -176,11 +177,7 @@ export function walkChain(s) {
       },
     ],
     lim: [],
-    f: p => {
-      const a = loose(p.L, p.g, F.share),
-        t = a * p.q;
-      return [p.L, Math.sqrt(p.g * p.L), a, t, t / (1 - p.d)];
-    },
+    f: p => stride({ ...p, share: F.share }), // written once, in proofs/Sums.lean
     // it walks by the sums on the page: as slowly as its leg, the ground and its muscles say
     frame: (i, p, v) => {
       const f = seen(s, s.M * (p.L / s.L) ** 3);
