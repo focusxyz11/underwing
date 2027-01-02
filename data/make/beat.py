@@ -17,12 +17,11 @@ state: rest (grown, awake, at rest), awake (awake; whether grown or at rest is n
 middle (geometric mean) of all rows in that state. One that weighed less than half of what its kind weighs,
 and that nobody calls grown, may have been young: its heart is shown, but not the beats of its life."""
 import numpy as np, pandas as pd
-from mammals import SEAFAM, Kind, D, birdtree, fit, gm, name, packed, per, save
+from mammals import SEAFAM, Kind, D, birds, birdtree, fit, gm, name, per, save
 
 H = pd.read_csv('data/hearts.csv').rename(columns={'name': 'n', 'beats a minute': 'f', 'measured by': 'who', 'collected by': 'src', 'mL a beat': 'ml', 'longest life': 'y'})
 # the birds of the book: weight, family, name; and the fires of birds at rest
-J, raw, at = packed('src/data/birds.json', 9, None); BIRD = {n: (at(i, 0), J['f'][raw[i, 8] & 511][0], c or n) for i, (n, c) in enumerate((l + '\t').split('\t')[:2] for l in J['n'].split('\n'))}
-J, raw, at = packed('src/data/burn.json', 6, [(-9, 3), (-9, 3)]); BURN = {l.split('\t')[0]: (at(i, 0), at(i, 1)) for i, l in enumerate(J['n'].split('\n')) if raw[i, 5] >> 8 == 1}
+BIRD, BURN = birds()
 bird = H.n.isin(BIRD) & ~H.n.isin(D.n); W2, H = H[bird].copy(), H[~bird]
 assert H.n.isin(D.n).all(), H.n[~H.n.isin(D.n)].unique()
 H['s'] = H.state.map({'rest': 0, 'awake': 1, 'drugged': 2})
@@ -43,7 +42,7 @@ T = pd.DataFrame(rows)
 
 rows = []
 for n, q in W2.assign(s=W2.state.map({'rest': 0, 'awake': 1})).groupby('n'):
-    own, fam, c = BIRD[n]; c = {'Gygis alba': 'White Tern'}.get(n, c); k = q.assign(w=q.kg.isna().astype(int), kg=q.kg.fillna(own)); M = gm(k.kg); fire = BURN.get(n); y = q.y.max(); b = k[k.ml.notna()]
+    own, fam, c = BIRD[n]; k = q.assign(w=q.kg.isna().astype(int), kg=q.kg.fillna(own)); M = gm(k.kg); fire = BURN.get(n); y = q.y.max(); b = k[k.ml.notna()]
     rows.append(dict(n=n, c=c, fam=fam, ord='', M=float(f'{M:.4g}'), f=float(f'{gm(k.f):.4g}'), s=int(q.s.min()), y=float(y) if y == y else 0, own=round(own, 5), young=0,
         B=float(f'{fire[1] * (M / fire[0]) ** .75:.4g}') if fire else 0, v=[round(gm(b.ml / b.kg), 3), b.who.iloc[0]] if len(b) else 0,
         of=[[round(r.kg, 5), r.f, int(r.s), r.who, '', r.w, r.how] for r in k.itertuples()], g='bird'))

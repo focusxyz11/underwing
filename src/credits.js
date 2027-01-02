@@ -37,6 +37,7 @@ const FACE = {
   Hearts: 'beat/elephas-maximus',
   Pulse: 'beat/columba-livia',
   Breaths: 'breath/tursiops-truncatus',
+  Chests: 'breath/struthio-camelus',
   Blood: 'one/homo-sapiens',
   Dives: 'dive/leptonychotes-weddellii',
   Nights: 'sleep/bradypus-variegatus',

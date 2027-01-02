@@ -66,6 +66,14 @@ def packed(path, cols, k):
     return J, raw, lambda i, j: 10 ** ((k or J['r'])[j][0] + raw[i, j] / 65535 * ((k or J['r'])[j][1] - (k or J['r'])[j][0]))
 
 
+def birds():
+    """the birds of the book: weight in kg, family, name; and weight and fire (W) of those that were measured at rest"""
+    J, raw, at = packed('src/data/birds.json', 9, None); L = [(l + '\t').split('\t')[:2] for l in J['n'].split('\n')]
+    B = {n: (at(i, 0), J['f'][raw[i, 8] & 511][0], {'Gygis alba': 'White Tern'}.get(n, c) or n) for i, (n, c) in enumerate(L)}
+    J, raw, at = packed('src/data/burn.json', 6, [(-9, 3), (-9, 3)])
+    return B, {l.split('\t')[0]: (at(i, 0), at(i, 1)) for i, l in enumerate(J['n'].split('\n')) if raw[i, 5] >> 8 == 1}
+
+
 # the middle, and the span that holds eight in ten
 per = lambda x: [float(f'{q:.3g}') for q in np.quantile(x, [.5, .1, .9])]
 

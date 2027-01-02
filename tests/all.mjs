@@ -25,7 +25,7 @@ import {
   TABLE as EYETABLE,
 } from '../src/laws/see.js';
 import { OB, OBPICK, byOne, oneChain, oneLike, holds, CARRY } from '../src/laws/one.js';
-import { LU, LUPICK, FA, LAND, SEA, SHALLOW, DEEP, breathChain, breathLike, airOf } from '../src/laws/breath.js';
+import { LU, LUPICK, FA, LAND, SEA, WORLD, SHALLOW, DEEP, breathChain, breathLike, airOf } from '../src/laws/breath.js';
 import { look, parts, sizesOf } from '../src/looks.js';
 import { SM, smallChain, fat } from '../src/laws/small.js';
 import { GROUPS, LEG, WALKERS, middle } from '../src/laws/bigger.js';
@@ -181,6 +181,7 @@ export {
   FA,
   LAND,
   SEA,
+  WORLD,
   SHALLOW,
   DEEP,
   breathChain,
