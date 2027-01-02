@@ -1,7 +1,7 @@
 // How sharply an eye sees: 91 mammals, 94 birds and 10 insects. One angle decides it: how wide a grain is, against how deep the eye is.
 // We have one lens and a deep eye. An insect has thousands of lenses on a ball, and light itself will not let them be small.
 import D from '../data/eye.json';
-import { eye } from '../data/sums.js';
+import { eye, fly } from '../data/sums.js';
 import { slug, spreadOut } from './pack.js';
 import { byBird } from './birds.js';
 import { byBurn, wt } from './burn.js';
@@ -55,7 +55,9 @@ export const long = mm =>
   fine = mm => (mm >= 995 ? n2(mm / 1e3) + ' m' : mm >= 9.95 ? n2(mm / 10) + ' cm' : n2(mm) + ' mm'),
   far = x => (x >= 995 ? n2(x / 1e3) + ' km' : x >= 0.995 ? n2(x) + ' m' : n2(x * 100) + ' cm');
 // an eye made of many: the smallest angle that light allows on a ball of this radius (mm), whatever the lens (µm)
-export const least = (R, l) => Math.max(l / 1e3 / R, WAVE / 2 / l) / DEG,
+export const least = (R, l) => fly({ A: R, D: l, x: 0 })[2],
+  // the lens (µm) that light allows it
+  finest = R => fly({ A: R, D: 1, x: 0 })[1],
   // the radius, in m, of an eye like that of an insect which would see as sharply
   likeFly = v => 2 * WAVE * 1e-6 * (v / DEG) ** 2;
 const pm = f => f.power.toFixed(2) + ' ± ' + f.sure.toFixed(2),
@@ -147,10 +149,7 @@ export function eyeChain(s) {
           },
           ...laws,
         ],
-        f: p => {
-          const t = least(p.A, p.D);
-          return [p.A, Math.sqrt((WAVE / 2) * p.A * 1e3), t, 1 / (2 * t), p.x * 1e3 * t * DEG];
-        },
+        f: fly, // written once, in proofs/Sums.lean
       }
     : {
         k: [

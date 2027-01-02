@@ -80,6 +80,7 @@ import {
   stripes,
   likeFly,
   least,
+  finest,
   TABLE as EYETABLE,
   MOTH as SPAN,
   AWAY,
@@ -1489,7 +1490,7 @@ const two = x => [+x.toPrecision(2), 0.5 * 10 ** (Math.floor(Math.log10(x) + 1e-
 // every large group: its lives, its law, its chain, its page, and which of its numbers Lean worked out again
 // how many pairs of stripes in a degree, against the depth of one eye or the radius of the other kind: both in mm
 const OUREYE = A => (0.643 * A * 1e3 * Math.PI) / 360 / byEye['homo-sapiens'].grain,
-  FLYEYE = R => 1 / (2 * least(R, Math.sqrt(0.25e3 * R)));
+  FLYEYE = R => 1 / (2 * least(R, finest(R)));
 const EYES = {
   id: 'see',
   h: 'See sharply',

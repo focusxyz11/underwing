@@ -9,7 +9,21 @@ import { BU, BUPICK, burnChain, FITS, MAMMAL, COLD } from '../src/laws/burn.js';
 import { HB, HBPICK, FB, LIFE, PACE, beatChain, beatLike, seen } from '../src/laws/beat.js';
 import { DV, DVPICK, FD, byDive, diveChain, diveLike, lasts, LINK } from '../src/laws/dive.js';
 import { SL, SLPICK, FS, bySleep, sleepChain, sleepLike, asleep, PAPER, paperOf, NOTES } from '../src/laws/sleep.js';
-import { EY, EYPICK, FE, byEye, eyeChain, eyeLike, eyeSeen, least, likeFly, mothSeen, TABLE as EYETABLE } from '../src/laws/see.js';
+import {
+  EY,
+  EYPICK,
+  FE,
+  WAVE,
+  byEye,
+  eyeChain,
+  eyeLike,
+  eyeSeen,
+  finest,
+  least,
+  likeFly,
+  mothSeen,
+  TABLE as EYETABLE,
+} from '../src/laws/see.js';
 import { OB, OBPICK, byOne, oneChain, oneLike, holds, CARRY } from '../src/laws/one.js';
 import { LU, LUPICK, FA, LAND, SEA, SHALLOW, DEEP, breathChain, breathLike, airOf } from '../src/laws/breath.js';
 import { look, parts, sizesOf } from '../src/looks.js';
@@ -207,6 +221,8 @@ export {
   eyeLike,
   eyeSeen,
   least,
+  finest,
+  WAVE as LIGHT,
   likeFly,
   mothSeen,
   EYETABLE,
